@@ -5,7 +5,14 @@ import type {
 	PlayerStoreApi,
 } from '@xsynaptic/plazmoid-core';
 
-import { audibleVolume, bind, isAwaitingPlayback, isDetailPending } from '@xsynaptic/plazmoid-core';
+import {
+	audibleVolume,
+	bind,
+	guarded,
+	isAwaitingPlayback,
+	isDetailPending,
+	togglePress,
+} from '@xsynaptic/plazmoid-core';
 
 import type { PlayerLabels } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
@@ -35,6 +42,8 @@ const rootAttributes = {
 	isPending: 'data-pending',
 	isWaiting: 'data-waiting',
 } as const satisfies Record<Exclude<keyof RootView, 'status'>, `data-${string}`>;
+
+const waveformSurfaces = 'sonic-waveform, sonic-wavestrip';
 
 export class PlayerRoot extends PlayerElement {
 	get isArtworkEnabled(): boolean {
@@ -67,6 +76,14 @@ export class PlayerRoot extends PlayerElement {
 
 	set isScopeEnabled(isScopeEnabled: boolean) {
 		this.#isScopeEnabled = isScopeEnabled;
+	}
+
+	get isWaveformTransportEnabled(): boolean {
+		return this.#isWaveformTransportEnabled;
+	}
+
+	set isWaveformTransportEnabled(isWaveformTransportEnabled: boolean) {
+		this.#isWaveformTransportEnabled = isWaveformTransportEnabled;
 	}
 
 	get labels(): PlayerLabels | undefined {
@@ -105,6 +122,7 @@ export class PlayerRoot extends PlayerElement {
 	#isOverlayEnabled = true;
 	#isPanelEnabled = true;
 	#isScopeEnabled = false;
+	#isWaveformTransportEnabled = true;
 
 	#labels: PlayerLabels | undefined;
 
@@ -119,6 +137,7 @@ export class PlayerRoot extends PlayerElement {
 		this.upgradeProperty('isOverlayEnabled');
 		this.upgradeProperty('isPanelEnabled');
 		this.upgradeProperty('isScopeEnabled');
+		this.upgradeProperty('isWaveformTransportEnabled');
 		this.upgradeProperty('labels');
 		this.upgradeProperty('onPress');
 		this.upgradeProperty('store');
@@ -134,6 +153,38 @@ export class PlayerRoot extends PlayerElement {
 				applyRoot(this, view);
 			},
 			signal,
+		);
+		this.#bindWaveformTransport(store, signal);
+	}
+
+	#bindWaveformTransport(store: PlayerStoreApi, signal: AbortSignal): void {
+		const report = guarded((press: PlayerPress) => {
+			this.#onPress?.(press);
+		});
+		let pointerType: string | undefined;
+
+		this.addEventListener(
+			'pointerdown',
+			(event) => {
+				pointerType = event.pointerType;
+			},
+			{ capture: true, signal },
+		);
+		this.addEventListener(
+			'contextmenu',
+			(event) => {
+				if (pointerType !== 'mouse' || !this.#isWaveformTransportEnabled) return;
+				if (!(event.target instanceof Element) || !event.target.closest(waveformSurfaces)) return;
+
+				const state = store.getState();
+				const press = togglePress(state, 'waveform');
+				if (!press) return;
+
+				event.preventDefault();
+				state.togglePaused();
+				report(press);
+			},
+			{ signal },
 		);
 	}
 }

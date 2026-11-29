@@ -23,7 +23,7 @@ export function landDetail(
 	store.setState({ details: new Map(store.getState().details).set(trackId, detail) });
 }
 
-interface MountOptions {
+export interface MountOptions {
 	attributes?: Record<string, string>;
 	root?: Partial<
 		Pick<
@@ -32,6 +32,7 @@ interface MountOptions {
 			| 'isOverlayEnabled'
 			| 'isPanelEnabled'
 			| 'isScopeEnabled'
+			| 'isWaveformTransportEnabled'
 			| 'labels'
 			| 'onPress'
 		>

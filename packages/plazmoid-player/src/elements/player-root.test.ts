@@ -1,6 +1,8 @@
 import { createMemoryStorage, createPlayerStore } from '@xsynaptic/plazmoid-core';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import type { MountOptions } from '#test/mount.ts';
+
 import { PlayerRoot } from '#elements/player-root.ts';
 import { defaultLabels } from '#labels.ts';
 import { mount, sampleTrack } from '#test/mount.ts';
@@ -74,5 +76,56 @@ describe('<pzm-root>', () => {
 		defineEarlyRoot();
 
 		expect(early.dataset.status).toBe('idle');
+	});
+});
+
+function rightClick(target: Element, pointerType: string): MouseEvent {
+	const menu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+
+	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType }));
+	target.dispatchEvent(menu);
+
+	return menu;
+}
+
+function mountWaveform(root: MountOptions['root'] = {}, tracks = [sampleTrack('a')]) {
+	const mounted = mount('pzm-time', { root });
+	const waveform = document.createElement('sonic-waveform');
+
+	mounted.root.append(waveform);
+	mounted.store.getState().loadQueue(tracks);
+
+	return { ...mounted, waveform };
+}
+
+describe('<pzm-root> right-click on a waveform', () => {
+	test('plays and pauses from a mouse, reported as a waveform press, without the menu', () => {
+		const onPress = vi.fn();
+		const { store, waveform } = mountWaveform({ onPress });
+
+		expect(rightClick(waveform, 'mouse').defaultPrevented).toBe(true);
+		expect(store.getState().isPaused).toBe(false);
+		expect(rightClick(waveform, 'mouse').defaultPrevented).toBe(true);
+		expect(store.getState().isPaused).toBe(true);
+		expect(onPress.mock.calls.map(([press]: Array<unknown>) => press)).toStrictEqual([
+			{ action: 'play', isResume: false, origin: 'waveform', trackId: 'a' },
+			{ action: 'pause', origin: 'waveform', trackId: 'a' },
+		]);
+	});
+
+	test('leaves a touch long press its menu', () => {
+		const { store, waveform } = mountWaveform();
+
+		expect(rightClick(waveform, 'touch').defaultPrevented).toBe(false);
+		expect(store.getState().isPaused).toBe(true);
+	});
+
+	test('keeps the menu off the waveform, with nothing to play, and when switched off', () => {
+		const switchedOff = mountWaveform({ isWaveformTransportEnabled: false });
+
+		expect(rightClick(mountWaveform().part, 'mouse').defaultPrevented).toBe(false);
+		expect(rightClick(mountWaveform({}, []).waveform, 'mouse').defaultPrevented).toBe(false);
+		expect(rightClick(switchedOff.waveform, 'mouse').defaultPrevented).toBe(false);
+		expect(switchedOff.store.getState().isPaused).toBe(true);
 	});
 });

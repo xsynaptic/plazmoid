@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-core
 
+## 0.7.0
+
+### Minor Changes
+
+- `PressOrigin` gains `waveform`.
+
 ## 0.6.0
 
 ### Minor Changes

@@ -1,11 +1,15 @@
 .pzm-panel,
 .pzm-scope {
+	--sonic-waveform-outline-curve: var(--pzm-tint-outline-curve);
 	--sonic-waveform-peaks-depth: var(--pzm-tint-peaks-depth);
+	--sonic-waveform-peaks-spread: var(--pzm-tint-peaks-spread);
 	--sonic-waveform-tint-1: var(--pzm-tint-1);
 	--sonic-waveform-tint-2: var(--pzm-tint-2);
 	--sonic-waveform-tint-3: var(--pzm-tint-3);
 	--sonic-waveform-tint-4: var(--pzm-tint-4);
 	--sonic-waveform-tint-5: var(--pzm-tint-5);
+	--sonic-waveform-tint-hardness: var(--pzm-tint-hardness);
+	--sonic-waveform-tint-onset-edge: var(--pzm-tint-onset-edge);
 	--sonic-waveform-tint-sensitivity: var(--pzm-tint-sensitivity);
 	--sonic-waveform-tint-smoothing: var(--pzm-tint-smoothing);
 	--sonic-waveform-tint-steps: var(--pzm-tint-steps);

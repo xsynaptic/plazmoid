@@ -30,11 +30,11 @@ document.body.append(root);
 
 ## Presses
 
-`onPress` receives a `PlayerPress` for each thing the listener did. A toggle reports `play` or `pause`; seeking, the waveform and volume report nothing.
+`onPress` receives a `PlayerPress` for each thing the listener did. A toggle reports `play` or `pause`, as does a right-click on a waveform (switch it off with `isWaveformTransportEnabled: false`); seeking and volume report nothing.
 
 | `action` | `origin` | Carries |
 | --- | --- | --- |
-| `play`, `pause` | `bar`, `overlay`, `page`, `tray`, `media-session` | `trackId`; `play` adds `isResume`, false when it loads the track |
+| `play`, `pause` | `bar`, `overlay`, `page`, `tray`, `waveform`, `media-session` | `trackId`; `play` adds `isResume`, false when it loads the track |
 | `next`, `previous` | `bar`, `overlay`, `media-session` | `trackId` landed on |
 | `play-track`, `queue-track` | `page` | `trackId` |
 | `play-tracks` | `page` | `trackId` started on, `trackIds` |

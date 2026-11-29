@@ -65,6 +65,10 @@
 	--pzm-tint-steps: 0;
 	--pzm-tint-sensitivity: 12;
 	--pzm-tint-smoothing: 60ms;
+	--pzm-tint-onset-edge: 0;
+	--pzm-tint-hardness: 0;
+	--pzm-tint-outline-curve: 0;
+	--pzm-tint-peaks-spread: 0s;
 	--pzm-tint-peaks-depth: 0.6;
 	--pzm-panel-ghost: #a3a3a3;
 	--pzm-panel-grid: #262626;

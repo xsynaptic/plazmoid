@@ -1,5 +1,20 @@
 # @xsynaptic/plazmoid-player
 
+## 0.6.0
+
+### Minor Changes
+
+- Requires sonic-ui 0.33.
+
+  - New tokens for the panel's waveform, all off by default: `--pzm-tint-onset-edge`, `--pzm-tint-hardness`, `--pzm-tint-outline-curve` and `--pzm-tint-peaks-spread`.
+  - `--pzm-tint-smoothing` can take two times, one for zoomed out and one for zoomed in.
+  - Right-click a waveform with a mouse to play or pause. The press reports the `waveform` origin. Set `isWaveformTransportEnabled: false` to turn it off.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-core@0.7.0
+
 ## 0.5.0
 
 ### Minor Changes

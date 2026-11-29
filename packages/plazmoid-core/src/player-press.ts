@@ -4,7 +4,7 @@ import { displayedTrack } from '#store/selectors.ts';
 
 type StepOrigin = 'bar' | 'media-session' | 'overlay';
 
-export type PressOrigin = 'bar' | 'media-session' | 'overlay' | 'page' | 'tray';
+export type PressOrigin = 'bar' | 'media-session' | 'overlay' | 'page' | 'tray' | 'waveform';
 
 export type PlayerPress =
 	| { action: 'clear'; origin: 'tray'; trackCount: number }
