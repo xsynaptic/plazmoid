@@ -16,6 +16,7 @@ Add to this file only what an agent can't infer from the code and config.
 ## Checks
 
 - Lefthook is the gate and there is no CI: `pnpm check` reports, `pnpm fix` autofixes then rechecks. The gate is green, so anything it reports is yours
+- Some files have a formal model in `packages/plazmoid-player/verify/models/`. Before changing a file, grep that folder for its path; if a model names it, keep the model in step and run `pnpm -F @xsynaptic/plazmoid-player check-models` (needs Docker)
 - The player's Playwright suite runs on demand, after a build: `pnpm -F @xsynaptic/plazmoid-player test-e2e`, with `PZM_FIXTURE_SOURCE` naming a local track. Run it after changing core's `engine/`, `store/` or `page-controls.ts`, or anything the player renders
 
 ## Releases
