@@ -72,6 +72,7 @@
 		"build": "tsdown",
 		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json",
 		"cut-fixtures": "node verify/e2e/cut-fixtures.ts",
+		"check-models": "node verify/models/check-models.ts",
 		"playground": "node verify/e2e/playground.ts",
 		"test-e2e": "pnpm cut-fixtures && playwright test"
 	},

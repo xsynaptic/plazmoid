@@ -11,16 +11,23 @@ import { isWindowMoved, windowTracks } from '#store/queue-window.ts';
 const noDetail: TrackDetail = {};
 
 export function bindQueueDetails(api: StoreApi<PlayerStore>): void {
-	const requested = new Set<string>();
-	const failed = new Set<string>();
+	type DetailRequest =
+		{ generation: number; state: 'asking' } | { state: 'answered' } | { state: 'failed' };
+
+	const requests = new Map<string, DetailRequest>();
 	let resolveDetail: PlayerUrls['detail'];
+	// Goes up each time the resolver changes, so answers from the old one can be ignored
+	let generation = 0;
 	let failures = 0;
 	let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
-	function land(track: Track, detail: TrackDetail | undefined): void {
-		const { details, queue } = api.getState();
-		if (queue.every((queued) => queued.trackId !== track.trackId)) return;
+	function stopRetry(): void {
+		clearTimeout(retryTimer);
+		retryTimer = undefined;
+	}
 
+	function land(track: Track, detail: TrackDetail | undefined): void {
+		const { details } = api.getState();
 		const held = details.get(track.trackId);
 		// A failed request keeps what storage restored
 		const landed = detail ?? held ?? noDetail;
@@ -29,21 +36,18 @@ export function bindQueueDetails(api: StoreApi<PlayerStore>): void {
 		api.setState({ details: new Map(details).set(track.trackId, landed) });
 	}
 
+	// A request still out stays after its track leaves, so queuing the track again waits for that answer instead of asking twice
 	function forgetUnqueued(): void {
 		const { details, queue } = api.getState();
 		const queuedIds = new Set(queue.map((track) => track.trackId));
 
-		for (const trackId of requested) {
-			if (queuedIds.has(trackId)) continue;
+		for (const [trackId, request] of requests) {
+			if (queuedIds.has(trackId) || request.state === 'asking') continue;
 
-			requested.delete(trackId);
-			failed.delete(trackId);
+			requests.delete(trackId);
 		}
 
-		if (failed.size === 0) {
-			clearTimeout(retryTimer);
-			retryTimer = undefined;
-		}
+		if (!hasFailed()) stopRetry();
 
 		// No iterator helpers: Safari before 18.4 lacks them, and a throw here stops the player booting
 		const kept = [...details].filter(([trackId]) => queuedIds.has(trackId));
@@ -52,44 +56,66 @@ export function bindQueueDetails(api: StoreApi<PlayerStore>): void {
 		api.setState({ details: new Map(kept) });
 	}
 
+	function hasFailed(): boolean {
+		for (const request of requests.values()) {
+			if (request.state === 'failed') return true;
+		}
+
+		return false;
+	}
+
 	function requestWindow(): void {
 		const { urls } = api.getState();
 
 		if (urls?.detail !== resolveDetail) {
 			resolveDetail = urls?.detail;
-			requested.clear();
-			failed.clear();
+			generation += 1;
+			failures = 0;
+			requests.clear();
+			stopRetry();
 		}
 
 		if (!resolveDetail) return;
 
 		for (const track of windowTracks(api.getState())) {
-			if (requested.has(track.trackId)) continue;
+			if (requests.has(track.trackId)) continue;
 
-			requested.add(track.trackId);
-			void request(resolveDetail, track);
+			requests.set(track.trackId, { generation, state: 'asking' });
+			void request(resolveDetail, track, generation);
 		}
 	}
 
-	async function request(resolve: NonNullable<PlayerUrls['detail']>, track: Track): Promise<void> {
+	async function request(
+		resolve: NonNullable<PlayerUrls['detail']>,
+		track: Track,
+		sentUnder: number,
+	): Promise<void> {
 		let detail: TrackDetail | undefined;
+		let isAnswered = true;
 
 		try {
 			detail = await resolve(track);
 		} catch {
-			fail(track);
+			isAnswered = false;
+		}
+
+		const asked = requests.get(track.trackId);
+		if (asked?.state !== 'asking' || asked.generation !== sentUnder) return;
+
+		if (api.getState().queue.every((queued) => queued.trackId !== track.trackId)) {
+			requests.delete(track.trackId);
 			return;
 		}
 
-		failures = 0;
-		land(track, detail);
-	}
+		if (isAnswered) {
+			requests.set(track.trackId, { state: 'answered' });
+			failures = 0;
+			land(track, detail);
+			return;
+		}
 
-	function fail(track: Track): void {
+		requests.set(track.trackId, { state: 'failed' });
 		land(track, undefined);
-		if (!requested.has(track.trackId)) return;
-
-		failed.add(track.trackId);
 		if (retryTimer !== undefined) return;
 
 		failures += 1;
@@ -99,9 +125,10 @@ export function bindQueueDetails(api: StoreApi<PlayerStore>): void {
 	function retry(): void {
 		retryTimer = undefined;
 
-		for (const trackId of failed) requested.delete(trackId);
+		for (const [trackId, request] of requests) {
+			if (request.state === 'failed') requests.delete(trackId);
+		}
 
-		failed.clear();
 		requestWindow();
 	}
 

@@ -43,12 +43,14 @@ export interface PlaybackController {
 
 type Diagnostics = ReturnType<typeof createDiagnostics>;
 
-// One trip through resolve-then-load, so a late answer can be recognized as stale
+// One trip through resolve then load; a late answer is spotted by comparing identity, so this is updated in place
 interface LoadAttempt {
-	hasSource: boolean;
+	// True from a re-resolve until playback starts, which can happen before the re-resolve answers
 	isRetry: boolean;
-	isTypeDeclined: boolean;
+	source: AttemptSource;
 }
+
+type AttemptSource = { isTypeDeclined: boolean; kind: 'picked' } | { kind: 'resolving' };
 
 interface LoadOptions {
 	isRetry?: boolean;
@@ -87,7 +89,7 @@ export function createPlaybackController(
 	function onEngineError(stage: PlaybackErrorStage): void {
 		const { currentIndex, currentTimeSeconds, isPaused } = get();
 
-		const isUnplayable = stage === 'unsupported' && loading?.isTypeDeclined === true;
+		const isUnplayable = stage === 'unsupported' && isTypeDeclined(loading);
 
 		if (!isUnplayable && currentIndex !== undefined && loading && !loading.isRetry) {
 			diagnostics.retrying(stage);
@@ -132,7 +134,7 @@ export function createPlaybackController(
 		// Silenced before the next track resolves, so nothing on screen disagrees with what is heard
 		if (isSwitch(loadedQueueId, track.queueId)) activeEngine.reset();
 
-		const attempt: LoadAttempt = { hasSource: false, isRetry, isTypeDeclined: false };
+		const attempt: LoadAttempt = { isRetry, source: { kind: 'resolving' } };
 
 		loading = attempt;
 		loadedQueueId = track.queueId;
@@ -249,6 +251,10 @@ function heldTime(
 	return engine?.currentTime();
 }
 
+function isTypeDeclined(attempt: LoadAttempt | undefined): boolean {
+	return attempt?.source.kind === 'picked' && attempt.source.isTypeDeclined;
+}
+
 export function isTerminalStatus(status: PlayerStatus): status is TerminalStatus {
 	return terminalStatuses.has(status);
 }
@@ -306,7 +312,7 @@ function pressOutcome(state: PlayerStore, loadedQueueId: string | undefined): Pr
 
 // A load paused while it resolved has nothing in the element to report `playing` or `waiting`
 function resumedState(attempt: LoadAttempt | undefined): Partial<PlayerStore> {
-	if (attempt?.hasSource === false) return { isPaused: false, status: 'loading' };
+	if (attempt?.source.kind === 'resolving') return { isPaused: false, status: 'loading' };
 
 	return { isPaused: false };
 }
@@ -347,8 +353,7 @@ async function streamIntoEngine({
 			return;
 		}
 
-		attempt.isTypeDeclined = picked.isTypeDeclined;
-		attempt.hasSource = true;
+		attempt.source = { isTypeDeclined: picked.isTypeDeclined, kind: 'picked' };
 		await engine.load({ resumeAtSeconds: readPosition(), src: picked.source.url });
 	} catch {
 		if (!isCurrent()) return;

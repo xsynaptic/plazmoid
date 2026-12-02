@@ -89,6 +89,16 @@ describe('audio engine', () => {
 		expect(callbacks.onStatus).toHaveBeenLastCalledWith('paused');
 	});
 
+	test('a load while paused reports the pause its `load()` dropped, and plays nothing', async () => {
+		const callbacks = createCallbacks();
+
+		isPaused = true;
+		await createAudioEngine(callbacks).load(request);
+
+		expect(callbacks.onStatus).toHaveBeenCalledExactlyOnceWith('paused');
+		expect(media.play).not.toHaveBeenCalled();
+	});
+
 	test('a failed source reports no play rejection', async () => {
 		const callbacks = createCallbacks();
 

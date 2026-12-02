@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-core
 
+## 0.7.1
+
+### Patch Changes
+
+- Fix the player sometimes showing loading or playing while paused, after quick presses while a track was still loading. Track details from a resolver that has since been replaced no longer overwrite the new ones.
+
 ## 0.7.0
 
 ### Minor Changes

@@ -127,7 +127,11 @@ export function createAudioEngine(callbacks: AudioEngineCallbacks): AudioEngine 
 			audio.load();
 			sourcedAtMs = performance.now();
 
-			if (callbacks.isPaused()) return;
+			// Loading throws away the element's queued events, a pending `pause` included, so report the pause here
+			if (callbacks.isPaused()) {
+				callbacks.onStatus('paused');
+				return;
+			}
 
 			callbacks.onStatus('loading');
 			watchdog.arm();

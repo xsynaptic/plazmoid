@@ -20,6 +20,7 @@ import { defaultLabels } from '#labels.ts';
 interface PlayerPage {
 	diagnostics: Array<PlaybackDiagnostic>;
 	presses: Array<PlayerPress>;
+	releaseStreams: () => void;
 	readonly resolveCount: number;
 	store: PlayerStoreApi;
 	view: ViewStoreApi;
@@ -54,6 +55,8 @@ const settings = {
 	hasFallback: parameters.has('fallback'),
 	hasWaveform: parameters.has('waveform'),
 	isCued: parameters.has('cued'),
+	// Holds stream answers until a spec releases them, so it can press buttons while a track is still loading
+	isResolveHeld: parameters.has('held'),
 	rows: (parameters.get('rows') ?? 'long,short').split(',').filter((row) => isFixture(row)),
 	run: parameters.get('run') ?? 'manual',
 	stream: readChoice('stream', ['audio', 'missing', 'garbage', 'hang', 'flaky', 'stalled']),
@@ -65,13 +68,21 @@ const waveformFacts =
 
 let resolveCount = 0;
 
+const heldStreams: Array<() => void> = [];
+
 const urls: PlayerUrls = {
 	detail: (track) => Promise.resolve(detailOf(track)),
 	// Counted, so a spec can tell a re-resolve from a first load
-	stream: ({ sources = [] }) => {
+	stream: async ({ sources = [] }) => {
 		resolveCount += 1;
 
-		return Promise.resolve({ sources, status: 'ok' });
+		if (settings.isResolveHeld) {
+			await new Promise<void>((release) => {
+				heldStreams.push(release);
+			});
+		}
+
+		return { sources, status: 'ok' };
 	},
 };
 
@@ -190,6 +201,9 @@ function exposePlayer({ store, view }: AstroPlayer): void {
 		value: {
 			diagnostics,
 			presses,
+			releaseStreams: () => {
+				for (const release of heldStreams.splice(0)) release();
+			},
 			get resolveCount() {
 				return resolveCount;
 			},

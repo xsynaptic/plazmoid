@@ -15,24 +15,34 @@ import { makeTrack } from '#test/player-store.ts';
 
 type Answer = keyof typeof resolutions;
 
+type ElementEvent =
+	{ kind: 'ended' | 'pause' | 'playing' | 'waiting' } | { kind: 'error'; stage: FailureStage };
+
+// As in a browser, events wait in a queue, and `load()` throws away whatever is still waiting
 interface ElementDouble {
 	callbacks?: AudioEngineCallbacks;
+	events: Array<ElementEvent>;
 	// A media error aborts the fetch, so a source fails at most once until the next `load()`
-	hasFailed: boolean;
-	isPlaying: boolean;
+	failure: FailureStage | undefined;
+	isPaused: boolean;
+	isReady: boolean;
+	// Makes the next `play()` fail the way autoplay rules refuse one
+	isRefusing: boolean;
 	src: string | undefined;
-	wantsPlay: boolean;
 }
+
+type FailureStage = Exclude<PlaybackErrorStage, 'resolve'>;
 
 interface Session {
 	answerOf: (call: number) => Answer;
 	calls: number;
 	element: ElementDouble;
 	emit: () => AudioEngineCallbacks;
+	// Lets the stream resolver tell a retry after an error from any other load
+	isDeliveringError: boolean;
 	mostRetriesInChain: number;
 	retriesInChain: number;
 	scheduler: fc.Scheduler;
-	step: Step | undefined;
 	store: StoreApi<PlayerStore>;
 	tally: Tally;
 }
@@ -40,7 +50,7 @@ interface Session {
 interface Step {
 	at: number;
 	kind: StepKind;
-	stage: Exclude<PlaybackErrorStage, 'resolve'>;
+	stage: FailureStage;
 	to: number;
 }
 
@@ -48,6 +58,8 @@ type StepKind = keyof typeof stepActions;
 
 interface Tally {
 	errorsShown: number;
+	eventsDropped: number;
+	refusals: number;
 	retries: number;
 	settledPaused: number;
 	settledPlaying: number;
@@ -68,36 +80,90 @@ const resolutions = {
 	reject: () => Promise.reject(new Error('The resolver is down')),
 } satisfies Record<string, (url: string) => Promise<StreamResolution>>;
 
+function queue(element: ElementDouble, event: ElementEvent): void {
+	element.events.push(event);
+}
+
+function deliver(session: Session): void {
+	const event = session.element.events.shift();
+	if (!event) return;
+
+	const callbacks = session.emit();
+
+	switch (event.kind) {
+		// The browser fires `pause` and `ended` back to back
+		case 'ended': {
+			callbacks.onStatus('paused');
+			callbacks.onEnded();
+			return;
+		}
+		case 'error': {
+			session.isDeliveringError = true;
+			callbacks.onError(event.stage);
+			session.isDeliveringError = false;
+			return;
+		}
+		case 'pause': {
+			callbacks.onStatus('paused');
+			return;
+		}
+		case 'playing': {
+			session.retriesInChain = 0;
+			callbacks.onStatus('playing');
+			return;
+		}
+		case 'waiting': {
+			callbacks.onStatus('loading');
+			return;
+		}
+	}
+}
+
+function pauseElement(element: ElementDouble): void {
+	if (element.isPaused) return;
+
+	element.isPaused = true;
+	queue(element, { kind: 'pause' });
+}
+
 const stepActions = {
 	clear: ({ store }) => {
 		store.getState().clearQueue();
 	},
-	// The spec fires `pause` and then `ended` in one task
-	'element-ends': ({ element, emit }) => {
-		if (!element.isPlaying) return;
+	'element-buffers': ({ element }) => {
+		if (element.src === undefined || element.isReady || element.failure !== undefined) return;
 
-		stopElement(element);
-		emit().onStatus('paused');
-		emit().onEnded();
+		element.isReady = true;
+		if (!element.isPaused) queue(element, { kind: 'playing' });
 	},
-	'element-fails': ({ element, emit }, { stage }) => {
-		if (!canFail(element)) return;
+	'element-ends': ({ element }) => {
+		if (!element.isReady || element.isPaused) return;
 
-		stopElement(element);
-		element.hasFailed = true;
-		emit().onError(stage);
+		element.isPaused = true;
+		queue(element, { kind: 'ended' });
 	},
-	'element-pauses': ({ element, emit }) => {
-		if (!element.isPlaying) return;
+	// A failed element doesn't pause itself
+	'element-fails': ({ element }, { stage }) => {
+		if (element.src === undefined || element.failure !== undefined) return;
 
-		stopElement(element);
-		emit().onStatus('paused');
+		element.failure = stage;
+		element.isReady = false;
+		queue(element, { kind: 'error', stage });
 	},
-	'element-plays': ({ element, emit }) => {
-		if (element.src === undefined || !element.wantsPlay || element.isPlaying) return;
+	'element-refuses-play': ({ element }) => {
+		element.isRefusing = true;
+	},
+	'element-reports': (session) => {
+		deliver(session);
+	},
+	'element-stalls': ({ element }) => {
+		if (!element.isReady || element.isPaused) return;
 
-		element.isPlaying = true;
-		emit().onStatus('playing');
+		element.isReady = false;
+		queue(element, { kind: 'waiting' });
+	},
+	'element-system-pause': ({ element }) => {
+		pauseElement(element);
 	},
 	move: ({ store }, { at, to }) => {
 		store.getState().moveTrack(at, to);
@@ -157,9 +223,9 @@ const steps = fc.array(
 				'remove',
 			),
 			kinds(3, 'pause', 'play', 'toggle'),
-			kinds(1, 'element-ends', 'element-pauses'),
-			kinds(2, 'element-plays'),
-			kinds(2, 'element-fails'),
+			kinds(1, 'element-ends', 'element-refuses-play', 'element-stalls', 'element-system-pause'),
+			kinds(2, 'element-buffers', 'element-fails'),
+			kinds(5, 'element-reports'),
 			kinds(3, 'resolve'),
 		),
 		stage: fc.constantFrom('decode' as const, 'network' as const, 'unsupported' as const),
@@ -172,15 +238,6 @@ const answers = fc.array(
 	fc.constantFrom<Answer>('ok', 'ok', 'ok', 'ok', 'ok', 'capped', 'declined', 'empty', 'reject'),
 	{ minLength: 1 },
 );
-
-function stopElement(element: ElementDouble): void {
-	element.isPlaying = false;
-	element.wantsPlay = false;
-}
-
-function canFail(element: ElementDouble): boolean {
-	return element.src !== undefined && !element.hasFailed;
-}
 
 function sourceUrl(track: Track, call: number): string {
 	const queueId =
@@ -197,43 +254,69 @@ function queueIdOf(url: string | undefined): string | undefined {
 	return url?.split('/').at(-2);
 }
 
-// Mirrors `audio-engine.ts` by hand, so a change to its load, play, pause or reset lands here too
-function createElementDouble(element: ElementDouble) {
-	function emit(): AudioEngineCallbacks {
-		if (!element.callbacks) throw new Error('The engine reported before it was created');
+function dropQueued(session: Session): void {
+	session.tally.eventsDropped += session.element.events.length;
+	session.element.events = [];
+}
 
-		return element.callbacks;
+// Mirrors `audio-engine.ts` by hand, so a change to its load, play, pause or reset lands here too
+function createElementDouble(session: () => Session) {
+	function emit(): AudioEngineCallbacks {
+		const { callbacks } = session().element;
+		if (!callbacks) throw new Error('The engine reported before it was created');
+
+		return callbacks;
+	}
+
+	// An unsupported source can't play, and the engine ignores that rejection
+	async function play(): Promise<void> {
+		const { element, tally } = session();
+
+		if (!element.isPaused || element.failure === 'unsupported') return;
+
+		if (element.isRefusing) {
+			element.isRefusing = false;
+			tally.refusals += 1;
+			await Promise.resolve();
+			emit().onStatus('paused');
+			return;
+		}
+
+		element.isPaused = false;
+		queue(element, { kind: element.isReady ? 'playing' : 'waiting' });
 	}
 
 	const engine: AudioEngine = {
 		canPlay: (type) => type !== declinedType,
 		currentTime: () => 0,
 		element: document.createElement('audio'),
-		load: ({ src }) => {
-			element.src = src;
-			element.hasFailed = false;
-			element.isPlaying = false;
-			// `load()` aborts a pending `play()`, so the new source plays only if the intent still says so
-			element.wantsPlay = !emit().isPaused();
-			if (element.wantsPlay) emit().onStatus('loading');
+		// `load()` pauses the element without firing `pause`, even when it had no source
+		load: async ({ src }) => {
+			const { element } = session();
 
-			return Promise.resolve();
+			dropQueued(session());
+			Object.assign(element, { failure: undefined, isPaused: true, isReady: false, src });
+
+			if (emit().isPaused()) {
+				emit().onStatus('paused');
+				return;
+			}
+
+			emit().onStatus('loading');
+			await play();
 		},
 		pause: () => {
-			if (element.isPlaying) emit().onStatus('paused');
-
-			stopElement(element);
+			pauseElement(session().element);
 		},
-		// With no source, `play()` waits for the next `load()`, which decides afresh
-		play: () => {
-			element.wantsPlay = true;
-
-			return Promise.resolve();
-		},
-		// The pause a reset causes is never delivered
+		play,
 		reset: () => {
-			element.src = undefined;
-			stopElement(element);
+			dropQueued(session());
+			Object.assign(session().element, {
+				failure: undefined,
+				isPaused: true,
+				isReady: false,
+				src: undefined,
+			});
 		},
 		seek: vi.fn(),
 		setMuted: vi.fn(),
@@ -242,7 +325,7 @@ function createElementDouble(element: ElementDouble) {
 
 	return {
 		createEngine: (callbacks: AudioEngineCallbacks) => {
-			element.callbacks = callbacks;
+			session().element.callbacks = callbacks;
 
 			return engine;
 		},
@@ -256,22 +339,24 @@ function openSession(
 	tally: Tally,
 ): Session {
 	const element: ElementDouble = {
-		hasFailed: false,
-		isPlaying: false,
+		events: [],
+		failure: undefined,
+		isPaused: true,
+		isReady: false,
+		isRefusing: false,
 		src: undefined,
-		wantsPlay: false,
 	};
-	const { createEngine, emit } = createElementDouble(element);
+	const { createEngine, emit } = createElementDouble(() => session);
 	const store = createWritablePlayerStore({ createEngine, storage: createMemoryStorage() });
 	const session: Session = {
 		answerOf: (call) => answerCycle[call % answerCycle.length] ?? 'ok',
 		calls: 0,
 		element,
 		emit,
+		isDeliveringError: false,
 		mostRetriesInChain: 0,
 		retriesInChain: 0,
 		scheduler,
-		step: undefined,
 		store,
 		tally,
 	};
@@ -291,8 +376,7 @@ function openSession(
 		urls: {
 			stream: (track) => {
 				session.calls += 1;
-				session.retriesInChain =
-					session.step?.kind === 'element-fails' ? session.retriesInChain + 1 : 0;
+				session.retriesInChain = session.isDeliveringError ? session.retriesInChain + 1 : 0;
 				if (session.retriesInChain > 0) tally.retries += 1;
 				// Checked after the step, since the controller's catch would swallow a throw from here
 				session.mostRetriesInChain = Math.max(session.mostRetriesInChain, session.retriesInChain);
@@ -314,11 +398,11 @@ function playbackSnapshot({ element, store }: Session) {
 
 	return {
 		currentIndex,
+		elementPaused: element.isPaused,
 		isPaused,
 		playbackError,
 		src: element.src,
 		status,
-		wantsPlay: element.wantsPlay,
 	};
 }
 
@@ -335,11 +419,12 @@ interface ExpectedFailure {
 
 // Read before the step, while the element still holds the source that fails
 function expectedFailure({ answerOf, calls, element, retriesInChain }: Session, step: Step) {
-	if (step.kind !== 'element-fails' || !canFail(element)) return;
+	const [event] = element.events;
+	if (step.kind !== 'element-reports' || event?.kind !== 'error') return;
 
 	return {
 		callsBefore: calls,
-		isDeclined: step.stage === 'unsupported' && answerOf(callOf(element.src)) === 'declined',
+		isDeclined: event.stage === 'unsupported' && answerOf(callOf(element.src)) === 'declined',
 		isOwedRetry: retriesInChain === 0,
 	} satisfies ExpectedFailure;
 }
@@ -385,16 +470,13 @@ function expectElementOnShownTrack(session: Session): void {
 }
 
 async function runStep(session: Session, step: Step): Promise<void> {
-	const { element, tally } = session;
+	const { tally } = session;
 	const staleBefore = tally.staleAnswers;
 	const before = playbackSnapshot(session);
 	const failure = expectedFailure(session, step);
 
-	session.step = step;
 	await stepActions[step.kind](session, step);
 	await settleMicrotasks();
-
-	if (step.kind === 'element-plays' && element.isPlaying) session.retriesInChain = 0;
 
 	if (tally.staleAnswers > staleBefore) {
 		expect(playbackSnapshot(session), 'a stale answer changed the player').toStrictEqual(before);
@@ -407,13 +489,47 @@ async function runStep(session: Session, step: Step): Promise<void> {
 	expectElementOnShownTrack(session);
 }
 
+function isBuffering({ element }: Session): boolean {
+	return (
+		element.src !== undefined &&
+		!element.isPaused &&
+		!element.isReady &&
+		element.failure === undefined
+	);
+}
+
+async function settle(session: Session): Promise<void> {
+	for (let round = 0; round < 50; round += 1) {
+		await session.scheduler.waitIdle();
+		await settleMicrotasks();
+
+		if (session.element.events.length > 0) {
+			deliver(session);
+		} else if (isBuffering(session)) {
+			stepActions['element-buffers'](session);
+		} else if (session.scheduler.count() === 0) {
+			return;
+		}
+
+		await settleMicrotasks();
+	}
+
+	throw new Error('The player never settled');
+}
+
 function expectSettledIntent(session: Session): void {
 	const { element, store, tally } = session;
 	const { isPaused, status } = store.getState();
 
+	expect(status === 'loading' && isPaused, 'the bar settled loading while paused').toBe(false);
+	expect(
+		status === 'playing' && element.isPaused,
+		'the bar settled playing with the element paused',
+	).toBe(false);
+
 	if (isPaused) {
 		tally.settledPaused += 1;
-		expect(element.wantsPlay, 'the bar shows a pause the element ignores').toBe(false);
+		expect(element.isPaused, 'the bar shows a pause the element ignores').toBe(true);
 		return;
 	}
 
@@ -423,12 +539,14 @@ function expectSettledIntent(session: Session): void {
 	expect(queueIdOf(element.src), 'a play intent settled with nothing loaded').toBe(
 		shownQueueId(session),
 	);
-	expect(element.wantsPlay, 'a play intent settled with the element held paused').toBe(true);
+	expect(element.isPaused, 'a play intent settled with the element held paused').toBe(false);
 }
 
 test('presses, answers and element events in any order keep the element on the track the bar shows', async () => {
 	const tally: Tally = {
 		errorsShown: 0,
+		eventsDropped: 0,
+		refusals: 0,
 		retries: 0,
 		settledPaused: 0,
 		settledPlaying: 0,
@@ -447,9 +565,7 @@ test('presses, answers and element events in any order keep the element on the t
 
 				for (const step of sessionSteps) await runStep(session, step);
 
-				session.step = undefined;
-				await scheduler.waitIdle();
-				await settleMicrotasks();
+				await settle(session);
 
 				expectElementOnShownTrack(session);
 				expectSettledIntent(session);

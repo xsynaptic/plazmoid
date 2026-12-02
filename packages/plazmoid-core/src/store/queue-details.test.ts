@@ -125,6 +125,56 @@ describe('queued detail', () => {
 	});
 });
 
+function reconfigure(store: StoreApi<PlayerStore>, detail: PlayerUrls['detail']): void {
+	store.getState().configure({
+		urls: { ...store.getState().urls, detail },
+	});
+}
+
+describe('replaced resolver', () => {
+	test('an answer from the resolver that was replaced lands nothing', async () => {
+		const replaced = Promise.withResolvers<TrackDetail>();
+		const fresh: TrackDetail = { trackCount: 2 };
+		const store = createStore(() => replaced.promise);
+
+		store.getState().loadQueue([makeTrack('a')]);
+		reconfigure(store, () => Promise.resolve(fresh));
+		await settle();
+		replaced.resolve({ trackCount: 1 });
+		await settle();
+
+		expect(store.getState().details.get('a')).toBe(fresh);
+	});
+
+	test('a failure from the resolver that was replaced asks the current one nothing more', async () => {
+		const replaced = Promise.withResolvers<TrackDetail>();
+		const current = vi.fn(() => Promise.withResolvers<TrackDetail>().promise);
+		const store = createStore(() => replaced.promise);
+
+		store.getState().loadQueue([makeTrack('a')]);
+		reconfigure(store, current);
+		replaced.reject(new Error('offline'));
+		await vi.advanceTimersByTimeAsync(60_000);
+
+		expect(current).toHaveBeenCalledOnce();
+	});
+
+	test('a track queued again while its request is out waits on that answer', async () => {
+		const answer = Promise.withResolvers<TrackDetail>();
+		const detail = vi.fn(() => answer.promise);
+		const store = createStore(detail);
+
+		store.getState().loadQueue([makeTrack('a')]);
+		store.getState().clearQueue();
+		store.getState().queueTracks([makeTrack('a')]);
+		answer.resolve(strip);
+		await settle();
+
+		expect(detail).toHaveBeenCalledOnce();
+		expect(store.getState().details.get('a')).toBe(strip);
+	});
+});
+
 describe('detail window', () => {
 	test('a restored queue spanning several releases asks for the displayed and next tracks only, then each as it enters', async () => {
 		const queue = ['one', 'two', 'three'].flatMap((release) =>
