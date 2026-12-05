@@ -69,7 +69,7 @@ pzm-root :is(sonic-button, .pzm-tray-handle) {
 	--_pzm-icon-shift: calc(var(--pzm-icon-shift) * var(--pzm-icon-px) / 16 * 1rem);
 }
 
-pzm-root :is(sonic-button, .pzm-tray-handle) :is([data-pzm-icon], [data-sonic-overlay]) {
+pzm-root :is(sonic-button, .pzm-tray-handle) [data-pzm-icon] {
 	translate: var(--_pzm-icon-shift);
 }
 
