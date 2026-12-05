@@ -186,6 +186,7 @@ pzm-seek-button + pzm-step-button > .pzm-step-button > .sonic-button {
 }
 
 .pzm-scope {
+	--pzm-focus-offset: calc(-1 * var(--pzm-focus-width));
 	--sonic-lit: var(--pzm-waveform-played);
 	--sonic-screen-radius-ratio: 0.25;
 	--sonic-screen-size: 2rem;

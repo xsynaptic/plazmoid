@@ -97,7 +97,7 @@
 
 .pzm-overlay-head > .pzm-overlay-close > .sonic-button {
 	position: absolute;
-	inset-block-start: calc((1.75rem - var(--sonic-button-size)) / 2);
+	inset-block-start: calc((var(--pzm-line-height-large) - var(--sonic-button-size)) / 2);
 	inset-inline-end: var(--_pzm-icon-margin);
 	z-index: var(--pzm-z-raised);
 }
@@ -108,20 +108,20 @@
 
 .pzm-overlay-track .pzm-track-title {
 	font-size: var(--pzm-font-size-large);
-	line-height: 1.75rem;
+	line-height: var(--pzm-line-height-large);
 }
 
 .pzm-overlay-track .pzm-track-meta {
-	min-block-size: 1.25rem;
+	min-block-size: var(--pzm-line-height);
 }
 
 .pzm-overlay-track .pzm-track-artist {
 	font-size: var(--pzm-font-size);
-	line-height: 1.25rem;
+	line-height: var(--pzm-line-height);
 }
 
 .pzm-overlay-track :is(.pzm-time, .pzm-scrub-readout-clock) {
-	line-height: 1.25rem;
+	line-height: var(--pzm-line-height);
 }
 
 .pzm-overlay-scrub {
@@ -179,7 +179,7 @@
 	margin-bottom: -1px;
 	font-size: var(--pzm-font-size);
 	font-weight: var(--pzm-font-weight-strong);
-	line-height: 1.25rem;
+	line-height: var(--pzm-line-height);
 	color: var(--pzm-meta);
 	border-bottom: 2px solid transparent;
 	transition:
@@ -249,14 +249,14 @@
 	font-family: var(--pzm-font-mono);
 	font-size: var(--pzm-font-size-small);
 	font-variant-numeric: tabular-nums;
-	line-height: 1.25rem;
+	line-height: var(--pzm-line-height);
 	color: var(--pzm-clock);
 }
 
 .pzm-overlay-cue-head {
 	grid-area: title;
 	font-size: var(--pzm-font-size);
-	line-height: 1.25rem;
+	line-height: var(--pzm-line-height);
 }
 
 .pzm-overlay-cue-title {
@@ -273,7 +273,7 @@
 .pzm-overlay-cue-artist {
 	grid-area: artist;
 	font-size: var(--pzm-font-size-small);
-	line-height: 1rem;
+	line-height: var(--pzm-line-height-small);
 	color: var(--pzm-meta);
 }
 

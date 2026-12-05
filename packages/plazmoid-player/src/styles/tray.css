@@ -41,7 +41,7 @@
 .pzm-tray-empty {
 	padding: 1rem var(--pzm-row-inset);
 	font-size: var(--pzm-font-size-small);
-	line-height: 1rem;
+	line-height: var(--pzm-line-height-small);
 	color: var(--pzm-hint);
 	text-align: center;
 }
@@ -129,7 +129,7 @@
 	align-items: baseline;
 	font-size: var(--pzm-font-size);
 	font-weight: var(--pzm-font-weight-strong);
-	line-height: 1.25rem;
+	line-height: var(--pzm-line-height);
 }
 
 .pzm-tray-name {
@@ -143,7 +143,7 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	font-size: var(--pzm-font-size-small);
-	line-height: 1rem;
+	line-height: var(--pzm-line-height-small);
 	color: var(--pzm-meta);
 	white-space: nowrap;
 }

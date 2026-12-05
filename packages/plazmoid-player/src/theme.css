@@ -8,6 +8,7 @@
 	--pzm-texture-image: none;
 	--pzm-texture-size: auto;
 	--pzm-texture-reach: 80% 50%;
+	--pzm-texture-reach-bar: 60% 200%;
 	--pzm-popover: #171717;
 	--pzm-hover: #262626;
 	--pzm-border: #262626;
@@ -122,6 +123,9 @@
 	--pzm-font-size: 0.875rem;
 	--pzm-font-size-small: 0.75rem;
 	--pzm-font-size-large: 1.25rem;
+	--pzm-line-height: 1.25rem;
+	--pzm-line-height-small: 1rem;
+	--pzm-line-height-large: 1.75rem;
 	--pzm-font-family: inherit;
 	--pzm-font-mono: ui-monospace, menlo, consolas, monospace;
 	--pzm-font-weight-strong: 500;
@@ -130,6 +134,7 @@
 	--pzm-button-px-primary: 36;
 	--pzm-button-px-hero: 56;
 	--pzm-button-px-hero-narrow: 48;
+	--pzm-button-px-zoom: 16;
 	--pzm-icon-px: 20;
 	--pzm-icon-px-alert: 18;
 	--pzm-icon-px-close: 18;
@@ -158,4 +163,8 @@
 	--pzm-transition-slow: var(--pzm-duration-slow) var(--pzm-ease);
 	--pzm-z-raised: 1;
 	--pzm-shadow-popover: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
+}
+
+pzm-root {
+	color-scheme: dark;
 }

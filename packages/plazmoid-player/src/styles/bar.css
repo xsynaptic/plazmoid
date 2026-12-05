@@ -16,12 +16,16 @@
 /* On the pseudo-element, since the overlay sits inside the bar and would inherit them */
 .pzm-bar::before {
 	--_pzm-texture-corner: 0 100%;
-	--pzm-texture-reach: 60% 200%;
+	--pzm-texture-reach: var(--pzm-texture-reach-bar);
 }
 
 .pzm-bar > pzm-panel > .pzm-panel {
 	--_pzm-panel-inset-left: env(safe-area-inset-left);
-	--sonic-waveform-scrim: linear-gradient(to top, var(--pzm-panel-surface), transparent 1.75rem);
+	--sonic-waveform-scrim: linear-gradient(
+		to top,
+		var(--pzm-panel-surface),
+		transparent calc(var(--pzm-line-height) + 2 * var(--sonic-waveform-label-inset-block))
+	);
 
 	position: absolute;
 	inset-block-end: 100%;

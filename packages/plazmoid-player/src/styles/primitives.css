@@ -113,7 +113,7 @@
 	margin-inline-end: auto;
 	font-size: var(--pzm-font-size);
 	font-weight: var(--pzm-font-weight-strong);
-	line-height: 1.25rem;
+	line-height: var(--pzm-line-height);
 	color: var(--pzm-title);
 }
 

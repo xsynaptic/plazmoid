@@ -100,12 +100,12 @@
 
 	.pzm-scrub-readout-title {
 		font-size: var(--pzm-font-size-large);
-		line-height: 1.75rem;
+		line-height: var(--pzm-line-height-large);
 	}
 
 	.pzm-scrub-readout-meta {
 		font-size: var(--pzm-font-size);
-		line-height: 1.25rem;
+		line-height: var(--pzm-line-height);
 	}
 
 	.pzm-overlay-scrub:has(.pzm-waveform-frame) {

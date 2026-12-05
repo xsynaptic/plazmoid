@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.8.0
+
+### Minor Changes
+
+- Adds `--pzm-line-height*`, `--pzm-texture-reach-bar` and `--pzm-button-px-zoom`; `theme.css` sets `color-scheme: dark`; the scope toggle's focus ring shows.
+
 ## 0.7.0
 
 ### Minor Changes
