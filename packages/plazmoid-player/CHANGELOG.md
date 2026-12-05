@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.7.0
+
+### Minor Changes
+
+- Requires sonic-ui 0.34. `icons` is required, with the stock set in `./icons` and its spacing in `./icons.css`; the stock look moves to an opt-in `./theme.css`, and icon sizes and spacing are tokens (`--pzm-icon-px-*`, `--pzm-icon-inset`). The player's internal custom properties move to `--_pzm-*`.
+
 ## 0.6.0
 
 ### Minor Changes

@@ -1,3 +1,34 @@
+export type IconName = keyof PlayerIcons;
+
+// Structurally the `body` and `viewBox` of Iconify's `iconToSVG()` result, so one passes in as it is
+export interface PlayerIcon {
+	body: string;
+	viewBox: readonly [x: number, y: number, width: number, height: number];
+}
+
+export interface PlayerIcons {
+	alert: PlayerIcon;
+	close: PlayerIcon;
+	dragHandle: PlayerIcon;
+	expand: PlayerIcon;
+	next: PlayerIcon;
+	pause: PlayerIcon;
+	play: PlayerIcon;
+	playing: PlayerIcon;
+	previous: PlayerIcon;
+	queue: PlayerIcon;
+	seekBack: PlayerIcon;
+	seekForward: PlayerIcon;
+	tracklist: PlayerIcon;
+	volume: PlayerIcon;
+	volumeLow: PlayerIcon;
+	volumeMedium: PlayerIcon;
+	volumeMuted: PlayerIcon;
+	waveform: PlayerIcon;
+	zoomIn: PlayerIcon;
+	zoomOut: PlayerIcon;
+}
+
 export interface PlayerLabels {
 	capped: string;
 	clearQueue: string;

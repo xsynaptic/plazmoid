@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AstroPlayer, AstroPlayerConfig, AstroPlayerHooks } from '#astro.ts';
 
 import { startAstroPlayer } from '#astro.ts';
+import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { LazyModuleError } from '#lib/lazy-module.ts';
 
@@ -68,7 +69,7 @@ function stubIdle({ isIdle }: { isIdle: boolean }): void {
 
 function start(hooks?: Partial<AstroPlayerConfig>) {
 	const configure = vi.fn((): AstroPlayerConfig => ({
-		player: { labels: defaultLabels },
+		player: { icons: defaultIcons, labels: defaultLabels },
 		stylesheetUrl: stylesheet,
 		urls: () => urls,
 		...hooks,

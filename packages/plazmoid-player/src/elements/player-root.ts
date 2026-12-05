@@ -14,7 +14,7 @@ import {
 	togglePress,
 } from '@xsynaptic/plazmoid-core';
 
-import type { PlayerLabels } from '#types.ts';
+import type { PlayerIcons, PlayerLabels } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { PlayerElement } from '#elements/player-element.ts';
@@ -46,6 +46,14 @@ const rootAttributes = {
 const waveformSurfaces = 'sonic-waveform, sonic-wavestrip';
 
 export class PlayerRoot extends PlayerElement {
+	get icons(): PlayerIcons | undefined {
+		return this.#icons;
+	}
+
+	set icons(icons: PlayerIcons | undefined) {
+		this.#icons = icons;
+	}
+
 	get isArtworkEnabled(): boolean {
 		return this.#isArtworkEnabled;
 	}
@@ -117,6 +125,8 @@ export class PlayerRoot extends PlayerElement {
 		this.#view = view;
 	}
 
+	#icons: PlayerIcons | undefined;
+
 	#isArtworkEnabled = true;
 
 	#isOverlayEnabled = true;
@@ -133,6 +143,7 @@ export class PlayerRoot extends PlayerElement {
 	#view: undefined | ViewStoreApi;
 
 	protected connect(signal: AbortSignal): void {
+		this.upgradeProperty('icons');
 		this.upgradeProperty('isArtworkEnabled');
 		this.upgradeProperty('isOverlayEnabled');
 		this.upgradeProperty('isPanelEnabled');

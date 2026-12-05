@@ -27,10 +27,10 @@ export const PlayerOverlayToggle = buttonPart(() => ({
 		);
 	},
 	label: 'expand',
-	render: () => {
+	render: ({ icons }) => {
 		const button = renderSonicButton({
 			className: 'pzm-overlay-toggle',
-			icons: [cloneIcon('expand')],
+			icons: [cloneIcon(icons, 'expand')],
 		});
 
 		button.setAttribute('popup', 'dialog');

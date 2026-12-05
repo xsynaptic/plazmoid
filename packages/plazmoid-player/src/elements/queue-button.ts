@@ -1,5 +1,6 @@
 import type { SonicButton } from '@xsynaptic/sonic-ui';
 
+import type { PlayerIcons } from '#types.ts';
 import type { ViewStore } from '#view/view-store.ts';
 
 import { playerContext } from '#elements/player-context.ts';
@@ -34,10 +35,13 @@ const renderPopover = template(
 );
 
 export class PlayerQueueButton extends PlayerElement {
-	readonly #parts = renderQueueParts();
+	#parts: QueueParts | undefined;
 
 	protected connect(signal: AbortSignal): void {
-		const { labels, report, store, view } = playerContext(this);
+		const { icons, labels, report, store, view } = playerContext(this);
+
+		if (!this.#parts) this.#parts = renderQueueParts(icons);
+
 		const { control, trigger } = this.#parts;
 		const opened = supersede(signal);
 
@@ -105,9 +109,9 @@ function showTray(control: HTMLElement, title: string, signal: AbortSignal): voi
 	);
 }
 
-function renderQueueParts(): QueueParts {
+function renderQueueParts(icons: PlayerIcons): QueueParts {
 	const control = renderControl();
-	const trigger = renderSonicButton({ icons: [cloneIcon('queue')] });
+	const trigger = renderSonicButton({ icons: [cloneIcon(icons, 'queue')] });
 
 	control.append(trigger);
 

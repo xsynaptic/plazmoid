@@ -15,6 +15,7 @@ import { createMockEngine, createWritablePlayerStore } from '@xsynaptic/plazmoid
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
 import { definePlayerElements } from '#elements/define.ts';
+import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { createViewStore } from '#view/view-store.ts';
 import { openPeaks } from '#waveform/waveform-peaks.ts';
@@ -204,6 +205,7 @@ describe('restoring a stored queue', () => {
 			const unbind = bindMediaSession(store);
 			const root = document.createElement('pzm-root');
 
+			root.icons = defaultIcons;
 			root.labels = defaultLabels;
 			root.store = store;
 			root.view = createViewStore({ storage: createMemoryStorage() });

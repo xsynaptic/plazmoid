@@ -2,6 +2,7 @@ import { getByRole } from '@testing-library/dom';
 import { createMemoryStorage, createPlayerStore } from '@xsynaptic/plazmoid-core';
 import { describe, expect, test } from 'vitest';
 
+import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { createViewStore } from '#view/view-store.ts';
 
@@ -50,6 +51,7 @@ function partNameOf(path: string): string {
 describe('the define entries', { shuffle: false }, () => {
 	test('registers a part from its own entry alone, with the control it renders', async () => {
 		const root = Object.assign(document.createElement('pzm-root'), {
+			icons: defaultIcons,
 			labels: defaultLabels,
 			store: createPlayerStore({ storage: createMemoryStorage() }),
 			view: createViewStore({ storage: createMemoryStorage() }),

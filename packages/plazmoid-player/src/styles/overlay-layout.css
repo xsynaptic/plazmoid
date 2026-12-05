@@ -1,8 +1,8 @@
 /* The deck takes its full height, the waveform at its cap; the cover gets the rest up to full width, spare height falls below */
 .pzm-overlay-body[data-layout='phone'] {
 	.pzm-overlay-layout {
-		--pzm-overlay-deck-size: min(
-			100cqi - var(--pzm-overlay-inset-left) - var(--pzm-overlay-inset-right),
+		--_pzm-overlay-deck-size: min(
+			100cqi - var(--_pzm-overlay-inset-left) - var(--_pzm-overlay-inset-right),
 			40rem
 		);
 
@@ -35,8 +35,8 @@
 		display: grid;
 		gap: var(--pzm-gap-tight);
 		align-content: start;
-		padding: 0 var(--pzm-overlay-inset-right) var(--pzm-overlay-inset-bottom)
-			var(--pzm-overlay-inset-left);
+		padding: 0 var(--_pzm-overlay-inset-right) var(--_pzm-overlay-inset-bottom)
+			var(--_pzm-overlay-inset-left);
 	}
 
 	.pzm-overlay-deck::before {
@@ -50,7 +50,7 @@
 				var(--pzm-waveform-height),
 				min(
 					var(--pzm-panel-height),
-					var(--pzm-overlay-deck-size) / var(--pzm-waveform-aspect-ratio)
+					var(--_pzm-overlay-deck-size) / var(--pzm-waveform-aspect-ratio)
 				)
 			);
 	}
@@ -66,19 +66,18 @@
 	/* Its glyph rather than its box meets the inset, as the Queue rows' buttons do */
 	.pzm-overlay-close {
 		--pzm-button-px: var(--pzm-button-px-small);
-		--sonic-button-icon-ratio: calc(18 / var(--pzm-button-px));
+		--pzm-icon-px: var(--pzm-icon-px-close);
 	}
 
 	.pzm-overlay-close > .sonic-button {
-		margin-inline-end: -0.5rem;
+		margin-inline-end: var(--_pzm-icon-margin);
 	}
 
 	pzm-queue-actions + .pzm-overlay-close > .sonic-button {
-		margin-inline-start: -0.375rem;
+		margin-inline-start: var(--_pzm-icon-margin);
 	}
 
 	.pzm-overlay-head > .pzm-overlay-close > .sonic-button {
-		inset-block-start: calc((1.75rem - var(--pzm-button-size-small)) / 2);
 		inset-inline-end: 0;
 	}
 
@@ -130,11 +129,11 @@
 
 	@container pzm-overlay (orientation: landscape) {
 		.pzm-overlay-layout {
-			--pzm-overlay-cover-gap: 1.5rem;
-			--pzm-overlay-cover-size: min(100cqb, 50cqi, 900px);
-			--pzm-overlay-deck-size: calc(
-				100cqi - env(safe-area-inset-left) - var(--pzm-overlay-cover-size) -
-					var(--pzm-overlay-cover-gap) - var(--pzm-overlay-inset-right)
+			--_pzm-overlay-cover-gap: 1.5rem;
+			--_pzm-overlay-cover-size: min(100cqb, 50cqi, 900px);
+			--_pzm-overlay-deck-size: calc(
+				100cqi - env(safe-area-inset-left) - var(--_pzm-overlay-cover-size) -
+					var(--_pzm-overlay-cover-gap) - var(--_pzm-overlay-inset-right)
 			);
 
 			grid-template: 'artwork deck' minmax(0, 1fr) / auto minmax(0, 1fr);
@@ -149,18 +148,18 @@
 		}
 
 		.pzm-overlay-art .pzm-artwork {
-			inline-size: var(--pzm-overlay-cover-size);
+			inline-size: var(--_pzm-overlay-cover-size);
 		}
 
 		.pzm-overlay-deck {
 			align-content: center;
-			padding: var(--pzm-overlay-inset-top) var(--pzm-overlay-inset-right)
-				var(--pzm-overlay-inset-bottom) var(--pzm-overlay-cover-gap);
+			padding: var(--_pzm-overlay-inset-top) var(--_pzm-overlay-inset-right)
+				var(--_pzm-overlay-inset-bottom) var(--_pzm-overlay-cover-gap);
 		}
 
 		.pzm-overlay-deck > pzm-panel > .pzm-panel {
 			inset-block-end: 0;
-			inset-inline: calc(-1 * var(--pzm-overlay-cover-size)) 100%;
+			inset-inline: calc(-1 * var(--_pzm-overlay-cover-size)) 100%;
 			grid-row: auto;
 			background-color: color-mix(in oklab, var(--pzm-panel-well) 85%, transparent);
 		}
@@ -186,7 +185,7 @@
 
 	/* The well under the cover, which is square, so `100cqi` is its bottom edge */
 	.pzm-overlay-art::before {
-		--pzm-texture-corner: 100% 0;
+		--_pzm-texture-corner: 100% 0;
 
 		inset-block-start: 100cqi;
 		z-index: auto;
@@ -215,7 +214,7 @@
 	}
 
 	.pzm-overlay-deck > pzm-panel > .pzm-panel {
-		--pzm-panel-roll: inset(0 0 100%);
+		--_pzm-panel-roll: inset(0 0 100%);
 
 		background: none;
 	}
@@ -230,15 +229,18 @@
 		mask-repeat: no-repeat;
 	}
 
-	/* Aligns the previous glyph (five sixths of its 1.25rem icon), not its box, with the deck's edge */
+	/* The first glyph's ink, not its box, lines up with the deck's edge */
 	.pzm-overlay-controls .pzm-transport {
-		margin-inline: calc((1.25rem * 5 / 6 - var(--pzm-button-size)) / 2) auto;
+		margin-inline-end: auto;
+	}
+
+	.pzm-overlay-controls .pzm-transport > :first-child > sonic-button > .sonic-button {
+		margin-inline-start: var(--_pzm-icon-margin);
 	}
 
 	@container pzm-overlay-deck (width < 22.5rem) {
 		.pzm-overlay-controls .pzm-button-primary {
 			--pzm-button-px: var(--pzm-button-px-hero-narrow);
-			--sonic-button-icon-ratio: calc(30 / var(--pzm-button-px));
 		}
 
 		.pzm-overlay-controls .pzm-transport {
@@ -253,6 +255,6 @@
 	grid-template: 'deck' max-content / minmax(0, 1fr);
 
 	.pzm-overlay-deck {
-		padding-block-start: var(--pzm-overlay-inset-top);
+		padding-block-start: var(--_pzm-overlay-inset-top);
 	}
 }

@@ -7,9 +7,9 @@
 	content: '';
 	background-color: var(--pzm-texture);
 	mask:
-		var(--pzm-texture-image) var(--pzm-texture-corner) / var(--pzm-texture-size) repeat intersect,
+		var(--pzm-texture-image) var(--_pzm-texture-corner) / var(--pzm-texture-size) repeat intersect,
 		radial-gradient(
-				ellipse var(--pzm-texture-reach) at var(--pzm-texture-corner),
+				ellipse var(--pzm-texture-reach) at var(--_pzm-texture-corner),
 				#000,
 				transparent
 			)
@@ -52,40 +52,40 @@
 }
 
 /* Registered, so the cap's fill can fade; the library swaps it on hover with no transition */
-@property --pzm-pill-cap {
+@property --_pzm-pill-cap {
 	syntax: '<color>';
 	inherits: true;
 	initial-value: transparent;
 }
 
 .pzm-button-pill {
-	--pzm-pill-fill: var(--pzm-pill);
-	--pzm-pill-speed: 150ms;
-	--pzm-pill-cap: var(--pzm-pill-fill);
-	--pzm-pill-edge: var(--pzm-pill-fill);
+	--_pzm-pill-fill: var(--pzm-pill);
+	--_pzm-pill-speed: 150ms;
+	--_pzm-pill-cap: var(--_pzm-pill-fill);
+	--_pzm-pill-edge: var(--_pzm-pill-fill);
 	--sonic-button-bevel-ratio: 0;
 	--sonic-button-face-radius-ratio: 0.5;
 	--sonic-button-radius-ratio: 0.5;
-	--sonic-cap: var(--pzm-pill-cap);
-	--sonic-cap-edge: var(--pzm-pill-edge);
-	--sonic-cap-hover: var(--pzm-pill-cap);
-	--sonic-fade-duration: var(--pzm-pill-speed);
+	--sonic-cap: var(--_pzm-pill-cap);
+	--sonic-cap-edge: var(--_pzm-pill-edge);
+	--sonic-cap-hover: var(--_pzm-pill-cap);
+	--sonic-fade-duration: var(--_pzm-pill-speed);
 	--sonic-ink: var(--pzm-pill-text);
 	--sonic-ink-hover: var(--pzm-meta-hover);
 
-	transition: --pzm-pill-cap var(--pzm-pill-speed) var(--pzm-ease);
+	transition: --_pzm-pill-cap var(--_pzm-pill-speed) var(--pzm-ease);
 }
 
 @media (hover: hover) {
 	.pzm-button-pill:has(> .sonic-button:not([aria-disabled='true']):hover) {
-		--pzm-pill-fill: var(--pzm-pill-hover);
-		--pzm-pill-speed: 50ms;
+		--_pzm-pill-fill: var(--pzm-pill-hover);
+		--_pzm-pill-speed: 50ms;
 	}
 }
 
 .pzm-button-pill:has(> .sonic-button:focus-visible) {
-	--pzm-pill-fill: var(--pzm-pill-hover);
-	--pzm-pill-speed: 50ms;
+	--_pzm-pill-fill: var(--pzm-pill-hover);
+	--_pzm-pill-speed: 50ms;
 }
 
 .pzm-button-pill:has(> .sonic-button[aria-pressed='true']) {
@@ -94,8 +94,8 @@
 }
 
 .pzm-button-pill:has(> .sonic-button[aria-disabled='true']) {
-	--pzm-pill-cap: var(--pzm-pill-inert);
-	--pzm-pill-edge: var(--pzm-pill);
+	--_pzm-pill-cap: var(--pzm-pill-inert);
+	--_pzm-pill-edge: var(--pzm-pill);
 	--sonic-ink-disabled: var(--pzm-control-inert);
 }
 
@@ -112,7 +112,7 @@
 .pzm-header-title {
 	margin-inline-end: auto;
 	font-size: var(--pzm-font-size);
-	font-weight: 500;
+	font-weight: var(--pzm-font-weight-strong);
 	line-height: 1.25rem;
 	color: var(--pzm-title);
 }
@@ -145,6 +145,7 @@
 .pzm-row-playing {
 	visibility: hidden;
 	flex-shrink: 0;
+	block-size: calc(var(--pzm-icon-px-playing) / 16 * 1rem);
 	color: var(--pzm-current-icon);
 }
 

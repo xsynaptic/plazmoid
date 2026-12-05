@@ -15,9 +15,9 @@ export const PlayerMuteButton = buttonPart(() => ({
 	press: (state) => {
 		state.toggleMuted();
 	},
-	render: () =>
+	render: ({ icons }) =>
 		renderSonicButton({
-			icons: legendIcons(['volumeMuted', 'volumeLow', 'volumeMedium', 'volume']),
+			icons: legendIcons(icons, ['volumeMuted', 'volumeLow', 'volumeMedium', 'volume']),
 		}),
 	select: selectLevel,
 	store: playbackStore,

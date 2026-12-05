@@ -7,6 +7,7 @@ import { createMockEngine, createWritablePlayerStore } from '@xsynaptic/plazmoid
 import type { PlayerRoot } from '#elements/player-root.ts';
 
 import { definePlayerElements } from '#elements/define.ts';
+import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { createViewStore } from '#view/view-store.ts';
 
@@ -28,6 +29,7 @@ export interface MountOptions {
 	root?: Partial<
 		Pick<
 			PlayerRoot,
+			| 'icons'
 			| 'isArtworkEnabled'
 			| 'isOverlayEnabled'
 			| 'isPanelEnabled'
@@ -58,6 +60,7 @@ export function mount<Tag extends keyof HTMLElementTagNameMap>(
 	for (const [name, value] of Object.entries(attributes)) part.setAttribute(name, value);
 
 	store.getState().configure({ urls: testUrls });
+	root.icons = defaultIcons;
 	root.labels = defaultLabels;
 	Object.assign(root, rootProperties);
 	root.store = store;

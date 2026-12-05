@@ -3,6 +3,8 @@ import type { CuePoint, PlayerStore } from '@xsynaptic/plazmoid-core';
 import { bind, currentCue, displayedDetail, isLoaded } from '@xsynaptic/plazmoid-core';
 import { formatClock } from '@xsynaptic/sonic-ui';
 
+import type { PlayerIcons } from '#types.ts';
+
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
 import { cloneIcon } from '#lib/icons.ts';
@@ -40,7 +42,7 @@ export class PlayerTracklist extends PlayerElement {
 	readonly #list = renderList();
 
 	protected connect(signal: AbortSignal): void {
-		const { store } = playerContext(this);
+		const { icons, store } = playerContext(this);
 		const list = this.#list;
 		let rows: Array<CueRow> = [];
 
@@ -59,7 +61,7 @@ export class PlayerTracklist extends PlayerElement {
 			store,
 			selectCuePoints,
 			(cuePoints) => {
-				rows = (cuePoints ?? []).map((cue) => renderCue(cue));
+				rows = (cuePoints ?? []).map((cue) => renderCue(cue, icons));
 				list.replaceChildren(...rows.map(({ node }) => node));
 				applyMarks(rows, selectMarks(store.getState()));
 			},
@@ -84,11 +86,11 @@ function applyMarks(rows: ReadonlyArray<CueRow>, marks: MarksView): void {
 	}
 }
 
-function renderCue(cue: CuePoint): CueRow {
+function renderCue(cue: CuePoint, icons: PlayerIcons): CueRow {
 	const node = renderRow();
 	const button = requireChild(node, 'button', HTMLButtonElement);
 	const [time, head, title, artist] = requireChildren(node, 'span', 4, HTMLSpanElement);
-	const playing = cloneIcon('playing');
+	const playing = cloneIcon(icons, 'playing');
 
 	playing.classList.add('pzm-row-playing');
 	head.append(playing);

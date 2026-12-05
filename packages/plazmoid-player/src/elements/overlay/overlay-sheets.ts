@@ -3,7 +3,6 @@ import type { PlayerContext } from '#elements/player-context.ts';
 import { dialogExit } from '#lib/dialog-exit.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { requireChild } from '#lib/render.ts';
-import { fillButton } from '#lib/sonic-button.ts';
 
 interface SheetControls {
 	close: HTMLElement;
@@ -14,7 +13,7 @@ interface SheetControls {
 
 export function bindSheets(
 	sheets: HTMLElement,
-	{ labels }: PlayerContext,
+	{ icons, labels }: PlayerContext,
 	signal: AbortSignal,
 ): SheetControls {
 	const opener = requireChild(sheets, ':scope > sonic-button', HTMLElement);
@@ -38,7 +37,7 @@ export function bindSheets(
 
 	dialog.setAttribute('aria-label', labels.lists);
 	opener.setAttribute('aria-label', labels.lists);
-	fillButton(opener, [cloneIcon('tracklist')]);
+	opener.append(cloneIcon(icons, 'tracklist'));
 	opener.addEventListener(
 		'click',
 		() => {
@@ -50,7 +49,7 @@ export function bindSheets(
 		{ signal },
 	);
 	close.setAttribute('aria-label', labels.close);
-	fillButton(close, [cloneIcon('closeLarge')]);
+	close.append(cloneIcon(icons, 'close'));
 	close.addEventListener('click', closeSheet, { signal });
 
 	return { close, closeSheet, closeSheetNow, dialog };

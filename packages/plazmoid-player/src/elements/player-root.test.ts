@@ -3,9 +3,13 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import type { MountOptions } from '#test/mount.ts';
 
+import { definePlayerElements } from '#elements/define.ts';
+import { playerContext } from '#elements/player-context.ts';
 import { PlayerRoot } from '#elements/player-root.ts';
+import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { mount, sampleTrack } from '#test/mount.ts';
+import { createViewStore } from '#view/view-store.ts';
 
 // A tag of its own, so the upgrade happens here whatever else in the file has already defined `pzm-root`
 class EarlyRoot extends PlayerRoot {}
@@ -62,6 +66,36 @@ describe('<pzm-root>', () => {
 		await vi.waitFor(() => {
 			expect(root.dataset.pending).toBeUndefined();
 		});
+	});
+
+	test('draws each root from its own icons', () => {
+		const dot = { body: '<circle cx="1" cy="1" r="1"/>', viewBox: [0, 0, 2, 2] } as const;
+		const stock = mount('pzm-step-button', { attributes: { direction: 'next' } });
+		const dotted = mount('pzm-step-button', {
+			attributes: { direction: 'next' },
+			root: { icons: { ...defaultIcons, next: dot } },
+		});
+		const again = mount('pzm-step-button', { attributes: { direction: 'next' } });
+		const drawn = [stock, dotted, again].map(({ root }) =>
+			root.querySelector('svg[data-pzm-icon="next"]')?.getAttribute('viewBox'),
+		);
+
+		expect(drawn).toStrictEqual(['0 0 24 24', '0 0 2 2', '0 0 24 24']);
+	});
+
+	test('refuses a part under a root that holds no icons', () => {
+		definePlayerElements();
+
+		const root = Object.assign(document.createElement('pzm-root'), {
+			labels: defaultLabels,
+			store: createPlayerStore({ storage: createMemoryStorage() }),
+			view: createViewStore({ storage: createMemoryStorage() }),
+		});
+		const part = document.createElement('pzm-time');
+
+		root.append(part);
+
+		expect(() => playerContext(part)).toThrow(/labels and icons/);
 	});
 
 	test('takes a store handed to it before its tag was defined', () => {

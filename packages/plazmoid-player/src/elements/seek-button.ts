@@ -25,7 +25,19 @@ export const PlayerSeekButton = buttonPart((element) => {
 		press: (state: PlayerStore) => {
 			state.seekBy(seconds);
 		},
-		render: () => renderSonicButton({ className: 'pzm-seek-button', icons: [seekIcon(seconds)] }),
+		render: ({ icons }) => {
+			const button = renderSonicButton({
+				className: 'pzm-seek-button',
+				icons: [cloneIcon(icons, seconds < 0 ? 'seekBack' : 'seekForward')],
+			});
+			const count = document.createElement('span');
+
+			count.dataset.sonicOverlay = '';
+			count.textContent = String(Math.abs(seconds));
+			button.append(count);
+
+			return button;
+		},
 		select: isLoaded,
 		store: playbackStore,
 	};
@@ -36,13 +48,4 @@ function readSeconds(element: Element): number {
 	if (seconds !== 0 && Number.isFinite(seconds)) return seconds;
 
 	throw new Error(`<${element.localName}> needs a non-zero number of seconds`);
-}
-
-function seekIcon(seconds: number): SVGSVGElement {
-	const icon = cloneIcon(seconds < 0 ? 'seekBack' : 'seekForward');
-	const count = icon.querySelector('text');
-
-	if (count) count.textContent = String(Math.abs(seconds));
-
-	return icon;
 }

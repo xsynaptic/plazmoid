@@ -13,7 +13,7 @@ interface ButtonPart<State, Selected, Button> {
 	connect?: (button: Button, context: PlayerContext, signal: AbortSignal) => void;
 	label?: keyof PlayerLabels;
 	press?: (state: State, context: PlayerContext) => void;
-	render: () => Button;
+	render: (context: PlayerContext) => Button;
 	select: (state: State) => Selected;
 	// The one store the part selects from and presses on
 	store: (context: PlayerContext) => Pick<StoreApi<State>, 'getState' | 'subscribe'>;
@@ -34,7 +34,7 @@ export function buttonPart<State, Selected, Button extends HTMLButtonElement | S
 			const { labels } = context;
 			const { press } = part;
 
-			if (this.#button === undefined) this.#button = part.render();
+			if (this.#button === undefined) this.#button = part.render(context);
 
 			const button = this.#button;
 

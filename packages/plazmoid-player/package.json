@@ -1,6 +1,6 @@
 {
 	"name": "@xsynaptic/plazmoid-player",
-	"version": "0.6.0",
+	"version": "0.7.0",
 	"description": "The interface for the Plazmoid audio player",
 	"keywords": [
 		"audio-player",
@@ -51,11 +51,17 @@
 			"types": "./dist/define/*.d.ts",
 			"import": "./dist/define/*.js"
 		},
+		"./icons": {
+			"types": "./dist/icons.d.ts",
+			"import": "./dist/icons.js"
+		},
+		"./icons.css": "./dist/icons.css",
 		"./labels": {
 			"types": "./dist/labels.d.ts",
 			"import": "./dist/labels.js"
 		},
-		"./player.css": "./dist/player.css"
+		"./player.css": "./dist/player.css",
+		"./theme.css": "./dist/theme.css"
 	},
 	"imports": {
 		"#e2e/*": "./verify/e2e/*",
@@ -82,14 +88,14 @@
 	},
 	"peerDependencies": {
 		"@xsynaptic/plazmoid-core": "workspace:^",
-		"@xsynaptic/sonic-ui": "~0.33.0"
+		"@xsynaptic/sonic-ui": "^0.34.0"
 	},
 	"devDependencies": {
 		"@fast-check/vitest": "^0.6.0",
 		"@playwright/test": "^1.65.1",
 		"@testing-library/dom": "^10.4.2",
 		"@xsynaptic/plazmoid-core": "workspace:^",
-		"@xsynaptic/sonic-ui": "~0.33.0",
+		"@xsynaptic/sonic-ui": "^0.34.0",
 		"publint": "^0.3.25",
 		"tsdown": "^0.23.7",
 		"typescript": "^6.0.3",

@@ -216,7 +216,7 @@ function writeReadout(
 
 	label.toggleAttribute('data-above', isAbove);
 	label.dataset.side = side;
-	label.style.setProperty('--pzm-cue-room', `${String(room)}px`);
+	label.style.setProperty('--_pzm-cue-room', `${String(room)}px`);
 	label.style.left = `${String(x)}px`;
 	label.style.top = `${String(isAbove ? 0 : markerRow(strip, index))}px`;
 	artist.textContent = cuePoint?.artistLine ?? '';

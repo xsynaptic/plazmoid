@@ -28,8 +28,8 @@ export const PlayerStepButton = buttonPart((element) => {
 			state[direction]();
 			report(stepPress(store.getState(), direction, controlOrigin(element)));
 		},
-		render: () =>
-			renderSonicButton({ className: 'pzm-step-button', icons: [cloneIcon(direction)] }),
+		render: ({ icons }) =>
+			renderSonicButton({ className: 'pzm-step-button', icons: [cloneIcon(icons, direction)] }),
 		select: stepSelectors[direction],
 		store: playbackStore,
 	};

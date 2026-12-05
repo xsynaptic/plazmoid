@@ -3,10 +3,11 @@ import type { PlayerPress, PlayerStoreApi } from '@xsynaptic/plazmoid-core';
 import { guarded } from '@xsynaptic/plazmoid-core';
 
 import type { PlayerRoot } from '#elements/player-root.ts';
-import type { PlayerLabels } from '#types.ts';
+import type { PlayerIcons, PlayerLabels } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 export interface PlayerContext {
+	icons: PlayerIcons;
 	labels: PlayerLabels;
 	report: (press: PlayerPress | undefined) => void;
 	root: PlayerRoot;
@@ -26,9 +27,9 @@ export function playbackStore({ store }: PlayerContext): PlayerStoreApi {
 export function playerContext(element: Element): PlayerContext {
 	const root = element.closest('pzm-root');
 
-	if (!root?.store || !root.view || !root.labels) {
+	if (!root?.store || !root.view || !root.labels || !root.icons) {
 		throw new Error(
-			`<${element.localName}> sits outside a <pzm-root> holding a store, a view store and labels`,
+			`<${element.localName}> sits outside a <pzm-root> holding a store, a view store, labels and icons`,
 		);
 	}
 
@@ -36,7 +37,14 @@ export function playerContext(element: Element): PlayerContext {
 		if (press) root.onPress?.(press);
 	});
 
-	return { labels: root.labels, report, root, store: root.store, view: root.view };
+	return {
+		icons: root.icons,
+		labels: root.labels,
+		report,
+		root,
+		store: root.store,
+		view: root.view,
+	};
 }
 
 export function viewStore({ view }: PlayerContext): ViewStoreApi {

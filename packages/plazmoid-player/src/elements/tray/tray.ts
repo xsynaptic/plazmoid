@@ -50,7 +50,7 @@ function bindList({ empty, list }: TrayParts, context: PlayerContext, signal: Ab
 	list.replaceChildren();
 	empty.textContent = labels.empty;
 
-	const render = trayRows(list, labels);
+	const render = trayRows(list, context);
 
 	list.addEventListener(
 		'click',

@@ -61,19 +61,26 @@
 	box-shadow: 0 8px 10px -6px rgb(0 0 0 / 20%);
 }
 
+.pzm-tray-track > .pzm-button-small {
+	--pzm-icon-px: var(--pzm-icon-px-close);
+}
+
 /* The glyphs rather than the buttons meet the row inset */
 .pzm-tray-track > .pzm-button-small > .sonic-button {
-	margin-inline-end: -0.5rem;
+	margin-inline-end: var(--_pzm-icon-margin);
 }
 
 .pzm-tray-handle {
+	--pzm-button-px: var(--pzm-button-px-small);
+	--pzm-icon-px: var(--pzm-icon-px-drag-handle);
+
 	display: inline-flex;
 	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
 	width: var(--pzm-button-size-small);
 	height: var(--pzm-button-size-small);
-	margin-inline-start: -0.5rem;
+	margin-inline-start: var(--_pzm-icon-margin);
 	color: var(--pzm-drag-handle);
 	touch-action: none;
 	cursor: grab;
@@ -94,6 +101,10 @@
 
 .pzm-tray-handle:focus-visible {
 	color: var(--pzm-drag-handle-hover);
+}
+
+.pzm-tray-handle > svg {
+	block-size: calc(var(--pzm-icon-px) / 16 * 1rem);
 }
 
 .pzm-tray-track[data-dragging] .pzm-tray-handle {
@@ -117,7 +128,7 @@
 	gap: var(--pzm-gap-small);
 	align-items: baseline;
 	font-size: var(--pzm-font-size);
-	font-weight: 500;
+	font-weight: var(--pzm-font-weight-strong);
 	line-height: 1.25rem;
 }
 

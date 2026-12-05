@@ -3,6 +3,7 @@ import { createMemoryStorage, createPlayerStore } from '@xsynaptic/plazmoid-core
 import { afterEach, describe, expect, test } from 'vitest';
 
 import { createPlayer } from '#elements/create-player.ts';
+import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { createViewStore } from '#view/view-store.ts';
 
@@ -15,6 +16,7 @@ describe('createPlayer', () => {
 		const store = createPlayerStore({ storage: createMemoryStorage() });
 		const view = createViewStore({ storage: createMemoryStorage() });
 		const root = createPlayer({
+			icons: defaultIcons,
 			isArtworkEnabled: false,
 			isOverlayEnabled: false,
 			isPanelEnabled: false,

@@ -28,10 +28,10 @@ export const PlayerPlayButton = buttonPart((element) => ({
 		state.togglePaused();
 		report(press);
 	},
-	render: () =>
+	render: ({ icons }) =>
 		renderSonicButton({
 			className: 'pzm-button-primary',
-			icons: legendIcons(['play', 'pause']),
+			icons: legendIcons(icons, ['play', 'pause']),
 		}),
 	select: selectPlayButton,
 	store: playbackStore,

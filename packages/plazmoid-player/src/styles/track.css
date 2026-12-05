@@ -33,15 +33,15 @@
 .pzm-track-title {
 	display: block;
 	font-size: var(--pzm-font-size);
-	font-weight: 500;
+	font-weight: var(--pzm-font-weight-strong);
 	line-height: 1.25rem;
-	color: var(--pzm-track-title-color, var(--pzm-title));
+	color: var(--_pzm-track-title-color, var(--pzm-title));
 	text-decoration: none;
 	transition: color var(--pzm-transition);
 }
 
 pzm-title[data-idle] {
-	--pzm-track-title-color: var(--pzm-meta);
+	--_pzm-track-title-color: var(--pzm-meta);
 }
 
 @media (hover: hover) {
@@ -101,7 +101,7 @@ pzm-scrub-readout:not([data-cue]) :is(.pzm-scrub-readout-title, .pzm-scrub-reado
 
 .pzm-scrub-readout-title {
 	font-size: var(--pzm-font-size);
-	font-weight: 500;
+	font-weight: var(--pzm-font-weight-strong);
 	line-height: 1.25rem;
 	color: var(--pzm-cue-artist);
 }

@@ -1,12 +1,13 @@
 import type { PlayerPress, PlayerStoreApi } from '@xsynaptic/plazmoid-core';
 
 import type { PlayerRoot } from '#elements/player-root.ts';
-import type { PlayerLabels } from '#types.ts';
+import type { PlayerIcons, PlayerLabels } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { definePlayerElements } from '#elements/define.ts';
 
 export interface PlayerOptions {
+	icons: PlayerIcons;
 	isArtworkEnabled?: boolean;
 	isOverlayEnabled?: boolean;
 	isPanelEnabled?: boolean;
@@ -19,6 +20,7 @@ export interface PlayerOptions {
 }
 
 export function createPlayer({
+	icons,
 	isArtworkEnabled,
 	isOverlayEnabled,
 	isPanelEnabled,
@@ -33,6 +35,7 @@ export function createPlayer({
 
 	const root = document.createElement('pzm-root');
 
+	root.icons = icons;
 	root.labels = labels;
 	root.store = store;
 	root.view = view;

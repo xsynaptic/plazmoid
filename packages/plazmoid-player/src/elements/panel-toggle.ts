@@ -31,10 +31,10 @@ export const PlayerPanelToggle = buttonPart(() => ({
 		view.togglePanel();
 		if (!view.isPanelOpen) report({ action: 'open', part: 'panel' });
 	},
-	render: () => {
+	render: ({ icons }) => {
 		const button = renderSonicButton({
 			className: 'pzm-panel-toggle',
-			icons: [cloneIcon('waveform')],
+			icons: [cloneIcon(icons, 'waveform')],
 		});
 
 		button.latching = true;

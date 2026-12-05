@@ -2,6 +2,8 @@ import type { SonicButton } from '@xsynaptic/sonic-ui';
 
 import { bind } from '@xsynaptic/plazmoid-core';
 
+import type { PlayerIcons } from '#types.ts';
+
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
 import { cloneIcon } from '#lib/icons.ts';
@@ -18,10 +20,13 @@ interface ZoomParts {
 const renderControl = template('<div class="pzm-panel-zoom"></div>', HTMLDivElement);
 
 export class PlayerPanelZoom extends PlayerElement {
-	readonly #parts = renderZoomParts();
+	#parts: undefined | ZoomParts;
 
 	protected connect(signal: AbortSignal): void {
-		const { labels, view } = playerContext(this);
+		const { icons, labels, view } = playerContext(this);
+
+		if (!this.#parts) this.#parts = renderZoomParts(icons);
+
 		const { control, zoomIn, zoomOut } = this.#parts;
 		const steps = [
 			{ button: zoomOut, label: labels.zoomOut, step: -1 },
@@ -55,17 +60,17 @@ export class PlayerPanelZoom extends PlayerElement {
 	}
 }
 
-function renderZoomButton(icon: 'zoomIn' | 'zoomOut') {
+function renderZoomButton(icons: PlayerIcons, icon: 'zoomIn' | 'zoomOut') {
 	return renderSonicButton({
 		className: 'pzm-button-pill',
-		icons: [cloneIcon(icon)],
+		icons: [cloneIcon(icons, icon)],
 	});
 }
 
-function renderZoomParts(): ZoomParts {
+function renderZoomParts(icons: PlayerIcons): ZoomParts {
 	const control = renderControl();
-	const zoomOut = renderZoomButton('zoomOut');
-	const zoomIn = renderZoomButton('zoomIn');
+	const zoomOut = renderZoomButton(icons, 'zoomOut');
+	const zoomIn = renderZoomButton(icons, 'zoomIn');
 
 	control.append(zoomOut, zoomIn);
 

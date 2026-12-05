@@ -2,8 +2,7 @@ import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { audibleVolume } from '@xsynaptic/plazmoid-core';
 
-import type { IconName } from '#lib/icons.ts';
-import type { PlayerLabels } from '#types.ts';
+import type { IconName, PlayerLabels } from '#types.ts';
 
 export interface LevelView {
 	icon: IconName;

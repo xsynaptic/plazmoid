@@ -27,7 +27,7 @@
 	--sonic-waveform-label-fade-start: 0.25;
 	--sonic-waveform-label-font-size: var(--pzm-font-size);
 	--sonic-waveform-label-inset-block: 0.25rem;
-	--sonic-waveform-label-inset-inline: calc(1rem + var(--pzm-panel-inset-left, 0px));
+	--sonic-waveform-label-inset-inline: calc(1rem + var(--_pzm-panel-inset-left, 0px));
 	--sonic-waveform-label-line-height: 1.25rem;
 	--sonic-waveform-length: 100%;
 	--sonic-waveform-peaks: var(--pzm-panel-wave-peaks);
@@ -55,7 +55,7 @@
 
 @keyframes pzm-panel-in {
 	from {
-		clip-path: var(--pzm-panel-roll, inset(100% 0 0));
+		clip-path: var(--_pzm-panel-roll, inset(100% 0 0));
 	}
 
 	to {
@@ -94,5 +94,5 @@
 
 .pzm-panel-zoom sonic-button {
 	--pzm-button-px: 16;
-	--sonic-button-icon-ratio: calc(10 / var(--pzm-button-px));
+	--pzm-icon-px: var(--pzm-icon-px-zoom);
 }

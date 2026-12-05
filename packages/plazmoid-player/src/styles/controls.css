@@ -61,6 +61,13 @@ pzm-root sonic-button {
 	color: var(--pzm-control);
 }
 
+/* Buttons sit apart by their ink, not their boxes, so a margin of this takes back the room around each glyph */
+pzm-root :is(sonic-button, .pzm-tray-handle) {
+	--_pzm-icon-margin: calc(
+		(var(--pzm-icon-px) * (1 - 2 * var(--pzm-icon-inset)) - var(--pzm-button-px)) / 32 * 1rem
+	);
+}
+
 .pzm-button-small {
 	--pzm-button-px: var(--pzm-button-px-small);
 }
@@ -130,16 +137,27 @@ pzm-root sonic-button {
 }
 
 .pzm-seek-button {
+	--pzm-icon-px: var(--pzm-icon-px-seek);
+	--sonic-button-overlay-font-ratio: calc(
+		var(--pzm-seek-count-ratio) * var(--pzm-icon-px) / var(--pzm-button-px)
+	);
 	--sonic-ink: color-mix(in oklab, var(--pzm-control) 80%, var(--pzm-surface));
 }
 
-/* Takes back the step glyph's inset, so step to seek sits as close as seek to play */
-pzm-step-button + pzm-seek-button > .pzm-seek-button > .sonic-button {
-	margin-inline-start: -0.375rem;
+/* Trimmed to the digits' height, so the offset measures from their ink rather than the font's line box */
+.pzm-seek-button [data-sonic-overlay] {
+	font-weight: var(--pzm-seek-count-weight);
+	text-box: trim-both cap alphabetic;
+	translate: 0 calc(var(--pzm-seek-count-offset) * var(--pzm-icon-px) / 16 * 1rem);
 }
 
-pzm-seek-button:has(+ pzm-step-button) > .pzm-seek-button > .sonic-button {
-	margin-inline-end: -0.375rem;
+/* Takes back the step glyph's room, so step to seek sits as close as seek to play */
+pzm-step-button:has(+ pzm-seek-button) > .pzm-step-button > .sonic-button {
+	margin-inline-end: var(--_pzm-icon-margin);
+}
+
+pzm-seek-button + pzm-step-button > .pzm-step-button > .sonic-button {
+	margin-inline-start: var(--_pzm-icon-margin);
 }
 
 :is(.pzm-waveform-frame, .pzm-panel) {

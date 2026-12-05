@@ -1,11 +1,11 @@
 import type { QueuedTrack } from '@xsynaptic/plazmoid-core';
 
-import type { PlayerLabels } from '#types.ts';
+import type { PlayerContext } from '#elements/player-context.ts';
+import type { PlayerIcons, PlayerLabels } from '#types.ts';
 
 import { cloneIcon } from '#lib/icons.ts';
 import { keyedChildren } from '#lib/keyed-children.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
-import { fillButton } from '#lib/sonic-button.ts';
 
 interface RowEntry {
 	isCurrent: boolean;
@@ -58,9 +58,12 @@ export function rowPressAt(target: EventTarget | null): RowPress | undefined {
 	return { ...control, button };
 }
 
-export function trayRows(list: HTMLElement, labels: PlayerLabels): (view: TrayListView) => void {
+export function trayRows(
+	list: HTMLElement,
+	{ icons, labels }: Pick<PlayerContext, 'icons' | 'labels'>,
+): (view: TrayListView) => void {
 	const reconcile = keyedChildren<RowEntry, TrayChild>(list, {
-		create: (entry) => createRow(entry.track.queueId, labels),
+		create: (entry) => createRow(entry.track.queueId, icons, labels),
 		key: (entry) => entry.track.queueId,
 		update: (child, entry) => {
 			child.update(entry);
@@ -72,7 +75,7 @@ export function trayRows(list: HTMLElement, labels: PlayerLabels): (view: TrayLi
 	};
 }
 
-function createRow(queueId: string, labels: PlayerLabels): TrayChild {
+function createRow(queueId: string, icons: PlayerIcons, labels: PlayerLabels): TrayChild {
 	const node = renderRow();
 	const [handle, pick] = requireChildren(node, 'button', 2, HTMLButtonElement);
 	const remove = requireChild(node, 'sonic-button', HTMLElement);
@@ -80,15 +83,15 @@ function createRow(queueId: string, labels: PlayerLabels): TrayChild {
 	const name = requireChild(node, '.pzm-tray-name', HTMLElement);
 	const artist = requireChild(node, '.pzm-tray-artist', HTMLElement);
 
-	const playing = cloneIcon('playing');
+	const playing = cloneIcon(icons, 'playing');
 
 	playing.classList.add('pzm-row-playing');
 	title.append(playing);
 	node.dataset.queueId = queueId;
 	handle.setAttribute('aria-label', labels.reorder);
-	handle.append(cloneIcon('dragHandle'));
+	handle.append(cloneIcon(icons, 'dragHandle'));
 	remove.setAttribute('aria-label', labels.removeFromQueue);
-	fillButton(remove, [cloneIcon('close')]);
+	remove.append(cloneIcon(icons, 'close'));
 	rowControls.set(handle, { control: 'handle', queueId });
 	rowControls.set(pick, { control: 'pick', queueId });
 	rowControls.set(remove, { control: 'remove', queueId });

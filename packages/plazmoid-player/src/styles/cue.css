@@ -1,7 +1,7 @@
 .pzm-cue-label {
 	position: absolute;
 	z-index: var(--pzm-z-raised);
-	max-width: min(var(--pzm-cue-label-max), var(--pzm-cue-room, 100%));
+	max-width: min(var(--pzm-cue-label-max), var(--_pzm-cue-room, 100%));
 	margin-top: calc(var(--pzm-cue-size) / 2 + 0.25rem);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -38,7 +38,7 @@
 }
 
 .pzm-cue-artist {
-	font-weight: 500;
+	font-weight: var(--pzm-font-weight-strong);
 	color: var(--pzm-cue-artist);
 }
 

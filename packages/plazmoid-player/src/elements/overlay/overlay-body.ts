@@ -10,7 +10,6 @@ import { cloneIcon } from '#lib/icons.ts';
 import { observeResize } from '#lib/observe-resize.ts';
 import { readPxProperty } from '#lib/read-px-property.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
-import { fillButton } from '#lib/sonic-button.ts';
 
 interface BodyParts {
 	actions: HTMLElement;
@@ -104,7 +103,7 @@ export function connectOverlayBody(
 ): void {
 	defineOnce('pzm-cue-list', PlayerTracklist);
 
-	const { labels, root, store, view } = context;
+	const { icons, labels, root, store, view } = context;
 	const parts = renderBodyParts();
 	const sheet = bindSheets(parts.sheets, context, signal);
 
@@ -115,7 +114,7 @@ export function connectOverlayBody(
 	placeSeekButtons(parts.previous, parts.next, store.getState().seekSeconds);
 
 	parts.close.setAttribute('aria-label', labels.close);
-	fillButton(parts.close, [cloneIcon('closeLarge')]);
+	parts.close.append(cloneIcon(icons, 'close'));
 	parts.close.addEventListener(
 		'click',
 		() => {

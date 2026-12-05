@@ -12,9 +12,12 @@ import type { AstroPlayer } from '@xsynaptic/plazmoid-player/astro';
 
 import { startAstroPlayer } from '@xsynaptic/plazmoid-player/astro';
 import stylesheetUrl from '@xsynaptic/plazmoid-player/player.css?url';
+import '@xsynaptic/plazmoid-player/icons.css';
+import '@xsynaptic/plazmoid-player/theme.css';
 
 import { fixtureOrigin, seekSeconds } from '#e2e/constants.ts';
 import { writeFixtureWavedata } from '#e2e/fixture-wavedata.ts';
+import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 
 interface PlayerPage {
@@ -190,7 +193,7 @@ startAstroPlayer(() => ({
 			onReady: exposePlayer,
 		};
 	},
-	player: { labels: defaultLabels },
+	player: { icons: defaultIcons, labels: defaultLabels },
 	seekSeconds,
 	stylesheetUrl,
 	urls: () => urls,

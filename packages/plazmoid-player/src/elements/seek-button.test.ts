@@ -21,4 +21,14 @@ describe('<pzm-seek-button>', () => {
 
 		expect(isDisabled()).toBe(true);
 	});
+
+	test('carries its seconds over the icon, for either direction', () => {
+		const back = mount('pzm-seek-button', { attributes: { seconds: '-15' } });
+		const forward = mount('pzm-seek-button', { attributes: { seconds: '45' } });
+		const counts = [back, forward].map(
+			({ part }) => part.querySelector('[data-sonic-overlay]')?.textContent,
+		);
+
+		expect(counts).toStrictEqual(['15', '45']);
+	});
 });

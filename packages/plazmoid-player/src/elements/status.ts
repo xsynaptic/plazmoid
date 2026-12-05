@@ -27,14 +27,18 @@ const renderRegion = template(
 );
 
 export class PlayerStatusRegion extends PlayerElement {
-	readonly #alert = cloneIcon('alert');
+	#alert: SVGSVGElement | undefined;
 
 	readonly #region = renderRegion();
 
 	#shown: ReportedStatus | undefined;
 
 	protected connect(signal: AbortSignal): void {
-		const { labels, store } = playerContext(this);
+		const { icons, labels, store } = playerContext(this);
+
+		if (!this.#alert) this.#alert = cloneIcon(icons, 'alert');
+
+		const alert = this.#alert;
 		const region = this.#region;
 
 		this.appendOnce(region);
@@ -47,7 +51,7 @@ export class PlayerStatusRegion extends PlayerElement {
 
 				this.#shown = reported;
 				region.dataset.status = reported;
-				region.replaceChildren(...(reported === 'error' ? [this.#alert] : []), labels[reported]);
+				region.replaceChildren(...(reported === 'error' ? [alert] : []), labels[reported]);
 			},
 			signal,
 		);

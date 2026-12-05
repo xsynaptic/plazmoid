@@ -17,6 +17,11 @@
 		visibility var(--pzm-duration-slow);
 }
 
+.pzm-status > svg {
+	flex-shrink: 0;
+	block-size: calc(var(--pzm-icon-px-alert) / 16 * 1rem);
+}
+
 .pzm-status[data-visible] {
 	visibility: visible;
 	opacity: 1;
