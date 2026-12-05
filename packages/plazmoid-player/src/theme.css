@@ -43,15 +43,12 @@
 	--pzm-loader: #ecfdf5;
 	--pzm-loader-track: #047857;
 	--pzm-current: #34d399;
-	--pzm-current-icon: var(--pzm-current);
-	--pzm-current-meta: var(--pzm-meta);
 	--pzm-focus-ring: #10b981;
 	--pzm-waveform-base: #525252;
 	--pzm-waveform-buffered: #737373;
 	--pzm-waveform-played: #10b981;
 	--pzm-waveform-scrub: #6ee7b7;
 	--pzm-scope-peaks: #065f46;
-	--pzm-progress-played: var(--pzm-waveform-played);
 	--pzm-panel-wave: #34d399;
 	--pzm-panel-wave-peaks: #2e2e2e;
 
@@ -85,12 +82,9 @@
 	--pzm-dial-cap: #525252;
 	--pzm-dial-cap-hover: #737373;
 	--pzm-dial-ink: #d4d4d4;
-	--pzm-dial-lit: var(--pzm-control-active);
 	--pzm-dial-unlit: #262626;
 	--pzm-dial-dimmed: #047857;
-	--pzm-dial-focus: var(--pzm-focus-ring);
 	--pzm-dial-light-tilt: 17deg;
-	--pzm-dial-size: var(--pzm-button-size);
 	--pzm-dial-ring-ratio: 0.075;
 	--pzm-dial-gap-ratio: 0.05;
 	--pzm-dial-indicator-ratio: 0.08;
@@ -107,7 +101,6 @@
 	--pzm-gap: 0.75rem;
 	--pzm-gap-tight: 0.5rem;
 	--pzm-gap-small: 0.25rem;
-	--pzm-row-inset: var(--pzm-gap-tight);
 	--pzm-padding-inline: 1rem;
 	--pzm-padding-block: 0.625rem;
 	--pzm-artwork-size: 7.5rem;
@@ -158,9 +151,8 @@
 	--pzm-radius: 0.25rem;
 	--pzm-radius-large: 0.375rem;
 	--pzm-ease: cubic-bezier(0.4, 0, 0.2, 1);
-	--pzm-transition: 100ms var(--pzm-ease);
+	--pzm-duration: 100ms;
 	--pzm-duration-slow: 200ms;
-	--pzm-transition-slow: var(--pzm-duration-slow) var(--pzm-ease);
 	--pzm-z-raised: 1;
 	--pzm-shadow-popover: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
 }

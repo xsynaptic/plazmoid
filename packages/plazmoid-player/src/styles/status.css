@@ -13,7 +13,7 @@
 	opacity: 0;
 	translate: -50% -50%;
 	transition:
-		opacity var(--pzm-transition-slow),
+		opacity var(--_pzm-transition-slow),
 		visibility var(--pzm-duration-slow);
 }
 

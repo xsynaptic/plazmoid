@@ -206,7 +206,7 @@
 
 	.pzm-overlay-tabs {
 		--pzm-border: var(--pzm-surface);
-		--pzm-row-inset: var(--pzm-padding-inline);
+		--_pzm-row-inset: var(--pzm-padding-inline);
 
 		margin-inline: 0;
 		background-color: var(--pzm-list-well);

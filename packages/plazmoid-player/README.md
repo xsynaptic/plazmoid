@@ -37,6 +37,7 @@ An icon is `{ body, viewBox }`, the shape of Iconify's `iconToSVG()` result. The
 - `player.css` is the layout. It reads `--pzm-*` tokens with no fallbacks; `--_pzm-*` are internal.
 - sonic-ui's rules in `player.css` sit in a `sonic` layer. Name it after your reset's layer, as in `@layer theme, base, sonic, components, utilities;`, or the reset strips the controls.
 - `theme.css` sets the stock look's tokens, and `icons.css` the spacing for `defaultIcons`. Replace either by setting the same tokens on `:root` or `pzm-root`.
+- Optional, each following its base token until set: `--pzm-current-icon`, `--pzm-current-meta`, `--pzm-dial-focus`, `--pzm-dial-lit`, `--pzm-dial-size`, `--pzm-progress-played`, `--pzm-transition` and `--pzm-transition-slow`.
 - Sizes are unitless px that scale as rem: `--pzm-button-px`, `--pzm-icon-px` and a `--pzm-icon-px-<role>` per icon role.
 - Buttons sit `--pzm-control-gap` apart by their ink. `--pzm-icon-inset` is the share of the viewBox an icon set leaves empty on each side; a glyph that differs sets its own on the button holding it, and `translate` on `[data-pzm-icon]` moves a glyph alone. `icons.css` is the example.
 - `<pzm-root>` reflects state as `data-*` attributes, such as `data-status` and `data-paused`.

@@ -54,6 +54,7 @@ export function connectPanelSurface(
 	panel.replaceChildren(...renderSurface().children);
 
 	const waveform = requireChild(panel, 'sonic-waveform', SonicWaveform);
+	// The waveform's own labels are hidden from assistive tech, so the current Track is said here
 	const now = requireChild(panel, '.pzm-panel-now', HTMLParagraphElement);
 
 	waveform.setAttribute('aria-label', labels.waveformSeek);

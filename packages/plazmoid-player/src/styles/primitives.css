@@ -105,7 +105,7 @@
 	gap: var(--pzm-gap);
 	align-items: center;
 	min-block-size: var(--pzm-hit-target);
-	padding-inline: var(--pzm-row-inset);
+	padding-inline: var(--_pzm-row-inset);
 	border-bottom: 1px solid var(--pzm-border);
 }
 
@@ -126,8 +126,8 @@
 :is(.pzm-tray-track, .pzm-overlay-cue) {
 	--pzm-focus-offset: calc(-1 * var(--pzm-focus-width));
 
-	padding-inline: var(--pzm-row-inset);
-	transition: background-color var(--pzm-transition);
+	padding-inline: var(--_pzm-row-inset);
+	transition: background-color var(--_pzm-transition);
 }
 
 @media (hover: hover) {
@@ -146,7 +146,7 @@
 	visibility: hidden;
 	flex-shrink: 0;
 	block-size: calc(var(--pzm-icon-px-playing) / 16 * 1rem);
-	color: var(--pzm-current-icon);
+	color: var(--_pzm-current-icon);
 }
 
 :is(.pzm-tray-track[data-current], .pzm-overlay-cue[aria-current='true']) .pzm-row-playing {
@@ -174,4 +174,14 @@
 	from {
 		scale: 1 0.3;
 	}
+}
+
+.pzm-panel-now,
+.pzm-tray-status {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
 }

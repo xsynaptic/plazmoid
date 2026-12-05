@@ -20,14 +20,14 @@ pzm-root {
 	--sonic-dial-indicator-taper: var(--pzm-dial-indicator-taper);
 	--sonic-dial-ridge-pitch: var(--pzm-dial-ridge-pitch);
 	--sonic-dial-ring-ratio: var(--pzm-dial-ring-ratio);
-	--sonic-dial-size: var(--pzm-dial-size);
+	--sonic-dial-size: var(--_pzm-dial-size);
 	--sonic-dial-sweep: var(--pzm-dial-sweep);
 	--sonic-dial-travel: var(--pzm-dial-travel);
 	--sonic-dimmed: var(--pzm-dial-dimmed);
-	--sonic-focus: var(--pzm-dial-focus);
+	--sonic-focus: var(--_pzm-dial-focus);
 	--sonic-ink: var(--pzm-dial-ink);
 	--sonic-light-tilt: var(--pzm-dial-light-tilt);
-	--sonic-lit: var(--pzm-dial-lit);
+	--sonic-lit: var(--_pzm-dial-lit);
 	--sonic-relief: var(--pzm-dial-relief);
 	--sonic-unlit: var(--pzm-dial-unlit);
 
@@ -214,7 +214,7 @@ pzm-seek-button + pzm-step-button > .pzm-step-button > .sonic-button {
 	filter: drop-shadow(0 0 2px color-mix(in oklab, var(--pzm-waveform-played) 50%, transparent));
 	mask-image: linear-gradient(to right, rgb(0 0 0 / 55%), #000 15% 85%, rgb(0 0 0 / 55%));
 	mask-repeat: no-repeat;
-	transition: opacity var(--pzm-transition-slow);
+	transition: opacity var(--_pzm-transition-slow);
 }
 
 .pzm-scope:has(.pzm-scope-toggle[aria-pressed='false']) .pzm-scope-trace {

@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.9.0
+
+### Minor Changes
+
+- Alias tokens like `--pzm-current-icon` are optional; adds `--pzm-duration`; `--pzm-row-inset` is internal.
+
 ## 0.8.0
 
 ### Minor Changes

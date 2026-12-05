@@ -5,3 +5,15 @@ pzm-root {
 	--pzm-button-size-small: calc(var(--pzm-button-px-small) / 16 * 1rem);
 	--pzm-button-size-primary: calc(var(--pzm-button-px-primary) / 16 * 1rem);
 }
+
+pzm-root {
+	--_pzm-current-icon: var(--pzm-current-icon, var(--pzm-current));
+	--_pzm-current-meta: var(--pzm-current-meta, var(--pzm-meta));
+	--_pzm-dial-focus: var(--pzm-dial-focus, var(--pzm-focus-ring));
+	--_pzm-dial-lit: var(--pzm-dial-lit, var(--pzm-control-active));
+	--_pzm-dial-size: var(--pzm-dial-size, var(--pzm-button-size));
+	--_pzm-progress-played: var(--pzm-progress-played, var(--pzm-waveform-played));
+	--_pzm-row-inset: var(--pzm-gap-tight);
+	--_pzm-transition: var(--pzm-transition, var(--pzm-duration) var(--pzm-ease));
+	--_pzm-transition-slow: var(--pzm-transition-slow, var(--pzm-duration-slow) var(--pzm-ease));
+}

@@ -41,7 +41,7 @@
 .pzm-progress {
 	--sonic-buffered: var(--pzm-waveform-buffered);
 	--sonic-focus: var(--pzm-bar-border);
-	--sonic-lit: var(--pzm-progress-played);
+	--sonic-lit: var(--_pzm-progress-played);
 	--sonic-reveal-delay: 150ms;
 	--sonic-scrub: var(--pzm-waveform-scrub);
 	--sonic-slider-cap-ratio: 0;

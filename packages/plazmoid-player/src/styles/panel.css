@@ -54,7 +54,7 @@
 		transparent
 	);
 	background-repeat: no-repeat;
-	animation: pzm-panel-in var(--pzm-transition-slow);
+	animation: pzm-panel-in var(--_pzm-transition-slow);
 }
 
 @keyframes pzm-panel-in {
@@ -75,16 +75,6 @@
 
 .pzm-panel-label-artist {
 	color: var(--pzm-cue-artist);
-}
-
-/* The waveform's own labels are hidden from assistive tech, so the current Track is said here */
-.pzm-panel-now {
-	position: absolute;
-	inline-size: 1px;
-	block-size: 1px;
-	overflow: hidden;
-	white-space: nowrap;
-	clip-path: inset(50%);
 }
 
 .pzm-panel-zoom {

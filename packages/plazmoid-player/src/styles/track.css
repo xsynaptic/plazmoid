@@ -37,7 +37,7 @@
 	line-height: var(--pzm-line-height);
 	color: var(--_pzm-track-title-color, var(--pzm-title));
 	text-decoration: none;
-	transition: color var(--pzm-transition);
+	transition: color var(--_pzm-transition);
 }
 
 pzm-title[data-idle] {
@@ -80,8 +80,8 @@ pzm-title[data-idle] {
 	pointer-events: none;
 	opacity: 0;
 	transition:
-		opacity var(--pzm-transition),
-		visibility var(--pzm-transition);
+		opacity var(--_pzm-transition),
+		visibility var(--_pzm-transition);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -127,7 +127,7 @@ pzm-scrub-readout:not([data-cue]) :is(.pzm-scrub-readout-title, .pzm-scrub-reado
 	text-align: right;
 	white-space: nowrap;
 	cursor: pointer;
-	transition: color var(--pzm-transition);
+	transition: color var(--_pzm-transition);
 }
 
 @media (hover: hover) {

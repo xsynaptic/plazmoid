@@ -5,7 +5,7 @@
 }
 
 .pzm-queue-popover {
-	--pzm-row-inset: var(--pzm-gap);
+	--_pzm-row-inset: var(--pzm-gap);
 
 	position: absolute;
 	right: 0;
@@ -39,7 +39,7 @@
 }
 
 .pzm-tray-empty {
-	padding: 1rem var(--pzm-row-inset);
+	padding: 1rem var(--_pzm-row-inset);
 	font-size: var(--pzm-font-size-small);
 	line-height: var(--pzm-line-height-small);
 	color: var(--pzm-hint);
@@ -85,7 +85,7 @@
 	touch-action: none;
 	cursor: grab;
 	border-radius: var(--pzm-radius);
-	transition: color var(--pzm-transition);
+	transition: color var(--_pzm-transition);
 }
 
 @media (hover: hover) {
@@ -149,14 +149,5 @@
 }
 
 .pzm-tray-track[data-current] .pzm-tray-artist {
-	color: var(--pzm-current-meta);
-}
-
-.pzm-tray-status {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	white-space: nowrap;
-	clip-path: inset(50%);
+	color: var(--_pzm-current-meta);
 }
