@@ -1,3 +1,8 @@
+/* Zero for every icon set, so it lives here rather than in icons.css */
+:root {
+	--pzm-icon-shift: 0;
+}
+
 /* On `pzm-root` too, so a host that maps its tokens there reaches these sizes as well */
 :root,
 pzm-root {

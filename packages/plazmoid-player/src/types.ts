@@ -14,7 +14,6 @@ export interface PlayerIcons {
 	next: PlayerIcon;
 	pause: PlayerIcon;
 	play: PlayerIcon;
-	playing: PlayerIcon;
 	previous: PlayerIcon;
 	queue: PlayerIcon;
 	seekBack: PlayerIcon;

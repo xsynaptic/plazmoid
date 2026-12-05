@@ -3,11 +3,9 @@ import type { CuePoint, PlayerStore } from '@xsynaptic/plazmoid-core';
 import { bind, currentCue, displayedDetail, isLoaded } from '@xsynaptic/plazmoid-core';
 import { formatClock } from '@xsynaptic/sonic-ui';
 
-import type { PlayerIcons } from '#types.ts';
-
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
-import { cloneIcon } from '#lib/icons.ts';
+import { playingBars } from '#lib/playing-bars.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
 
 interface CueRow {
@@ -30,7 +28,8 @@ const renderRow = template(
 		<li>
 			<button class="pzm-overlay-cue" type="button">
 				<span class="pzm-overlay-cue-time"></span
-				><span class="pzm-overlay-cue-head"><span class="pzm-overlay-cue-title"></span></span
+				><span class="pzm-overlay-cue-head"
+					><span class="pzm-overlay-cue-title"></span>${playingBars}</span
 				><span class="pzm-overlay-cue-artist"></span>
 			</button>
 		</li>
@@ -42,7 +41,7 @@ export class PlayerTracklist extends PlayerElement {
 	readonly #list = renderList();
 
 	protected connect(signal: AbortSignal): void {
-		const { icons, store } = playerContext(this);
+		const { store } = playerContext(this);
 		const list = this.#list;
 		let rows: Array<CueRow> = [];
 
@@ -61,7 +60,7 @@ export class PlayerTracklist extends PlayerElement {
 			store,
 			selectCuePoints,
 			(cuePoints) => {
-				rows = (cuePoints ?? []).map((cue) => renderCue(cue, icons));
+				rows = (cuePoints ?? []).map((cue) => renderCue(cue));
 				list.replaceChildren(...rows.map(({ node }) => node));
 				applyMarks(rows, selectMarks(store.getState()));
 			},
@@ -86,14 +85,11 @@ function applyMarks(rows: ReadonlyArray<CueRow>, marks: MarksView): void {
 	}
 }
 
-function renderCue(cue: CuePoint, icons: PlayerIcons): CueRow {
+function renderCue(cue: CuePoint): CueRow {
 	const node = renderRow();
 	const button = requireChild(node, 'button', HTMLButtonElement);
-	const [time, head, title, artist] = requireChildren(node, 'span', 4, HTMLSpanElement);
-	const playing = cloneIcon(icons, 'playing');
+	const [time, , title, artist] = requireChildren(node, 'span', 4, HTMLSpanElement);
 
-	playing.classList.add('pzm-row-playing');
-	head.append(playing);
 	cueOfButton.set(button, cue);
 	time.textContent = formatClock(cue.startSeconds);
 	title.textContent = cue.title;

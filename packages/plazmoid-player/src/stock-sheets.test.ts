@@ -8,7 +8,7 @@ const stockSheets = ['icons.css', 'theme.css'].map((name) =>
 	readFileSync(path.join(import.meta.dirname, name), 'utf8'),
 );
 
-// Only this sheet derives tokens; a scoped restatement elsewhere reads its input rather than deriving it
+// The player sets its own tokens only here; elsewhere a declaration restates one for a narrower scope
 const derivedSheet = readFileSync(path.join(stylesDirectory, 'tokens.css'), 'utf8');
 
 const sheets = readdirSync(stylesDirectory)

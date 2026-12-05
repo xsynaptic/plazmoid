@@ -5,6 +5,7 @@ import type { PlayerIcons, PlayerLabels } from '#types.ts';
 
 import { cloneIcon } from '#lib/icons.ts';
 import { keyedChildren } from '#lib/keyed-children.ts';
+import { playingBars } from '#lib/playing-bars.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
 
 interface RowEntry {
@@ -34,7 +35,7 @@ const renderRow = template(
 		<li class="pzm-tray-track">
 			<button class="pzm-tray-handle" type="button"></button
 			><button class="pzm-tray-pick" type="button">
-				<span class="pzm-tray-title"><span class="pzm-tray-name"></span></span
+				<span class="pzm-tray-title"><span class="pzm-tray-name"></span>${playingBars}</span
 				><span class="pzm-tray-artist"></span></button
 			><sonic-button class="pzm-button-small"></sonic-button>
 		</li>
@@ -79,14 +80,9 @@ function createRow(queueId: string, icons: PlayerIcons, labels: PlayerLabels): T
 	const node = renderRow();
 	const [handle, pick] = requireChildren(node, 'button', 2, HTMLButtonElement);
 	const remove = requireChild(node, 'sonic-button', HTMLElement);
-	const title = requireChild(node, '.pzm-tray-title', HTMLElement);
 	const name = requireChild(node, '.pzm-tray-name', HTMLElement);
 	const artist = requireChild(node, '.pzm-tray-artist', HTMLElement);
 
-	const playing = cloneIcon(icons, 'playing');
-
-	playing.classList.add('pzm-row-playing');
-	title.append(playing);
 	node.dataset.queueId = queueId;
 	handle.setAttribute('aria-label', labels.reorder);
 	handle.append(cloneIcon(icons, 'dragHandle'));

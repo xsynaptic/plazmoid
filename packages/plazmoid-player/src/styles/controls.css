@@ -66,6 +66,11 @@ pzm-root :is(sonic-button, .pzm-tray-handle) {
 	--_pzm-icon-margin: calc(
 		(var(--pzm-icon-px) * (1 - 2 * var(--pzm-icon-inset)) - var(--pzm-button-px)) / 32 * 1rem
 	);
+	--_pzm-icon-shift: calc(var(--pzm-icon-shift) * var(--pzm-icon-px) / 16 * 1rem);
+}
+
+pzm-root :is(sonic-button, .pzm-tray-handle) :is([data-pzm-icon], [data-sonic-overlay]) {
+	translate: var(--_pzm-icon-shift);
 }
 
 .pzm-button-small {
@@ -148,7 +153,8 @@ pzm-root :is(sonic-button, .pzm-tray-handle) {
 .pzm-seek-button [data-sonic-overlay] {
 	font-weight: var(--pzm-seek-count-weight);
 	text-box: trim-both cap alphabetic;
-	translate: 0 calc(var(--pzm-seek-count-offset) * var(--pzm-icon-px) / 16 * 1rem);
+	translate: var(--_pzm-icon-shift)
+		calc(var(--pzm-seek-count-offset) * var(--pzm-icon-px) / 16 * 1rem);
 }
 
 /* Takes back the step glyph's room, so step to seek sits as close as seek to play */

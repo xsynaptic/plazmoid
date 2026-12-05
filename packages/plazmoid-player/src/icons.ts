@@ -37,11 +37,6 @@ export const defaultIcons = {
 		'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
 		{ isSolid: true },
 	),
-	// Drawn on a pixel grid rather than from a glyph, so each bar lands on whole pixels at its thinnest
-	playing: {
-		body: '<g fill="currentColor"><rect height="5" rx="0.5" width="2" x="0" y="5"/><rect height="10" rx="0.5" width="2" x="3" y="0"/><rect height="7" rx="0.5" width="2" x="6" y="3"/></g>',
-		viewBox: [0, 0, 8, 10],
-	},
 	previous: lucide(
 		'<path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/><path d="M3 20V4"/>',
 		{ isSolid: true },

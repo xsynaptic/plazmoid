@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.10.0
+
+### Minor Changes
+
+- The player now draws its own playing bars, so `playing` is no longer in `PlayerIcons`. A new `--pzm-icon-shift` token moves an off-center glyph along with its count.
+
 ## 0.9.0
 
 ### Minor Changes

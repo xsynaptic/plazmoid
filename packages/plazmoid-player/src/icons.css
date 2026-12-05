@@ -16,16 +16,13 @@
 	--pzm-icon-inset: calc(1.75 / 24);
 }
 
+/* Its ink sits off center in its viewBox, with all of the empty room on its left */
 :where(pzm-root sonic-button:has([data-pzm-icon='queue'])) {
 	--pzm-icon-inset: calc(8 / 512);
+	--pzm-icon-shift: calc(-8 / 512);
 }
 
 /* The mute button holds every level, so the loudest sets its room */
 :where(pzm-root sonic-button:has([data-pzm-icon='volume'], [data-pzm-icon='waveform'])) {
 	--pzm-icon-inset: calc(1 / 24);
-}
-
-/* Its ink sits off center in its viewBox, with all of the empty room on its left */
-:where(pzm-root [data-pzm-icon='queue']) {
-	translate: calc(-8 / 512 * var(--pzm-icon-px) / 16 * 1rem);
 }
