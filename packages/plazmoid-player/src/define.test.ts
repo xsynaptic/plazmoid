@@ -33,6 +33,7 @@ const partNames = {
 	time: true,
 	'time-slider': true,
 	title: true,
+	'track-menu-button': true,
 	tray: true,
 	volume: true,
 } satisfies Record<PartName, true>;

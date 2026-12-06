@@ -5,6 +5,7 @@ import type { ViewStore } from '#view/view-store.ts';
 
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
+import { holdMenuSurface } from '#elements/track-menu.ts';
 import { trayModule } from '#elements/tray/tray-module.ts';
 import { bindButton } from '#lib/bind-button.ts';
 import { bindPreload } from '#lib/bind-preload.ts';
@@ -19,6 +20,8 @@ interface QueueParts {
 	control: HTMLDivElement;
 	trigger: SonicButton;
 }
+
+const trayParts = '.pzm-queue-popover > :is(.pzm-header, pzm-tray)';
 
 const renderControl = template('<div class="pzm-queue"></div>', HTMLDivElement);
 
@@ -52,6 +55,7 @@ export class PlayerQueueButton extends PlayerElement {
 			{
 				container: control,
 				isOpen: () => view.getState().isTrayOpen,
+				isOwnTarget: (target) => trigger.contains(target) || target.closest(trayParts) !== null,
 				onDismiss: () => {
 					view.getState().setTrayOpen(false);
 				},
@@ -99,6 +103,7 @@ function showTray(control: HTMLElement, title: string, signal: AbortSignal): voi
 	const popover = renderPopover();
 
 	requireChild(popover, '.pzm-header-title', HTMLElement).textContent = title;
+	holdMenuSurface(popover, signal);
 	control.prepend(popover);
 	signal.addEventListener(
 		'abort',

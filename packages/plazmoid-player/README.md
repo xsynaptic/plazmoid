@@ -64,6 +64,20 @@ Import each sheet into one of your layers. The stock tokens go at the bottom, so
 | `clear` | `tray` | `trackCount` |
 | `open` |  | `part`: `overlay`, `panel` or `tray` |
 
+## Track menu
+
+Pass `onTrackMenu` and the player draws a "more" button in the bar, the overlay's header and each queue row. A press hands you a `TrackMenuRequest`; the menu is yours.
+
+| Field | What it is |
+| --- | --- |
+| `trackId` | The track the button acts on |
+| `origin` | `bar`, `overlay` or `tray` (every queue row) |
+| `anchor` | The `sonic-button` pressed: position against it, set `popup` and `expanded` on it, and focus it again when your menu closes |
+| `container` | Append your menu here, a `popover` for preference; anywhere else it is inert under the overlay or closes the queue |
+| `signal` | Aborts when your menu has nowhere left to live, or when a `bar` or `overlay` button moves on to another track; close it then |
+
+Light dismiss closes a popover before the click on its button lands, so a second press would open it again: note a pointerdown on `anchor` while the menu is open and skip the reopen that follows, unless the press ends off the button. From React, set the callback through `createPlayer` or a ref, since React 19 binds `on…` props on custom elements as events.
+
 ## Astro's client router
 
 Render a persisted host on every page and start the player from its script:
@@ -86,4 +100,4 @@ Render a persisted host on every page and start the player from its script:
 </script>
 ```
 
-`stylesheetUrl` points at your own sheet with the imports from Styling. The player loads on the first press or idle moment and replays any press made meanwhile. A `<script type="application/json">` in the host reaches your function parsed, as its second argument; escape `<` in it. An optional `load()` resolves to `onPress`, `onReady` and `onEvent` hooks; errors go to `reportError`.
+`stylesheetUrl` points at your own sheet with the imports from Styling. The player loads on the first press or idle moment and replays any press made meanwhile. A `<script type="application/json">` in the host reaches your function parsed, as its second argument; escape `<` in it. An optional `load()` resolves to `onPress`, `onTrackMenu`, `onReady` and `onEvent` hooks; errors go to `reportError`.

@@ -28,6 +28,7 @@ export const defaultLabels = {
 	timestampsPartial: 'Timestamps end here',
 	toggleTimeMode: 'Toggle elapsed and remaining',
 	tracklist: 'Tracklist',
+	trackMenu: 'More options for {title}',
 	unmute: 'Unmute',
 	unplayable: 'This browser cannot play the stream',
 	volume: 'Volume',

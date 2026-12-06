@@ -1,5 +1,5 @@
 import { getByRole } from '@testing-library/dom';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { defaultLabels } from '#labels.ts';
 import { formatTemplate } from '#lib/format.ts';
@@ -46,6 +46,20 @@ describe('<pzm-bar>', () => {
 		expect(part.querySelector('pzm-overlay-toggle')).toBeNull();
 		expect(part.querySelector('dialog')).toBeNull();
 		expect(part.querySelector('pzm-panel, pzm-panel-toggle')).toBeNull();
+	});
+
+	test('draws the track menu button before the queue button only when the root has a callback', () => {
+		const { part } = mount('pzm-bar');
+
+		expect(part.querySelector('pzm-track-menu-button')).toBeNull();
+
+		document.body.replaceChildren();
+
+		const { part: withMenu } = mount('pzm-bar', { root: { onTrackMenu: vi.fn() } });
+
+		expect(
+			withMenu.querySelector(':scope pzm-track-menu-button + pzm-queue-button'),
+		).not.toBeNull();
 	});
 
 	test('keeps its one bar across a reconnect', async () => {

@@ -1,7 +1,7 @@
 import type { PlayerPress, PlayerStoreApi } from '@xsynaptic/plazmoid-core';
 
 import type { PlayerRoot } from '#elements/player-root.ts';
-import type { PlayerIcons, PlayerLabels } from '#types.ts';
+import type { PlayerIcons, PlayerLabels, TrackMenuRequest } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { definePlayerElements } from '#elements/define.ts';
@@ -15,6 +15,7 @@ export interface PlayerOptions {
 	isWaveformTransportEnabled?: boolean;
 	labels: PlayerLabels;
 	onPress?: (press: PlayerPress) => void;
+	onTrackMenu?: (request: TrackMenuRequest) => void;
 	store: PlayerStoreApi;
 	view: ViewStoreApi;
 }
@@ -28,6 +29,7 @@ export function createPlayer({
 	isWaveformTransportEnabled,
 	labels,
 	onPress,
+	onTrackMenu,
 	store,
 	view,
 }: PlayerOptions): PlayerRoot {
@@ -40,6 +42,7 @@ export function createPlayer({
 	root.store = store;
 	root.view = view;
 	if (onPress) root.onPress = onPress;
+	if (onTrackMenu) root.onTrackMenu = onTrackMenu;
 	if (isArtworkEnabled !== undefined) root.isArtworkEnabled = isArtworkEnabled;
 	if (isOverlayEnabled !== undefined) root.isOverlayEnabled = isOverlayEnabled;
 	if (isPanelEnabled !== undefined) root.isPanelEnabled = isPanelEnabled;

@@ -37,6 +37,7 @@ export interface MountOptions {
 			| 'isWaveformTransportEnabled'
 			| 'labels'
 			| 'onPress'
+			| 'onTrackMenu'
 		>
 	>;
 }

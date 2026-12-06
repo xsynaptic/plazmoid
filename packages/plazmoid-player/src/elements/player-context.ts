@@ -3,12 +3,16 @@ import type { PlayerPress, PlayerStoreApi } from '@xsynaptic/plazmoid-core';
 import { guarded } from '@xsynaptic/plazmoid-core';
 
 import type { PlayerRoot } from '#elements/player-root.ts';
+import type { OpenTrackMenu } from '#elements/track-menu.ts';
 import type { PlayerIcons, PlayerLabels } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
+
+import { trackMenuOpener } from '#elements/track-menu.ts';
 
 export interface PlayerContext {
 	icons: PlayerIcons;
 	labels: PlayerLabels;
+	openTrackMenu: OpenTrackMenu | undefined;
 	report: (press: PlayerPress | undefined) => void;
 	root: PlayerRoot;
 	store: PlayerStoreApi;
@@ -40,6 +44,7 @@ export function playerContext(element: Element): PlayerContext {
 	return {
 		icons: root.icons,
 		labels: root.labels,
+		openTrackMenu: trackMenuOpener(root),
 		report,
 		root,
 		store: root.store,

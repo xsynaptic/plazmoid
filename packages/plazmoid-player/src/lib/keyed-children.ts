@@ -1,6 +1,7 @@
 export interface KeyedChildren<Item, Child extends { node: Element }> {
 	create: (item: Item) => Child;
 	key: (item: Item) => string;
+	remove?: (child: Child) => void;
 	update: (child: Child, item: Item) => void;
 }
 
@@ -27,7 +28,10 @@ export function keyedChildren<Item, Child extends { node: Element }>(
 		}
 
 		for (const [key, child] of current) {
-			if (!next.has(key)) child.node.remove();
+			if (next.has(key)) continue;
+
+			child.node.remove();
+			children.remove?.(child);
 		}
 
 		current = next;

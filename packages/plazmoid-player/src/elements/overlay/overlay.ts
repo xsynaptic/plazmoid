@@ -5,8 +5,10 @@ import type { ViewStore } from '#view/view-store.ts';
 import { bindPlayer } from '#elements/bind-player.ts';
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
+import { holdMenuSurface } from '#elements/track-menu.ts';
 import { dialogExit } from '#lib/dialog-exit.ts';
 import { template } from '#lib/render.ts';
+import { supersede } from '#lib/supersede.ts';
 
 const renderDialog = template('<dialog class="pzm-overlay"></dialog>', HTMLDialogElement);
 
@@ -17,8 +19,10 @@ export class PlayerOverlay extends PlayerElement {
 		const context = playerContext(this);
 		const { labels, view } = context;
 		const dialog = this.#dialog;
+		const shown = supersede(signal);
 
 		const closeNow = (): void => {
+			shown.cancel();
 			dialog.replaceChildren();
 			if (dialog.open) dialog.close();
 		};
@@ -58,12 +62,14 @@ export class PlayerOverlay extends PlayerElement {
 			isOverlayShown,
 			(isShown) => {
 				if (!isShown) {
+					shown.cancel();
 					exit.slide();
 					return;
 				}
 
 				close();
 				dialog.showModal();
+				holdMenuSurface(dialog, shown.next());
 				dialog.append(document.createElement('pzm-overlay-content'));
 			},
 			signal,

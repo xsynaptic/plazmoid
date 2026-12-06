@@ -34,6 +34,7 @@ import { PlayerStepButton } from '#elements/step-button.ts';
 import { PlayerTimeSlider } from '#elements/time-slider/time-slider.ts';
 import { PlayerTime } from '#elements/time.ts';
 import { PlayerTitle } from '#elements/title.ts';
+import { PlayerTrackMenuButton } from '#elements/track-menu-button.ts';
 import { PlayerVolume } from '#elements/volume.ts';
 
 declare global {
@@ -61,6 +62,7 @@ declare global {
 		'pzm-time': PlayerButtonPart;
 		'pzm-time-slider': PlayerTimeSlider;
 		'pzm-title': PlayerTitle;
+		'pzm-track-menu-button': PlayerButtonPart;
 		'pzm-tray': PlayerTray;
 		'pzm-volume': PlayerVolume;
 	}
@@ -86,6 +88,7 @@ const playerElements = [
 	['pzm-overlay-toggle', PlayerOverlayToggle],
 	['pzm-progress', PlayerProgress],
 	['pzm-queue-button', PlayerQueueButton],
+	['pzm-track-menu-button', PlayerTrackMenuButton],
 	['pzm-mute-button', PlayerMuteButton],
 	['pzm-volume', PlayerVolume],
 	['pzm-scope', PlayerScope],

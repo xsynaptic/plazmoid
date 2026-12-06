@@ -16,6 +16,10 @@
 	--pzm-icon-inset: calc(1.75 / 24);
 }
 
+:where(pzm-root sonic-button:has([data-pzm-icon='more'])) {
+	--pzm-icon-inset: calc(3 / 24);
+}
+
 /* Its ink sits off center in its viewBox, with all of the empty room on its left */
 :where(pzm-root sonic-button:has([data-pzm-icon='queue'])) {
 	--pzm-icon-inset: calc(8 / 512);

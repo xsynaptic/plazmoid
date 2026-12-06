@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.11.0
+
+### Minor Changes
+
+- Adds `onTrackMenu`, which draws a "more" button for a track in the bar, the overlay and each queue row and hands the host what it needs to draw its own menu. `PlayerIcons` requires `more` and `PlayerLabels` requires `trackMenu`.
+
 ## 0.10.0
 
 ### Minor Changes

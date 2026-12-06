@@ -64,7 +64,8 @@
 	}
 
 	/* Its glyph rather than its box meets the inset, as the Queue rows' buttons do */
-	.pzm-overlay-close {
+	.pzm-overlay-close,
+	.pzm-track-menu {
 		--pzm-button-px: var(--pzm-button-px-small);
 		--pzm-icon-px: var(--pzm-icon-px-close);
 	}
@@ -83,6 +84,12 @@
 
 	.pzm-overlay-track :is(.pzm-track-title, .pzm-track-empty, .pzm-scrub-readout-title) {
 		padding-inline-end: calc(var(--pzm-button-size-small) + var(--pzm-gap-tight));
+	}
+
+	.pzm-overlay-head:has(> pzm-track-menu-button)
+		.pzm-overlay-track
+		:is(.pzm-track-title, .pzm-track-empty, .pzm-scrub-readout-title) {
+		padding-inline-end: 0;
 	}
 
 	.pzm-overlay-track {

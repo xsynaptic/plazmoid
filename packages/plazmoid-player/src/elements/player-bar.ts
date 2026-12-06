@@ -24,7 +24,8 @@ const renderBar = template(
 				</div>
 				<pzm-time-slider></pzm-time-slider><pzm-status></pzm-status><pzm-scope></pzm-scope
 				><pzm-panel-toggle></pzm-panel-toggle><pzm-volume></pzm-volume
-				><pzm-queue-button></pzm-queue-button><pzm-overlay-toggle></pzm-overlay-toggle>
+				><pzm-track-menu-button></pzm-track-menu-button><pzm-queue-button></pzm-queue-button
+				><pzm-overlay-toggle></pzm-overlay-toggle>
 			</div>
 			<pzm-overlay></pzm-overlay>
 		</section>
@@ -55,12 +56,14 @@ export class PlayerBar extends PlayerElement {
 	}
 }
 
-function shapeBar(bar: HTMLElement, { root, store }: PlayerContext): void {
+function shapeBar(bar: HTMLElement, { openTrackMenu, root, store }: PlayerContext): void {
 	for (const [option, selector] of optionalParts) {
 		if (root[option]) continue;
 
 		for (const part of bar.querySelectorAll(selector)) part.remove();
 	}
+
+	if (!openTrackMenu) bar.querySelector('pzm-track-menu-button')?.remove();
 
 	const [previous, next] = [...bar.querySelectorAll('pzm-step-button')];
 

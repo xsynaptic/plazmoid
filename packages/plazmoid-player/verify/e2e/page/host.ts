@@ -7,7 +7,7 @@ import type {
 	Track,
 	TrackDetail,
 } from '@xsynaptic/plazmoid-core';
-import type { ViewStoreApi } from '@xsynaptic/plazmoid-player';
+import type { TrackMenuOrigin, TrackMenuRequest, ViewStoreApi } from '@xsynaptic/plazmoid-player';
 import type { AstroPlayer } from '@xsynaptic/plazmoid-player/astro';
 
 import { startAstroPlayer } from '@xsynaptic/plazmoid-player/astro';
@@ -20,8 +20,15 @@ import { writeFixtureWavedata } from '#e2e/fixture-wavedata.ts';
 import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 
+interface MenuRecord {
+	origin: TrackMenuOrigin;
+	trackId: string;
+}
+
 interface PlayerPage {
 	diagnostics: Array<PlaybackDiagnostic>;
+	menuChoices: Array<string>;
+	menuRequests: Array<MenuRecord>;
 	presses: Array<PlayerPress>;
 	releaseStreams: () => void;
 	readonly resolveCount: number;
@@ -58,6 +65,7 @@ const settings = {
 	hasFallback: parameters.has('fallback'),
 	hasWaveform: parameters.has('waveform'),
 	isCued: parameters.has('cued'),
+	isMenuEnabled: parameters.has('menu'),
 	// Holds stream answers until a spec releases them, so it can press buttons while a track is still loading
 	isResolveHeld: parameters.has('held'),
 	rows: (parameters.get('rows') ?? 'long,short').split(',').filter((row) => isFixture(row)),
@@ -178,6 +186,79 @@ writePayload();
 // The store keeps only the latest; a host is sent every one, so a spec reads them all
 const diagnostics: Array<PlaybackDiagnostic> = [];
 const presses: Array<PlayerPress> = [];
+const menuChoices: Array<string> = [];
+const menuRequests: Array<MenuRecord> = [];
+
+let reopenSkipped: HTMLElement | undefined;
+
+function openTrackMenu({ anchor, container, origin, signal, trackId }: TrackMenuRequest): void {
+	if (reopenSkipped === anchor) {
+		reopenSkipped = undefined;
+		return;
+	}
+
+	const menu = document.createElement('div');
+	const item = document.createElement('button');
+	let hadFocus = false;
+
+	const skipReopen = (): void => {
+		skipNextClick(anchor);
+	};
+	const close = (): void => {
+		if (menu.isConnected) menu.hidePopover();
+	};
+
+	menuRequests.push({ origin, trackId });
+	menu.popover = 'auto';
+	menu.setAttribute('role', 'menu');
+	item.type = 'button';
+	item.setAttribute('role', 'menuitem');
+	item.textContent = `Share ${trackId}`;
+	item.addEventListener('click', () => {
+		menuChoices.push(trackId);
+		close();
+	});
+	menu.append(item);
+	menu.addEventListener('beforetoggle', (event) => {
+		if (event.newState === 'closed') hadFocus = menu.contains(document.activeElement);
+	});
+	menu.addEventListener('toggle', (event) => {
+		if (event.newState === 'open') return;
+
+		anchor.removeEventListener('pointerdown', skipReopen);
+		anchor.setAttribute('expanded', 'false');
+		menu.remove();
+		if (hadFocus && anchor.isConnected) anchor.focus();
+	});
+	anchor.addEventListener('pointerdown', skipReopen);
+	signal.addEventListener('abort', close, { once: true });
+	anchor.setAttribute('popup', 'menu');
+	anchor.setAttribute('expanded', 'true');
+	container.append(menu);
+	menu.showPopover();
+	item.focus();
+}
+
+function skipNextClick(anchor: HTMLElement): void {
+	const gesture = new AbortController();
+
+	const settle = (event: Event): void => {
+		gesture.abort();
+		if (
+			event.type === 'pointerup' &&
+			event.target instanceof Node &&
+			anchor.contains(event.target)
+		) {
+			return;
+		}
+
+		reopenSkipped = undefined;
+	};
+
+	reopenSkipped = anchor;
+	document.addEventListener('pointerup', settle, { capture: true, signal: gesture.signal });
+	document.addEventListener('pointercancel', settle, { capture: true, signal: gesture.signal });
+}
 
 startAstroPlayer(() => ({
 	load: async () => {
@@ -191,6 +272,7 @@ startAstroPlayer(() => ({
 				presses.push(press);
 			},
 			onReady: exposePlayer,
+			...(settings.isMenuEnabled ? { onTrackMenu: openTrackMenu } : {}),
 		};
 	},
 	player: { icons: defaultIcons, labels: defaultLabels },
@@ -203,6 +285,8 @@ function exposePlayer({ store, view }: AstroPlayer): void {
 	Object.defineProperty(window, 'playerPage', {
 		value: {
 			diagnostics,
+			menuChoices,
+			menuRequests,
 			presses,
 			releaseStreams: () => {
 				for (const release of heldStreams.splice(0)) release();

@@ -50,14 +50,20 @@ function bindList({ empty, list }: TrayParts, context: PlayerContext, signal: Ab
 	list.replaceChildren();
 	empty.textContent = labels.empty;
 
-	const render = trayRows(list, context);
+	const render = trayRows(list, context, signal);
 
 	list.addEventListener(
 		'click',
 		(event) => {
 			const press = rowPressAt(event.target);
+			if (!press || press.control === 'handle') return;
 
-			if (press && press.control !== 'handle') pressRow(context, press);
+			if (press.control === 'menu') {
+				openRowMenu(context, press);
+				return;
+			}
+
+			pressRow(context, press);
 		},
 		{ signal },
 	);
@@ -127,6 +133,14 @@ function bindReorder(
 
 function indexOfQueued(queue: ReadonlyArray<QueuedTrack>, queueId: string): number {
 	return queue.findIndex((track) => track.queueId === queueId);
+}
+
+function openRowMenu({ openTrackMenu, store }: PlayerContext, press: RowPress): void {
+	const anchor = press.button.closest('sonic-button');
+	const trackId = store.getState().queue.find((track) => track.queueId === press.queueId)?.trackId;
+	if (!openTrackMenu || !anchor || trackId === undefined) return;
+
+	openTrackMenu({ anchor, origin: 'tray', signal: press.signal, trackId });
 }
 
 function pressRow({ report, store }: PlayerContext, { control, queueId }: RowPress): void {

@@ -1,5 +1,15 @@
-import { fireEvent, getAllByRole, getByRole, queryByRole } from '@testing-library/dom';
+import type { Mock } from 'vitest';
+
+import {
+	fireEvent,
+	getAllByRole,
+	getByRole,
+	queryAllByRole,
+	queryByRole,
+} from '@testing-library/dom';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+
+import type { TrackMenuRequest } from '#types.ts';
 
 import { overlayBodyModule } from '#elements/overlay/overlay-module.ts';
 import { defaultLabels } from '#labels.ts';
@@ -11,8 +21,10 @@ const cuePoints = [
 	{ artistLine: '', startSeconds: 60, title: 'Middle' },
 ];
 
-function mountOverlay(onPress = vi.fn()) {
-	const mounted = mount('pzm-overlay', { root: { onPress } });
+function mountOverlay(onPress = vi.fn(), onTrackMenu?: (request: TrackMenuRequest) => void) {
+	const mounted = mount('pzm-overlay', {
+		root: { onPress, ...(onTrackMenu ? { onTrackMenu } : {}) },
+	});
 	const toggle = document.createElement('pzm-overlay-toggle');
 	const dialog = mounted.part.querySelector('dialog');
 	if (!dialog) throw new Error('The overlay rendered no dialog');
@@ -35,6 +47,55 @@ async function openOverlay({ dialog, toggle }: ReturnType<typeof mountOverlay>) 
 
 		return close;
 	});
+}
+
+type OnTrackMenu = Mock<(request: TrackMenuRequest) => void>;
+
+function lastRequest(onTrackMenu: OnTrackMenu): TrackMenuRequest {
+	const [request] = onTrackMenu.mock.lastCall ?? [];
+	if (!request) throw new Error('The host heard no request');
+
+	return request;
+}
+
+function headMenu(dialog: HTMLElement): HTMLElement {
+	const head = dialog.querySelector<HTMLElement>('.pzm-overlay-head');
+	if (!head) throw new Error('The overlay drew no head');
+
+	return getByRole(head, 'button', { name: /More options/ });
+}
+
+function stubLayout() {
+	const bodyObservers = new Set<() => void>();
+	const size = vi
+		.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+		.mockReturnValue(new DOMRect(0, 0, 1280, 800));
+
+	vi.stubGlobal(
+		'ResizeObserver',
+		class {
+			readonly #callback: () => void;
+
+			constructor(callback: () => void) {
+				this.#callback = callback;
+			}
+
+			disconnect(): void {
+				bodyObservers.delete(this.#callback);
+			}
+
+			observe(target: Element): void {
+				if (target.matches('.pzm-overlay-body')) bodyObservers.add(this.#callback);
+			}
+		},
+	);
+
+	return {
+		resize: (width: number, height: number) => {
+			size.mockReturnValue(new DOMRect(0, 0, width, height));
+			for (const observer of bodyObservers) observer();
+		},
+	};
 }
 
 afterEach(() => {
@@ -288,6 +349,120 @@ describe('the overlay tabs', () => {
 		expect(document.activeElement).toBe(
 			getByRole(mounted.dialog, 'tab', { name: defaultLabels.queue }),
 		);
+	});
+});
+
+describe('the overlay track menu', () => {
+	test('is left out of the head and the rows when the root has no callback', async () => {
+		const mounted = mountOverlay();
+
+		mounted.store.getState().loadQueue([sampleTrack('a')]);
+		await openOverlay(mounted);
+
+		expect(queryAllByRole(mounted.dialog, 'button', { name: /More options/ })).toHaveLength(0);
+	});
+
+	test('names the displayed track in the head, after Close and before a linked title, from the overlay', async () => {
+		const onTrackMenu: OnTrackMenu = vi.fn();
+		const mounted = mountOverlay(vi.fn(), onTrackMenu);
+
+		mounted.store.getState().loadQueue([sampleTrack('a', { releaseHref: '/releases/a' })]);
+		await openOverlay(mounted);
+
+		const menu = headMenu(mounted.dialog);
+		const focusOrder = [
+			...mounted.dialog.querySelectorAll(':scope .pzm-overlay-head :is(button, a[href])'),
+		].map((element) => element.getAttribute('aria-label') ?? element.localName);
+
+		expect(focusOrder).toStrictEqual([
+			defaultLabels.close,
+			'More options for Mix a',
+			'a',
+			defaultLabels.toggleTimeMode,
+		]);
+
+		menu.click();
+
+		expect(onTrackMenu).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				anchor: menu.closest('sonic-button'),
+				container: mounted.dialog,
+				origin: 'overlay',
+				trackId: 'a',
+			}),
+		);
+	});
+
+	test('ends a request as the overlay starts to close', async () => {
+		const onTrackMenu: OnTrackMenu = vi.fn();
+		const mounted = mountOverlay(vi.fn(), onTrackMenu);
+
+		mounted.store.getState().loadQueue([sampleTrack('a')]);
+
+		const close = await openOverlay(mounted);
+
+		headMenu(mounted.dialog).click();
+		close.click();
+
+		expect(lastRequest(onTrackMenu).signal.aborted).toBe(true);
+	});
+
+	test("ends a row's request once a switch to the tracklist takes the queue away", async () => {
+		const onTrackMenu: OnTrackMenu = vi.fn();
+		const mounted = mountOverlay(vi.fn(), onTrackMenu);
+
+		mounted.store.getState().playQueue([sampleTrack('a'), sampleTrack('b')], 'a');
+		landDetail(mounted.store, 'a', { cuePoints });
+		await openOverlay(mounted);
+		getByRole(mounted.dialog, 'tab', { name: defaultLabels.queue }).click();
+		getByRole(mounted.dialog, 'button', { name: 'More options for Mix b' }).click();
+		getByRole(mounted.dialog, 'tab', { name: defaultLabels.tracklist }).click();
+		await Promise.resolve();
+
+		expect(lastRequest(onTrackMenu).signal.aborted).toBe(true);
+	});
+
+	test("ends a row's request as the layout switch moves the tabs, and as the phone sheet closes or is cancelled", async () => {
+		const layout = stubLayout();
+		const onTrackMenu: OnTrackMenu = vi.fn();
+		const mounted = mountOverlay(vi.fn(), onTrackMenu);
+
+		mounted.store.getState().loadQueue([sampleTrack('a'), sampleTrack('b')]);
+		await openOverlay(mounted);
+
+		const rowMenu = () =>
+			getByRole(mounted.dialog, 'button', { hidden: true, name: 'More options for Mix b' });
+
+		rowMenu().click();
+
+		const columns = lastRequest(onTrackMenu);
+
+		layout.resize(390, 844);
+
+		expect(columns.signal.aborted).toBe(true);
+
+		getByRole(mounted.dialog, 'button', { name: defaultLabels.lists }).click();
+		rowMenu().click();
+
+		const sheet = lastRequest(onTrackMenu);
+
+		expect(sheet.container).toBe(
+			getByRole(mounted.dialog, 'dialog', { hidden: true, name: defaultLabels.lists }),
+		);
+		expect(sheet.signal.aborted).toBe(false);
+
+		getAllByRole(sheet.container, 'button', { name: defaultLabels.close })[0]?.click();
+
+		expect(sheet.signal.aborted).toBe(true);
+
+		await vi.waitFor(() => {
+			expect(sheet.container).toHaveProperty('open', false);
+		});
+		getByRole(mounted.dialog, 'button', { name: defaultLabels.lists }).click();
+		rowMenu().click();
+		sheet.container.dispatchEvent(new Event('cancel', { cancelable: true }));
+
+		expect(lastRequest(onTrackMenu).signal.aborted).toBe(true);
 	});
 });
 

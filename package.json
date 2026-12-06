@@ -10,7 +10,7 @@
 		"type": "git",
 		"url": "git+https://github.com/xsynaptic/plazmoid.git"
 	},
-	"packageManager": "pnpm@12.25.1",
+	"packageManager": "pnpm@12.26.0",
 	"engines": {
 		"node": ">=24.0.0"
 	},

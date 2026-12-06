@@ -1,3 +1,5 @@
+import type { PressOrigin } from '@xsynaptic/plazmoid-core';
+
 export type IconName = keyof PlayerIcons;
 
 // Structurally the `body` and `viewBox` of Iconify's `iconToSVG()` result, so one passes in as it is
@@ -11,6 +13,7 @@ export interface PlayerIcons {
 	close: PlayerIcon;
 	dragHandle: PlayerIcon;
 	expand: PlayerIcon;
+	more: PlayerIcon;
 	next: PlayerIcon;
 	pause: PlayerIcon;
 	play: PlayerIcon;
@@ -58,6 +61,8 @@ export interface PlayerLabels {
 	timestampsPartial: string;
 	toggleTimeMode: string;
 	tracklist: string;
+	// Carries `{title}`, the title of the track its button acts on
+	trackMenu: string;
 	unmute: string;
 	unplayable: string;
 	volume: string;
@@ -68,3 +73,13 @@ export interface PlayerLabels {
 }
 
 export type PlayerTimeMode = 'elapsed' | 'remaining';
+
+export type TrackMenuOrigin = Extract<PressOrigin, 'bar' | 'overlay' | 'tray'>;
+
+export interface TrackMenuRequest {
+	anchor: HTMLElement;
+	container: HTMLElement;
+	origin: TrackMenuOrigin;
+	signal: AbortSignal;
+	trackId: string;
+}

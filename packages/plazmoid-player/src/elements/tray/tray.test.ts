@@ -1,4 +1,5 @@
-import type { Track } from '@xsynaptic/plazmoid-core';
+import type { PlayerStore, Track } from '@xsynaptic/plazmoid-core';
+import type { Mock } from 'vitest';
 
 import {
 	fireEvent,
@@ -8,6 +9,9 @@ import {
 	queryAllByRole,
 } from '@testing-library/dom';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+
+import type { MountOptions } from '#test/mount.ts';
+import type { TrackMenuRequest } from '#types.ts';
 
 import { trayModule } from '#elements/tray/tray-module.ts';
 import { defaultLabels } from '#labels.ts';
@@ -36,27 +40,64 @@ async function mountDraggableTray() {
 	return { handle, list, mounted };
 }
 
+interface TrayMount {
+	root?: MountOptions['root'];
+	tracks?: Array<Track>;
+}
+
 // The tray alone, outside the popover whose dismiss happy-dom misreads once a press removes its own row
-async function mountTray(tracks: Array<Track> = threeTracks) {
+async function mountTray({ root = {}, tracks = threeTracks }: TrayMount = {}) {
 	await trayModule.load();
 
 	const onPress = vi.fn();
-	const mounted = mount('pzm-tray', { root: { onPress } });
+	const mounted = mount('pzm-tray', { root: { onPress, ...root } });
 
 	mounted.store.getState().loadQueue(tracks);
 
 	return { ...mounted, onPress };
 }
 
-async function openQueue() {
+async function openQueue(root: MountOptions['root'] = {}) {
 	const onPress = vi.fn();
-	const mounted = mount('pzm-queue-button', { root: { onPress } });
+	const mounted = mount('pzm-queue-button', { root: { onPress, ...root } });
 	const trigger = getByRole(mounted.part, 'button', { name: defaultLabels.queue });
 
 	mounted.store.getState().loadQueue(threeTracks);
 	trigger.click();
 
 	return { ...mounted, onPress, tray: await waitForTray(mounted.part), trigger };
+}
+
+function menuButton(container: HTMLElement, title: string) {
+	const anchor = getByRole(container, 'button', { name: `More options for ${title}` }).closest(
+		'sonic-button',
+	);
+	if (!anchor) throw new Error(`The row for ${title} has no menu button`);
+
+	return anchor;
+}
+
+async function openHostSurface() {
+	const surface = document.createElement('div');
+	const item = document.createElement('button');
+	const onTrackMenu = vi.fn(({ container }: TrackMenuRequest) => {
+		container.append(surface);
+	});
+
+	surface.popover = 'auto';
+	surface.append(item);
+
+	const opened = await openQueue({ onTrackMenu });
+
+	return { ...opened, anchor: menuButton(opened.tray, 'Mix b'), surface };
+}
+
+function playback({ currentIndex, isPaused, queue, status }: PlayerStore) {
+	return { currentIndex, isPaused, queue, status };
+}
+
+function toggleHostPopover(surface: HTMLElement, newState: 'closed' | 'open'): void {
+	surface.dispatchEvent(Object.assign(new Event('toggle'), { newState }));
 }
 
 function presses(onPress: ReturnType<typeof vi.fn>): Array<unknown> {
@@ -141,6 +182,62 @@ describe('<pzm-queue-button> with its tray', () => {
 		expect(document.activeElement).toBe(trigger);
 	});
 
+	test("hands a row's track to the host from its menu button, leaving playback and the queue as they were", async () => {
+		type OnTrackMenu = Mock<(request: TrackMenuRequest) => void>;
+		const onTrackMenu: OnTrackMenu = vi.fn();
+		const { onPress, part, store, tray } = await openQueue({ onTrackMenu });
+		const before = playback(store.getState());
+		const anchor = menuButton(tray, 'Mix b');
+
+		onPress.mockClear();
+		getByRole(anchor, 'button').click();
+
+		expect(onTrackMenu).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				anchor,
+				container: part.querySelector('.pzm-queue-popover'),
+				origin: 'tray',
+				trackId: 'b',
+			}),
+		);
+		expect(playback(store.getState())).toStrictEqual(before);
+		expect(onPress).not.toHaveBeenCalled();
+	});
+
+	test("leaves the tray open for Escape inside a host's surface or while its popover is open, and closes once it is not", async () => {
+		const { anchor, surface, trigger, view } = await openHostSurface();
+		const item = getByRole(surface, 'button');
+
+		getByRole(anchor, 'button').click();
+		fireEvent.keyDown(item, { key: 'Escape' });
+
+		expect(view.getState().isTrayOpen).toBe(true);
+
+		toggleHostPopover(surface, 'open');
+		fireEvent.keyDown(getByRole(anchor, 'button'), { key: 'Escape' });
+
+		expect(view.getState().isTrayOpen).toBe(true);
+
+		toggleHostPopover(surface, 'closed');
+		fireEvent.keyDown(getByRole(anchor, 'button'), { key: 'Escape' });
+
+		expect(view.getState().isTrayOpen).toBe(false);
+		expect(document.activeElement).toBe(trigger);
+	});
+
+	test('lets Escape close the tray again after a host popover leaves while still open', async () => {
+		const { anchor, part, surface, trigger, view } = await openHostSurface();
+
+		getByRole(anchor, 'button').click();
+		toggleHostPopover(surface, 'open');
+		view.getState().setTrayOpen(false);
+		trigger.click();
+		await waitForTray(part);
+		fireEvent.keyDown(trigger, { key: 'Escape' });
+
+		expect(view.getState().isTrayOpen).toBe(false);
+	});
+
 	test('stays closed and reports the failure when the tray fails to arrive', async () => {
 		const offline = new LazyModuleError('tray', 'offline');
 		const reportError = vi.fn();
@@ -163,6 +260,28 @@ describe('<pzm-queue-button> with its tray', () => {
 });
 
 describe('<pzm-tray>', () => {
+	test('draws no menu button on a row when the root has no callback', async () => {
+		const { part } = await mountTray();
+
+		expect(queryAllByRole(part, 'button', { name: /More options/ })).toHaveLength(0);
+	});
+
+	test("keeps a row's menu button and the host's popup state across a rename and a move", async () => {
+		const { part, store } = await mountTray({ root: { onTrackMenu: vi.fn() } });
+		const anchor = menuButton(part, 'Mix b');
+
+		anchor.setAttribute('popup', 'menu');
+		anchor.setAttribute('expanded', 'true');
+		store
+			.getState()
+			.refreshQueue([sampleTrack('a'), sampleTrack('b', { title: 'Renamed' }), sampleTrack('c')]);
+		store.getState().moveTrack(1, 0);
+
+		expect(menuButton(part, 'Renamed')).toBe(anchor);
+		expect(getByRole(anchor, 'button').getAttribute('aria-expanded')).toBe('true');
+		expect(getByRole(anchor, 'button').getAttribute('aria-haspopup')).toBe('menu');
+	});
+
 	test('removes a row, and shows the empty message once the queue is cleared', async () => {
 		const { part, store } = await mountTray();
 

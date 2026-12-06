@@ -11,6 +11,7 @@ import { holdPresses, isPlayerActionable } from '@xsynaptic/plazmoid-core/boot';
 import type { PlayerOptions } from '#elements/create-player.ts';
 import type { PlayerRoot } from '#elements/player-root.ts';
 import type { LazyModuleError } from '#lib/lazy-module.ts';
+import type { TrackMenuRequest } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { bindAstroRouter, loadPersistedStylesheet } from '#lib/astro-router.ts';
@@ -24,7 +25,7 @@ export interface AstroPlayer {
 
 export interface AstroPlayerConfig {
 	load?: () => Promise<AstroPlayerHooks>;
-	player: Omit<PlayerOptions, 'onPress' | 'store' | 'view'>;
+	player: Omit<PlayerOptions, 'onPress' | 'onTrackMenu' | 'store' | 'view'>;
 	seekSeconds?: number;
 	stylesheetUrl: string;
 	urls: (store: PlayerStoreApi) => PlayerUrls;
@@ -34,6 +35,7 @@ export interface AstroPlayerHooks {
 	onEvent?: (event: PlaybackEvent | PlayerEvent) => void;
 	onPress?: (press: PlayerPress) => void;
 	onReady?: (player: AstroPlayer) => void;
+	onTrackMenu?: (request: TrackMenuRequest) => void;
 }
 
 export interface PlayerEvent {
@@ -84,7 +86,7 @@ async function mountPlayer(
 		,
 		core,
 		{ createPlayer, createViewStore, LazyModuleError: chunkError },
-		{ onEvent, onPress, onReady },
+		{ onEvent, onPress, onReady, onTrackMenu },
 	] = await Promise.all([
 		stylesheet,
 		import('@xsynaptic/plazmoid-core'),
@@ -103,7 +105,13 @@ async function mountPlayer(
 		bindChunkEvents(chunkError, send);
 	}
 
-	const root = createPlayer({ ...player, ...(onPress ? { onPress } : {}), store, view });
+	const root = createPlayer({
+		...player,
+		...(onPress ? { onPress } : {}),
+		...(onTrackMenu ? { onTrackMenu } : {}),
+		store,
+		view,
+	});
 
 	host.append(root);
 

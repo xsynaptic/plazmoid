@@ -65,8 +65,8 @@
 	--pzm-icon-px: var(--pzm-icon-px-close);
 }
 
-/* The glyphs rather than the buttons meet the row inset */
-.pzm-tray-track > .pzm-button-small > .sonic-button {
+/* The last glyph rather than its button meets the row inset */
+.pzm-tray-track > .pzm-button-small:last-child > .sonic-button {
 	margin-inline-end: var(--_pzm-icon-margin);
 }
 

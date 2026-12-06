@@ -28,3 +28,8 @@ export function renderSonicButton({ className, icons }: ButtonRender) {
 
 	return button;
 }
+
+// Every attribute write re-renders the sonic-button
+export function writeLabel(button: HTMLElement, label: string): void {
+	if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+}

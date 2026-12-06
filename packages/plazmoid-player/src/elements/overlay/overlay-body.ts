@@ -6,10 +6,12 @@ import { bindSheets } from '#elements/overlay/overlay-sheets.ts';
 import { bindTabs } from '#elements/overlay/overlay-tabs.ts';
 import { PlayerTracklist } from '#elements/overlay/tracklist.ts';
 import { placeSeekButtons } from '#elements/place-seek-buttons.ts';
+import { holdMenuSurface } from '#elements/track-menu.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { observeResize } from '#lib/observe-resize.ts';
 import { readPxProperty } from '#lib/read-px-property.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
+import { supersede } from '#lib/supersede.ts';
 
 interface BodyParts {
 	actions: HTMLElement;
@@ -56,6 +58,7 @@ const renderBody = template(
 				<div class="pzm-overlay-deck">
 					<div class="pzm-overlay-head">
 						<sonic-button class="pzm-overlay-close"></sonic-button>
+						<pzm-track-menu-button></pzm-track-menu-button>
 						<div class="pzm-track pzm-overlay-track">
 							<pzm-title></pzm-title>
 							<div class="pzm-track-meta">
@@ -103,11 +106,13 @@ export function connectOverlayBody(
 ): void {
 	defineOnce('pzm-cue-list', PlayerTracklist);
 
-	const { icons, labels, root, store, view } = context;
+	const { icons, labels, openTrackMenu, root, store, view } = context;
 	const parts = renderBodyParts();
 	const sheet = bindSheets(parts.sheets, context, signal);
+	const placedTabs = supersede(signal);
 
 	if (!root.isArtworkEnabled) parts.art.remove();
+	if (!openTrackMenu) parts.body.querySelector('pzm-track-menu-button')?.remove();
 	if (!root.isPanelEnabled) {
 		for (const part of parts.body.querySelectorAll('pzm-panel, pzm-panel-toggle')) part.remove();
 	}
@@ -155,6 +160,7 @@ export function connectOverlayBody(
 				else parts.header.after(parts.actions);
 			},
 			layout: (layout) => {
+				holdMenuSurface(parts.tabs, placedTabs.next());
 				parts.body.dataset.layout = layout;
 				parts.sheets.hidden = layout === 'columns';
 				for (const control of parts.columnsOnly) control.hidden = layout !== 'columns';

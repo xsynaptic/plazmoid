@@ -14,10 +14,11 @@ import {
 	togglePress,
 } from '@xsynaptic/plazmoid-core';
 
-import type { PlayerIcons, PlayerLabels } from '#types.ts';
+import type { PlayerIcons, PlayerLabels, TrackMenuRequest } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { PlayerElement } from '#elements/player-element.ts';
+import { bindTrackMenus } from '#elements/track-menu.ts';
 
 interface RootView {
 	isEmpty: boolean;
@@ -109,6 +110,14 @@ export class PlayerRoot extends PlayerElement {
 		this.#onPress = onPress;
 	}
 
+	get onTrackMenu(): ((request: TrackMenuRequest) => void) | undefined {
+		return this.#onTrackMenu;
+	}
+
+	set onTrackMenu(onTrackMenu: ((request: TrackMenuRequest) => void) | undefined) {
+		this.#onTrackMenu = onTrackMenu;
+	}
+
 	get store(): PlayerStoreApi | undefined {
 		return this.#store;
 	}
@@ -138,6 +147,8 @@ export class PlayerRoot extends PlayerElement {
 
 	#onPress: ((press: PlayerPress) => void) | undefined;
 
+	#onTrackMenu: ((request: TrackMenuRequest) => void) | undefined;
+
 	#store: PlayerStoreApi | undefined;
 
 	#view: undefined | ViewStoreApi;
@@ -151,12 +162,14 @@ export class PlayerRoot extends PlayerElement {
 		this.upgradeProperty('isWaveformTransportEnabled');
 		this.upgradeProperty('labels');
 		this.upgradeProperty('onPress');
+		this.upgradeProperty('onTrackMenu');
 		this.upgradeProperty('store');
 		this.upgradeProperty('view');
 
 		const store = this.#store;
 		if (!store) throw new Error('<pzm-root> connected without a store');
 
+		bindTrackMenus(this, signal);
 		bind(
 			store,
 			selectRoot,

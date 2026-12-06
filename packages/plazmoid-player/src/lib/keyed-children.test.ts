@@ -6,16 +6,20 @@ import { keyedChildren } from '#lib/keyed-children.ts';
 function renderList() {
 	const list = document.createElement('ul');
 	const created: Array<string> = [];
-	const reconcile = keyedChildren<string, { node: HTMLLIElement }>(list, {
+	const removed: Array<string> = [];
+	const reconcile = keyedChildren<string, { key: string; node: HTMLLIElement }>(list, {
 		create: (item) => {
 			const node = document.createElement('li');
 
 			node.tabIndex = -1;
 			created.push(item);
 
-			return { node };
+			return { key: item, node };
 		},
 		key: (item) => item,
+		remove: ({ key }) => {
+			removed.push(key);
+		},
 		update: ({ node }, item) => {
 			node.textContent = item;
 		},
@@ -23,7 +27,7 @@ function renderList() {
 
 	document.body.append(list);
 
-	return { created, list, reconcile };
+	return { created, list, reconcile, removed };
 }
 
 // As Chrome's does, it refuses a node that is not yet in the document
@@ -97,9 +101,9 @@ describe('keyedChildren', () => {
 	});
 
 	test.prop([reconcileSteps, fc.boolean()])(
-		'matches the items in order after every reconcile, keeping each surviving node and its focus',
+		'matches the items in order after every reconcile, keeping each surviving node and its focus and ending each one dropped',
 		(steps, hasMoveBefore) => {
-			const { list, reconcile } = renderList();
+			const { list, reconcile, removed } = renderList();
 
 			if (hasMoveBefore) stubMoveBefore(list);
 
@@ -108,7 +112,12 @@ describe('keyedChildren', () => {
 				const focused = rowsOf(list)[focusIndex];
 
 				focused?.focus();
+				removed.length = 0;
 				reconcile(items);
+
+				expect(new Set(removed)).toStrictEqual(
+					new Set([...before.keys()].filter((key) => !items.includes(key))),
+				);
 
 				const rows = rowsOf(list);
 
