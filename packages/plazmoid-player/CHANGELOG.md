@@ -1,5 +1,12 @@
 # @xsynaptic/plazmoid-player
 
+## 0.11.1
+
+### Patch Changes
+
+- The waveform panel opens on a queued track before playback, showing the track the strip shows; it seeks once the track loads. A long title no longer widens the phone overlay's deck past the cover.
+- The queue now opens scrolled to the current track instead of the top.
+
 ## 0.11.0
 
 ### Minor Changes

@@ -1,7 +1,7 @@
-import type { PlayerStore, Track, TrackDetail } from '@xsynaptic/plazmoid-core';
+import type { PlayerStore, TrackDetail } from '@xsynaptic/plazmoid-core';
 import type { WaveMarker } from '@xsynaptic/sonic-ui';
 
-import { bind, loadedDetail, loadedTrack } from '@xsynaptic/plazmoid-core';
+import { bind, displayedDetail, isLoaded } from '@xsynaptic/plazmoid-core';
 import { SonicWaveform } from '@xsynaptic/sonic-ui';
 
 import type { PlayerContext } from '#elements/player-context.ts';
@@ -16,7 +16,7 @@ import { toPanelMarkers } from '#waveform/cue-markers.ts';
 
 interface PanelSource {
 	detail: TrackDetail | undefined;
-	track: Track | undefined;
+	isTrackLoaded: boolean;
 }
 
 const renderSurface = template(
@@ -147,16 +147,16 @@ function renderLabel({ artist, label = '', title }: WaveMarker, element: HTMLEle
 }
 
 function selectPanelSource(state: PlayerStore): PanelSource {
-	return { detail: loadedDetail(state), track: loadedTrack(state) };
+	return { detail: displayedDetail(state), isTrackLoaded: isLoaded(state) };
 }
 
 function showTrack(
 	waveform: SonicWaveform,
-	{ detail, track }: PanelSource,
+	{ detail, isTrackLoaded }: PanelSource,
 	partialNote: string,
 ): void {
 	const cuePoints = detail?.cuePoints ?? [];
 
-	waveform.disabled = track === undefined;
+	waveform.disabled = !isTrackLoaded;
 	waveform.markers = toPanelMarkers(cuePoints, detail?.trackCount ?? cuePoints.length, partialNote);
 }

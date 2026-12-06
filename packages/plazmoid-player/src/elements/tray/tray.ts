@@ -7,6 +7,7 @@ import type { RowPress } from '#elements/tray/tray-rows.ts';
 
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
+import { bindRevealCurrent } from '#elements/tray/reveal-current.ts';
 import { createRowDrag } from '#elements/tray/row-drag.ts';
 import { rowPressAt, trayRows } from '#elements/tray/tray-rows.ts';
 import { formatTemplate } from '#lib/format.ts';
@@ -40,6 +41,7 @@ export class PlayerTray extends PlayerElement {
 		this.appendOnce(parts.tray);
 		bindList(parts, context, signal);
 		bindReorder(parts, context, signal);
+		bindRevealCurrent(parts.tray, parts.list, signal);
 	}
 }
 

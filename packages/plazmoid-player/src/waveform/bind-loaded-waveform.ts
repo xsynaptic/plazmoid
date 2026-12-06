@@ -1,7 +1,7 @@
 import type { PlayerStore, PlayerStoreApi } from '@xsynaptic/plazmoid-core';
 import type { SonicWaveform } from '@xsynaptic/sonic-ui';
 
-import { bind, loadedDetail, loadedTrack, toDurationSeconds } from '@xsynaptic/plazmoid-core';
+import { bind, displayedDetail, displayedTrack, toDurationSeconds } from '@xsynaptic/plazmoid-core';
 
 import type { PeaksReader } from '#waveform/waveform-peaks.ts';
 
@@ -29,7 +29,7 @@ export function bindLoadedWaveform(
 		waveform.max =
 			state.durationSeconds ??
 			reader?.durationSeconds ??
-			toDurationSeconds(loadedTrack(state)) ??
+			toDurationSeconds(displayedTrack(state)) ??
 			0;
 	};
 
@@ -37,7 +37,7 @@ export function bindLoadedWaveform(
 	waveform.readTime = store.getState().getCurrentTime;
 	bind(
 		store,
-		(state) => knownWaveform(loadedDetail(state)),
+		(state) => knownWaveform(displayedDetail(state)),
 		(source) => {
 			reader = source?.url === undefined ? undefined : openPeaks(source.url, source);
 			feedReader(waveform, reader, options);
@@ -68,5 +68,5 @@ function feedReader(
 }
 
 function selectDuration(state: PlayerStore): number | undefined {
-	return state.durationSeconds ?? toDurationSeconds(loadedTrack(state));
+	return state.durationSeconds ?? toDurationSeconds(displayedTrack(state));
 }

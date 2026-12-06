@@ -1,6 +1,6 @@
 import type { SonicButton } from '@xsynaptic/sonic-ui';
 
-import { bind, isLoaded } from '@xsynaptic/plazmoid-core';
+import { bind, displayedTrack } from '@xsynaptic/plazmoid-core';
 
 import type { ViewStore } from '#view/view-store.ts';
 
@@ -18,9 +18,9 @@ export const PlayerPanelToggle = buttonPart(() => ({
 	connect: (button, { store }, signal) => {
 		bind(
 			store,
-			isLoaded,
-			(isTrackLoaded) => {
-				button.disabled = !isTrackLoaded;
+			(state) => displayedTrack(state) !== undefined,
+			(hasTrack) => {
+				button.disabled = !hasTrack;
 			},
 			signal,
 		);

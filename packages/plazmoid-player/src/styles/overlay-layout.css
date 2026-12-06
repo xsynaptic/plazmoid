@@ -33,6 +33,7 @@
 
 	.pzm-overlay-deck {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--pzm-gap-tight);
 		align-content: start;
 		padding: 0 var(--_pzm-overlay-inset-right) var(--_pzm-overlay-inset-bottom)
