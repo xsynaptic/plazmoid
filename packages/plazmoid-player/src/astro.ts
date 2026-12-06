@@ -3,6 +3,7 @@ import type {
 	PlaybackEvent,
 	PlayerPress,
 	PlayerStoreApi,
+	PlayerStoreOptions,
 	PlayerUrls,
 } from '@xsynaptic/plazmoid-core';
 
@@ -11,7 +12,6 @@ import { holdPresses, isPlayerActionable } from '@xsynaptic/plazmoid-core/boot';
 import type { PlayerOptions } from '#elements/create-player.ts';
 import type { PlayerRoot } from '#elements/player-root.ts';
 import type { LazyModuleError } from '#lib/lazy-module.ts';
-import type { TrackMenuRequest } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { bindAstroRouter, loadPersistedStylesheet } from '#lib/astro-router.ts';
@@ -23,19 +23,19 @@ export interface AstroPlayer {
 	view: ViewStoreApi;
 }
 
-export interface AstroPlayerConfig {
+// The metadata parsers sit here rather than in `load()`, so a rejected load never leaves a store taking unparsed metadata
+export type AstroPlayerConfig = Omit<PlayerStoreOptions, 'createEngine' | 'storage'> & {
 	load?: () => Promise<AstroPlayerHooks>;
-	player: Omit<PlayerOptions, 'onPress' | 'onTrackMenu' | 'store' | 'view'>;
+	player: Omit<PlayerOptions, 'store' | 'view' | HookOption>;
 	seekSeconds?: number;
 	stylesheetUrl: string;
 	urls: (store: PlayerStoreApi) => PlayerUrls;
-}
+};
 
-export interface AstroPlayerHooks {
+export interface AstroPlayerHooks extends Pick<PlayerOptions, Exclude<HookOption, 'onPress'>> {
 	onEvent?: (event: PlaybackEvent | PlayerEvent) => void;
 	onPress?: (press: PlayerPress) => void;
 	onReady?: (player: AstroPlayer) => void;
-	onTrackMenu?: (request: TrackMenuRequest) => void;
 }
 
 export interface PlayerEvent {
@@ -44,7 +44,13 @@ export interface PlayerEvent {
 	reason: 'import' | 'offline';
 }
 
+// Behind `load()`, so a site's code for them stays off the eager path
+type HookOption =
+	'onPress' | 'onTrackMenu' | 'queueHeader' | 'renderCueMetadata' | 'renderTrackMetadata';
+
 const hostSelector = '[data-pzm-host]';
+
+const parserKeys = ['parseCueMetadata', 'parseTrackMetadata'];
 
 const idleFallbackMs = 200;
 
@@ -73,10 +79,8 @@ export function startAstroPlayer(
 	});
 }
 
-async function mountPlayer(
-	host: Element,
-	{ load, player, seekSeconds, stylesheetUrl, urls }: AstroPlayerConfig,
-): Promise<void> {
+async function mountPlayer(host: Element, config: AstroPlayerConfig): Promise<void> {
+	const { load, player, seekSeconds, stylesheetUrl, urls } = config;
 	const presses = holdPresses(document);
 	const stylesheet = loadPersistedStylesheet(stylesheetUrl);
 
@@ -86,7 +90,7 @@ async function mountPlayer(
 		,
 		core,
 		{ createPlayer, createViewStore, LazyModuleError: chunkError },
-		{ onEvent, onPress, onReady, onTrackMenu },
+		{ onEvent, onPress, onReady, ...rendered },
 	] = await Promise.all([
 		stylesheet,
 		import('@xsynaptic/plazmoid-core'),
@@ -94,7 +98,7 @@ async function mountPlayer(
 		loadHooks(load),
 	]);
 
-	const store = core.createPlayerStore();
+	const store = core.createPlayerStore(metadataParsers(config));
 	const view = createViewStore();
 
 	store.getState().configure({ seekSeconds, urls: urls(store) });
@@ -107,8 +111,8 @@ async function mountPlayer(
 
 	const root = createPlayer({
 		...player,
+		...rendered,
 		...(onPress ? { onPress } : {}),
-		...(onTrackMenu ? { onTrackMenu } : {}),
 		store,
 		view,
 	});
@@ -134,6 +138,17 @@ function bindChunkEvents(
 			send({ chunk: error.chunk, kind: 'chunk-failed', reason: error.reason });
 		}
 	});
+}
+
+// Only the parsers, so another key in a site's config never reaches the store; untyped here, since nothing is registered in this package
+function metadataParsers(config: AstroPlayerConfig): object {
+	return Object.fromEntries(
+		parserKeys.flatMap((key) => {
+			const parse: unknown = Reflect.get(config, key);
+
+			return typeof parse === 'function' ? [[key, parse]] : [];
+		}),
+	);
 }
 
 function readHostData(host: Element): unknown {

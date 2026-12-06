@@ -1,18 +1,23 @@
-import type { PlayerPress, PlayerStoreApi } from '@xsynaptic/plazmoid-core';
+import type { CuePoint, PlayerPress, PlayerStoreApi, QueuedTrack } from '@xsynaptic/plazmoid-core';
 
 import { guarded } from '@xsynaptic/plazmoid-core';
 
 import type { PlayerRoot } from '#elements/player-root.ts';
 import type { OpenTrackMenu } from '#elements/track-menu.ts';
-import type { PlayerIcons, PlayerLabels } from '#types.ts';
+import type { RenderMetadata } from '#lib/metadata-cell.ts';
+import type { PlayerIcons, PlayerLabels, QueueHeaderParts } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { trackMenuOpener } from '#elements/track-menu.ts';
+import { guardedRender } from '#lib/metadata-cell.ts';
 
 export interface PlayerContext {
 	icons: PlayerIcons;
 	labels: PlayerLabels;
 	openTrackMenu: OpenTrackMenu | undefined;
+	queueHeader: ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined;
+	renderCueMetadata: RenderMetadata<[CuePoint, QueuedTrack]> | undefined;
+	renderTrackMetadata: RenderMetadata<[QueuedTrack]> | undefined;
 	report: (press: PlayerPress | undefined) => void;
 	root: PlayerRoot;
 	store: PlayerStoreApi;
@@ -45,6 +50,9 @@ export function playerContext(element: Element): PlayerContext {
 		icons: root.icons,
 		labels: root.labels,
 		openTrackMenu: trackMenuOpener(root),
+		queueHeader: root.queueHeader,
+		renderCueMetadata: guardedRender(root.renderCueMetadata),
+		renderTrackMetadata: guardedRender(root.renderTrackMetadata),
 		report,
 		root,
 		store: root.store,

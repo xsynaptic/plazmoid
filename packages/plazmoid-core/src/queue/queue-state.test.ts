@@ -8,6 +8,7 @@ import {
 	createQueueIds,
 	loadedQueue,
 	movedTrack,
+	orderedQueue,
 	playedTrack,
 	queuedTracks,
 	refreshedQueue,
@@ -61,6 +62,22 @@ function seededRandom(seed: number): () => number {
 
 		return state / 2_147_483_647;
 	};
+}
+
+function identityIndices(length: number): Array<number> {
+	return Array.from({ length }, (_, index) => index);
+}
+
+function loadedId({ currentIndex, queue }: QueueState): string | undefined {
+	return currentIndex === undefined ? undefined : queue[currentIndex]?.queueId;
+}
+
+function playedSequence({ playOrder, queue }: QueueState): Array<string | undefined> {
+	return playOrder.map((index) => queue[index]?.queueId);
+}
+
+function queueIds(state: QueueState): Array<string> {
+	return state.queue.map((track) => track.queueId);
 }
 
 function stamp(tracks: ReadonlyArray<Track>): Array<QueuedTrack> {
@@ -248,6 +265,73 @@ describe('movedTrack', () => {
 
 		expect(state.playOrder).toStrictEqual([2, 1, 0]);
 	});
+});
+
+describe('orderedQueue', () => {
+	test.each([
+		['partial', (ids: Array<string>) => ids.slice(1)],
+		['duplicated', (ids: Array<string>) => [ids[0] ?? '', ...ids.slice(0, -1)]],
+		['unknown', (ids: Array<string>) => [...ids.slice(0, -1), 'q-unknown']],
+		['longer', (ids: Array<string>) => [...ids, 'q-unknown']],
+		['unchanged', (ids: Array<string>) => ids],
+	])('a %s order changes nothing', (_kind, order) => {
+		const state = withQueue(release, 1);
+
+		expect(orderedQueue(state, order(queueIds(state)))).toBeUndefined();
+	});
+
+	test('keeps duplicate tracks distinct by queue id', () => {
+		const state = withQueue([makeTrack('a'), makeTrack('b'), makeTrack('a')], 2);
+		const [first = '', second = '', third = ''] = queueIds(state);
+		const ordered = orderedQueue(state, [third, second, first]);
+
+		expect(ordered && queueIds(ordered)).toStrictEqual([third, second, first]);
+		expect(ordered?.currentIndex).toBe(0);
+	});
+
+	test.prop([
+		fc.integer({ max: 8, min: 1 }).chain((length) =>
+			fc.record({
+				isShuffling: fc.boolean(),
+				loaded: fc.option(fc.nat({ max: length - 1 }), { nil: undefined }),
+				order: fc.shuffledSubarray(identityIndices(length), {
+					maxLength: length,
+					minLength: length,
+				}),
+				seed: fc.integer({ max: 2_147_483_646, min: 1 }),
+				trackIds: fc.array(fc.constantFrom(...releaseIds), {
+					maxLength: length,
+					minLength: length,
+				}),
+			}),
+		),
+	])(
+		'keeps the loaded entry and the shuffled sequence of entries',
+		({ isShuffling, loaded, order, seed, trackIds }) => {
+			const loadedState = withQueue(
+				trackIds.map((trackId) => makeTrack(trackId)),
+				loaded,
+			);
+			const random = vi.spyOn(Math, 'random').mockImplementation(seededRandom(seed));
+			const state = shuffledQueue(loadedState, isShuffling);
+
+			random.mockRestore();
+
+			const ids = queueIds(state);
+			const ordered =
+				orderedQueue(
+					state,
+					order.map((index) => ids[index] ?? ''),
+				) ?? state;
+
+			expect(orderViolation(ordered)).toBeUndefined();
+			expect(loadedId(ordered)).toBe(loadedId(state));
+			expect(queueIds(ordered)).toStrictEqual(order.map((index) => ids[index]));
+			expect(playedSequence(ordered)).toStrictEqual(
+				isShuffling ? playedSequence(state) : queueIds(ordered),
+			);
+		},
+	);
 });
 
 describe('shuffledQueue', () => {

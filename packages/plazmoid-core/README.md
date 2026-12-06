@@ -27,6 +27,24 @@ A track lists its audio in `sources`, in order of preference, and the player loa
 
 The media element is never added to the document, and it requests audio with `crossOrigin = 'anonymous'`, so the server hosting your audio needs to send CORS headers.
 
+## Queue order
+
+`setQueueOrder(queueIds)` reorders the queue, for a site that sorts it with its own data. Pass every `queueId` in the queue, in the new order; anything else changes nothing, so read the queue again and retry. Playback and shuffle carry on undisturbed.
+
+## Site metadata
+
+Tracks and cue points can carry a `metadata` record. Declare its type by augmenting `PlazmoidRegister`:
+
+```ts
+declare module '@xsynaptic/plazmoid-core' {
+	interface PlazmoidRegister {
+		trackMetadata: { bpm?: string };
+	}
+}
+```
+
+It must be JSON, since it is saved with the queue. Once a type is registered, `createPlayerStore` requires a parser for it, `parseTrackMetadata` or `parseCueMetadata`, which returns the metadata or `undefined` to drop it. The track or cue point is kept either way.
+
 ## Page controls
 
 `bindPageControls` adds one click listener to the document, so play buttons work without any script on the page. List the page's tracks once in a payload and refer to them by id:

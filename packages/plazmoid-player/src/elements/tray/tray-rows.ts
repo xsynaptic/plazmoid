@@ -6,6 +6,7 @@ import type { PlayerIcons, PlayerLabels } from '#types.ts';
 import { formatTemplate } from '#lib/format.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { keyedChildren } from '#lib/keyed-children.ts';
+import { writeMetadataCell } from '#lib/metadata-cell.ts';
 import { playingBars } from '#lib/playing-bars.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
 import { renderSonicButton, writeLabel } from '#lib/sonic-button.ts';
@@ -33,6 +34,7 @@ interface RowRender {
 	icons: PlayerIcons;
 	isMenuShown: boolean;
 	labels: PlayerLabels;
+	renderTrackMetadata: PlayerContext['renderTrackMetadata'];
 }
 
 interface TrayListView {
@@ -71,13 +73,23 @@ export function rowPressAt(target: EventTarget | null): RowPress | undefined {
 
 export function trayRows(
 	list: HTMLElement,
-	{ icons, labels, openTrackMenu }: Pick<PlayerContext, 'icons' | 'labels' | 'openTrackMenu'>,
+	{
+		icons,
+		labels,
+		openTrackMenu,
+		renderTrackMetadata,
+	}: Pick<PlayerContext, 'icons' | 'labels' | 'openTrackMenu' | 'renderTrackMetadata'>,
 	signal: AbortSignal,
 ): (view: TrayListView) => void {
 	const isMenuShown = openTrackMenu !== undefined;
 	const reconcile = keyedChildren<RowEntry, TrayChild>(list, {
 		create: (entry) => {
-			const child = createRow(entry.track.queueId, { icons, isMenuShown, labels });
+			const child = createRow(entry.track.queueId, {
+				icons,
+				isMenuShown,
+				labels,
+				renderTrackMetadata,
+			});
 
 			signal.addEventListener(
 				'abort',
@@ -103,7 +115,10 @@ export function trayRows(
 	};
 }
 
-function createRow(queueId: string, { icons, isMenuShown, labels }: RowRender): TrayChild {
+function createRow(
+	queueId: string,
+	{ icons, isMenuShown, labels, renderTrackMetadata }: RowRender,
+): TrayChild {
 	const node = renderRow();
 	const [handle, pick] = requireChildren(node, 'button', 2, HTMLButtonElement);
 	const remove = requireChild(node, 'sonic-button', HTMLElement);
@@ -112,6 +127,8 @@ function createRow(queueId: string, { icons, isMenuShown, labels }: RowRender): 
 	const menu = isMenuShown ? renderMenuButton(icons) : undefined;
 	const lifetime = new AbortController();
 	const { signal } = lifetime;
+	// Every queue change updates every row, so the cell is drawn again only for a new track object
+	let renderedTrack: QueuedTrack | undefined;
 
 	node.dataset.queueId = queueId;
 	handle.setAttribute('aria-label', labels.reorder);
@@ -135,6 +152,10 @@ function createRow(queueId: string, { icons, isMenuShown, labels }: RowRender): 
 			name.textContent = entry.track.title;
 			artist.textContent = entry.track.artistLine;
 			if (menu) writeLabel(menu, formatTemplate(labels.trackMenu, { title: entry.track.title }));
+			if (!renderTrackMetadata || entry.track === renderedTrack) return;
+
+			renderedTrack = entry.track;
+			writeMetadataCell(pick, renderTrackMetadata(entry.track));
 		},
 	};
 }

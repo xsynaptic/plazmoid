@@ -20,6 +20,8 @@ const requests = new WeakMap<PlayerRoot, Supersede>();
 
 const surfaces = new WeakMap<Element, AbortSignal>();
 
+const regions = new Set<{ element: Element; onPlaced: () => void }>();
+
 export function bindTrackMenus(root: PlayerRoot, signal: AbortSignal): void {
 	requests.set(root, supersede(signal));
 }
@@ -27,6 +29,35 @@ export function bindTrackMenus(root: PlayerRoot, signal: AbortSignal): void {
 // A dialog closing under an open popover leaves it open and unseen, so each surface a menu sits in ends it
 export function holdMenuSurface(surface: Element, signal: AbortSignal): void {
 	surfaces.set(surface, signal);
+
+	for (const region of regions) {
+		if (surface.contains(region.element)) region.onPlaced();
+	}
+}
+
+// A region drawn once would keep the container and signal of the surface it was first drawn in
+export function onSurfaceHeld(element: Element, onPlaced: () => void, signal: AbortSignal): void {
+	const region = { element, onPlaced };
+
+	regions.add(region);
+	signal.addEventListener(
+		'abort',
+		() => {
+			regions.delete(region);
+		},
+		{ once: true },
+	);
+}
+
+// Surfaces that already ended are left out, so a region waiting in a closed sheet is not handed a dead signal
+export function regionSurface(
+	element: HTMLElement,
+	root: PlayerRoot,
+): { container: HTMLElement; signals: Array<AbortSignal> } {
+	return {
+		container: menuContainer(element, root),
+		signals: surfaceSignals(element, root).filter((signal) => !signal.aborted),
+	};
 }
 
 export function trackMenuOpener(root: PlayerRoot): OpenTrackMenu | undefined {

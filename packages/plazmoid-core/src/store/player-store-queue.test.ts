@@ -178,3 +178,92 @@ describe('queue editing', () => {
 		expect(fake.engine.load).not.toHaveBeenCalled();
 	});
 });
+
+describe('setQueueOrder', () => {
+	test('reorders around the loaded entry without loading, unloading or pausing', async () => {
+		const store = configured();
+
+		store.getState().playQueue(release, 'b');
+		await vi.waitFor(() => {
+			expect(fake.engine.load).toHaveBeenCalledOnce();
+		});
+		fake.callbacks.current?.onStatus('playing');
+
+		const [a = '', b = '', c = ''] = queueIds(store);
+
+		store.getState().setQueueOrder([c, a, b]);
+
+		expect(store.getState().queue.map((track) => track.trackId)).toStrictEqual(['c', 'a', 'b']);
+		expect(store.getState()).toMatchObject({ currentIndex: 2, isPaused: false, status: 'playing' });
+		expect(fake.engine.load).toHaveBeenCalledOnce();
+		expect(fake.engine.reset).not.toHaveBeenCalled();
+		expect(fake.engine.pause).not.toHaveBeenCalled();
+	});
+
+	test('changes nothing when a track was queued after the order was read', () => {
+		const store = configured();
+
+		store.getState().loadQueue(release);
+
+		const stale = queueIds(store).toReversed();
+		const before = store.getState();
+
+		store.getState().queueTracks([makeTrack('x')]);
+
+		const queued = store.getState();
+
+		store.getState().setQueueOrder(stale);
+
+		expect(store.getState()).toBe(queued);
+		expect(queued.queue).not.toBe(before.queue);
+	});
+
+	test('a shuffled order maps through, and turning shuffle off plays the new order', () => {
+		const store = configured();
+
+		store.getState().loadQueue([...release, makeTrack('d')]);
+		store.getState().toggleShuffle();
+
+		const sequence = (): Array<string | undefined> => {
+			const { playOrder, queue } = store.getState();
+
+			return playOrder.map((index) => queue[index]?.queueId);
+		};
+		const shuffled = sequence();
+		const sorted = queueIds(store).toReversed();
+
+		store.getState().setQueueOrder(sorted);
+
+		expect(sequence()).toStrictEqual(shuffled);
+
+		store.getState().toggleShuffle();
+
+		expect(sequence()).toStrictEqual(sorted);
+	});
+
+	test('a retry after an order resolves the same entry again', async () => {
+		const store = configured();
+
+		store.getState().playQueue(release, 'a');
+		await vi.waitFor(() => {
+			expect(fake.engine.load).toHaveBeenCalledOnce();
+		});
+
+		const [a = '', b = '', c = ''] = queueIds(store);
+
+		store.getState().setQueueOrder([b, c, a]);
+		fake.callbacks.current?.onError('network');
+
+		await vi.waitFor(() => {
+			expect(fake.engine.load).toHaveBeenCalledTimes(2);
+		});
+		expect(fake.engine.load).toHaveBeenLastCalledWith(
+			expect.objectContaining({ src: 'https://api.test/tracks/a/stream' }),
+		);
+		expect(store.getState().currentIndex).toBe(2);
+	});
+});
+
+function queueIds(store: ReturnType<typeof configured>): Array<string> {
+	return store.getState().queue.map((track) => track.queueId);
+}

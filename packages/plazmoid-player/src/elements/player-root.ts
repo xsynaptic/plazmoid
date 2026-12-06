@@ -1,8 +1,10 @@
 import type {
+	CuePoint,
 	PlayerPress,
 	PlayerStatus,
 	PlayerStore,
 	PlayerStoreApi,
+	QueuedTrack,
 } from '@xsynaptic/plazmoid-core';
 
 import {
@@ -14,7 +16,8 @@ import {
 	togglePress,
 } from '@xsynaptic/plazmoid-core';
 
-import type { PlayerIcons, PlayerLabels, TrackMenuRequest } from '#types.ts';
+import type { RenderMetadata } from '#lib/metadata-cell.ts';
+import type { PlayerIcons, PlayerLabels, QueueHeaderParts, TrackMenuRequest } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { PlayerElement } from '#elements/player-element.ts';
@@ -118,6 +121,30 @@ export class PlayerRoot extends PlayerElement {
 		this.#onTrackMenu = onTrackMenu;
 	}
 
+	get queueHeader(): ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined {
+		return this.#queueHeader;
+	}
+
+	set queueHeader(queueHeader: ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined) {
+		this.#queueHeader = queueHeader;
+	}
+
+	get renderCueMetadata(): RenderMetadata<[CuePoint, QueuedTrack]> | undefined {
+		return this.#renderCueMetadata;
+	}
+
+	set renderCueMetadata(renderCueMetadata: RenderMetadata<[CuePoint, QueuedTrack]> | undefined) {
+		this.#renderCueMetadata = renderCueMetadata;
+	}
+
+	get renderTrackMetadata(): RenderMetadata<[QueuedTrack]> | undefined {
+		return this.#renderTrackMetadata;
+	}
+
+	set renderTrackMetadata(renderTrackMetadata: RenderMetadata<[QueuedTrack]> | undefined) {
+		this.#renderTrackMetadata = renderTrackMetadata;
+	}
+
 	get store(): PlayerStoreApi | undefined {
 		return this.#store;
 	}
@@ -149,6 +176,12 @@ export class PlayerRoot extends PlayerElement {
 
 	#onTrackMenu: ((request: TrackMenuRequest) => void) | undefined;
 
+	#queueHeader: ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined;
+
+	#renderCueMetadata: RenderMetadata<[CuePoint, QueuedTrack]> | undefined;
+
+	#renderTrackMetadata: RenderMetadata<[QueuedTrack]> | undefined;
+
 	#store: PlayerStoreApi | undefined;
 
 	#view: undefined | ViewStoreApi;
@@ -163,6 +196,9 @@ export class PlayerRoot extends PlayerElement {
 		this.upgradeProperty('labels');
 		this.upgradeProperty('onPress');
 		this.upgradeProperty('onTrackMenu');
+		this.upgradeProperty('queueHeader');
+		this.upgradeProperty('renderCueMetadata');
+		this.upgradeProperty('renderTrackMetadata');
 		this.upgradeProperty('store');
 		this.upgradeProperty('view');
 

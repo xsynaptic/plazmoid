@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.12.0
+
+### Minor Changes
+
+- Adds metadata cells to queue and tracklist rows, and `queueHeader` for the queue's header.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-core@0.8.0
+
 ## 0.11.1
 
 ### Patch Changes

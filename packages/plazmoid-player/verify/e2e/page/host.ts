@@ -1,4 +1,5 @@
 import type {
+	JsonRecord,
 	PlaybackDiagnostic,
 	PlayerPress,
 	PlayerStoreApi,
@@ -7,7 +8,13 @@ import type {
 	Track,
 	TrackDetail,
 } from '@xsynaptic/plazmoid-core';
-import type { TrackMenuOrigin, TrackMenuRequest, ViewStoreApi } from '@xsynaptic/plazmoid-player';
+import type {
+	QueueHeaderParts,
+	TrackMenuOrigin,
+	TrackMenuRequest,
+	ViewStoreApi,
+} from '@xsynaptic/plazmoid-player';
+import type { AstroPlayerHooks } from '@xsynaptic/plazmoid-player/astro';
 import type { AstroPlayer } from '@xsynaptic/plazmoid-player/astro';
 
 import { startAstroPlayer } from '@xsynaptic/plazmoid-player/astro';
@@ -42,9 +49,13 @@ declare global {
 	}
 }
 
-const cued: TrackDetail = {
-	cuePoints: [{ artistLine: 'Cue Artist', startSeconds: 20, title: 'Cue Title' }],
-};
+const cuePoint = { artistLine: 'Cue Artist', startSeconds: 20, title: 'Cue Title' };
+
+// One cell long enough to crowd its row, so a spec can see the title keep its share
+const metadataOf = {
+	long: { bpm: '174' },
+	short: { bpm: '128 · progressive · extended remaster of the original pressing' },
+} as const satisfies Record<keyof typeof fixtures, JsonRecord>;
 
 const fixtures = {
 	long: { durationMs: 60_000, title: 'Long fixture' },
@@ -66,6 +77,8 @@ const settings = {
 	hasWaveform: parameters.has('waveform'),
 	isCued: parameters.has('cued'),
 	isMenuEnabled: parameters.has('menu'),
+	// Off by default, so the stock page stays the proof that no setup is needed
+	isRegions: parameters.has('regions'),
 	// Holds stream answers until a spec releases them, so it can press buttons while a track is still loading
 	isResolveHeld: parameters.has('held'),
 	rows: (parameters.get('rows') ?? 'long,short').split(',').filter((row) => isFixture(row)),
@@ -100,7 +113,9 @@ const urls: PlayerUrls = {
 function detailOf({ trackId }: Track): TrackDetail {
 	const waveform = waveformOf(trackId);
 
-	return { ...(settings.isCued ? cued : {}), ...(waveform ? { waveform } : {}) };
+	const cued = settings.isRegions ? { ...cuePoint, metadata: { bpm: '140' } } : cuePoint;
+
+	return { ...(settings.isCued ? { cuePoints: [cued] } : {}), ...(waveform ? { waveform } : {}) };
 }
 
 function waveformOf(trackId: string): TrackDetail['waveform'] {
@@ -169,6 +184,7 @@ function writePayload(): void {
 		artistLine: 'Fixture Artist',
 		artwork: [{ src: `${fixtureOrigin}/audio/art.png`, type: 'image/png', width: 512 }],
 		durationMs: fixtures[trackId].durationMs,
+		...(settings.isRegions ? { metadata: metadataOf[trackId] } : {}),
 		releaseTitle: 'Fixtures',
 		sources: sourcesOf(trackId),
 		title: fixtures[trackId].title,
@@ -260,6 +276,45 @@ function skipNextClick(anchor: HTMLElement): void {
 	document.addEventListener('pointercancel', settle, { capture: true, signal: gesture.signal });
 }
 
+function bpmOf(metadata: JsonRecord | undefined): string | undefined {
+	const bpm = metadata?.bpm;
+
+	return typeof bpm === 'string' ? bpm : undefined;
+}
+
+// The leading number, since the long fixture's cell carries words after it
+function tempoOf(metadata: JsonRecord | undefined): number {
+	return Number(bpmOf(metadata)?.split(' ', 1)[0] ?? 0);
+}
+
+function sortHeader({ clear, shuffle, signal, store }: QueueHeaderParts): Array<Node> {
+	const sort = document.createElement('button');
+
+	sort.type = 'button';
+	// A pill's label never breaks, so the header has to make room for it
+	sort.style.whiteSpace = 'nowrap';
+	sort.textContent = 'Sort by tempo, slowest first';
+	sort.addEventListener(
+		'click',
+		() => {
+			const sorted = store
+				.getState()
+				.queue.toSorted((left, right) => tempoOf(left.metadata) - tempoOf(right.metadata));
+
+			store.getState().setQueueOrder(sorted.map((track) => track.queueId));
+		},
+		{ signal },
+	);
+
+	return [shuffle, sort, clear];
+}
+
+const regionHooks = {
+	queueHeader: sortHeader,
+	renderCueMetadata: (cue) => bpmOf(cue.metadata),
+	renderTrackMetadata: (track) => bpmOf(track.metadata),
+} satisfies AstroPlayerHooks;
+
 startAstroPlayer(() => ({
 	load: async () => {
 		await wait(settings.bindDelay);
@@ -273,6 +328,7 @@ startAstroPlayer(() => ({
 			},
 			onReady: exposePlayer,
 			...(settings.isMenuEnabled ? { onTrackMenu: openTrackMenu } : {}),
+			...(settings.isRegions ? regionHooks : {}),
 		};
 	},
 	player: { icons: defaultIcons, labels: defaultLabels },

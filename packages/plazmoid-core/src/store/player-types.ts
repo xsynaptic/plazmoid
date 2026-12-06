@@ -3,13 +3,16 @@ import type { StoreApi } from 'zustand/vanilla';
 import type { CreateAudioEngine } from '#engine/audio-engine.ts';
 import type { PlayerStorage } from '#lib/storage.ts';
 import type {
+	CueMetadata,
 	PlaybackDiagnostic,
 	PlaybackError,
 	PlayerStatus,
 	PlayerUrls,
+	PlazmoidRegister,
 	QueuedTrack,
 	Track,
 	TrackDetail,
+	TrackMetadata,
 } from '#types.ts';
 
 // Property syntax so an element can select one action without tripping `unbound-method`
@@ -42,6 +45,8 @@ export interface PlayerActions {
 	seek: (seconds: number) => void;
 	// Clamped into the loaded track, so the seek buttons and the lock screen cannot run past either end
 	seekBy: (deltaSeconds: number) => void;
+	// By `queueId`, so duplicates stay distinct; anything but the queue's own ids reordered changes nothing
+	setQueueOrder: (queueIds: ReadonlyArray<string>) => void;
 	// Clamped into 0..1; a level above zero ends a mute
 	setVolume: (volume: number) => void;
 	// Unmuting a level of zero lands at a quarter, so the press is never answered with silence
@@ -81,7 +86,34 @@ export type PlayerStore = PlayerActions & PlayerState;
 
 export type PlayerStoreApi = Omit<StoreApi<PlayerStore>, 'setState'>;
 
-export interface PlayerStoreOptions {
+type MetadataParsers = CueMetadataParser & TrackMetadataParser;
+
+type CueMetadataParser =
+	PlazmoidRegister extends Record<'cueMetadata', unknown>
+		? { parseCueMetadata: MetadataParser<CueMetadata> }
+		: { parseCueMetadata?: never };
+
+type TrackMetadataParser =
+	PlazmoidRegister extends Record<'trackMetadata', unknown>
+		? { parseTrackMetadata: MetadataParser<TrackMetadata> }
+		: { parseTrackMetadata?: never };
+
+// `undefined` refuses the value
+type MetadataParser<Metadata> = (value: unknown) => Metadata | undefined;
+
+export type PlayerStoreOptions = MetadataParsers & {
 	createEngine?: CreateAudioEngine | undefined;
+	storage?: PlayerStorage | undefined;
+};
+
+export type PlayerStoreArguments = object extends MetadataParsers
+	? [options?: PlayerStoreOptions]
+	: [options: PlayerStoreOptions];
+
+// Every parser optional, so a test builds a store with or without one whatever is registered
+export interface WritablePlayerStoreOptions {
+	createEngine?: CreateAudioEngine | undefined;
+	parseCueMetadata?: MetadataParser<CueMetadata> | undefined;
+	parseTrackMetadata?: MetadataParser<TrackMetadata> | undefined;
 	storage?: PlayerStorage | undefined;
 }

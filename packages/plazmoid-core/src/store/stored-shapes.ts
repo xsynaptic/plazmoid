@@ -1,6 +1,6 @@
 import type { WavedataDescriptor } from '@xsynaptic/plazmoid-wavedata';
 
-import type { Track, TrackDetail } from '#types.ts';
+import type { JsonRecord, Track, TrackDetail } from '#types.ts';
 
 import { isRecord } from '#lib/is-record.ts';
 
@@ -10,6 +10,7 @@ const trackChecks: FieldChecks = {
 	artwork: (value) => isArrayOf(value, isArtwork),
 	// `Intl.DurationFormat` throws past the safe-integer range
 	durationMs: (value) => isNonNegativeNumber(value) && value <= Number.MAX_SAFE_INTEGER,
+	metadata: isJsonRecord,
 	releaseHref: (value) => typeof value === 'string',
 	sources: (value) => isArrayOf(value, isStreamSource),
 };
@@ -55,6 +56,17 @@ export function toStoredTrack(value: unknown): Track | undefined {
 	const track = keepValidFields(value, trackChecks);
 
 	return isTrack(track) ? track : undefined;
+}
+
+// Plain objects only, so the record survives the round trip through storage unchanged
+export function isJsonRecord(value: unknown): value is JsonRecord {
+	if (!isRecord(value)) return false;
+
+	const prototype: unknown = Object.getPrototypeOf(value);
+	if (prototype !== null && prototype !== Object.prototype) return false;
+
+	// An `undefined` field is left out by `JSON.stringify`, as an absent one is
+	return Object.values(value).every((field) => field === undefined || isJsonValue(field));
 }
 
 function hasFields(value: unknown, checks: FieldChecks): boolean {
@@ -119,6 +131,14 @@ function isTrack(value: unknown): value is Track {
 			(key) => typeof value[key] === 'string',
 		) && hasOptionalFields(value, trackChecks)
 	);
+}
+
+function isJsonValue(value: unknown): boolean {
+	if (value === null || typeof value === 'string' || typeof value === 'boolean') return true;
+	if (typeof value === 'number') return Number.isFinite(value);
+	if (Array.isArray(value)) return value.every((entry) => isJsonValue(entry));
+
+	return isJsonRecord(value);
 }
 
 function isNonNegativeNumber(value: unknown): value is number {

@@ -65,6 +65,24 @@ describe('queue persistence', () => {
 		localStorage.clear();
 	});
 
+	test('an order writes the order once and leaves the tracks alone', () => {
+		const store = persisted();
+
+		store.getState().playQueue(release, 'a');
+
+		const setItem = vi.spyOn(localStorage, 'setItem');
+		const queueIds = store.getState().queue.map((track) => track.queueId);
+
+		store.getState().setQueueOrder(queueIds.toReversed());
+
+		expect(setItem.mock.calls.map(([key]) => key)).toStrictEqual([queueStorageKey]);
+		expect(storedOrder()?.trackIds).toStrictEqual(['c', 'b', 'a']);
+		expect(storedOrder()?.currentIndex).toBe(2);
+
+		setItem.mockRestore();
+		localStorage.clear();
+	});
+
 	test('queues a whole release with one write of the tracks and one of the order', () => {
 		const store = persisted();
 

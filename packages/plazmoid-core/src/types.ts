@@ -43,9 +43,22 @@ export interface TrackArtwork {
 export interface CuePoint {
 	// Empty where the track carries no credit
 	artistLine: string;
+	metadata?: CueMetadata;
 	startSeconds: number;
 	title: string;
 }
+
+export type CueMetadata = RegisteredMetadata<'cueMetadata'>;
+
+// JSON because the queue and details persist
+export interface JsonRecord {
+	readonly [key: string]: JsonValue;
+}
+
+export type JsonValue = boolean | JsonRecord | null | number | ReadonlyArray<JsonValue> | string;
+
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- empty until a site's augmentation fills it
+export interface PlazmoidRegister {}
 
 // The store stamps an id as tracks are enqueued, so a row keeps its node across a reorder
 export interface QueuedTrack extends Track {
@@ -57,6 +70,7 @@ export interface Track {
 	// Ascending by width
 	artwork?: ReadonlyArray<TrackArtwork>;
 	durationMs?: number;
+	metadata?: TrackMetadata;
 	// Absent renders the title as plain text
 	releaseHref?: string;
 	releaseTitle: string;
@@ -65,6 +79,8 @@ export interface Track {
 	title: string;
 	trackId: string;
 }
+
+export type TrackMetadata = RegisteredMetadata<'trackMetadata'>;
 
 export interface TrackDetail {
 	// Timestamped tracks, in order
@@ -88,3 +104,27 @@ interface MediaSnapshot {
 	positionSeconds: number;
 	readyState: number;
 }
+
+// Distributes over a union, so one member that is not JSON rejects the whole type
+type IsJsonRecord<Metadata> =
+	Metadata extends ReadonlyArray<unknown>
+		? false
+		: Metadata extends JsonFields<Metadata> & object
+			? true
+			: false;
+
+// Keyed by the type's own fields, so an interface passes without the index signature `JsonRecord` has
+// `undefined` too, since storage drops it as the runtime check does
+type JsonFields<Metadata> = { readonly [Field in keyof Metadata]?: JsonValue | undefined };
+
+// No value fits it, and its one key names the problem in the error a site sees
+interface NotJsonRecord {
+	readonly 'Registered PlazmoidRegister metadata must be a JSON record': never;
+}
+
+type RegisteredMetadata<Key extends string> =
+	PlazmoidRegister extends Record<Key, infer Metadata>
+		? false extends IsJsonRecord<Metadata>
+			? NotJsonRecord
+			: Metadata
+		: JsonRecord;

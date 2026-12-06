@@ -6,10 +6,12 @@ import type {
 	PlayerState,
 	PlayerStore,
 	PlayerStoreApi,
-	PlayerStoreOptions,
+	PlayerStoreArguments,
+	WritablePlayerStoreOptions,
 } from '#store/player-types.ts';
 
 import { createAudioEngine } from '#engine/audio-engine.ts';
+import { createMetadataIntake } from '#store/metadata-intake.ts';
 import { createPlaybackController } from '#store/playback-controller.ts';
 import { createPlayedEntries } from '#store/played-entries.ts';
 import { createPlayerPersistence } from '#store/player-persistence.ts';
@@ -39,13 +41,16 @@ const initialPlayerState: PlayerState = {
 	volume: 1,
 };
 
-export function createPlayerStore(options?: PlayerStoreOptions): PlayerStoreApi {
+export function createPlayerStore(...[options]: PlayerStoreArguments): PlayerStoreApi {
 	return createWritablePlayerStore(options);
 }
 
 // The action groups reach each other through `get()`, so they compose as one flat dispatch table
-export function createWritablePlayerStore(options?: PlayerStoreOptions): StoreApi<PlayerStore> {
+export function createWritablePlayerStore(
+	options?: WritablePlayerStoreOptions,
+): StoreApi<PlayerStore> {
 	const createEngine = options?.createEngine ?? createAudioEngine;
+	const intake = createMetadataIntake(options ?? {});
 	const hydrationSteps: Array<() => void> = [];
 	const playedEntries = createPlayedEntries();
 
@@ -57,7 +62,12 @@ export function createWritablePlayerStore(options?: PlayerStoreOptions): StoreAp
 			persistence,
 			playback,
 		});
-		const { hydrateQueue, ...queueActions } = createQueueActions({ api, persistence, playback });
+		const { hydrateQueue, ...queueActions } = createQueueActions({
+			api,
+			intake,
+			persistence,
+			playback,
+		});
 
 		hydrationSteps.push(hydratePreferences, hydrateQueue, persistence.bind);
 
@@ -74,7 +84,7 @@ export function createWritablePlayerStore(options?: PlayerStoreOptions): StoreAp
 	for (const hydrate of hydrationSteps) hydrate();
 
 	// After the stored detail lands, so a restored track is asked for without first reading as pending
-	bindQueueDetails(store);
+	bindQueueDetails(store, intake);
 	bindQueueRows(store);
 	playedEntries.bind(store);
 

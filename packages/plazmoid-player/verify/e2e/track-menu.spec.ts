@@ -1,10 +1,8 @@
 import type { Page } from '@playwright/test';
 
+import { columnsViewport, openOverlay, openTray, phoneViewport, regions } from '#e2e/surfaces.ts';
 import { expect, test } from '#e2e/test.ts';
 import { defaultLabels } from '#labels.ts';
-
-const columnsViewport = { height: 800, width: 1280 };
-const phoneViewport = { height: 844, width: 390 };
 
 function tabKey(browserName: string): string {
 	return browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
@@ -16,30 +14,6 @@ function menuName(title: string): string {
 
 function menuRequests(page: Page) {
 	return page.evaluate(() => window.playerPage?.menuRequests ?? []);
-}
-
-function regions(page: Page) {
-	return {
-		bar: page.getByRole('region', { name: defaultLabels.nowPlaying }),
-		hostMenu: page.getByRole('menu'),
-		overlay: page.getByRole('dialog', { name: defaultLabels.nowPlaying }),
-		sheet: page.getByRole('dialog', { name: defaultLabels.lists }),
-	};
-}
-
-async function openOverlay(page: Page): Promise<void> {
-	const { overlay } = regions(page);
-
-	await page.getByRole('button', { exact: true, name: defaultLabels.expand }).click();
-	await expect(overlay).toBeVisible();
-	await expect.poll(() => overlay.evaluate((element) => element.getAnimations().length)).toBe(0);
-}
-
-async function openTray(page: Page): Promise<void> {
-	const { bar } = regions(page);
-
-	await bar.getByRole('button', { exact: true, name: defaultLabels.queue }).click();
-	await expect(bar.getByRole('list')).toBeVisible();
 }
 
 test.describe('in the bar', () => {

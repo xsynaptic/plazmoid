@@ -78,6 +78,38 @@ Pass `onTrackMenu` and the player draws a "more" button in the bar, the overlay'
 
 Light dismiss closes a popover before the click on its button lands, so a second press would open it again: note a pointerdown on `anchor` while the menu is open and skip the reopen that follows, unless the press ends off the button. From React, set the callback through `createPlayer` or a ref, since React 19 binds `on…` props on custom elements as events.
 
+## Site metadata
+
+Tracks and cue points can carry a `metadata` record of your own, such as a BPM; core's README covers its type and parser. `renderTrackMetadata(track)` and `renderCueMetadata(cue, track)` return text or a node to show at the end of each queue row and tracklist row, or `undefined` to show nothing. The cell sits inside the row's button and is read out with it, so keep it to text or non-interactive elements such as `<abbr>`. Style it as `.pzm-row-metadata`.
+
+Under Astro the renderers come from `load()`, but the parsers come from your `startAstroPlayer` function, so the store never takes metadata unchecked. That function loads with the page, so a hand-written guard (about 130 B gzipped) suits it better than a schema library (`zod/mini` is about 5 kB).
+
+## Queue header
+
+`queueHeader({ shuffle, clear, container, signal, store })` returns the nodes the queue's header shows, in order; without it the header shows Shuffle and Clear. `shuffle` and `clear` are the stock buttons, and they work wherever you put them. Append any popover to `container`, and remove what you added when `signal` aborts. Return fresh nodes on every call, since the overlay draws its header again as its layout changes. Under Astro it comes from `load()`.
+
+```ts
+queueHeader: ({ clear, shuffle, signal, store }) => {
+	const sort = document.createElement('button');
+
+	sort.textContent = 'Sort by BPM';
+	sort.addEventListener(
+		'click',
+		() => {
+			const { queue, setQueueOrder } = store.getState();
+			const sorted = [...queue].sort(
+				(left, right) => Number(left.metadata?.bpm ?? 0) - Number(right.metadata?.bpm ?? 0),
+			);
+
+			setQueueOrder(sorted.map((track) => track.queueId));
+		},
+		{ signal },
+	);
+
+	return [shuffle, sort, clear];
+},
+```
+
 ## Astro's client router
 
 Render a persisted host on every page and start the player from its script:
@@ -100,4 +132,4 @@ Render a persisted host on every page and start the player from its script:
 </script>
 ```
 
-`stylesheetUrl` points at your own sheet with the imports from Styling. The player loads on the first press or idle moment and replays any press made meanwhile. A `<script type="application/json">` in the host reaches your function parsed, as its second argument; escape `<` in it. An optional `load()` resolves to `onPress`, `onTrackMenu`, `onReady` and `onEvent` hooks; errors go to `reportError`.
+`stylesheetUrl` points at your own sheet with the imports from Styling. The player loads on the first press or idle moment and replays any press made meanwhile. A `<script type="application/json">` in the host reaches your function parsed, as its second argument; escape `<` in it. An optional `load()` resolves to `onPress`, `onTrackMenu`, `queueHeader`, `renderTrackMetadata`, `renderCueMetadata`, `onReady` and `onEvent` hooks; errors go to `reportError`.

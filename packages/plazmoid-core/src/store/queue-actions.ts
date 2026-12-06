@@ -1,15 +1,17 @@
 import type { StoreApi } from 'zustand/vanilla';
 
 import type { QueueState } from '#queue/queue-state.ts';
+import type { MetadataIntake } from '#store/metadata-intake.ts';
 import type { PlaybackController } from '#store/playback-controller.ts';
 import type { PlayerPersistence } from '#store/player-persistence.ts';
 import type { PlayerActions, PlayerStore } from '#store/player-types.ts';
-import type { Track } from '#types.ts';
+import type { Track, TrackDetail } from '#types.ts';
 
 import {
 	createQueueIds,
 	loadedQueue,
 	movedTrack,
+	orderedQueue,
 	playedTrack,
 	queuedTracks,
 	refreshedQueue,
@@ -31,15 +33,18 @@ type QueueActions = Pick<
 	| 'queueTracks'
 	| 'refreshQueue'
 	| 'removeAt'
+	| 'setQueueOrder'
 	| 'toggleShuffle'
 >;
 
 export function createQueueActions({
 	api,
+	intake,
 	persistence,
 	playback,
 }: {
 	api: StoreApi<PlayerStore>;
+	intake: MetadataIntake;
 	persistence: PlayerPersistence;
 	playback: PlaybackController;
 }): QueueActions & { hydrateQueue: () => void } {
@@ -53,8 +58,12 @@ export function createQueueActions({
 		return { currentIndex, isShuffling, playOrder, queue };
 	}
 
+	function taken(tracks: ReadonlyArray<Track>): Array<Track> {
+		return tracks.map((track) => intake.track(track));
+	}
+
 	function stamped(tracks: ReadonlyArray<Track>) {
-		return stampQueue(tracks, nextQueueId);
+		return stampQueue(taken(tracks), nextQueueId);
 	}
 
 	function playFrom({ loadIndex, state }: { loadIndex: number; state: QueueState }): void {
@@ -85,7 +94,7 @@ export function createQueueActions({
 					? shuffledQueue(restored, stored.isShuffling)
 					: { ...restored, isShuffling: true, playOrder: stored.playOrder }),
 				currentTimeSeconds: stored.currentTimeSeconds,
-				details: persistence.readDetails(),
+				details: takenDetails(persistence, intake),
 				durationSeconds: toDurationSeconds(track),
 				status: 'idle',
 			});
@@ -115,7 +124,7 @@ export function createQueueActions({
 		},
 
 		playTrack: (track) => {
-			playFrom(playedTrack(queueState(), { ...track, queueId: nextQueueId() }));
+			playFrom(playedTrack(queueState(), { ...intake.track(track), queueId: nextQueueId() }));
 		},
 
 		queueTracks: (tracks) => {
@@ -125,7 +134,7 @@ export function createQueueActions({
 		},
 
 		refreshQueue: (tracks) => {
-			const queue = refreshedQueue(get().queue, tracks);
+			const queue = refreshedQueue(get().queue, taken(tracks));
 
 			if (queue) set({ queue });
 		},
@@ -143,10 +152,27 @@ export function createQueueActions({
 			set(removedAt(state, index));
 		},
 
+		setQueueOrder: (queueIds) => {
+			const ordered = orderedQueue(queueState(), queueIds);
+
+			if (ordered) set(ordered);
+		},
+
 		toggleShuffle: () => {
 			const state = queueState();
 
 			set(shuffledQueue(state, !state.isShuffling));
 		},
 	};
+}
+
+function takenDetails(
+	persistence: PlayerPersistence,
+	intake: MetadataIntake,
+): Map<string, TrackDetail> {
+	const details = persistence.readDetails();
+
+	for (const [trackId, detail] of details) details.set(trackId, intake.detail(detail));
+
+	return details;
 }

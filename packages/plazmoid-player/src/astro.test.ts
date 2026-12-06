@@ -260,6 +260,51 @@ describe('startAstroPlayer', () => {
 		expect(steps).toStrictEqual(['load', 'urls', 'ready']);
 	});
 
+	test("only the metadata parsers from configure reach the store, and a rejected load can't drop them", async () => {
+		const reportError = vi.fn();
+		const parseTrackMetadata = vi.fn((value: unknown) =>
+			typeof value === 'object' && value !== null && 'bpm' in value ? { bpm: '128' } : undefined,
+		);
+		// Nothing is registered in this package, so the config's type carries no parser field
+		const storage = { getItem: vi.fn(), removeItem: vi.fn(), setItem: vi.fn() };
+		const parsers: object = { parseTrackMetadata, storage };
+
+		vi.stubGlobal('reportError', reportError);
+		stubIdle({ isIdle: true });
+		mountPage({ hasPayload: true });
+		start({ ...parsers, load: () => Promise.reject(new Error('offline')) });
+
+		const store = await vi.waitFor(() => {
+			const mounted = document.querySelector('pzm-root')?.store;
+			if (!mounted) throw new Error('The player has not mounted');
+
+			return mounted;
+		});
+
+		store.getState().loadQueue([{ ...row('x'), metadata: { bpm: 128 } }, row('y')]);
+
+		expect(parseTrackMetadata).toHaveBeenCalledOnce();
+		expect(storage.getItem).not.toHaveBeenCalled();
+		expect(store.getState().queue[0]?.metadata).toStrictEqual({ bpm: '128' });
+	});
+
+	test("the metadata renderers and the queue header from load's hooks reach the root", async () => {
+		const queueHeader = vi.fn(() => []);
+		const renderCueMetadata = vi.fn();
+		const renderTrackMetadata = vi.fn();
+
+		stubIdle({ isIdle: true });
+		mountPage({ hasPayload: true });
+
+		const { root } = await startReady({
+			load: () => Promise.resolve({ queueHeader, renderCueMetadata, renderTrackMetadata }),
+		});
+
+		expect(root.queueHeader).toBe(queueHeader);
+		expect(root.renderCueMetadata).toBe(renderCueMetadata);
+		expect(root.renderTrackMetadata).toBe(renderTrackMetadata);
+	});
+
 	test('the seek seconds reach the store before the bar connects and reads them', async () => {
 		stubIdle({ isIdle: true });
 		mountPage({ hasPayload: true });

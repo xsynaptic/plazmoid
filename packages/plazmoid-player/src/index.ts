@@ -7,6 +7,7 @@ export type {
 	PlayerIcon,
 	PlayerIcons,
 	PlayerLabels,
+	QueueHeaderParts,
 	TrackMenuOrigin,
 	TrackMenuRequest,
 } from '#types.ts';

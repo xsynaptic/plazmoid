@@ -119,6 +119,12 @@
 	text-align: left;
 }
 
+.pzm-tray-pick:has(> .pzm-row-metadata) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) fit-content(50%);
+	column-gap: var(--pzm-gap-small);
+}
+
 .pzm-tray-track[data-current] .pzm-tray-pick {
 	color: var(--pzm-current);
 }
@@ -149,5 +155,26 @@
 }
 
 .pzm-tray-track[data-current] .pzm-tray-artist {
+	color: var(--_pzm-current-meta);
+}
+
+.pzm-row-metadata {
+	align-self: center;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: var(--pzm-font-size-small);
+	font-variant-numeric: tabular-nums;
+	line-height: var(--pzm-line-height-small);
+	color: var(--pzm-meta);
+	white-space: nowrap;
+}
+
+.pzm-tray-pick > .pzm-row-metadata {
+	grid-row: 1 / span 2;
+	grid-column: 2;
+}
+
+.pzm-tray-track[data-current] .pzm-row-metadata {
 	color: var(--_pzm-current-meta);
 }

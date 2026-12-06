@@ -1,4 +1,4 @@
-import type { PressOrigin } from '@xsynaptic/plazmoid-core';
+import type { PlayerStoreApi, PressOrigin } from '@xsynaptic/plazmoid-core';
 
 export type IconName = keyof PlayerIcons;
 
@@ -73,6 +73,16 @@ export interface PlayerLabels {
 }
 
 export type PlayerTimeMode = 'elapsed' | 'remaining';
+
+export interface QueueHeaderParts {
+	clear: HTMLElement;
+	container: HTMLElement;
+	shuffle: HTMLElement;
+	// Ends with the surface the header sits in, and when the header is drawn again for a new one
+	signal: AbortSignal;
+	// Passed rather than captured, since a host's hooks can arrive before the stores exist
+	store: PlayerStoreApi;
+}
 
 export type TrackMenuOrigin = Extract<PressOrigin, 'bar' | 'overlay' | 'tray'>;
 

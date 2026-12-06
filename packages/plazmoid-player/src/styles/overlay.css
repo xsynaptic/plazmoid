@@ -281,6 +281,16 @@
 	text-align: left;
 }
 
+.pzm-overlay-cue:has(> .pzm-row-metadata) {
+	grid-template:
+		'time title metadata' auto
+		'time artist metadata' auto / var(--pzm-clock-width) minmax(0, 1fr) fit-content(40%);
+}
+
+.pzm-overlay-cue > .pzm-row-metadata {
+	grid-area: metadata;
+}
+
 .pzm-overlay-cue-time {
 	grid-area: time;
 	font-family: var(--pzm-font-mono);

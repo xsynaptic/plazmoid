@@ -197,6 +197,13 @@ const stepActions = {
 	resolve: async ({ scheduler }) => {
 		if (scheduler.count() > 0) await scheduler.waitNext(1);
 	},
+	// Rotated by `at`, so the loaded entry lands somewhere new while a load or a retry is out
+	sort: ({ store }, { at }) => {
+		const queueIds = store.getState().queue.map((track) => track.queueId);
+		const pivot = queueIds.length === 0 ? 0 : (at + 1) % queueIds.length;
+
+		store.getState().setQueueOrder([...queueIds.slice(pivot), ...queueIds.slice(0, pivot)]);
+	},
 	toggle: ({ store }) => {
 		store.getState().togglePaused();
 	},
@@ -221,6 +228,7 @@ const steps = fc.array(
 				'play-track',
 				'previous',
 				'remove',
+				'sort',
 			),
 			kinds(3, 'pause', 'play', 'toggle'),
 			kinds(1, 'element-ends', 'element-refuses-play', 'element-stalls', 'element-system-pause'),

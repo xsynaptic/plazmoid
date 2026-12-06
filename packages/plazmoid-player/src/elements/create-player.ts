@@ -1,7 +1,7 @@
-import type { PlayerPress, PlayerStoreApi } from '@xsynaptic/plazmoid-core';
+import type { CuePoint, PlayerPress, PlayerStoreApi, QueuedTrack } from '@xsynaptic/plazmoid-core';
 
 import type { PlayerRoot } from '#elements/player-root.ts';
-import type { PlayerIcons, PlayerLabels, TrackMenuRequest } from '#types.ts';
+import type { PlayerIcons, PlayerLabels, QueueHeaderParts, TrackMenuRequest } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { definePlayerElements } from '#elements/define.ts';
@@ -16,6 +16,11 @@ export interface PlayerOptions {
 	labels: PlayerLabels;
 	onPress?: (press: PlayerPress) => void;
 	onTrackMenu?: (request: TrackMenuRequest) => void;
+	// Called again for each surface the header lands in, so it returns fresh nodes
+	queueHeader?: (parts: QueueHeaderParts) => ReadonlyArray<Node>;
+	// Non-interactive phrasing content, since the cell sits inside the row's button
+	renderCueMetadata?: (cue: CuePoint, track: QueuedTrack) => Node | string | undefined;
+	renderTrackMetadata?: (track: QueuedTrack) => Node | string | undefined;
 	store: PlayerStoreApi;
 	view: ViewStoreApi;
 }
@@ -30,6 +35,9 @@ export function createPlayer({
 	labels,
 	onPress,
 	onTrackMenu,
+	queueHeader,
+	renderCueMetadata,
+	renderTrackMetadata,
 	store,
 	view,
 }: PlayerOptions): PlayerRoot {
@@ -41,8 +49,11 @@ export function createPlayer({
 	root.labels = labels;
 	root.store = store;
 	root.view = view;
-	if (onPress) root.onPress = onPress;
-	if (onTrackMenu) root.onTrackMenu = onTrackMenu;
+	root.onPress = onPress;
+	root.onTrackMenu = onTrackMenu;
+	root.queueHeader = queueHeader;
+	root.renderCueMetadata = renderCueMetadata;
+	root.renderTrackMetadata = renderTrackMetadata;
 	if (isArtworkEnabled !== undefined) root.isArtworkEnabled = isArtworkEnabled;
 	if (isOverlayEnabled !== undefined) root.isOverlayEnabled = isOverlayEnabled;
 	if (isPanelEnabled !== undefined) root.isPanelEnabled = isPanelEnabled;

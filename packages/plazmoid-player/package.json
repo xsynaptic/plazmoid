@@ -1,6 +1,6 @@
 {
 	"name": "@xsynaptic/plazmoid-player",
-	"version": "0.11.1",
+	"version": "0.12.0",
 	"description": "The interface for the Plazmoid audio player",
 	"keywords": [
 		"audio-player",
@@ -76,7 +76,7 @@
 	},
 	"scripts": {
 		"build": "tsdown",
-		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json",
+		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json && tsc --noEmit -p type-fixtures/registered && tsc --noEmit -p type-fixtures/non-json",
 		"cut-fixtures": "node verify/e2e/cut-fixtures.ts",
 		"check-models": "node verify/models/check-models.ts",
 		"playground": "node verify/e2e/playground.ts",

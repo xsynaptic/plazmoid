@@ -1,16 +1,26 @@
-import type { CuePoint, PlayerStore } from '@xsynaptic/plazmoid-core';
+import type { CuePoint, PlayerStore, QueuedTrack } from '@xsynaptic/plazmoid-core';
 
-import { bind, currentCue, displayedDetail, isLoaded } from '@xsynaptic/plazmoid-core';
+import {
+	bind,
+	currentCue,
+	displayedDetail,
+	displayedTrack,
+	isLoaded,
+} from '@xsynaptic/plazmoid-core';
 import { formatClock } from '@xsynaptic/sonic-ui';
+
+import type { RenderMetadata } from '#lib/metadata-cell.ts';
 
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
+import { writeMetadataCell } from '#lib/metadata-cell.ts';
 import { playingBars } from '#lib/playing-bars.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
 
 interface CueRow {
 	button: HTMLButtonElement;
 	cue: CuePoint;
+	metadataTrack: QueuedTrack | undefined;
 	node: HTMLLIElement;
 }
 
@@ -41,7 +51,7 @@ export class PlayerTracklist extends PlayerElement {
 	readonly #list = renderList();
 
 	protected connect(signal: AbortSignal): void {
-		const { store } = playerContext(this);
+		const { renderCueMetadata, store } = playerContext(this);
 		const list = this.#list;
 		let rows: Array<CueRow> = [];
 
@@ -63,9 +73,23 @@ export class PlayerTracklist extends PlayerElement {
 				rows = (cuePoints ?? []).map((cue) => renderCue(cue));
 				list.replaceChildren(...rows.map(({ node }) => node));
 				applyMarks(rows, selectMarks(store.getState()));
+				if (renderCueMetadata) {
+					applyMetadata(rows, displayedTrack(store.getState()), renderCueMetadata);
+				}
 			},
 			signal,
 		);
+		// A track refreshed in place keeps its cue rows, so only their cells are drawn again
+		if (renderCueMetadata) {
+			bind(
+				store,
+				(state) => ({ track: displayedTrack(state) }),
+				({ track }) => {
+					applyMetadata(rows, track, renderCueMetadata);
+				},
+				signal,
+			);
+		}
 		bind(
 			store,
 			selectMarks,
@@ -85,6 +109,19 @@ function applyMarks(rows: ReadonlyArray<CueRow>, marks: MarksView): void {
 	}
 }
 
+function applyMetadata(
+	rows: ReadonlyArray<CueRow>,
+	track: QueuedTrack | undefined,
+	render: RenderMetadata<[CuePoint, QueuedTrack]>,
+): void {
+	for (const row of rows) {
+		if (row.metadataTrack === track) continue;
+
+		row.metadataTrack = track;
+		writeMetadataCell(row.button, track ? render(row.cue, track) : undefined);
+	}
+}
+
 function renderCue(cue: CuePoint): CueRow {
 	const node = renderRow();
 	const button = requireChild(node, 'button', HTMLButtonElement);
@@ -97,7 +134,7 @@ function renderCue(cue: CuePoint): CueRow {
 	if (cue.artistLine === '') artist.remove();
 	else artist.textContent = cue.artistLine;
 
-	return { button, cue, node };
+	return { button, cue, metadataTrack: undefined, node };
 }
 
 function selectCuePoints(state: PlayerStore): ReadonlyArray<CuePoint> | undefined {

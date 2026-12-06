@@ -1,3 +1,4 @@
+import type { CuePoint } from '@xsynaptic/plazmoid-core';
 import type { Mock } from 'vitest';
 
 import {
@@ -9,7 +10,8 @@ import {
 } from '@testing-library/dom';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import type { TrackMenuRequest } from '#types.ts';
+import type { MountOptions } from '#test/mount.ts';
+import type { QueueHeaderParts, TrackMenuRequest } from '#types.ts';
 
 import { overlayBodyModule } from '#elements/overlay/overlay-module.ts';
 import { defaultLabels } from '#labels.ts';
@@ -21,10 +23,22 @@ const cuePoints = [
 	{ artistLine: '', startSeconds: 60, title: 'Middle' },
 ];
 
+function bpmOf({ metadata }: Pick<CuePoint, 'metadata'>): string | undefined {
+	const bpm = metadata?.bpm;
+
+	return typeof bpm === 'string' ? bpm : undefined;
+}
+
+function cueButtons(dialog: HTMLElement): Array<HTMLElement> {
+	return [...dialog.querySelectorAll<HTMLElement>('.pzm-overlay-cue')];
+}
+
 function mountOverlay(onPress = vi.fn(), onTrackMenu?: (request: TrackMenuRequest) => void) {
-	const mounted = mount('pzm-overlay', {
-		root: { onPress, ...(onTrackMenu ? { onTrackMenu } : {}) },
-	});
+	return mountOverlayWith({ onPress, ...(onTrackMenu ? { onTrackMenu } : {}) });
+}
+
+function mountOverlayWith(root: NonNullable<MountOptions['root']>) {
+	const mounted = mount('pzm-overlay', { root });
 	const toggle = document.createElement('pzm-overlay-toggle');
 	const dialog = mounted.part.querySelector('dialog');
 	if (!dialog) throw new Error('The overlay rendered no dialog');
@@ -534,5 +548,153 @@ describe('the overlay sheet', () => {
 		opener.click();
 
 		expect(sheet.style.translate).toBe('');
+	});
+});
+
+describe('the tracklist metadata cells', () => {
+	const bpmCues = [
+		{ artistLine: 'Nebula Drift', metadata: { bpm: '140' }, startSeconds: 0, title: 'Opening' },
+		{ artistLine: '', startSeconds: 60, title: 'Middle' },
+		{ artistLine: '', metadata: { bpm: '' }, startSeconds: 90, title: 'Closing' },
+	];
+
+	async function openTracklist(root: NonNullable<MountOptions['root']>) {
+		const mounted = mountOverlayWith(root);
+
+		mounted.store.getState().playQueue([sampleTrack('a', { durationMs: 180_000 })], 'a');
+		landDetail(mounted.store, 'a', { cuePoints: bpmCues });
+		await openOverlay(mounted);
+
+		return mounted;
+	}
+
+	test('draws text inside the cue button, so it joins the cue name, and leaves no cell for nothing', async () => {
+		const { dialog } = await openTracklist({ renderCueMetadata: (cue) => bpmOf(cue) });
+		const [opening, middle, closing] = cueButtons(dialog);
+
+		expect(opening?.querySelector(':scope > .pzm-row-metadata')?.textContent).toBe('140');
+		expect(getByRole(dialog, 'button', { name: /Opening.*140/u })).toBe(opening);
+		expect(middle?.querySelector('.pzm-row-metadata')).toBeNull();
+		expect(closing?.querySelector('.pzm-row-metadata')).toBeNull();
+	});
+
+	test('draws a node the host renders, handed the cue and its track', async () => {
+		const render = vi.fn((cue: { title: string }, track: { trackId: string }) => {
+			const cell = document.createElement('span');
+
+			cell.textContent = `${track.trackId}:${cue.title}`;
+
+			return cell;
+		});
+		const { dialog } = await openTracklist({ renderCueMetadata: render });
+
+		expect(
+			cueButtons(dialog).map(
+				(button) => button.querySelector(':scope > .pzm-row-metadata > span')?.textContent,
+			),
+		).toStrictEqual(['a:Opening', 'a:Middle', 'a:Closing']);
+	});
+
+	test('draws a cue again only when its track object changes, keeping the rows', async () => {
+		const render = vi.fn((cue: CuePoint) => bpmOf(cue));
+		const mounted = await openTracklist({ renderCueMetadata: render });
+		const [opening] = cueButtons(mounted.dialog);
+
+		expect(render).toHaveBeenCalledTimes(3);
+
+		mounted.fake.callbacks.current?.onTime(70);
+		mounted.store.getState().seek(70);
+
+		expect(render).toHaveBeenCalledTimes(3);
+
+		mounted.store
+			.getState()
+			.refreshQueue([sampleTrack('a', { durationMs: 180_000, metadata: { bpm: '128' } })]);
+
+		expect(render).toHaveBeenCalledTimes(6);
+		expect(cueButtons(mounted.dialog)[0]).toBe(opening);
+	});
+
+	test('a renderer that throws leaves no cell and is reported', async () => {
+		const reportError = vi.fn();
+
+		vi.stubGlobal('reportError', reportError);
+
+		const { dialog } = await openTracklist({
+			renderCueMetadata: () => {
+				throw new Error('render');
+			},
+		});
+
+		expect(dialog.querySelector('.pzm-row-metadata')).toBeNull();
+		expect(cueButtons(dialog)).toHaveLength(3);
+		expect(reportError).toHaveBeenCalledTimes(3);
+	});
+});
+
+describe('the overlay queue header', () => {
+	type QueueHeader = Mock<(parts: QueueHeaderParts) => ReadonlyArray<Node>>;
+
+	function lastParts(queueHeader: QueueHeader): QueueHeaderParts {
+		const [parts] = queueHeader.mock.lastCall ?? [];
+		if (!parts) throw new Error('The header was never drawn');
+
+		return parts;
+	}
+
+	function stockPair(): QueueHeader {
+		return vi.fn(({ clear, shuffle }: QueueHeaderParts) => [shuffle, clear]);
+	}
+
+	test('draws its own header in the open dialog, and ends its signal as the overlay starts to close', async () => {
+		const queueHeader = stockPair();
+		const mounted = mountOverlayWith({ queueHeader });
+
+		mounted.store.getState().loadQueue([sampleTrack('a'), sampleTrack('b')]);
+		await openOverlay(mounted);
+		await vi.waitFor(() => {
+			expect(queueHeader).toHaveBeenCalledOnce();
+		});
+
+		const parts = lastParts(queueHeader);
+
+		expect(parts.container).toBe(mounted.dialog);
+		expect(mounted.dialog.contains(parts.shuffle)).toBe(true);
+
+		mounted.view.getState().setOverlayOpen(false);
+
+		expect(parts.signal.aborted).toBe(true);
+	});
+
+	test('draws the header again in the phone sheet, ending the one before, and ends it as the sheet closes', async () => {
+		const layout = stubLayout();
+		const queueHeader = stockPair();
+		const mounted = mountOverlayWith({ queueHeader });
+
+		mounted.store.getState().loadQueue([sampleTrack('a'), sampleTrack('b')]);
+		await openOverlay(mounted);
+		await vi.waitFor(() => {
+			expect(queueHeader).toHaveBeenCalledOnce();
+		});
+
+		const columns = lastParts(queueHeader);
+
+		layout.resize(390, 844);
+		getByRole(mounted.dialog, 'button', { name: defaultLabels.lists }).click();
+		await vi.waitFor(() => {
+			expect(lastParts(queueHeader).container).toBe(
+				getByRole(mounted.dialog, 'dialog', { hidden: true, name: defaultLabels.lists }),
+			);
+		});
+
+		const sheet = lastParts(queueHeader);
+
+		expect(columns.signal.aborted).toBe(true);
+		expect(sheet.signal.aborted).toBe(false);
+		expect(sheet.container.contains(sheet.shuffle)).toBe(true);
+
+		getAllByRole(sheet.container, 'button', { name: defaultLabels.close })[0]?.click();
+
+		expect(sheet.signal.aborted).toBe(true);
 	});
 });

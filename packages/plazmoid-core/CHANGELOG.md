@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-core
 
+## 0.8.0
+
+### Minor Changes
+
+- Adds `setQueueOrder`, and a `metadata` record on tracks and cue points, typed through `PlazmoidRegister`.
+
 ## 0.7.1
 
 ### Patch Changes

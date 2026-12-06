@@ -2,7 +2,7 @@ import type { QueuedTrack, Track } from '#types.ts';
 
 import { isRecord } from '#lib/is-record.ts';
 import { identityOrder, shuffledOrder } from '#queue/queue.ts';
-import { movedArray, movedIndex } from '#queue/reorder.ts';
+import { movedArray } from '#queue/reorder.ts';
 
 export type NextQueueId = () => string;
 
@@ -52,17 +52,30 @@ export function loadedQueue(state: QueueState, tracks: ReadonlyArray<QueuedTrack
 	});
 }
 
-// A shuffled play order moves with the track rather than reshuffling under the listener
 export function movedTrack(state: QueueState, from: number, to: number): QueueState {
-	return {
-		currentIndex:
-			state.currentIndex === undefined ? undefined : movedIndex(state.currentIndex, from, to),
-		isShuffling: state.isShuffling,
-		playOrder: state.isShuffling
-			? state.playOrder.map((index) => movedIndex(index, from, to))
-			: identityOrder(state.queue.length),
-		queue: movedArray(state.queue, from, to),
-	};
+	return reordered(state, movedArray(state.queue, from, to));
+}
+
+export function orderedQueue(
+	state: QueueState,
+	queueIds: ReadonlyArray<string>,
+): QueueState | undefined {
+	if (queueIds.length !== state.queue.length) return undefined;
+
+	const unplaced = new Map(state.queue.map((track) => [track.queueId, track]));
+	const queue: Array<QueuedTrack> = [];
+
+	for (const queueId of queueIds) {
+		const track = unplaced.get(queueId);
+		if (!track) return undefined;
+
+		unplaced.delete(queueId);
+		queue.push(track);
+	}
+
+	if (queue.every((track, index) => track === state.queue[index])) return undefined;
+
+	return reordered(state, queue);
 }
 
 export function queuedTracks(
@@ -202,6 +215,26 @@ function ordered({ currentIndex, isShuffling, orderAround, queue }: OrderedQueue
 		currentIndex,
 		isShuffling,
 		playOrder: isShuffling ? shuffledOrder(queue.length, orderAround) : identityOrder(queue.length),
+		queue,
+	};
+}
+
+// Indices follow their entries, so the loaded track and a shuffled sequence play on as they were
+function reordered(state: QueueState, queue: Array<QueuedTrack>): QueueState {
+	const positions = new Map(queue.map((track, index) => [track.queueId, index]));
+
+	function followed(index: number): number {
+		const queueId = state.queue[index]?.queueId;
+
+		return (queueId === undefined ? undefined : positions.get(queueId)) ?? index;
+	}
+
+	return {
+		currentIndex: state.currentIndex === undefined ? undefined : followed(state.currentIndex),
+		isShuffling: state.isShuffling,
+		playOrder: state.isShuffling
+			? state.playOrder.map((index) => followed(index))
+			: identityOrder(queue.length),
 		queue,
 	};
 }

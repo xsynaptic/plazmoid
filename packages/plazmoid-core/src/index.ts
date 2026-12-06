@@ -30,17 +30,22 @@ export {
 	loadedTrack,
 } from '#store/selectors.ts';
 export type {
+	CueMetadata,
 	CuePoint,
 	EngineDiagnostic,
+	JsonRecord,
+	JsonValue,
 	PlaybackDiagnostic,
 	PlaybackError,
 	PlaybackErrorStage,
 	PlayerStatus,
 	PlayerUrls,
+	PlazmoidRegister,
 	QueuedTrack,
 	StreamResolution,
 	StreamSource,
 	Track,
 	TrackArtwork,
 	TrackDetail,
+	TrackMetadata,
 } from '#types.ts';

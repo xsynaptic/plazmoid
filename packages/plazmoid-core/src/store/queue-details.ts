@@ -1,5 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla';
 
+import type { MetadataIntake } from '#store/metadata-intake.ts';
 import type { PlayerStore } from '#store/player-types.ts';
 import type { PlayerUrls, Track, TrackDetail } from '#types.ts';
 
@@ -10,7 +11,7 @@ import { isWindowMoved, windowTracks } from '#store/queue-window.ts';
 // A request that brought nothing, so the bar stops waiting and draws its groove
 const noDetail: TrackDetail = {};
 
-export function bindQueueDetails(api: StoreApi<PlayerStore>): void {
+export function bindQueueDetails(api: StoreApi<PlayerStore>, intake: MetadataIntake): void {
 	type DetailRequest =
 		{ generation: number; state: 'asking' } | { state: 'answered' } | { state: 'failed' };
 
@@ -30,7 +31,7 @@ export function bindQueueDetails(api: StoreApi<PlayerStore>): void {
 		const { details } = api.getState();
 		const held = details.get(track.trackId);
 		// A failed request keeps what storage restored
-		const landed = detail ?? held ?? noDetail;
+		const landed = detail ? intake.detail(detail) : (held ?? noDetail);
 		if (held !== undefined && isSameJson(held, landed)) return;
 
 		api.setState({ details: new Map(details).set(track.trackId, landed) });
