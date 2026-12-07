@@ -17,15 +17,21 @@
 		gap: var(--pzm-gap);
 	}
 
+	.pzm-panel-controls {
+		gap: calc(var(--pzm-hit-target) - var(--pzm-button-px-panel) / 16 * 1rem);
+	}
+
 	.pzm-overlay-tab,
 	.pzm-overlay-list {
 		user-select: none;
 	}
 
+	.pzm-theme-swatch,
 	.pzm-track-title {
 		position: relative;
 	}
 
+	.pzm-theme-swatch::before,
 	.pzm-track-title::before {
 		position: absolute;
 		inset-block: calc((var(--pzm-hit-target) - 100%) / -2);

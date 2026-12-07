@@ -3,7 +3,7 @@ import type { StoreApi } from 'zustand/vanilla';
 
 import { createStore } from 'zustand/vanilla';
 
-import type { PlayerTimeMode } from '#types.ts';
+import type { PlayerTimeMode, WaveformTheme } from '#types.ts';
 
 import { bindViewPersistence, readStoredView } from '#view/view-persistence.ts';
 import { isPanelZoom, panelZoomDefault, stepPanelZoom } from '#view/zoom-levels.ts';
@@ -32,6 +32,7 @@ export interface ViewState {
 	scrubPreviewSeconds: number | undefined;
 	timeMode: PlayerTimeMode;
 	waveformTheme: string | undefined;
+	waveformThemes: ReadonlyArray<WaveformTheme>;
 }
 
 export type ViewStore = ViewActions & ViewState;
@@ -39,7 +40,11 @@ export type ViewStore = ViewActions & ViewState;
 export type ViewStoreApi = Omit<StoreApi<ViewStore>, 'setState'>;
 
 export interface ViewStoreOptions {
+	panelPxPerSecond?: number | undefined;
 	storage?: PlayerStorage | undefined;
+	timeMode?: PlayerTimeMode | undefined;
+	waveformTheme?: string | undefined;
+	waveformThemes?: ReadonlyArray<WaveformTheme> | undefined;
 }
 
 const initialViewState: ViewState = {
@@ -50,9 +55,11 @@ const initialViewState: ViewState = {
 	scrubPreviewSeconds: undefined,
 	timeMode: 'elapsed',
 	waveformTheme: undefined,
+	waveformThemes: [],
 };
 
 export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
+	const waveformThemes = options?.waveformThemes ?? [];
 	const store = createStore<ViewStore>()((set, get) => {
 		function applyPanelZoom(panelPxPerSecond: number): void {
 			if (get().panelPxPerSecond === panelPxPerSecond) return;
@@ -63,19 +70,17 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 		return {
 			...initialViewState,
 			...readStoredView(options?.storage),
-
+			panelPxPerSecond: initialPanelZoom(options?.panelPxPerSecond),
 			setOverlayOpen: (isOpen) => {
 				if (get().isOverlayOpen === isOpen) return;
 
 				set({ isOverlayOpen: isOpen });
 			},
-
 			setPanelOpen: (isOpen) => {
 				if (get().isPanelOpen === isOpen) return;
 
 				set({ isPanelOpen: isOpen });
 			},
-
 			setPanelZoom: (pxPerSecond) => {
 				if (isPanelZoom(pxPerSecond)) applyPanelZoom(pxPerSecond);
 			},
@@ -95,12 +100,14 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 			},
 
 			setWaveformTheme: (theme) => {
-				const waveformTheme = theme === '' ? undefined : theme;
+				const waveformTheme = listedTheme(theme, waveformThemes);
 
 				if (get().waveformTheme === waveformTheme) return;
 
 				set({ waveformTheme });
 			},
+
+			timeMode: options?.timeMode ?? initialViewState.timeMode,
 
 			toggleOverlay: () => {
 				set((state) => ({ isOverlayOpen: !state.isOverlayOpen }));
@@ -118,6 +125,10 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 				set((state) => ({ isTrayOpen: !state.isTrayOpen }));
 			},
 
+			waveformTheme: listedTheme(options?.waveformTheme, waveformThemes),
+
+			waveformThemes,
+
 			zoomPanel: (steps) => {
 				applyPanelZoom(stepPanelZoom(get().panelPxPerSecond, steps));
 			},
@@ -128,4 +139,21 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 	bindViewPersistence(store, options?.storage);
 
 	return store;
+}
+
+function initialPanelZoom(pxPerSecond: number | undefined): number {
+	if (pxPerSecond === undefined || !isPanelZoom(pxPerSecond)) return panelZoomDefault;
+
+	return pxPerSecond;
+}
+
+function listedTheme(
+	theme: string | undefined,
+	themes: ReadonlyArray<WaveformTheme>,
+): string | undefined {
+	const [first] = themes;
+	if (!first) return theme === '' ? undefined : theme;
+	if (themes.some(({ name }) => name === theme)) return theme;
+
+	return first.name;
 }

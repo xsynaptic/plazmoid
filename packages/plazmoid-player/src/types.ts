@@ -9,6 +9,7 @@ export interface PanelControlsParts {
 	signal: AbortSignal;
 	// Passed rather than captured, since a host's hooks can arrive before the stores exist
 	view: ViewStoreApi;
+	waveformTheme: HTMLElement;
 	zoomIn: HTMLElement;
 	zoomOut: HTMLElement;
 }
@@ -38,6 +39,7 @@ export interface PlayerIcons {
 	volumeMedium: PlayerIcon;
 	volumeMuted: PlayerIcon;
 	waveform: PlayerIcon;
+	waveformTheme: PlayerIcon;
 	zoomIn: PlayerIcon;
 	zoomOut: PlayerIcon;
 }
@@ -80,6 +82,7 @@ export interface PlayerLabels {
 	volume: string;
 	waveformPanel: string;
 	waveformSeek: string;
+	waveformTheme: string;
 	zoomIn: string;
 	zoomOut: string;
 }
@@ -104,4 +107,9 @@ export interface TrackMenuRequest {
 	origin: TrackMenuOrigin;
 	signal: AbortSignal;
 	trackId: string;
+}
+
+export interface WaveformTheme {
+	label: string;
+	name: string;
 }

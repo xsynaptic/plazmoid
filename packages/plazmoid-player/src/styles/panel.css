@@ -88,3 +88,32 @@
 	--pzm-button-px: var(--pzm-button-px-panel);
 	--pzm-icon-px: var(--pzm-icon-px-panel);
 }
+
+.pzm-theme-row {
+	position: fixed;
+	inset: calc(var(--_pzm-theme-row-top) + var(--pzm-gap-small)) var(--_pzm-theme-row-right) auto
+		auto;
+	display: flex;
+	gap: var(--pzm-gap-tight);
+	padding: var(--pzm-gap-tight);
+	margin: 0;
+	overflow: visible;
+	color: inherit;
+
+	--_pzm-swatch-gap: var(--pzm-popover);
+	--_pzm-swatch-ring: var(--pzm-title);
+}
+
+.pzm-theme-swatch {
+	inline-size: calc(var(--pzm-swatch-px-inline) / 16 * 1rem);
+	block-size: calc(var(--pzm-swatch-px-block) / 16 * 1rem);
+	cursor: pointer;
+	background-color: var(--pzm-pill);
+	border-radius: var(--pzm-radius);
+}
+
+.pzm-theme-swatch[aria-checked='true'] {
+	box-shadow:
+		0 0 0 1px var(--_pzm-swatch-gap),
+		0 0 0 2px var(--_pzm-swatch-ring);
+}

@@ -1,12 +1,7 @@
 import { createMemoryStorage } from '@xsynaptic/plazmoid-core';
 import { afterEach, describe, expect, test } from 'vitest';
 
-import {
-	panelOpenStorageKey,
-	panelZoomStorageKey,
-	timeModeStorageKey,
-	waveformThemeStorageKey,
-} from '#constants.ts';
+import { panelOpenStorageKey } from '#constants.ts';
 import { createViewStore } from '#view/view-store.ts';
 
 afterEach(() => {
@@ -14,20 +9,10 @@ afterEach(() => {
 });
 
 describe('time mode', () => {
-	test('persists the choice and restores it on reload', () => {
-		createViewStore().getState().toggleTimeMode();
+	test('starts from the mode handed in, so a loaded preference reaches the clock', () => {
+		const store = createViewStore({ timeMode: 'remaining' });
 
-		expect(localStorage.getItem(timeModeStorageKey)).toBe('remaining');
-
-		const restored = createViewStore();
-
-		expect(restored.getState().timeMode).toBe('remaining');
-	});
-
-	test('ignores a stored value that is not a mode', () => {
-		localStorage.setItem(timeModeStorageKey, 'sideways');
-
-		const store = createViewStore();
+		store.getState().toggleTimeMode();
 
 		expect(store.getState().timeMode).toBe('elapsed');
 	});
@@ -44,28 +29,16 @@ describe('panel state', () => {
 		expect(restored.getState().isPanelOpen).toBe(true);
 	});
 
-	test('persists the zoom step and restores it on reload', () => {
-		createViewStore().getState().zoomPanel(1);
-
-		expect(localStorage.getItem(panelZoomStorageKey)).toBe('105');
-
-		const restored = createViewStore();
-
-		expect(restored.getState().panelPxPerSecond).toBe(105);
+	test('starts from a zoom between two steps, so a wheel zoom survives a reload', () => {
+		expect(createViewStore({ panelPxPerSecond: 83.25 }).getState().panelPxPerSecond).toBe(83.25);
 	});
 
-	test('persists a zoom between two steps and restores it on reload', () => {
-		createViewStore().getState().setPanelZoom(83.25);
-
-		expect(localStorage.getItem(panelZoomStorageKey)).toBe('83.25');
-		expect(createViewStore().getState().panelPxPerSecond).toBe(83.25);
-	});
-
-	test.each(['19', '241', 'wide'])('ignores a stored zoom of %s, outside the ladder', (stored) => {
-		localStorage.setItem(panelZoomStorageKey, stored);
-
-		expect(createViewStore().getState().panelPxPerSecond).toBe(70);
-	});
+	test.each([19, 241, NaN])(
+		'ignores a zoom of %s handed in, outside the ladder',
+		(panelPxPerSecond) => {
+			expect(createViewStore({ panelPxPerSecond }).getState().panelPxPerSecond).toBe(70);
+		},
+	);
 
 	test('steps from between two steps to the nearest one in that direction', () => {
 		const store = createViewStore();
@@ -85,21 +58,40 @@ describe('panel state', () => {
 });
 
 describe('waveform theme', () => {
-	test('persists the choice and restores it on reload', () => {
-		createViewStore().getState().setWaveformTheme('magma');
+	const waveformThemes = [
+		{ label: 'Spectral', name: 'spectral' },
+		{ label: 'Magma', name: 'magma' },
+	];
 
-		expect(localStorage.getItem(waveformThemeStorageKey)).toBe('magma');
-		expect(createViewStore().getState().waveformTheme).toBe('magma');
-	});
+	test.each(['', undefined])(
+		'clears the theme for %j without a list, as before themes had one',
+		(theme) => {
+			const store = createViewStore({ waveformTheme: 'magma' });
 
-	test.each(['', undefined])('removes the stored choice for %j', (theme) => {
-		const store = createViewStore();
+			store.getState().setWaveformTheme(theme);
 
-		store.getState().setWaveformTheme('magma');
-		store.getState().setWaveformTheme(theme);
+			expect(store.getState().waveformTheme).toBeUndefined();
+		},
+	);
 
-		expect(store.getState().waveformTheme).toBeUndefined();
-		expect(localStorage.getItem(waveformThemeStorageKey)).toBeNull();
+	test.each(['retired', '', undefined])(
+		'falls back to the first listed theme for %j, so the root never lacks a theme a swatch can draw',
+		(theme) => {
+			const store = createViewStore({ waveformTheme: theme, waveformThemes });
+
+			expect(store.getState().waveformTheme).toBe('spectral');
+
+			store.getState().setWaveformTheme('magma');
+			store.getState().setWaveformTheme(theme);
+
+			expect(store.getState().waveformTheme).toBe('spectral');
+		},
+	);
+
+	test("keeps a listed theme handed in, rather than resetting the listener's pick to the first", () => {
+		expect(
+			createViewStore({ waveformTheme: 'magma', waveformThemes }).getState().waveformTheme,
+		).toBe('magma');
 	});
 });
 

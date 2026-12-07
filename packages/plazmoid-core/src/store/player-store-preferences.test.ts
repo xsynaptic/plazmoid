@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { mutedStorageKey, volumeStorageKey } from '#constants.ts';
+import { createMemoryStorage } from '#lib/storage.ts';
+import { createWritablePlayerStore } from '#store/player-store.ts';
 import { configured, fake, persisted, release, resetEngine } from '#test/player-store.ts';
 
 beforeEach(resetEngine);
@@ -56,8 +57,34 @@ describe('volume', () => {
 		expect(store.getState()).toMatchObject({ isMuted: false, volume: 0.2 });
 	});
 
-	test('a mute survives a reload and unmutes to the level it held', () => {
+	test('a mute handed in unmutes to the level handed in, not to a quarter', () => {
+		const store = createWritablePlayerStore({
+			createEngine: fake.createEngine,
+			isMuted: true,
+			storage: createMemoryStorage(),
+			volume: 0.3,
+		});
+
+		expect(store.getState()).toMatchObject({ isMuted: true, volume: 0.3 });
+
+		store.getState().toggleMuted();
+		expect(store.getState()).toMatchObject({ isMuted: false, volume: 0.3 });
+	});
+
+	test('clamps a volume handed in from outside the 0..1 range, so a hand-edited value cannot overdrive the element', () => {
+		const store = createWritablePlayerStore({
+			createEngine: fake.createEngine,
+			storage: createMemoryStorage(),
+			volume: 4,
+		});
+
+		expect(store.getState().volume).toBe(1);
+	});
+
+	test('writes no preference to storage, so a site adapter is the only place one is kept', () => {
 		vi.useFakeTimers();
+
+		const setItem = vi.spyOn(localStorage, 'setItem');
 
 		try {
 			const store = persisted();
@@ -65,17 +92,12 @@ describe('volume', () => {
 			store.getState().setVolume(0.3);
 			store.getState().toggleMuted();
 			vi.runAllTimers();
+			window.dispatchEvent(new Event('pagehide'));
 
-			const reloaded = persisted();
-
-			expect(reloaded.getState()).toMatchObject({ isMuted: true, volume: 0.3 });
-
-			reloaded.getState().toggleMuted();
-			expect(reloaded.getState()).toMatchObject({ isMuted: false, volume: 0.3 });
+			expect(setItem).not.toHaveBeenCalled();
 		} finally {
+			setItem.mockRestore();
 			vi.useRealTimers();
-			localStorage.removeItem(mutedStorageKey);
-			localStorage.removeItem(volumeStorageKey);
 		}
 	});
 });

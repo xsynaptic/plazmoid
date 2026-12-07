@@ -9,6 +9,8 @@ import {
 } from '#constants.ts';
 import { readStored } from '#lib/storage.ts';
 
+export { readStored, removeStored, writeStored } from '#lib/storage.ts';
+
 export interface HeldPresses {
 	pressed: Promise<void>;
 	release: () => void;

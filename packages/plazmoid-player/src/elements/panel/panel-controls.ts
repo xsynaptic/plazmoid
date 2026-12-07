@@ -3,8 +3,9 @@ import type { SonicButton } from '@xsynaptic/sonic-ui';
 import { bind } from '@xsynaptic/plazmoid-core';
 
 import type { PlayerContext } from '#elements/player-context.ts';
-import type { PlayerIcons } from '#types.ts';
+import type { PanelControlsParts, PlayerIcons } from '#types.ts';
 
+import { renderWaveformThemeSwitcher } from '#elements/panel/waveform-theme-switcher.ts';
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
 import { bindRegion } from '#elements/region.ts';
@@ -25,27 +26,23 @@ export class PlayerPanelControls extends PlayerElement {
 
 	protected connect(signal: AbortSignal): void {
 		const context = playerContext(this);
-		const { panelControls, root, view } = context;
+		const { root, view } = context;
+		const panelControls = context.panelControls ?? stockPanelControls;
 		const controls = this.#controls;
 
 		this.appendOnce(controls);
-
-		if (!panelControls) {
-			const { zoomIn, zoomOut } = renderZoomPair(context, signal);
-
-			controls.replaceChildren(zoomOut, zoomIn);
-			return;
-		}
-
 		bindRegion(
 			{
 				draw: ({ container, signal: drawnSignal }) => {
-					const stock = renderZoomPair(context, drawnSignal);
-
-					return {
-						fallback: [stock.zoomOut, stock.zoomIn],
-						nodes: () => panelControls({ ...stock, container, signal: drawnSignal, view }),
+					const parts: PanelControlsParts = {
+						...renderZoomPair(context, drawnSignal),
+						container,
+						signal: drawnSignal,
+						view,
+						waveformTheme: renderWaveformThemeSwitcher(context, container, drawnSignal),
 					};
+
+					return { fallback: stockPanelControls(parts), nodes: () => panelControls(parts) };
 				},
 				element: this,
 				root,
@@ -54,6 +51,12 @@ export class PlayerPanelControls extends PlayerElement {
 			signal,
 		);
 	}
+}
+
+function stockPanelControls({ view, waveformTheme, zoomIn, zoomOut }: PanelControlsParts) {
+	if (view.getState().waveformThemes.length === 0) return [zoomOut, zoomIn];
+
+	return [waveformTheme, zoomOut, zoomIn];
 }
 
 function renderZoomButton(icons: PlayerIcons, icon: 'zoomIn' | 'zoomOut') {

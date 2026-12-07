@@ -4,32 +4,17 @@ import type { PlayerStorage } from '#lib/storage.ts';
 import type { PlayerState, PlayerStore } from '#store/player-types.ts';
 import type { QueuedTrack, Track, TrackDetail } from '#types.ts';
 
-import {
-	mutedStorageKey,
-	queueDetailStorageKey,
-	queueStorageKey,
-	queueTracksStorageKey,
-	volumeStorageKey,
-} from '#constants.ts';
+import { queueDetailStorageKey, queueStorageKey, queueTracksStorageKey } from '#constants.ts';
 import { isRecord } from '#lib/is-record.ts';
 import { readStored, removeStored, writeStored } from '#lib/storage.ts';
 import { displayedDetail, displayedTrack } from '#store/selectors.ts';
 import { toStoredDetail, toStoredTrack } from '#store/stored-shapes.ts';
 
-const volumeWriteDelayMs = 250;
-
 export interface PlayerPersistence {
 	// Bound after the stored state lands, so restoring it writes nothing back
 	bind: () => void;
 	readDetails: () => Map<string, TrackDetail>;
-	// Unclamped: the preference actions own the volume range, so a hand-edited entry is corrected in one place
-	readPreferences: () => StoredPreferences;
 	readQueue: () => StoredQueue | undefined;
-}
-
-interface StoredPreferences {
-	isMuted: boolean | undefined;
-	volume: number | undefined;
 }
 
 interface StoredQueue {
@@ -52,7 +37,6 @@ export function createPlayerPersistence(
 	api: StoreApi<PlayerStore>,
 	storage: PlayerStorage | undefined,
 ): PlayerPersistence {
-	const volume = createVolumeWriter(storage);
 	let isBound = false;
 
 	let areTracksStored = false;
@@ -99,7 +83,6 @@ export function createPlayerPersistence(
 	}
 
 	function flush(): void {
-		volume.flush();
 		if (hasUnsavedPosition) writeQueue();
 	}
 
@@ -156,47 +139,19 @@ export function createPlayerPersistence(
 			api.subscribe((next, previous) => {
 				if (next.currentTimeSeconds !== previous.currentTimeSeconds) hasUnsavedPosition = true;
 
-				writePreferences(storage, next, previous);
-				if (next.volume !== previous.volume) volume.write(next.volume);
 				persistDetail(next);
 				persistQueue(next);
 			});
-			// The tab can close inside the volume's delay, so a pending write goes out on the way
 			onPageLeft(flush);
 		},
 
 		readDetails: () => readStoredDetails(storage),
-		readPreferences: () => readStoredPreferences(storage),
 		readQueue() {
 			const stored = readStoredQueue(storage);
 
 			areTracksStored = stored !== undefined;
 
 			return stored;
-		},
-	};
-}
-
-function createVolumeWriter(storage: PlayerStorage | undefined) {
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	let pending: number | undefined;
-
-	function flush(): void {
-		if (timer !== undefined) clearTimeout(timer);
-
-		timer = undefined;
-
-		if (pending === undefined) return;
-
-		writeStored(storage, volumeStorageKey, String(pending));
-		pending = undefined;
-	}
-
-	return {
-		flush,
-		write(volume: number): void {
-			pending = volume;
-			timer = timer ?? setTimeout(flush, volumeWriteDelayMs);
 		},
 	};
 }
@@ -242,13 +197,6 @@ function readStoredDetails(storage: PlayerStorage | undefined): Map<string, Trac
 	}
 }
 
-function readStoredFlag(storage: PlayerStorage | undefined, key: string): boolean | undefined {
-	const stored = readStored(storage, key);
-	if (stored === undefined) return undefined;
-
-	return stored === 'true';
-}
-
 function readStoredTracks(storage: PlayerStorage | undefined): Map<string, unknown> {
 	const stored = readStored(storage, queueTracksStorageKey);
 	if (stored === undefined) return new Map();
@@ -256,13 +204,6 @@ function readStoredTracks(storage: PlayerStorage | undefined): Map<string, unkno
 	const parsed: unknown = JSON.parse(stored);
 
 	return new Map(isRecord(parsed) ? Object.entries(parsed) : []);
-}
-
-function readStoredPreferences(storage: PlayerStorage | undefined): StoredPreferences {
-	return {
-		isMuted: readStoredFlag(storage, mutedStorageKey),
-		volume: readStoredVolume(storage),
-	};
 }
 
 // Only this store writes the entry, so the guard covers a stale or hand-edited one rather than a foreign schema
@@ -292,15 +233,6 @@ function readStoredQueue(storage: PlayerStorage | undefined): StoredQueue | unde
 	} catch {
 		return undefined;
 	}
-}
-
-function readStoredVolume(storage: PlayerStorage | undefined): number | undefined {
-	const stored = readStored(storage, volumeStorageKey);
-	if (stored === undefined) return undefined;
-
-	const value = Number(stored);
-
-	return Number.isFinite(value) ? value : undefined;
 }
 
 function storedPositions(
@@ -343,14 +275,4 @@ function writeDetail(
 	}
 
 	writeStored(storage, queueDetailStorageKey, JSON.stringify({ [trackId]: detail }));
-}
-
-function writePreferences(
-	storage: PlayerStorage | undefined,
-	state: PlayerState,
-	previous: PlayerState,
-): void {
-	if (state.isMuted !== previous.isMuted) {
-		writeStored(storage, mutedStorageKey, String(state.isMuted));
-	}
 }

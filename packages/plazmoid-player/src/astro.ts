@@ -12,9 +12,13 @@ import { holdPresses, isPlayerActionable } from '@xsynaptic/plazmoid-core/boot';
 import type { PlayerOptions } from '#elements/create-player.ts';
 import type { PlayerRoot } from '#elements/player-root.ts';
 import type { LazyModuleError } from '#lib/lazy-module.ts';
+import type { PreferenceAdapter } from '#preferences/preference-adapter.ts';
+import type { WaveformTheme } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { bindAstroRouter, loadPersistedStylesheet } from '#lib/astro-router.ts';
+import { loadPreferences } from '#preferences/load-preferences.ts';
+import { localPreferences } from '#preferences/local-preferences.ts';
 
 export interface AstroPlayer {
 	controls: PageControls;
@@ -24,12 +28,17 @@ export interface AstroPlayer {
 }
 
 // The metadata parsers sit here rather than in `load()`, so a rejected load never leaves a store taking unparsed metadata
-export type AstroPlayerConfig = Omit<PlayerStoreOptions, 'createEngine' | 'storage'> & {
+export type AstroPlayerConfig = Omit<
+	PlayerStoreOptions,
+	'createEngine' | 'isMuted' | 'storage' | 'volume'
+> & {
 	load?: () => Promise<AstroPlayerHooks>;
 	player: Omit<PlayerOptions, 'store' | 'view' | HookOption>;
+	preferences?: PreferenceAdapter;
 	seekSeconds?: number;
 	stylesheetUrl: string;
 	urls: (store: PlayerStoreApi) => PlayerUrls;
+	waveformThemes?: ReadonlyArray<WaveformTheme>;
 };
 
 export interface AstroPlayerHooks extends Pick<PlayerOptions, Exclude<HookOption, 'onPress'>> {
@@ -85,7 +94,15 @@ export function startAstroPlayer(
 }
 
 async function mountPlayer(host: Element, config: AstroPlayerConfig): Promise<void> {
-	const { load, player, seekSeconds, stylesheetUrl, urls } = config;
+	const {
+		load,
+		player,
+		preferences = localPreferences,
+		seekSeconds,
+		stylesheetUrl,
+		urls,
+		waveformThemes,
+	} = config;
 	const presses = holdPresses(document);
 	const stylesheet = loadPersistedStylesheet(stylesheetUrl);
 
@@ -94,17 +111,21 @@ async function mountPlayer(host: Element, config: AstroPlayerConfig): Promise<vo
 	const [
 		,
 		core,
-		{ createPlayer, createViewStore, LazyModuleError: chunkError },
+		{ bindPreferences, createPlayer, createViewStore, LazyModuleError: chunkError },
 		{ onEvent, onPress, onReady, ...rendered },
+		{ isMuted, panelPxPerSecond, timeMode, volume, waveformTheme },
 	] = await Promise.all([
 		stylesheet,
 		import('@xsynaptic/plazmoid-core'),
 		import('#index.ts'),
 		loadHooks(load),
+		loadPreferences(preferences),
 	]);
 
-	const store = core.createPlayerStore(metadataParsers(config));
-	const view = createViewStore();
+	const store = core.createPlayerStore({ ...metadataParsers(config), isMuted, volume });
+	const view = createViewStore({ panelPxPerSecond, timeMode, waveformTheme, waveformThemes });
+
+	bindPreferences(store, view, preferences);
 
 	store.getState().configure({ seekSeconds, urls: urls(store) });
 	if (onEvent) {

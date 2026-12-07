@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.15.0
+
+### Minor Changes
+
+- Adds a `preferences` adapter and a waveform theme switcher. Breaking: outside Astro, call `bindPreferences`; themes go on `[data-waveform-theme]`; `PlayerIcons` and `PlayerLabels` require `waveformTheme`
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-core@0.9.0
+
 ## 0.14.0
 
 ### Minor Changes

@@ -35,6 +35,7 @@ export const defaultLabels = {
 	volume: 'Volume',
 	waveformPanel: 'Waveform detail',
 	waveformSeek: 'Fine seek',
+	waveformTheme: 'Waveform theme',
 	zoomIn: 'Zoom in',
 	zoomOut: 'Zoom out',
 } satisfies PlayerLabels;

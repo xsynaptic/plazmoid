@@ -101,17 +101,23 @@ type TrackMetadataParser =
 // `undefined` refuses the value
 type MetadataParser<Metadata> = (value: unknown) => Metadata | undefined;
 
-export type PlayerStoreOptions = MetadataParsers & {
-	createEngine?: CreateAudioEngine | undefined;
-	storage?: PlayerStorage | undefined;
-};
+export interface InitialPreferences {
+	isMuted?: boolean | undefined;
+	volume?: number | undefined;
+}
+
+export type PlayerStoreOptions = InitialPreferences &
+	MetadataParsers & {
+		createEngine?: CreateAudioEngine | undefined;
+		storage?: PlayerStorage | undefined;
+	};
 
 export type PlayerStoreArguments = object extends MetadataParsers
 	? [options?: PlayerStoreOptions]
 	: [options: PlayerStoreOptions];
 
 // Every parser optional, so a test builds a store with or without one whatever is registered
-export interface WritablePlayerStoreOptions {
+export interface WritablePlayerStoreOptions extends InitialPreferences {
 	createEngine?: CreateAudioEngine | undefined;
 	parseCueMetadata?: MetadataParser<CueMetadata> | undefined;
 	parseTrackMetadata?: MetadataParser<TrackMetadata> | undefined;

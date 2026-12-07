@@ -1,7 +1,7 @@
 import type { Mock } from 'vitest';
 
-import { getByRole } from '@testing-library/dom';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { getAllByRole, getByRole, queryByRole } from '@testing-library/dom';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { PanelControlsParts } from '#types.ts';
 
@@ -16,6 +16,11 @@ function lastParts(panelControls: PanelControls): PanelControlsParts {
 
 	return parts;
 }
+
+const waveformThemes = [
+	{ label: 'Ember', name: 'ember' },
+	{ label: 'Mono', name: 'mono' },
+];
 
 async function openControls(mounted: ReturnType<typeof mount>): Promise<HTMLElement> {
 	mounted.view.getState().setPanelOpen(true);
@@ -47,7 +52,30 @@ function siteButton(label: string): HTMLButtonElement {
 	return button;
 }
 
+async function openSwitcher(options: Parameters<typeof mount>[1] = {}) {
+	const mounted = mount('pzm-panel', { ...options, view: { waveformThemes } });
+	const controls = await openControls(mounted);
+	const switcher = await vi.waitFor(() =>
+		getByRole(controls, 'button', { name: defaultLabels.waveformTheme }),
+	);
+
+	switcher.click();
+
+	const row = getByRole(mounted.root, 'radiogroup', { name: defaultLabels.waveformTheme });
+
+	return { ...mounted, controls, row, switcher };
+}
+
+beforeEach(() => {
+	Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+		configurable: true,
+		value: vi.fn(),
+	});
+});
+
 afterEach(() => {
+	Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
+	document.head.replaceChildren();
 	document.body.replaceChildren();
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
@@ -147,5 +175,139 @@ describe('the panel controls', () => {
 		mounted.view.getState().setOverlayOpen(false);
 
 		expect(parts.signal.aborted).toBe(true);
+	});
+});
+
+describe('the waveform theme switcher', () => {
+	test('is left out without a theme list, so a site without themes sees no change', async () => {
+		const controls = await openControls(mount('pzm-panel'));
+
+		await vi.waitFor(() => getByRole(controls, 'button', { name: defaultLabels.zoomIn }));
+		expect(queryByRole(controls, 'button', { name: defaultLabels.waveformTheme })).toBeNull();
+	});
+
+	test('opens its row in the root rather than the clipping panel, and the row goes when the panel closes', async () => {
+		const { root, row, view } = await openSwitcher();
+
+		expect(row.parentElement).toBe(root);
+		expect(getAllByRole(row, 'radio').map((swatch) => swatch.getAttribute('aria-checked'))).toEqual(
+			['true', 'false'],
+		);
+
+		view.getState().setPanelOpen(false);
+
+		await vi.waitFor(() => {
+			expect(row.isConnected).toBe(false);
+		});
+	});
+
+	test('a pick sets the theme, reports one press, closes the row and hands focus back', async () => {
+		const onPress = vi.fn();
+		const { row, switcher, view } = await openSwitcher({ root: { onPress } });
+
+		getByRole(row, 'radio', { name: 'Mono' }).click();
+
+		expect(view.getState().waveformTheme).toBe('mono');
+		expect(onPress).toHaveBeenCalledExactlyOnceWith({
+			action: 'waveform-theme',
+			origin: 'panel',
+			theme: 'mono',
+		});
+		expect(row.isConnected).toBe(false);
+		expect(switcher.contains(document.activeElement)).toBe(true);
+	});
+
+	test('arrows move between swatches without picking, and Escape closes the row and cancels the key a dialog would close on', async () => {
+		const { row, view } = await openSwitcher();
+		const [ember, mono] = getAllByRole(row, 'radio');
+
+		expect(document.activeElement).toBe(ember);
+
+		ember?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' }));
+		expect(document.activeElement).toBe(mono);
+		expect(view.getState().waveformTheme).toBe('ember');
+
+		const escape = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' });
+
+		mono?.dispatchEvent(escape);
+
+		expect(escape.defaultPrevented).toBe(true);
+		expect(row.isConnected).toBe(false);
+	});
+
+	test('a tap opens the row focused on itself, since Safari draws a ring on a swatch focused by script after a tap', async () => {
+		const mounted = mount('pzm-panel', { view: { waveformThemes } });
+		const controls = await openControls(mounted);
+		const switcher = await vi.waitFor(() =>
+			getByRole(controls, 'button', { name: defaultLabels.waveformTheme }),
+		);
+
+		switcher.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+
+		const row = getByRole(mounted.root, 'radiogroup');
+
+		expect(document.activeElement).toBe(row);
+
+		row.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' }));
+		expect(document.activeElement).toBe(getByRole(row, 'radio', { name: 'Mono' }));
+	});
+
+	test('tabbing out of the row closes it', async () => {
+		const { row, switcher } = await openSwitcher();
+		const [ember] = getAllByRole(row, 'radio');
+		const elsewhere = siteButton('Elsewhere');
+
+		document.body.append(elsewhere);
+		ember?.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: elsewhere }));
+		expect(row.isConnected).toBe(false);
+
+		switcher.click();
+		const reopened = getByRole(document.body, 'radiogroup');
+
+		reopened.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: switcher }));
+		expect(reopened.isConnected).toBe(true);
+	});
+
+	test('a press outside closes the row, and a press on the switcher closes it rather than reopening it', async () => {
+		const first = await openSwitcher();
+
+		document.body.click();
+		expect(first.row.isConnected).toBe(false);
+
+		first.switcher.click();
+		const row = getByRole(first.root, 'radiogroup');
+
+		first.switcher.click();
+		expect(row.isConnected).toBe(false);
+	});
+
+	test('a site that drops the part shows no switcher, even with a theme list', async () => {
+		const panelControls: PanelControls = vi.fn(({ zoomIn, zoomOut }) => [zoomOut, zoomIn]);
+		const mounted = mount('pzm-panel', { root: { panelControls }, view: { waveformThemes } });
+		const controls = await openControls(mounted);
+
+		await vi.waitFor(() => {
+			expect(panelControls).toHaveBeenCalled();
+		});
+		expect(queryByRole(controls, 'button', { name: defaultLabels.waveformTheme })).toBeNull();
+	});
+
+	test('draws a gradient for a one-colour palette, which a list of one cannot make on its own', async () => {
+		const sheet = document.createElement('style');
+
+		sheet.textContent = `
+			[data-waveform-theme='ember'] { --pzm-tint-palette: rgb(127, 29, 29), #fca5a5; }
+			[data-waveform-theme='mono'] { --pzm-tint-palette: #f00; }
+		`;
+		document.head.append(sheet);
+
+		const { row } = await openSwitcher();
+
+		expect(getByRole(row, 'radio', { name: 'Mono' }).style.backgroundImage).toBe(
+			'linear-gradient(90deg, #f00, #f00)',
+		);
+		expect(getByRole(row, 'radio', { name: 'Ember' }).style.backgroundImage).toBe(
+			'linear-gradient(90deg, rgb(127, 29, 29), #fca5a5)',
+		);
 	});
 });

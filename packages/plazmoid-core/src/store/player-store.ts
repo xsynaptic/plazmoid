@@ -57,11 +57,7 @@ export function createWritablePlayerStore(
 	const store = createStore<PlayerStore>()((_set, _get, api) => {
 		const persistence = createPlayerPersistence(api, options?.storage);
 		const playback = createPlaybackController(api, createEngine);
-		const { hydratePreferences, ...preferenceActions } = createPreferenceActions({
-			api,
-			persistence,
-			playback,
-		});
+		const { hydratePreferences, ...preferenceActions } = createPreferenceActions({ api, playback });
 		const { hydrateQueue, ...queueActions } = createQueueActions({
 			api,
 			intake,
@@ -69,7 +65,13 @@ export function createWritablePlayerStore(
 			playback,
 		});
 
-		hydrationSteps.push(hydratePreferences, hydrateQueue, persistence.bind);
+		hydrationSteps.push(
+			() => {
+				hydratePreferences(options ?? {});
+			},
+			hydrateQueue,
+			persistence.bind,
+		);
 
 		return {
 			...initialPlayerState,

@@ -5,6 +5,7 @@ import { bind, displayedDetail, displayedTrack } from '@xsynaptic/plazmoid-core'
 import type { PlayerContext } from '#elements/player-context.ts';
 
 import { requireChild, template } from '#lib/render.ts';
+import { stepIndex } from '#lib/step-index.ts';
 
 type OverlayList = 'queue' | 'tracklist';
 
@@ -82,7 +83,7 @@ export function bindTabs(
 		'keydown',
 		(event) => {
 			const { lists } = selectTabs(store.getState());
-			const index = nextTabIndex(event.key, lists.indexOf(shownList(lists, chosen)), lists.length);
+			const index = stepIndex(event.key, lists.indexOf(shownList(lists, chosen)), lists.length);
 			const next = index === undefined ? undefined : lists[index];
 			if (next === undefined) return;
 
@@ -105,26 +106,6 @@ function applyTabs(
 	for (const list of ['queue', 'tracklist'] as const) {
 		buttons[list].setAttribute('aria-selected', String(list === shown));
 		buttons[list].tabIndex = list === shown ? 0 : -1;
-	}
-}
-
-function nextTabIndex(key: string, index: number, count: number): number | undefined {
-	switch (key) {
-		case 'ArrowLeft': {
-			return (index - 1 + count) % count;
-		}
-		case 'ArrowRight': {
-			return (index + 1) % count;
-		}
-		case 'End': {
-			return count - 1;
-		}
-		case 'Home': {
-			return 0;
-		}
-		default: {
-			return undefined;
-		}
 	}
 }
 

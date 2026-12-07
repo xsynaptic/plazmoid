@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AstroPlayer, AstroPlayerConfig, AstroPlayerHooks } from '#astro.ts';
 
 import { startAstroPlayer } from '#astro.ts';
+import { volumeStorageKey } from '#constants.ts';
 import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { LazyModuleError } from '#lib/lazy-module.ts';
@@ -306,6 +307,54 @@ describe('startAstroPlayer', () => {
 		expect(root.queueHeader).toBe(queueHeader);
 		expect(root.renderCueMetadata).toBe(renderCueMetadata);
 		expect(root.renderTrackMetadata).toBe(renderTrackMetadata);
+	});
+
+	test('loaded preferences reach both stores, and a change is saved through the adapter', async () => {
+		const save = vi.fn();
+
+		stubIdle({ isIdle: true });
+		mountPage({ hasPayload: true });
+
+		const { root, store, view } = await startReady({
+			preferences: {
+				load: () => Promise.resolve({ isMuted: true, volume: 0.4, waveformTheme: 'frost' }),
+				save,
+			},
+			waveformThemes: [
+				{ label: 'Ember', name: 'ember' },
+				{ label: 'Frost', name: 'frost' },
+			],
+		});
+
+		expect(store.getState()).toMatchObject({ isMuted: true, volume: 0.4 });
+		expect(root.dataset.waveformTheme).toBe('frost');
+
+		view.getState().toggleTimeMode();
+		window.dispatchEvent(new Event('pagehide'));
+
+		expect(save).toHaveBeenCalledExactlyOnceWith({ timeMode: 'remaining' });
+	});
+
+	test('a preference load that throws synchronously cannot reject the mount, which starts from local values', async () => {
+		const failure = new Error('No session');
+		const reportError = vi.fn();
+
+		vi.stubGlobal('reportError', reportError);
+		localStorage.setItem(volumeStorageKey, '0.3');
+		stubIdle({ isIdle: true });
+		mountPage({ hasPayload: true });
+
+		const { store } = await startReady({
+			preferences: {
+				load: () => {
+					throw failure;
+				},
+				save: vi.fn(),
+			},
+		});
+
+		expect(store.getState().volume).toBe(0.3);
+		expect(reportError).toHaveBeenCalledExactlyOnceWith(failure);
 	});
 
 	test('the seek seconds reach the store before the bar connects and reads them', async () => {

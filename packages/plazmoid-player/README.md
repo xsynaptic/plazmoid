@@ -48,10 +48,15 @@ Import each sheet into one of your layers. The stock tokens go at the bottom, so
 - `<pzm-root>` reflects state as `data-*` attributes, such as `data-status` and `data-paused`.
 - A running loading ring carries `data-pzm-essential-motion`, so a reduced-motion reset can exempt it.
 - `--pzm-tint-palette` takes any number of colours, bass end first.
-- A waveform theme is a set of token overrides the listener can switch to. `view.getState().setWaveformTheme('magma')` sets `data-waveform-theme="magma"` on `<pzm-root>` and remembers it; `undefined` clears it. Define each theme in your sheet; a name it lacks keeps the stock tokens.
+- A waveform theme is a set of token overrides the listener can switch to. `view.getState().setWaveformTheme('magma')` sets `data-waveform-theme="magma"` on `<pzm-root>` and remembers it. Declare each theme on `[data-waveform-theme='…']` with a `--pzm-tint-palette`. With a `waveformThemes` list, the first is the default and the panel gets a switcher.
 
 ```css
-pzm-root[data-waveform-theme='magma'] {
+:root,
+[data-waveform-theme='spectral'] {
+	--pzm-tint-palette: #047857, #6ee7b7;
+}
+
+[data-waveform-theme='magma'] {
 	--pzm-tint-palette: oklch(0.3 0.12 300), oklch(0.55 0.2 20), oklch(0.9 0.12 90);
 }
 ```
@@ -156,3 +161,5 @@ Render a persisted host on every page and start the player from its script:
 ```
 
 `stylesheetUrl` points at your own sheet with the imports from Styling. The player loads on the first press or idle moment and replays any press made meanwhile. A `<script type="application/json">` in the host reaches your function parsed, as its second argument; escape `<` in it. An optional `load()` resolves to `onPress`, `onTrackMenu`, `queueHeader`, `panelControls`, `renderTrackMetadata`, `renderCueMetadata`, `onReady` and `onEvent` hooks; errors go to `reportError`.
+
+`preferences` takes a `PreferenceAdapter` to keep preferences somewhere other than `localStorage`; `localPreferences` is the default. Outside Astro, pass its `load()` to both stores and call `bindPreferences`.

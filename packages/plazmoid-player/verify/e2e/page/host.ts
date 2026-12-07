@@ -75,6 +75,7 @@ const parameters = new URLSearchParams(location.search);
 const settings = {
 	bindDelay: Number(parameters.get('bindDelay') ?? 0),
 	hasFallback: parameters.has('fallback'),
+	hasThemes: parameters.has('themes'),
 	hasWaveform: parameters.has('waveform'),
 	isCued: parameters.has('cued'),
 	isMenuEnabled: parameters.has('menu'),
@@ -355,6 +356,14 @@ startAstroPlayer(() => ({
 	seekSeconds,
 	stylesheetUrl,
 	urls: () => urls,
+	...(settings.hasThemes
+		? {
+				waveformThemes: [
+					{ label: 'Ember', name: 'ember' },
+					{ label: 'Frost', name: 'frost' },
+				],
+			}
+		: {}),
 }));
 
 function exposePlayer({ store, view }: AstroPlayer): void {

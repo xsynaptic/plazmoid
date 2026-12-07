@@ -198,6 +198,59 @@ async function switchThemeAndZoom(page: Page, surface: Locator): Promise<void> {
 	await expect.poll(() => readZoom(page)).toBeGreaterThan(before);
 }
 
+async function pickStockTheme(page: Page, surface: Locator): Promise<void> {
+	const root = page.locator('pzm-root');
+	const switcher = surface.getByRole('button', { exact: true, name: defaultLabels.waveformTheme });
+	const row = page.getByRole('radiogroup', { name: defaultLabels.waveformTheme });
+
+	await expect(root).toHaveAttribute('data-waveform-theme', 'ember');
+	await switcher.click();
+	await expect(row).toBeInViewport({ ratio: 1 });
+	await expect(row.getByRole('radio', { name: 'Frost' })).toHaveCSS(
+		'background-image',
+		/^linear-gradient/,
+	);
+
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('Enter');
+	await expect(root).toHaveAttribute('data-waveform-theme', 'frost');
+	await expect(row).toHaveCount(0);
+	await expect(switcher).toBeFocused();
+
+	await switcher.click();
+	await expect(row).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(row).toHaveCount(0);
+	await expect(switcher).toBeFocused();
+}
+
+test('the stock switcher in the bar opens its row whole on screen, and a keyboard pick swaps the theme', async ({
+	harness,
+	page,
+}) => {
+	await page.setViewportSize(columnsViewport);
+	await harness.open({ query: { themes: 1 } });
+	await page.getByRole('button', { name: 'Play long' }).click();
+	await page.getByRole('button', { exact: true, name: defaultLabels.pause }).click();
+	await page.evaluate(() => window.playerPage?.view.getState().setPanelOpen(true));
+
+	await pickStockTheme(page, regions(page).bar);
+});
+
+test('the stock switcher in the overlay closes its row on Escape and leaves the overlay open', async ({
+	harness,
+	page,
+}) => {
+	await harness.open({ query: { themes: 1 } });
+	await page.getByRole('button', { name: 'Play long' }).click();
+	await page.getByRole('button', { exact: true, name: defaultLabels.pause }).click();
+	await openOverlay(page);
+	await page.evaluate(() => window.playerPage?.view.getState().setPanelOpen(true));
+
+	await pickStockTheme(page, regions(page).overlay);
+	await expect(regions(page).overlay).toBeVisible();
+});
+
 test("a site's switcher in the bar's panel controls switches the waveform theme beside working zoom buttons", async ({
 	harness,
 	page,

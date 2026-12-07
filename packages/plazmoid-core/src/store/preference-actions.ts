@@ -1,8 +1,12 @@
 import type { StoreApi } from 'zustand/vanilla';
 
 import type { PlaybackController } from '#store/playback-controller.ts';
-import type { PlayerPersistence } from '#store/player-persistence.ts';
-import type { PlayerActions, PlayerState, PlayerStore } from '#store/player-types.ts';
+import type {
+	InitialPreferences,
+	PlayerActions,
+	PlayerState,
+	PlayerStore,
+} from '#store/player-types.ts';
 
 // Unmuting into silence would read as a dead button
 const unmuteVolume = 0.25;
@@ -11,13 +15,11 @@ type PreferenceActions = Pick<PlayerActions, 'configure' | 'setVolume' | 'toggle
 
 export function createPreferenceActions({
 	api,
-	persistence,
 	playback,
 }: {
 	api: StoreApi<PlayerStore>;
-	persistence: PlayerPersistence;
 	playback: PlaybackController;
-}): PreferenceActions & { hydratePreferences: () => void } {
+}): PreferenceActions & { hydratePreferences: (initial: InitialPreferences) => void } {
 	const { getState: get, setState: set } = api;
 
 	function applyVolume({ isMuted, volume }: Pick<PlayerState, 'isMuted' | 'volume'>): void {
@@ -32,10 +34,7 @@ export function createPreferenceActions({
 			set({ seekSeconds, urls });
 		},
 
-		hydratePreferences: () => {
-			const { isMuted, volume } = persistence.readPreferences();
-
-			// Before persistence binds, so a stored value arriving is not written back
+		hydratePreferences: ({ isMuted, volume }) => {
 			if (isMuted !== undefined) set({ isMuted });
 			if (volume !== undefined) set({ volume: clampVolume(volume) });
 		},

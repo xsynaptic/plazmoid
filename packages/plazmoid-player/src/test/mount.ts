@@ -5,6 +5,7 @@ import { createMemoryStorage } from '@xsynaptic/plazmoid-core';
 import { createMockEngine, createWritablePlayerStore } from '@xsynaptic/plazmoid-core/testing';
 
 import type { PlayerRoot } from '#elements/player-root.ts';
+import type { ViewStoreOptions } from '#view/view-store.ts';
 
 import { definePlayerElements } from '#elements/define.ts';
 import { defaultIcons } from '#icons.ts';
@@ -44,11 +45,12 @@ export interface MountOptions {
 			| 'renderTrackMetadata'
 		>
 	>;
+	view?: Omit<ViewStoreOptions, 'storage'>;
 }
 
 export function mount<Tag extends keyof HTMLElementTagNameMap>(
 	tag: Tag,
-	{ attributes = {}, root: rootProperties = {} }: MountOptions = {},
+	{ attributes = {}, root: rootProperties = {}, view: viewOptions = {} }: MountOptions = {},
 ) {
 	// Defined first, so a root created here is upgraded before any part reads its options
 	definePlayerElements();
@@ -58,7 +60,7 @@ export function mount<Tag extends keyof HTMLElementTagNameMap>(
 		createEngine: fake.createEngine,
 		storage: createMemoryStorage(),
 	});
-	const view = createViewStore({ storage: createMemoryStorage() });
+	const view = createViewStore({ ...viewOptions, storage: createMemoryStorage() });
 	const root = document.createElement('pzm-root');
 	const part = document.createElement(tag);
 
