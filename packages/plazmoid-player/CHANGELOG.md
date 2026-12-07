@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.15.2
+
+### Patch Changes
+
+- Split and save preferences from one key list per store, and build the overlay artwork breakpoint from the layout's constants
+
 ## 0.15.1
 
 ### Patch Changes

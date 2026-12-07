@@ -89,6 +89,15 @@ describe('bindPreferences', () => {
 		expect(save).toHaveBeenCalledExactlyOnceWith({ timeMode: 'remaining' });
 	});
 
+	test('saves a theme cleared to none as an explicit `undefined`, so the adapter can remove it', () => {
+		const { save, view } = bound({ waveformTheme: 'magma' });
+
+		view.getState().setWaveformTheme(undefined);
+		vi.runAllTimers();
+
+		expect(save.mock.calls).toStrictEqual([[{ waveformTheme: undefined }]]);
+	});
+
 	test('saves a volume drag once, after it ends, rather than every 250 ms of it', () => {
 		const { save, store } = bound();
 

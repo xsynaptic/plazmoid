@@ -19,6 +19,11 @@ import type { ViewStoreApi } from '#view/view-store.ts';
 import { bindAstroRouter, loadPersistedStylesheet } from '#lib/astro-router.ts';
 import { loadPreferences } from '#preferences/load-preferences.ts';
 import { localPreferences } from '#preferences/local-preferences.ts';
+import {
+	pickPreferences,
+	playerStorePreferenceKeys,
+	viewStorePreferenceKeys,
+} from '#preferences/preference-keys.ts';
 
 export interface AstroPlayer {
 	controls: PageControls;
@@ -113,7 +118,7 @@ async function mountPlayer(host: Element, config: AstroPlayerConfig): Promise<vo
 		core,
 		{ bindPreferences, createPlayer, createViewStore, LazyModuleError: chunkError },
 		{ onEvent, onPress, onReady, ...rendered },
-		{ isMuted, panelPxPerSecond, timeMode, volume, waveformTheme },
+		loadedPreferences,
 	] = await Promise.all([
 		stylesheet,
 		import('@xsynaptic/plazmoid-core'),
@@ -122,8 +127,14 @@ async function mountPlayer(host: Element, config: AstroPlayerConfig): Promise<vo
 		loadPreferences(preferences),
 	]);
 
-	const store = core.createPlayerStore({ ...metadataParsers(config), isMuted, volume });
-	const view = createViewStore({ panelPxPerSecond, timeMode, waveformTheme, waveformThemes });
+	const store = core.createPlayerStore({
+		...metadataParsers(config),
+		...pickPreferences(loadedPreferences, playerStorePreferenceKeys),
+	});
+	const view = createViewStore({
+		...pickPreferences(loadedPreferences, viewStorePreferenceKeys),
+		waveformThemes,
+	});
 
 	bindPreferences(store, view, preferences);
 

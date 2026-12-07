@@ -45,8 +45,7 @@ const columnsMinHeightRem = 30;
 const headerActionsMinWidthRem = 30;
 
 // The stylesheet's artwork caps for each layout; the phone cover is full bleed, so it takes no padding off
-const artworkSizes =
-	'(width >= 40rem) and (height >= 30rem) min(40vw, 100vh, 900px), (orientation: landscape) min(50vw, 100vh, 900px), min(100vw, 60vh, 40rem)';
+const artworkSizes = `(width >= ${String(columnsMinWidthRem)}rem) and (height >= ${String(columnsMinHeightRem)}rem) min(40vw, 100vh, 900px), (orientation: landscape) min(50vw, 100vh, 900px), min(100vw, 60vh, 40rem)`;
 
 const renderBody = template(
 	/* HTML */ `

@@ -5,6 +5,12 @@ import { guarded } from '@xsynaptic/plazmoid-core';
 import type { PlayerPreferences, PreferenceAdapter } from '#preferences/preference-adapter.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
+import {
+	pickPreferences,
+	playerStorePreferenceKeys,
+	viewStorePreferenceKeys,
+} from '#preferences/preference-keys.ts';
+
 const saveDelayMs = 250;
 
 export function bindPreferences(
@@ -35,18 +41,21 @@ export function bindPreferences(
 		timer = setTimeout(flush, saveDelayMs);
 	}
 
+	function queueChanged(
+		state: PlayerPreferences,
+		previous: PlayerPreferences,
+		keys: ReadonlyArray<keyof PlayerPreferences>,
+	): void {
+		const changed = keys.filter((key) => state[key] !== previous[key]);
+
+		if (changed.length > 0) queue(pickPreferences(state, changed));
+	}
+
 	store.subscribe((state, previous) => {
-		if (state.isMuted !== previous.isMuted) queue({ isMuted: state.isMuted });
-		if (state.volume !== previous.volume) queue({ volume: state.volume });
+		queueChanged(state, previous, playerStorePreferenceKeys);
 	});
 	view.subscribe((state, previous) => {
-		if (state.panelPxPerSecond !== previous.panelPxPerSecond) {
-			queue({ panelPxPerSecond: state.panelPxPerSecond });
-		}
-		if (state.timeMode !== previous.timeMode) queue({ timeMode: state.timeMode });
-		if (state.waveformTheme !== previous.waveformTheme) {
-			queue({ waveformTheme: state.waveformTheme });
-		}
+		queueChanged(state, previous, viewStorePreferenceKeys);
 	});
 
 	document.addEventListener('visibilitychange', () => {
