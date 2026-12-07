@@ -85,12 +85,11 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 				if (isPanelZoom(pxPerSecond)) applyPanelZoom(pxPerSecond);
 			},
 
+			// Unrounded, since a cue point can start inside a second
 			setScrubPreview: (seconds) => {
-				const scrubPreviewSeconds = seconds === undefined ? undefined : Math.floor(seconds);
+				if (get().scrubPreviewSeconds === seconds) return;
 
-				if (get().scrubPreviewSeconds === scrubPreviewSeconds) return;
-
-				set({ scrubPreviewSeconds });
+				set({ scrubPreviewSeconds: seconds });
 			},
 
 			setTrayOpen: (isOpen) => {

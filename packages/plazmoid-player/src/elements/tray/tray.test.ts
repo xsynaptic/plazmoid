@@ -154,11 +154,14 @@ describe('<pzm-queue-button> with its tray', () => {
 		expect(view.getState().isTrayOpen).toBe(true);
 	});
 
-	test('reports opening, a pick, a pick on the loaded row as its toggle, and Clear', async () => {
+	test('reports opening, a pick, a pick on the loaded row as its toggle, Shuffle each way, and Clear', async () => {
 		const { onPress, part, tray, trigger } = await openQueue();
+		const shuffle = getByRole(part, 'button', { name: defaultLabels.shuffle });
 
 		getByRole(tray, 'button', { name: /Mix b/ }).click();
 		getByRole(tray, 'button', { name: /Mix b/ }).click();
+		shuffle.click();
+		shuffle.click();
 		getByRole(part, 'button', { name: defaultLabels.clearQueue }).click();
 		trigger.click();
 
@@ -166,6 +169,8 @@ describe('<pzm-queue-button> with its tray', () => {
 			{ action: 'open', part: 'tray' },
 			{ action: 'pick', origin: 'tray', trackId: 'b' },
 			{ action: 'pause', origin: 'tray', trackId: 'b' },
+			{ action: 'shuffle', isShuffling: true, origin: 'tray' },
+			{ action: 'shuffle', isShuffling: false, origin: 'tray' },
 			{ action: 'clear', origin: 'tray', trackCount: 3 },
 		]);
 	});

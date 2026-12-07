@@ -1,6 +1,6 @@
 {
 	"name": "@xsynaptic/plazmoid-player",
-	"version": "0.15.3",
+	"version": "0.16.0",
 	"description": "The interface for the Plazmoid audio player",
 	"keywords": [
 		"audio-player",

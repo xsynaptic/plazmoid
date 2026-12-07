@@ -96,17 +96,17 @@ describe('waveform theme', () => {
 });
 
 describe('scrub preview', () => {
-	test('writes once per whole second a held finger crosses', () => {
+	test('keeps the exact position and writes only when it moves', () => {
 		const store = createViewStore({ storage: createMemoryStorage() });
 		const written: Array<number | undefined> = [];
 
 		store.subscribe((state) => {
 			written.push(state.scrubPreviewSeconds);
 		});
-		for (const seconds of [65.2, 65.9, 66.1, undefined, undefined]) {
+		for (const seconds of [65.2, 65.2, 65.9, undefined, undefined]) {
 			store.getState().setScrubPreview(seconds);
 		}
 
-		expect(written).toStrictEqual([65, 66, undefined]);
+		expect(written).toStrictEqual([65.2, 65.9, undefined]);
 	});
 });

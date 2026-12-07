@@ -1,5 +1,17 @@
 # @xsynaptic/plazmoid-player
 
+## 0.16.0
+
+### Minor Changes
+
+- The stock Shuffle button reports a `shuffle` press carrying `isShuffling`.
+
+### Patch Changes
+
+- The scrub readout no longer names the previous cue point when the next one starts partway through a second.
+- Updated dependencies
+  - @xsynaptic/plazmoid-core@0.10.0
+
 ## 0.15.3
 
 ### Patch Changes

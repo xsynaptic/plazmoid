@@ -35,6 +35,7 @@ export type PlayerPress =
 	| { action: 'play-track' | 'queue-track'; origin: 'page'; trackId: string }
 	| { action: 'play-tracks'; origin: 'page'; trackId: string; trackIds: Array<string> }
 	| { action: 'queue-tracks'; origin: 'page'; trackIds: Array<string> }
+	| { action: 'shuffle'; isShuffling: boolean; origin: 'tray' }
 	| { action: 'waveform-theme'; origin: 'panel'; theme: string };
 
 // Read after the step lands, so a press carries the track it reached

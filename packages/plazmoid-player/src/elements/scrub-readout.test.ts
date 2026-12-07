@@ -42,6 +42,24 @@ describe('<pzm-scrub-readout>', () => {
 		expect(slots(part)).toStrictEqual(['Untitled', '', '−1:10']);
 	});
 
+	test('names a cue point that starts inside a second only once the scrub reaches it', () => {
+		const { part, store, view } = mountReadout();
+
+		landDetail(store, 'a', {
+			cuePoints: [
+				{ artistLine: 'Night Ferry', startSeconds: 50, title: 'Aurora' },
+				{ artistLine: '', startSeconds: 120.71, title: 'Untitled' },
+			],
+		});
+		view.getState().setScrubPreview(120.5);
+
+		expect(slots(part)).toStrictEqual(['Aurora', 'Night Ferry', '2:00']);
+
+		view.getState().setScrubPreview(120.9);
+
+		expect(slots(part)).toStrictEqual(['Untitled', '', '2:00']);
+	});
+
 	test('keeps the track on the text lines before the first cue point starts', () => {
 		const { part, view } = mountReadout();
 

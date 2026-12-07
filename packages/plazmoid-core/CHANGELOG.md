@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-core
 
+## 0.10.0
+
+### Minor Changes
+
+- The stock Shuffle button reports a `shuffle` press carrying `isShuffling`.
+
 ## 0.9.1
 
 ### Patch Changes

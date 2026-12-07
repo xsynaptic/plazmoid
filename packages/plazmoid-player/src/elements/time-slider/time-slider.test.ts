@@ -181,7 +181,7 @@ describe('<pzm-time-slider>', () => {
 		expect(readout(part)).toBeUndefined();
 	});
 
-	test('previews the cue point under a held finger in whole seconds, and lets go when the hold ends', () => {
+	test('previews the position under a held finger, and lets go when the hold ends', () => {
 		const { part, strip, view } = mountSlider({ currentTimeSeconds: 0, durationSeconds: 200 });
 
 		hold(strip, { pointerType: 'touch', states: ['dragging'] });
@@ -192,7 +192,7 @@ describe('<pzm-time-slider>', () => {
 
 		hold(strip, { pointerType: 'touch', states: ['dragging', 'revealed'] });
 		strip.dispatchEvent(new Event('sonic-reveal'));
-		expect(view.getState().scrubPreviewSeconds).toBe(100);
+		expect(view.getState().scrubPreviewSeconds).toBe(100.6);
 		expect(part.querySelector('.pzm-cue-label')?.hasAttribute('data-above')).toBe(true);
 
 		hold(strip, { pointerType: 'touch', states: [] });

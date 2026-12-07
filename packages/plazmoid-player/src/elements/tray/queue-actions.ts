@@ -81,6 +81,7 @@ function renderStockPair({ labels, report, store }: PlayerContext, signal: Abort
 			button: shuffle,
 			press: (state) => {
 				state.toggleShuffle();
+				report({ action: 'shuffle', isShuffling: store.getState().isShuffling, origin: 'tray' });
 			},
 			select: isShuffling,
 			store,

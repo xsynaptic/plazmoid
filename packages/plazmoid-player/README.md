@@ -75,6 +75,8 @@ Import each sheet into one of your layers. The stock tokens go at the bottom, so
 | `pick`, `remove` | `tray` | `trackId` |
 | `move` | `tray` | `trackId`, `from`, `to` |
 | `clear` | `tray` | `trackCount` |
+| `shuffle` | `tray` | `isShuffling`, as it now stands |
+| `waveform-theme` | `panel` | `theme` chosen |
 | `open` |  | `part`: `overlay`, `panel` or `tray` |
 
 ## Track menu
