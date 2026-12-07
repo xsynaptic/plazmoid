@@ -23,12 +23,16 @@ export function bindOverlayGrab(
 	{ onDismiss, region, sheet }: OverlayGrab,
 	signal: AbortSignal,
 ): void {
-	let pointerId: number | undefined;
-	let fromY = 0;
-	let lastY = 0;
-	let lastAtMs = 0;
-	let travelPx = 0;
-	let velocityPxPerMs = 0;
+	interface Grab {
+		fromY: number;
+		lastAtMs: number;
+		lastY: number;
+		pointerId: number;
+		travelPx: number;
+		velocityPxPerMs: number;
+	}
+
+	let grab: Grab | undefined;
 
 	function show(offsetPx: number): void {
 		sheet.style.translate = offsetPx === 0 ? '' : `0 ${String(offsetPx)}px`;
@@ -40,18 +44,20 @@ export function bindOverlayGrab(
 	}
 
 	function onPointerDown(event: PointerEvent): void {
-		if (pointerId !== undefined || event.button !== 0) return;
+		if (grab !== undefined || event.button !== 0) return;
 
 		if (!sheet.contains(region)) return;
 
 		if (event.target instanceof Element && event.target.closest('button, a, input')) return;
 
-		pointerId = event.pointerId;
-		fromY = event.clientY;
-		lastY = event.clientY;
-		lastAtMs = event.timeStamp;
-		travelPx = 0;
-		velocityPxPerMs = 0;
+		grab = {
+			fromY: event.clientY,
+			lastAtMs: event.timeStamp,
+			lastY: event.clientY,
+			pointerId: event.pointerId,
+			travelPx: 0,
+			velocityPxPerMs: 0,
+		};
 
 		if (event.currentTarget instanceof Element) {
 			event.currentTarget.setPointerCapture(event.pointerId);
@@ -61,29 +67,29 @@ export function bindOverlayGrab(
 	}
 
 	function onPointerMove(event: PointerEvent): void {
-		if (event.pointerId !== pointerId) return;
+		if (event.pointerId !== grab?.pointerId) return;
 
-		const elapsedMs = event.timeStamp - lastAtMs;
+		const elapsedMs = event.timeStamp - grab.lastAtMs;
 
-		travelPx = Math.max(0, event.clientY - fromY);
+		grab.travelPx = Math.max(0, event.clientY - grab.fromY);
 
-		if (elapsedMs > 0) velocityPxPerMs = (event.clientY - lastY) / elapsedMs;
+		if (elapsedMs > 0) grab.velocityPxPerMs = (event.clientY - grab.lastY) / elapsedMs;
 
-		lastY = event.clientY;
-		lastAtMs = event.timeStamp;
-		show(travelPx);
+		grab.lastY = event.clientY;
+		grab.lastAtMs = event.timeStamp;
+		show(grab.travelPx);
 	}
 
 	function onPointerEnd(event: PointerEvent): void {
-		if (event.pointerId !== pointerId) return;
+		if (event.pointerId !== grab?.pointerId) return;
 
 		const release = {
 			heightPx: sheet.clientHeight,
-			travelPx,
-			velocityPxPerMs: event.timeStamp - lastAtMs <= flickWindowMs ? velocityPxPerMs : 0,
+			travelPx: grab.travelPx,
+			velocityPxPerMs: event.timeStamp - grab.lastAtMs <= flickWindowMs ? grab.velocityPxPerMs : 0,
 		};
 
-		pointerId = undefined;
+		grab = undefined;
 		sheet.toggleAttribute(grabAttributes.isGrabbing, false);
 
 		if (!isDismissed(release)) {

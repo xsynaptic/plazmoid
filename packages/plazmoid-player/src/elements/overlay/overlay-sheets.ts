@@ -1,7 +1,7 @@
 import type { PlayerContext } from '#elements/player-context.ts';
 
 import { holdMenuSurface } from '#elements/track-menu.ts';
-import { dialogExit } from '#lib/dialog-exit.ts';
+import { bindDialogPhase } from '#lib/dialog-phase.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { requireChild } from '#lib/render.ts';
 import { supersede } from '#lib/supersede.ts';
@@ -23,23 +23,14 @@ export function bindSheets(
 	const close = requireChild(sheets, '.pzm-overlay-close', HTMLElement);
 	const opened = supersede(signal);
 
-	const exit = dialogExit(
-		dialog,
-		{
-			onClosed: () => {
-				dialog.close();
-			},
-		},
-		signal,
-	);
+	const phase = bindDialogPhase(dialog, {}, signal);
 	const closeSheet = (): void => {
 		opened.cancel();
-		exit.slide();
+		phase.slide();
 	};
 	const closeSheetNow = (): void => {
 		opened.cancel();
-		exit.cancel();
-		dialog.close();
+		phase.close();
 	};
 
 	dialog.setAttribute('aria-label', labels.lists);
@@ -48,8 +39,7 @@ export function bindSheets(
 	opener.addEventListener(
 		'click',
 		() => {
-			exit.cancel();
-			dialog.showModal();
+			phase.show();
 			holdMenuSurface(dialog, opened.next());
 			// Safari reads a script focus after a tap as keyboard focus, so a control focused here draws a ring
 			dialog.focus();

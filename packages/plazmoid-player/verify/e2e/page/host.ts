@@ -35,6 +35,7 @@ interface MenuRecord {
 
 interface PlayerPage {
 	diagnostics: Array<PlaybackDiagnostic>;
+	finishExits: () => void;
 	menuChoices: Array<string>;
 	menuRequests: Array<MenuRecord>;
 	presses: Array<PlayerPress>;
@@ -78,6 +79,8 @@ const settings = {
 	hasThemes: parameters.has('themes'),
 	hasWaveform: parameters.has('waveform'),
 	isCued: parameters.has('cued'),
+	// Holds each dialog's exit until a spec finishes it, so a step lands mid-exit
+	isExitHeld: parameters.has('heldExits'),
 	isMenuEnabled: parameters.has('menu'),
 	// Off by default, so the stock page stays the proof that no setup is needed
 	isRegions: parameters.has('regions'),
@@ -95,6 +98,10 @@ const waveformFacts =
 let resolveCount = 0;
 
 const heldStreams: Array<() => void> = [];
+
+const heldExits: Array<Animation> = [];
+
+if (settings.isExitHeld) holdDialogExits();
 
 const urls: PlayerUrls = {
 	detail: (track) => Promise.resolve(detailOf(track)),
@@ -366,10 +373,31 @@ startAstroPlayer(() => ({
 		: {}),
 }));
 
+function holdDialogExits(): void {
+	// eslint-disable-next-line @typescript-eslint/unbound-method -- rebound to each element through `apply`
+	const animate = Element.prototype.animate;
+
+	Element.prototype.animate = function holdExit(this: Element, ...options) {
+		const animation = animate.apply(this, options);
+
+		if (this instanceof HTMLDialogElement) {
+			animation.pause();
+			heldExits.push(animation);
+		}
+
+		return animation;
+	};
+}
+
 function exposePlayer({ store, view }: AstroPlayer): void {
 	Object.defineProperty(window, 'playerPage', {
 		value: {
 			diagnostics,
+			finishExits: () => {
+				for (const exit of heldExits.splice(0)) {
+					if (exit.playState === 'paused') exit.finish();
+				}
+			},
 			menuChoices,
 			menuRequests,
 			presses,

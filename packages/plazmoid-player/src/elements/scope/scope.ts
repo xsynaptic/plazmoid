@@ -22,14 +22,15 @@ export class PlayerScope extends PlayerElement {
 	readonly #screen = renderScreen();
 
 	protected connect(signal: AbortSignal): void {
+		type Surface = (ScopeSurface & { kind: 'open' }) | { kind: 'opening' } | { kind: 'unloaded' };
+
 		const context = playerContext(this);
 		const { labels, store, view } = context;
 		const screen = this.#screen;
 		const box = requireChild(screen, '.pzm-scope-trace', HTMLDivElement);
 		const toggle = requireChild(screen, 'button', HTMLButtonElement);
 		let isTracing = isPlayingInBar(store.getState(), view.getState());
-		let opening: Promise<void> | undefined;
-		let surface: ScopeSurface | undefined;
+		let surface: Surface = { kind: 'unloaded' };
 
 		const setOn = (isOn: boolean): void => {
 			this.#isOn = isOn;
@@ -39,22 +40,23 @@ export class PlayerScope extends PlayerElement {
 		const retrace = (): void => {
 			const shouldTrace = isTracing && this.#isOn;
 
-			if (surface) {
+			if (surface.kind === 'open') {
 				surface.trace(shouldTrace);
 
 				return;
 			}
 
 			// A scope with no width is hidden by a container query, where the chunk would load for nothing
-			if (!shouldTrace || opening !== undefined || box.clientWidth === 0) return;
+			if (!shouldTrace || surface.kind === 'opening' || box.clientWidth === 0) return;
 
-			opening = openModule(scopeSurfaceModule, {
+			surface = { kind: 'opening' };
+			void openModule(scopeSurfaceModule, {
 				onFailure: () => {
-					opening = undefined;
+					surface = { kind: 'unloaded' };
 					setOn(false);
 				},
 				onOpen: (connectScopeSurface) => {
-					surface = connectScopeSurface(box, store, signal);
+					surface = { kind: 'open', ...connectScopeSurface(box, store, signal) };
 					retrace();
 				},
 				signal,

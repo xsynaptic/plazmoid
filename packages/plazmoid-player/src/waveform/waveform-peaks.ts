@@ -33,11 +33,6 @@ export interface PeaksReader {
 	request: (fromSeconds: number, toSeconds: number) => Promise<void> | undefined;
 }
 
-interface ChunkRequest {
-	failures: number;
-	isHeld: boolean;
-}
-
 export function openPeaks(url: string, source: WavedataDescriptor): PeaksReader {
 	const cached = cache.get(url);
 	if (cached) return cached;
@@ -92,6 +87,12 @@ function toWaveformBands(
 }
 
 function createReader(url: string, source: WavedataDescriptor): PeaksReader {
+	type ChunkState =
+		| { failures: number; kind: 'backing-off' }
+		| { failures: number; kind: 'due' }
+		| { failures: number; kind: 'fetching' }
+		| { kind: 'landed' };
+
 	const { bands, pairCount, sampleRate } = source;
 	const pairsPerSecond = sampleRate / samplesPerPair;
 	const samples = new Int8Array(pairCount * 2);
@@ -101,8 +102,7 @@ function createReader(url: string, source: WavedataDescriptor): PeaksReader {
 		? { levels: waveformBands.levels, rms, samples }
 		: { rms, samples };
 	const chunkCount = Math.ceil(pairCount / chunkPairs);
-	const landed = new Set<number>();
-	const requests = new Map<number, ChunkRequest>();
+	const chunkStates = new Map<number, ChunkState>();
 	let announce: () => void;
 	let changed: Promise<void>;
 
@@ -131,23 +131,42 @@ function createReader(url: string, source: WavedataDescriptor): PeaksReader {
 		return chunks;
 	}
 
-	async function load(chunk: number, request: ChunkRequest): Promise<void> {
+	function gapsIn(fromSeconds: number, toSeconds: number): Array<number> {
+		return chunksIn(fromSeconds, toSeconds).filter(
+			(chunk) => chunkStates.get(chunk)?.kind !== 'landed',
+		);
+	}
+
+	async function load(chunk: number, failuresBefore: number): Promise<void> {
 		const fromRecord = chunk * recordsPerChunk;
 		const range = recordsByteRange(source, fromRecord, fromRecord + recordsPerChunk);
 		const bytes = range && (await fetchRange(url, range));
 
 		if (bytes) {
 			splitRecords(bytes, targets, { ...source, fromRecord });
-			landed.add(chunk);
+			chunkStates.set(chunk, { kind: 'landed' });
 			announce();
 			return;
 		}
 
-		request.failures += 1;
+		const failures = failuresBefore + 1;
+
+		chunkStates.set(chunk, { failures, kind: 'backing-off' });
 		setTimeout(() => {
-			request.isHeld = false;
+			chunkStates.set(chunk, { failures, kind: 'due' });
 			announce();
-		}, retryDelayMs(request.failures));
+		}, retryDelayMs(failures));
+	}
+
+	function askFor(chunk: number): void {
+		const state = chunkStates.get(chunk);
+
+		if (state?.kind === 'fetching' || state?.kind === 'backing-off') return;
+
+		const failures = state?.kind === 'due' ? state.failures : 0;
+
+		chunkStates.set(chunk, { failures, kind: 'fetching' });
+		void load(chunk, failures);
 	}
 
 	return {
@@ -155,29 +174,16 @@ function createReader(url: string, source: WavedataDescriptor): PeaksReader {
 		durationSeconds: pairCount / pairsPerSecond,
 		peaks: { pairsPerSecond, rms, rmsRange: rmsRangeInSampleUnits(source), samples },
 		pending: (fromSeconds, toSeconds) =>
-			chunksIn(fromSeconds, toSeconds)
-				.filter((chunk) => !landed.has(chunk))
-				.map((chunk) => [
-					(chunk * chunkPairs) / pairsPerSecond,
-					Math.min(pairCount, (chunk + 1) * chunkPairs) / pairsPerSecond,
-				]),
+			gapsIn(fromSeconds, toSeconds).map((chunk) => [
+				(chunk * chunkPairs) / pairsPerSecond,
+				Math.min(pairCount, (chunk + 1) * chunkPairs) / pairsPerSecond,
+			]),
 		request: (fromSeconds, toSeconds) => {
-			let hasGap = false;
+			const gaps = gapsIn(fromSeconds, toSeconds);
 
-			for (const chunk of chunksIn(fromSeconds, toSeconds)) {
-				if (landed.has(chunk)) continue;
+			for (const chunk of gaps) askFor(chunk);
 
-				hasGap = true;
-
-				const held = requests.get(chunk) ?? { failures: 0, isHeld: false };
-				if (held.isHeld) continue;
-
-				held.isHeld = true;
-				requests.set(chunk, held);
-				void load(chunk, held);
-			}
-
-			return hasGap ? changed : undefined;
+			return gaps.length > 0 ? changed : undefined;
 		},
 	};
 }

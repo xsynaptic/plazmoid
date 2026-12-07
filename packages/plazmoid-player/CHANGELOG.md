@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.15.3
+
+### Patch Changes
+
+- Explicit state for waveform chunk loading and the overlay's dialogs
+
 ## 0.15.2
 
 ### Patch Changes

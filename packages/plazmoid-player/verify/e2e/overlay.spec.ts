@@ -1,102 +1,184 @@
+import type { Page } from '@playwright/test';
+
+import { readFileSync } from 'node:fs';
+
 import { expect, test } from '#e2e/test.ts';
 import { defaultLabels } from '#labels.ts';
 
-test.skip(({ isMobile }) => !isMobile, 'The sheet exists only in the phone layout');
+interface Observed {
+	dialogOpen: boolean;
+	viewOpen: boolean;
+}
 
-test('a sheet dismissed by a drag reopens on screen', async ({ harness, page }) => {
-	const opener = page
-		.getByRole('dialog', { name: defaultLabels.nowPlaying })
-		.getByRole('button', { exact: true, name: defaultLabels.lists });
-	const sheet = page.getByRole('dialog', { name: defaultLabels.lists });
+interface PathStep {
+	seen: Observed;
+	step: string;
+}
 
-	const settled = () =>
-		expect.poll(() => sheet.evaluate((element) => element.getAnimations().length)).toBe(0);
+const witnessPath = new URL('../models/overlay/witness.tla', import.meta.url);
 
-	await harness.open();
-	await page.getByRole('button', { name: 'Play long' }).click();
-	await page.getByRole('button', { exact: true, name: defaultLabels.expand }).click();
-	await opener.click();
-	await expect(sheet).toBeVisible();
-	await settled();
+const pathStepPattern =
+	/\[step \|-> "(\w+)", seen \|-> \[dialogOpen \|-> (TRUE|FALSE), viewOpen \|-> (TRUE|FALSE)\]\]/g;
 
-	// A press on a button never grabs, so the drag starts on the header row between the tabs and Close
-	const from = await sheet.getByRole('tablist').evaluate((tablist) => {
-		const row = tablist.parentElement;
-		if (!row) throw new Error('The tablist sits in no header row');
+function readPath(): Array<PathStep> {
+	return Array.from(
+		readFileSync(witnessPath, 'utf8').matchAll(pathStepPattern),
+		([, step = '', dialogOpen, viewOpen]) => ({
+			seen: { dialogOpen: dialogOpen === 'TRUE', viewOpen: viewOpen === 'TRUE' },
+			step,
+		}),
+	);
+}
 
-		const { bottom, left, right, top } = row.getBoundingClientRect();
-		const y = (top + bottom) / 2;
+function observe(page: Page): Promise<Observed> {
+	return page.evaluate(() => {
+		const dialog = document.querySelector('dialog.pzm-overlay');
 
-		for (let x = right - 1; x > left; x -= 4) {
-			if (document.elementFromPoint(x, y) === row) return { x, y };
-		}
-
-		throw new Error('The header row has no bare stretch to grab');
+		return {
+			dialogOpen: dialog instanceof HTMLDialogElement && dialog.open,
+			viewOpen: window.playerPage?.view.getState().isOverlayOpen ?? false,
+		};
 	});
+}
 
-	await page.mouse.move(from.x, from.y);
-	await page.mouse.down();
-	for (const step of [1, 2, 3, 4]) await page.mouse.move(from.x, from.y + step * 100);
-	await page.mouse.up();
-	await expect(sheet).toBeHidden();
+test('the witness path of the overlay model replays in the browser', async ({ harness, page }) => {
+	const overlay = page.getByRole('dialog', { name: defaultLabels.nowPlaying });
+	const path = readPath();
+	const steps: Array<[name: string, perform: () => Promise<void>]> = [
+		['YouQueueATrack', () => page.getByRole('button', { name: 'Play long' }).click()],
+		[
+			'YouExpand',
+			() => page.getByRole('button', { exact: true, name: defaultLabels.expand }).click(),
+		],
+		['YouPressEscape', () => page.keyboard.press('Escape')],
+		[
+			'TheHostOpensIt',
+			() =>
+				page.evaluate(() => {
+					window.playerPage?.view.getState().setOverlayOpen(true);
+				}),
+		],
+		[
+			'YouClose',
+			() => overlay.getByRole('button', { exact: true, name: defaultLabels.close }).click(),
+		],
+		[
+			'TheExitFinishes',
+			() =>
+				page.evaluate(() => {
+					window.playerPage?.finishExits();
+				}),
+		],
+	];
 
-	await opener.click();
-	await expect(sheet).toBeVisible();
-	await settled();
-	await expect(sheet).toBeInViewport({ ratio: 0.9 });
-	expect(await sheet.evaluate((element) => element.style.translate)).toBe('');
+	expect(steps.map(([name]) => name)).toStrictEqual(path.map(({ step }) => step));
+
+	await harness.open({ query: { heldExits: 1 } });
+
+	for (const [index, [, perform]] of steps.entries()) {
+		await perform();
+		await expect.poll(() => observe(page)).toStrictEqual(path[index]?.seen);
+	}
 });
 
-test('a touch held on the waveform swaps the title block to the cue point under it, and back past the cancel zone', async ({
-	harness,
-	page,
-}) => {
-	const overlay = page.getByRole('dialog', { name: defaultLabels.nowPlaying });
-	const slider = overlay.getByRole('slider', { name: defaultLabels.seek });
-	const readout = overlay.locator('.pzm-scrub-readout');
-	const bubble = overlay.locator('.pzm-cue-label');
+test.describe('the phone sheet', () => {
+	test.skip(({ isMobile }) => !isMobile, 'The sheet exists only in the phone layout');
 
-	await harness.open({ query: { cued: 1 } });
-	await page.getByRole('button', { name: 'Play long' }).click();
-	await page.getByRole('button', { exact: true, name: defaultLabels.expand }).click();
-	await expect(slider).not.toHaveAttribute('aria-valuemax', '0');
+	test('a sheet dismissed by a drag reopens on screen', async ({ harness, page }) => {
+		const opener = page
+			.getByRole('dialog', { name: defaultLabels.nowPlaying })
+			.getByRole('button', { exact: true, name: defaultLabels.lists });
+		const sheet = page.getByRole('dialog', { name: defaultLabels.lists });
 
-	await expect.poll(() => overlay.evaluate((element) => element.getAnimations().length)).toBe(0);
+		const settled = () =>
+			expect.poll(() => sheet.evaluate((element) => element.getAnimations().length)).toBe(0);
 
-	const box = await slider.boundingBox();
-	if (!box) throw new Error('The waveform has no box to press');
+		await harness.open();
+		await page.getByRole('button', { name: 'Play long' }).click();
+		await page.getByRole('button', { exact: true, name: defaultLabels.expand }).click();
+		await opener.click();
+		await expect(sheet).toBeVisible();
+		await settled();
 
-	// Low on the strip, clear of the cue row a press would snap to
-	const touch = {
-		bubbles: true,
-		buttons: 1,
-		clientX: box.x + box.width * 0.75,
-		clientY: box.y + box.height * 0.75,
-		isPrimary: true,
-		pointerId: 1,
-		pointerType: 'touch',
-	};
+		// A press on a button never grabs, so the drag starts on the header row between the tabs and Close
+		const from = await sheet.getByRole('tablist').evaluate((tablist) => {
+			const row = tablist.parentElement;
+			if (!row) throw new Error('The tablist sits in no header row');
 
-	await slider.dispatchEvent('pointerdown', touch);
-	await expect(readout).toBeVisible();
+			const { bottom, left, right, top } = row.getBoundingClientRect();
+			const y = (top + bottom) / 2;
 
-	const seconds = Number(await slider.getAttribute('aria-valuenow'));
+			for (let x = right - 1; x > left; x -= 4) {
+				if (document.elementFromPoint(x, y) === row) return { x, y };
+			}
 
-	await expect(readout).toHaveText(`Cue TitleCue Artist0:${String(seconds)}`);
-	await expect(bubble).toHaveAttribute('data-above');
-	await expect(bubble).toBeHidden();
+			throw new Error('The header row has no bare stretch to grab');
+		});
 
-	await slider.dispatchEvent('pointermove', {
-		...touch,
-		clientX: box.x + box.width / 2,
-		clientY: box.y - 100,
+		await page.mouse.move(from.x, from.y);
+		await page.mouse.down();
+		for (const step of [1, 2, 3, 4]) await page.mouse.move(from.x, from.y + step * 100);
+		await page.mouse.up();
+		await expect(sheet).toBeHidden();
+
+		await opener.click();
+		await expect(sheet).toBeVisible();
+		await settled();
+		await expect(sheet).toBeInViewport({ ratio: 0.9 });
+		expect(await sheet.evaluate((element) => element.style.translate)).toBe('');
 	});
-	await expect(readout).toBeHidden();
 
-	await slider.dispatchEvent('pointermove', { ...touch, clientX: box.x + box.width / 2 });
-	await expect(readout).toBeVisible();
+	test('a touch held on the waveform swaps the title block to the cue point under it, and back past the cancel zone', async ({
+		harness,
+		page,
+	}) => {
+		const overlay = page.getByRole('dialog', { name: defaultLabels.nowPlaying });
+		const slider = overlay.getByRole('slider', { name: defaultLabels.seek });
+		const readout = overlay.locator('.pzm-scrub-readout');
+		const bubble = overlay.locator('.pzm-cue-label');
 
-	await slider.dispatchEvent('pointerup', { ...touch, buttons: 0 });
-	await expect(readout).toBeHidden();
-	await expect(overlay.getByText('Long fixture')).toBeVisible();
+		await harness.open({ query: { cued: 1 } });
+		await page.getByRole('button', { name: 'Play long' }).click();
+		await page.getByRole('button', { exact: true, name: defaultLabels.expand }).click();
+		await expect(slider).not.toHaveAttribute('aria-valuemax', '0');
+
+		await expect.poll(() => overlay.evaluate((element) => element.getAnimations().length)).toBe(0);
+
+		const box = await slider.boundingBox();
+		if (!box) throw new Error('The waveform has no box to press');
+
+		// Low on the strip, clear of the cue row a press would snap to
+		const touch = {
+			bubbles: true,
+			buttons: 1,
+			clientX: box.x + box.width * 0.75,
+			clientY: box.y + box.height * 0.75,
+			isPrimary: true,
+			pointerId: 1,
+			pointerType: 'touch',
+		};
+
+		await slider.dispatchEvent('pointerdown', touch);
+		await expect(readout).toBeVisible();
+
+		const seconds = Number(await slider.getAttribute('aria-valuenow'));
+
+		await expect(readout).toHaveText(`Cue TitleCue Artist0:${String(seconds)}`);
+		await expect(bubble).toHaveAttribute('data-above');
+		await expect(bubble).toBeHidden();
+
+		await slider.dispatchEvent('pointermove', {
+			...touch,
+			clientX: box.x + box.width / 2,
+			clientY: box.y - 100,
+		});
+		await expect(readout).toBeHidden();
+
+		await slider.dispatchEvent('pointermove', { ...touch, clientX: box.x + box.width / 2 });
+		await expect(readout).toBeVisible();
+
+		await slider.dispatchEvent('pointerup', { ...touch, buttons: 0 });
+		await expect(readout).toBeHidden();
+		await expect(overlay.getByText('Long fixture')).toBeVisible();
+	});
 });

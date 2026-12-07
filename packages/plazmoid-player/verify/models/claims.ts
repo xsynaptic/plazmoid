@@ -6,6 +6,21 @@ export interface ModelClaims {
 }
 
 export const claims = {
+	overlay: {
+		findings: [],
+		holds: ['SettledModalMatchesView', 'PhaseMatchesDialog', 'ExitNeverClosesAReopen'],
+		mutants: [
+			{ mutant: 'ShownWithoutTrack', replace: 'IsShown', rule: 'SettledModalMatchesView' },
+			{ mutant: 'ReconcileNothing', replace: 'Reconcile', rule: 'PhaseMatchesDialog' },
+			{ mutant: 'CloseKeepsExit', replace: 'CancelExit', rule: 'ExitNeverClosesAReopen' },
+			{
+				mutant: 'ObserverAlwaysCloses',
+				replace: 'ObserverSeesClosed',
+				rule: 'ViewClosesOnlyWhenAsked',
+			},
+		],
+		properties: ['ViewClosesOnlyWhenAsked'],
+	},
 	playback: {
 		findings: [],
 		holds: [
