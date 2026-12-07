@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-core
 
+## 0.10.1
+
+### Patch Changes
+
+- A state change re-marks only the rows it touches; call `refresh()` after adding rows to the page.
+
 ## 0.10.0
 
 ### Minor Changes

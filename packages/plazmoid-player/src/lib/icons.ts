@@ -27,3 +27,11 @@ export function cloneIcon(icons: PlayerIcons, name: IconName): SVGSVGElement {
 
 	return render();
 }
+
+export function clonePlayingIcon(icons: PlayerIcons): SVGSVGElement {
+	const icon = cloneIcon(icons, 'playing');
+
+	icon.classList.add('pzm-row-playing');
+
+	return icon;
+}

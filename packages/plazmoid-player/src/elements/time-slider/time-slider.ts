@@ -10,6 +10,7 @@ import {
 } from '@xsynaptic/plazmoid-core';
 import { formatClock, SonicWavestrip } from '@xsynaptic/sonic-ui';
 
+import type { LabelPlacement } from '#elements/time-slider/label-placement.ts';
 import type { PlayerLabels } from '#types.ts';
 
 import { bindBuffered } from '#elements/bind-buffered.ts';
@@ -18,7 +19,9 @@ import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
 import { labelPlacement } from '#elements/time-slider/label-placement.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
+import { observeResize } from '#lib/observe-resize.ts';
 import { requireChild, template } from '#lib/render.ts';
+import { writeText } from '#lib/write-text.ts';
 import { toStripMarkers } from '#waveform/cue-markers.ts';
 import { knownWaveform } from '#waveform/known-waveform.ts';
 import { decodeOverview } from '#waveform/overview-values.ts';
@@ -31,6 +34,13 @@ interface Readout {
 	seconds: number;
 }
 
+// Frame-relative, so the frame moving without resizing leaves them true
+interface StripGeometry {
+	frameWidth: number;
+	markerRows: ReadonlyArray<number>;
+	stripStart: number;
+}
+
 interface StripParts {
 	artist: HTMLSpanElement;
 	frame: HTMLDivElement;
@@ -38,6 +48,16 @@ interface StripParts {
 	strip: SonicWavestrip;
 	time: HTMLSpanElement;
 	title: HTMLSpanElement;
+}
+
+interface LabelPosition extends LabelPlacement {
+	x: number;
+	y: number;
+}
+
+interface ReadoutSource {
+	readGeometry: () => StripGeometry;
+	readView: () => StripView | undefined;
 }
 
 interface StripView {
@@ -77,6 +97,7 @@ export class PlayerTimeSlider extends PlayerElement {
 	protected connect(signal: AbortSignal): void {
 		const { labels, store, view } = playerContext(this);
 		let shown: StripView | undefined;
+		let geometry: StripGeometry | undefined;
 
 		this.appendOnce(this.#frame);
 
@@ -97,7 +118,15 @@ export class PlayerTimeSlider extends PlayerElement {
 			selectStrip,
 			(view) => {
 				shown = view;
+				geometry = undefined;
 				showStrip(strip, view, labels);
+			},
+			signal,
+		);
+		observeResize(
+			this.#frame,
+			() => {
+				geometry = undefined;
 			},
 			signal,
 		);
@@ -110,22 +139,40 @@ export class PlayerTimeSlider extends PlayerElement {
 			signal,
 		);
 		bindBuffered(strip, store, signal);
-		bindReadout(parts, () => shown, signal);
+		bindReadout(
+			parts,
+			{
+				readGeometry: () => (geometry = geometry ?? measureStrip(parts)),
+				readView: () => shown,
+			},
+			signal,
+		);
 		bindScrubPreview(strip, view.getState().setScrubPreview, signal);
 	}
 }
 
+// Reads before writes, so a move lays the label out once
 function bindReadout(
 	parts: StripParts,
-	readView: () => StripView | undefined,
+	{ readGeometry, readView }: ReadoutSource,
 	signal: AbortSignal,
 ): void {
 	const show = (): void => {
 		const view = readView();
 		const readout = view && readoutFor(parts.strip, view);
 
-		parts.label.hidden = readout === undefined;
-		if (readout) writeReadout(parts, readout);
+		if (!readout) {
+			parts.label.hidden = true;
+			return;
+		}
+
+		const { frameWidth, markerRows, stripStart } = readGeometry();
+		const { strip } = parts;
+		const x = stripStart + strip.clientXOf(readout.seconds) - strip.clientXOf(strip.min);
+		const y = readout.isAbove ? 0 : (markerRows[Math.max(0, readout.index)] ?? 0);
+
+		parts.label.hidden = false;
+		writeReadout(parts, readout, { ...labelPlacement(x, frameWidth), x, y });
 	};
 
 	for (const type of ['input', 'sonic-hover', 'sonic-reveal']) {
@@ -135,12 +182,6 @@ function bindReadout(
 
 function isTimed(view: StripView): boolean {
 	return view.isLoaded && view.durationSeconds !== undefined;
-}
-
-function markerRow(strip: SonicWavestrip, index: number): number {
-	const dot = strip.querySelectorAll<HTMLElement>('.sonic-wavestrip-marker')[Math.max(0, index)];
-
-	return dot ? dot.offsetTop + dot.offsetHeight / 2 : 0;
 }
 
 function isHeld(strip: SonicWavestrip): boolean {
@@ -168,6 +209,17 @@ function readoutFor(strip: SonicWavestrip, view: StripView): Readout | undefined
 		index,
 		isAbove: isHolding && strip.pointerType === 'touch',
 		seconds,
+	};
+}
+
+function measureStrip({ frame, strip }: StripParts): StripGeometry {
+	const box = frame.getBoundingClientRect();
+	const dots = strip.querySelectorAll<HTMLElement>('.sonic-wavestrip-marker');
+
+	return {
+		frameWidth: box.width,
+		markerRows: Array.from(dots, (dot) => dot.offsetTop + dot.offsetHeight / 2),
+		stripStart: strip.clientXOf(strip.min) - box.left,
 	};
 }
 
@@ -207,19 +259,16 @@ function showStrip(strip: SonicWavestrip, view: StripView, labels: PlayerLabels)
 }
 
 function writeReadout(
-	{ artist, frame, label, strip, time, title }: StripParts,
-	{ cuePoint, hasClock, index, isAbove, seconds }: Readout,
+	{ artist, label, time, title }: StripParts,
+	{ cuePoint, hasClock, isAbove, seconds }: Readout,
+	{ room, side, x, y }: LabelPosition,
 ): void {
-	const box = frame.getBoundingClientRect();
-	const x = strip.clientXOf(seconds) - box.left;
-	const { room, side } = labelPlacement(x, box.width);
-
 	label.toggleAttribute('data-above', isAbove);
 	label.dataset.side = side;
 	label.style.setProperty('--_pzm-cue-room', `${String(room)}px`);
-	label.style.left = `${String(x)}px`;
-	label.style.top = `${String(isAbove ? 0 : markerRow(strip, index))}px`;
-	artist.textContent = cuePoint?.artistLine ?? '';
-	time.textContent = hasClock ? formatClock(seconds) : '';
-	title.textContent = cuePoint?.title ?? '';
+	label.style.setProperty('--_pzm-cue-x', `${String(x)}px`);
+	label.style.setProperty('--_pzm-cue-y', `${String(y)}px`);
+	writeText(artist, cuePoint?.artistLine ?? '');
+	writeText(time, hasClock ? formatClock(seconds) : '');
+	writeText(title, cuePoint?.title ?? '');
 }

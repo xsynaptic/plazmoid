@@ -1,6 +1,8 @@
+import { fc, test as propertyTest } from '@fast-check/vitest';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import type { PageControls } from '#page-controls.ts';
+import type { PlayerStore } from '#store/player-types.ts';
 import type { PlayerUrls, Track } from '#types.ts';
 
 import { heldPressAttribute } from '#constants.ts';
@@ -504,6 +506,101 @@ describe('bindPageControls', () => {
 		expect(element('[data-pzm-track-id="a"]').dataset.pzmQueued).toBe('');
 		expect(element('[data-pzm-queue-track]').hasAttribute('disabled')).toBe(true);
 	});
+});
+
+const markedPage = ['a', 'b', 'c']
+	.map(
+		(trackId) =>
+			`<div data-pzm-track-id="${trackId}"><button data-pzm-queue-track="${trackId}"></button></div>${cueList(trackId)}`,
+	)
+	.join('')
+	.concat(
+		'<div data-pzm-track-id="a"></div>',
+		'<button data-pzm-play-tracks="a b"></button><button data-pzm-play-tracks="a b c" data-pzm-play-from="c"></button>',
+	);
+
+const cuePoints = [
+	{ artistLine: '', startSeconds: 0, title: 'Opening' },
+	{ artistLine: '', startSeconds: 60, title: 'Second' },
+];
+
+interface PageChange {
+	apply: (page: ReturnType<typeof bindPage>) => void;
+	label: string;
+}
+
+function change(label: string, apply: (state: PlayerStore) => void): PageChange {
+	return {
+		apply: (page) => {
+			apply(page.store.getState());
+		},
+		label,
+	};
+}
+
+const trackIds = fc.constantFrom('a', 'b', 'c');
+
+const pageChanges = fc.array(
+	fc.oneof(
+		trackIds.map((trackId) =>
+			change(`play ${trackId}`, (state) => {
+				state.playTrack(makeTrack(trackId));
+			}),
+		),
+		trackIds.map((trackId) =>
+			change(`queue ${trackId}`, (state) => {
+				state.queueTracks([makeTrack(trackId)]);
+			}),
+		),
+		fc.nat({ max: 120 }).map((seconds): PageChange => ({
+			apply: (page) => {
+				page.fake.callbacks.current?.onTime(seconds);
+			},
+			label: `time ${String(seconds)}`,
+		})),
+		fc.constantFrom(
+			change('clear', (state) => {
+				state.clearQueue();
+			}),
+			change('next', (state) => {
+				state.next();
+			}),
+			change('remove the first', (state) => {
+				if (state.queue.length > 0) state.removeAt(0);
+			}),
+			change('toggle', (state) => {
+				state.togglePaused();
+			}),
+		),
+	),
+	{ maxLength: 30, minLength: 1 },
+);
+
+describe('marking the page as state changes', () => {
+	propertyTest.prop([pageChanges])(
+		'leaves every row, cue and group as a full refresh would mark it',
+		(changes) => {
+			const page = bindPage([makeTrack('a'), makeTrack('b'), makeTrack('c')], markedPage);
+
+			page.bind();
+			page.store.setState({
+				details: new Map(['a', 'b', 'c'].map((trackId) => [trackId, { cuePoints }])),
+			});
+
+			for (const { apply } of changes) {
+				apply(page);
+
+				const marked = document.body.getHTML();
+
+				pageControls?.refresh();
+
+				expect(document.body.getHTML()).toBe(marked);
+			}
+
+			pageControls?.unbind();
+			pageControls = undefined;
+		},
+	);
 });
 
 describe('rows the payload lacks', () => {

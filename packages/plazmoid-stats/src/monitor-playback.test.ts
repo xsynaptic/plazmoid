@@ -20,13 +20,16 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-function createPage(overrides: Partial<PlaybackOptions> = {}) {
-	const media = Object.assign(new EventTarget(), {
+function createMedia(): EventTarget & MediaFields {
+	return Object.assign(new EventTarget(), {
 		currentTime: 0,
 		duration: NaN,
 		paused: true,
 		seeking: false,
 	});
+}
+
+function createPage(overrides: Partial<PlaybackOptions> = {}, media = createMedia()) {
 	const reports: Array<PlaybackReport> = [];
 
 	function emit(type: string, fields: Partial<MediaFields> = {}): void {
@@ -249,6 +252,198 @@ describe('monitorPlayback', () => {
 		page.emit('pause', { paused: true });
 
 		expect(page.reports).toHaveLength(2);
+	});
+});
+
+interface MixCue {
+	startSeconds: number;
+	trackId: string;
+}
+
+const mixCues: Array<MixCue> = [
+	{ startSeconds: 0, trackId: 'voyager' },
+	{ startSeconds: 60, trackId: 'uroboros' },
+	{ startSeconds: 100, trackId: 'nebula' },
+	{ startSeconds: 140, trackId: 'quasar' },
+];
+
+const mixDurationSeconds = 200;
+
+function identifyCue(media: MediaFields) {
+	return () => {
+		const index = mixCues.findLastIndex((cue) => cue.startSeconds <= media.currentTime);
+		const cue = mixCues[index];
+		if (!cue) return;
+
+		const endSeconds = mixCues[index + 1]?.startSeconds ?? mixDurationSeconds;
+
+		return { durationSeconds: endSeconds - cue.startSeconds, trackId: cue.trackId };
+	};
+}
+
+function createMix(overrides: Partial<PlaybackOptions> = {}) {
+	const media = createMedia();
+
+	return createPage({ identify: identifyCue(media), ...overrides }, media);
+}
+
+function seek(page: ReturnType<typeof createPage>, seconds: number): void {
+	page.emit('seeking', { currentTime: seconds, seeking: true });
+	page.emit('timeupdate', { seeking: false });
+	page.emit('seeked');
+}
+
+describe('monitorPlayback identifying each section of a mix', () => {
+	test('crossing a cue mid-play closes one listen and opens the next from zero', () => {
+		const page = createMix();
+
+		page.bind();
+		page.emit('playing', { duration: mixDurationSeconds, paused: false });
+		page.hear(75);
+
+		expect(page.reports).toHaveLength(1);
+		expect(page.reports[0]).toMatchObject({
+			durationSeconds: 60,
+			heardSeconds: 60,
+			trackId: 'voyager',
+		});
+
+		page.emit('pause', { paused: true });
+
+		const [first, second] = page.reports;
+
+		expect(page.reports).toHaveLength(2);
+		expect(second).toMatchObject({ durationSeconds: 40, heardSeconds: 15, trackId: 'uroboros' });
+		expect(second?.listenId).not.toBe(first?.listenId);
+	});
+
+	// The second seek settles with no `timeupdate`, as some engines do
+	test('a seek across several cues opens a listen only where it lands', () => {
+		const page = createMix();
+
+		page.bind();
+		page.emit('playing', { duration: mixDurationSeconds, paused: false });
+		page.hear(30);
+		seek(page, 150);
+		page.hear(20);
+		page.emit('seeking', { currentTime: 10, seeking: true });
+		page.emit('seeked', { seeking: false });
+		page.hear(5);
+		page.emit('pause', { paused: true });
+
+		expect(page.reports.map(({ heardSeconds, trackId }) => ({ heardSeconds, trackId }))).toEqual([
+			{ heardSeconds: 30, trackId: 'voyager' },
+			{ heardSeconds: 20, trackId: 'quasar' },
+			{ heardSeconds: 5, trackId: 'voyager' },
+		]);
+		expect(new Set(page.reports.map((report) => report.listenId)).size).toBe(3);
+	});
+
+	test('a pause on a boundary leaves the next section to open when playback resumes', () => {
+		const page = createMix();
+
+		page.bind();
+		page.emit('playing', { duration: mixDurationSeconds, paused: false });
+		page.hear(59);
+		page.emit('pause', { paused: true });
+		page.emit('timeupdate', { currentTime: 60 });
+
+		expect(page.reports.map((report) => report.trackId)).toEqual(['voyager']);
+
+		page.emit('playing', { paused: false });
+		page.hear(10);
+		page.emit('pause', { paused: true });
+
+		const [first, second] = page.reports;
+
+		expect(page.reports).toHaveLength(2);
+		expect(first?.heardSeconds).toBe(59);
+		expect(second).toMatchObject({ heardSeconds: 10, trackId: 'uroboros' });
+		expect(second?.listenId).not.toBe(first?.listenId);
+	});
+
+	test('a seek made while paused takes effect when playback resumes', () => {
+		const page = createMix();
+
+		page.bind();
+		page.emit('playing', { duration: mixDurationSeconds, paused: false });
+		page.hear(40);
+		page.emit('pause', { paused: true });
+		seek(page, 110);
+
+		expect(page.reports.map((report) => report.trackId)).toEqual(['voyager']);
+
+		page.emit('playing', { paused: false });
+		page.hear(10);
+		page.emit('pause', { paused: true });
+
+		expect(page.reports.map((report) => report.trackId)).toEqual(['voyager', 'nebula']);
+	});
+
+	test('a section shorter than the minimum reports once heard to its last second, with its own length', () => {
+		const page = createMix({ minimumSeconds: 50 });
+
+		page.bind();
+		page.emit('playing', { duration: mixDurationSeconds, paused: false });
+		seek(page, 100);
+		page.hear(38);
+		page.emit('pause', { paused: true });
+
+		expect(page.reports).toHaveLength(0);
+
+		page.emit('playing', { paused: false });
+		page.hear(1);
+		page.emit('pause', { paused: true });
+
+		expect(page.reports).toHaveLength(1);
+		expect(page.reports[0]).toMatchObject({
+			durationSeconds: 40,
+			heardSeconds: 39,
+			trackId: 'nebula',
+		});
+	});
+
+	// The tick that first sees a new answer counts toward the listen it closes
+	test('an undefined answer closes the listen and opens none until another answer comes', () => {
+		let trackId: string | undefined = 'voyager';
+		const page = createPage({ identify: () => trackId });
+
+		page.bind();
+		page.emit('playing', { paused: false });
+		page.hear(40);
+		trackId = undefined;
+		page.hear(30);
+
+		expect(page.reports.map((report) => report.heardSeconds)).toEqual([41]);
+
+		trackId = 'uroboros';
+		page.hear(20);
+		page.emit('pause', { paused: true });
+
+		const [first, second] = page.reports;
+
+		expect(second).toMatchObject({ heardSeconds: 19, trackId: 'uroboros' });
+		expect(second?.listenId).not.toBe(first?.listenId);
+	});
+
+	test('a stable answer keeps one listen through seeks, pauses and periodic reports', () => {
+		const identify = vi.fn(() => ({ durationSeconds: 600, trackId: 'voyager' }));
+		const page = createPage({ identify });
+
+		page.bind();
+		page.emit('playing', { duration: 7200, paused: false });
+		page.hear(200);
+		seek(page, 3000);
+		page.hear(150);
+		page.emit('pause', { paused: true });
+		page.emit('playing', { paused: false });
+		page.hear(10);
+		page.emit('pause', { paused: true });
+
+		expect(identify.mock.calls.length).toBeGreaterThan(300);
+		expect(page.reports.map((report) => report.heardSeconds)).toEqual([300, 350, 360]);
+		expect(new Set(page.reports.map((report) => report.listenId)).size).toBe(1);
+		expect(page.reports.every((report) => report.durationSeconds === 600)).toBe(true);
 	});
 });
 

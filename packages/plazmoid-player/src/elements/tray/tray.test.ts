@@ -580,3 +580,90 @@ describe('the queue header', () => {
 		expect(reportError).toHaveBeenCalledExactlyOnceWith(failure);
 	});
 });
+
+// Eight 40px rows whose viewport position each test moves
+async function mountMovingTray(scroller: 'ancestor' | 'list' | 'none') {
+	const mounted = await mountTray({
+		tracks: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => sampleTrack(id)),
+	});
+	const list = getByRole(mounted.part, 'list');
+	const scrolling = scroller === 'list' ? list : list.parentElement;
+	if (!scrolling) throw new Error('The tray list has no parent');
+
+	const position = { listTop: 0, scrollTop: 0 };
+
+	if (scroller !== 'none') {
+		scrolling.style.overflowY = 'auto';
+		Object.defineProperties(scrolling, {
+			clientHeight: { get: () => 120 },
+			scrollHeight: { get: () => 320 },
+			scrollTop: {
+				get: () => position.scrollTop,
+				set: (value: number) => {
+					position.scrollTop = value;
+				},
+			},
+		});
+		vi.spyOn(scrolling, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 120));
+	}
+
+	const listTop = () => position.listTop - (scroller === 'ancestor' ? position.scrollTop : 0);
+	const ownScroll = () => (scroller === 'list' ? position.scrollTop : 0);
+
+	vi.spyOn(list, 'getBoundingClientRect').mockImplementation(
+		() => new DOMRect(0, listTop(), 320, 320),
+	);
+	for (const [index, row] of getAllByRole(list, 'listitem').entries()) {
+		vi.spyOn(row, 'getBoundingClientRect').mockImplementation(
+			() => new DOMRect(0, listTop() + index * 40 - ownScroll(), 320, 40),
+		);
+	}
+
+	const [handle] = getAllByRole(list, 'button', { name: defaultLabels.reorder });
+	if (!handle) throw new Error('The tray drew no reorder handle');
+
+	return { handle, mounted, position, scrolling };
+}
+
+function nextFrame(): Promise<void> {
+	return new Promise((resolve) => {
+		requestAnimationFrame(() => {
+			resolve();
+		});
+	});
+}
+
+describe('<pzm-tray> row drag under a moving list', () => {
+	test('drops where the pointer rests after the list slides up beneath it, as the overlay does opening', async () => {
+		const { handle, mounted, position } = await mountMovingTray('none');
+
+		fireEvent.pointerDown(handle, { clientY: 20, pointerId: 1 });
+		position.listTop = -90;
+		await nextFrame();
+		fireEvent.pointerUp(handle, { pointerId: 1 });
+
+		expect(presses(mounted.onPress)).toMatchObject([{ action: 'move', from: 0, to: 2 }]);
+	});
+
+	test('drops by the scroll of an ancestor, as in the overlay', async () => {
+		const { handle, mounted, position } = await mountMovingTray('ancestor');
+
+		fireEvent.pointerDown(handle, { clientY: 60, pointerId: 1 });
+		await nextFrame();
+		position.scrollTop = 80;
+		await nextFrame();
+		fireEvent.pointerUp(handle, { pointerId: 1 });
+
+		expect(presses(mounted.onPress)).toMatchObject([{ action: 'move', from: 0, to: 2 }]);
+	});
+
+	test('drops by a scroll of the list that lands after the last frame', async () => {
+		const { handle, mounted, position } = await mountMovingTray('list');
+
+		fireEvent.pointerDown(handle, { clientY: 20, pointerId: 1 });
+		position.scrollTop = 90;
+		fireEvent.pointerUp(handle, { pointerId: 1 });
+
+		expect(presses(mounted.onPress)).toMatchObject([{ action: 'move', from: 0, to: 2 }]);
+	});
+});

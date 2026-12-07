@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-stats
 
+## 0.3.0
+
+### Minor Changes
+
+- `identify` is read as playback advances, and a new answer closes the listen and opens another. It may answer `{ trackId, durationSeconds }` to judge a section of a mix by its own length.
+
 ## 0.2.0
 
 ### Minor Changes

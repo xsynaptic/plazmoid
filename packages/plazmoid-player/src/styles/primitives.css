@@ -156,29 +156,6 @@
 	visibility: visible;
 }
 
-/* Bars bounce only while sound is coming out, so a pause or a stall holds them still */
-@media (prefers-reduced-motion: no-preference) {
-	pzm-root:not([data-paused], [data-waiting]) .pzm-row-playing rect {
-		transform-origin: bottom;
-		transform-box: fill-box;
-		animation: pzm-row-playing 800ms ease-in-out infinite alternate;
-	}
-
-	pzm-root .pzm-row-playing rect:nth-child(2) {
-		animation-delay: -300ms;
-	}
-
-	pzm-root .pzm-row-playing rect:nth-child(3) {
-		animation-delay: -550ms;
-	}
-}
-
-@keyframes pzm-row-playing {
-	from {
-		scale: 1 0.3;
-	}
-}
-
 .pzm-panel-now,
 .pzm-tray-status {
 	position: absolute;

@@ -103,8 +103,14 @@ export function refreshedQueue(
 	queue: ReadonlyArray<QueuedTrack>,
 	tracks: ReadonlyArray<Track>,
 ): Array<QueuedTrack> | undefined {
+	const byTrackId = new Map<string, Track>();
+
+	for (const track of tracks) {
+		if (!byTrackId.has(track.trackId)) byTrackId.set(track.trackId, track);
+	}
+
 	const refreshed = queue.map((queued) => {
-		const fresh = tracks.find((track) => track.trackId === queued.trackId);
+		const fresh = byTrackId.get(queued.trackId);
 		if (!fresh) return queued;
 
 		const candidate = { ...fresh, queueId: queued.queueId };

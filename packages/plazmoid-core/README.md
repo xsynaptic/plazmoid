@@ -67,7 +67,7 @@ It must be JSON, since it is saved with the queue. Once a type is registered, `c
 
 A control whose ids the payload lacks asks `urls.tracks(trackIds)` for their rows, so a page can ship controls with no payload. `urls.tracks` also refreshes a queue restored from storage. Detail is only asked for the displayed track and the next one.
 
-After a client-side navigation, call `refresh()` on the controls `bindPageControls` returns.
+Call `refresh()` on the controls `bindPageControls` returns after a client-side navigation or after adding rows to the page.
 
 ## Loading the player late
 

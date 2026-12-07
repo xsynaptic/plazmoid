@@ -1,5 +1,8 @@
+/* The script writes the point; each rule adds its own shift */
 .pzm-cue-label {
 	position: absolute;
+	top: 0;
+	left: 0;
 	z-index: var(--pzm-z-raised);
 	max-width: min(var(--pzm-cue-label-max), var(--_pzm-cue-room, 100%));
 	margin-top: calc(var(--pzm-cue-size) / 2 + 0.25rem);
@@ -8,19 +11,20 @@
 	font-size: var(--pzm-font-size-small);
 	white-space: nowrap;
 	pointer-events: none;
+	translate: var(--_pzm-cue-x) var(--_pzm-cue-y);
 }
 
 .pzm-cue-label[data-side='end'] {
-	translate: -100%;
+	translate: calc(var(--_pzm-cue-x) - 100%) var(--_pzm-cue-y);
 }
 
 .pzm-cue-label[data-above] {
 	margin-top: 0;
-	translate: 0 calc(-100% - 0.25rem);
+	translate: var(--_pzm-cue-x) calc(var(--_pzm-cue-y) - 100% - 0.25rem);
 }
 
 .pzm-cue-label[data-above][data-side='end'] {
-	translate: -100% calc(-100% - 0.25rem);
+	translate: calc(var(--_pzm-cue-x) - 100%) calc(var(--_pzm-cue-y) - 100% - 0.25rem);
 }
 
 /* Mono reads a step larger than the sans beside it at the same size */

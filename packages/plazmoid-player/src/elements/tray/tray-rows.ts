@@ -4,12 +4,12 @@ import type { PlayerContext } from '#elements/player-context.ts';
 import type { PlayerIcons, PlayerLabels } from '#types.ts';
 
 import { formatTemplate } from '#lib/format.ts';
-import { cloneIcon } from '#lib/icons.ts';
+import { cloneIcon, clonePlayingIcon } from '#lib/icons.ts';
 import { keyedChildren } from '#lib/keyed-children.ts';
 import { writeMetadataCell } from '#lib/metadata-cell.ts';
-import { playingBars } from '#lib/playing-bars.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
 import { renderSonicButton, writeLabel } from '#lib/sonic-button.ts';
+import { writeText } from '#lib/write-text.ts';
 
 interface RowEntry {
 	isCurrent: boolean;
@@ -47,7 +47,7 @@ const renderRow = template(
 		<li class="pzm-tray-track">
 			<button class="pzm-tray-handle" type="button"></button
 			><button class="pzm-tray-pick" type="button">
-				<span class="pzm-tray-title"><span class="pzm-tray-name"></span>${playingBars}</span
+				<span class="pzm-tray-title"><span class="pzm-tray-name"></span></span
 				><span class="pzm-tray-artist"></span></button
 			><sonic-button class="pzm-button-small"></sonic-button>
 		</li>
@@ -127,10 +127,11 @@ function createRow(
 	const menu = isMenuShown ? renderMenuButton(icons) : undefined;
 	const lifetime = new AbortController();
 	const { signal } = lifetime;
-	// Every queue change updates every row, so the cell is drawn again only for a new track object
-	let renderedTrack: QueuedTrack | undefined;
+	// `trayEntries` builds every entry afresh, so a row compares the fields it last applied
+	let applied: RowEntry | undefined;
 
 	node.dataset.queueId = queueId;
+	name.after(clonePlayingIcon(icons));
 	handle.setAttribute('aria-label', labels.reorder);
 	handle.append(cloneIcon(icons, 'dragHandle'));
 	remove.setAttribute('aria-label', labels.removeFromQueue);
@@ -147,17 +148,28 @@ function createRow(
 		lifetime,
 		node,
 		update: (entry) => {
+			const previous = applied;
+			if (previous && isSameRow(previous, entry)) return;
+
+			applied = entry;
 			node.toggleAttribute(rowAttributes.isCurrent, entry.isCurrent);
 			handle.disabled = !entry.isMovable;
-			name.textContent = entry.track.title;
-			artist.textContent = entry.track.artistLine;
-			if (menu) writeLabel(menu, formatTemplate(labels.trackMenu, { title: entry.track.title }));
-			if (!renderTrackMetadata || entry.track === renderedTrack) return;
+			if (entry.track === previous?.track) return;
 
-			renderedTrack = entry.track;
-			writeMetadataCell(pick, renderTrackMetadata(entry.track));
+			writeText(name, entry.track.title);
+			writeText(artist, entry.track.artistLine);
+			if (menu) writeLabel(menu, formatTemplate(labels.trackMenu, { title: entry.track.title }));
+			if (renderTrackMetadata) writeMetadataCell(pick, renderTrackMetadata(entry.track));
 		},
 	};
+}
+
+function isSameRow(previous: RowEntry, entry: RowEntry): boolean {
+	return (
+		previous.track === entry.track &&
+		previous.isCurrent === entry.isCurrent &&
+		previous.isMovable === entry.isMovable
+	);
 }
 
 function renderMenuButton(icons: PlayerIcons): HTMLElement {

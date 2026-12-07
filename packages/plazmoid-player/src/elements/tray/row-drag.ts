@@ -18,20 +18,24 @@ export interface RowDrag {
 }
 
 interface DragSession {
-	controller: AbortController;
 	frame: number | undefined;
 	from: number;
 	lastFrameTime: number | undefined;
 	// Row centres in the list's content box, so scrolling never invalidates them
 	midpoints: Array<number>;
+	paintedY: number | undefined;
 	pointerId: number;
 	pointerY: number;
 	rowHeight: number;
 	rows: Array<HTMLElement>;
-	scroller: HTMLElement | undefined;
-	scrollRange: number;
+	scroller: Scroller | undefined;
 	startContentY: number;
 	to: number;
+}
+
+interface Scroller {
+	node: HTMLElement;
+	range: number;
 }
 
 interface RowPointer {
@@ -51,13 +55,7 @@ export function createRowDrag(
 ): RowDrag {
 	let session: DragSession | undefined;
 
-	function paint(): void {
-		const list = getList();
-		if (!list || !session) return;
-
-		paintSession(list, session);
-	}
-
+	// Paints only here, so each frame reads before it writes
 	function tick(time: number): void {
 		const list = getList();
 		if (!list || !session) return;
@@ -67,23 +65,21 @@ export function createRowDrag(
 		session.lastFrameTime = time;
 		session.frame = requestAnimationFrame(tick);
 
-		const { scroller } = session;
-		if (!scroller) return;
+		const y = contentY(list, session.pointerY);
 
-		const step =
-			scrollDirection(scroller, session.pointerY) * autoScrollPxPerSecond * (elapsed / 1000);
-		const scrollTop = Math.min(Math.max(scroller.scrollTop + step, 0), session.scrollRange);
-		if (scrollTop === scroller.scrollTop) return;
-
-		scroller.scrollTop = scrollTop;
-		paintSession(list, session);
+		paintSession(session, y + autoScroll(session.scroller, session.pointerY, elapsed));
 	}
 
 	function finish(shouldCommit: boolean): void {
 		const finished = session;
 		if (!finished) return;
 
+		const list = getList();
+
 		session = undefined;
+		if (shouldCommit && list) {
+			finished.to = dropIndex(finished.midpoints, finished.from, contentY(list, finished.pointerY));
+		}
 		closeSession(finished);
 
 		for (const row of finished.rows) row.style.transform = '';
@@ -118,7 +114,6 @@ export function createRowDrag(
 			if (!opened) return;
 
 			event.currentTarget.setPointerCapture(event.pointerId);
-			opened.scroller?.addEventListener('scroll', paint, { signal: opened.controller.signal });
 
 			session = opened;
 			opened.frame = requestAnimationFrame(tick);
@@ -128,7 +123,6 @@ export function createRowDrag(
 			if (event.pointerId !== session?.pointerId) return;
 
 			session.pointerY = event.clientY;
-			paint();
 		},
 
 		onPointerUp: (event) => {
@@ -139,17 +133,34 @@ export function createRowDrag(
 	};
 }
 
+// The frame read the list's position before this scroll, so the caller adds what it returns
+function autoScroll(scroller: Scroller | undefined, pointerY: number, elapsed: number): number {
+	if (!scroller) return 0;
+
+	const direction = scrollDirection(scroller.node.getBoundingClientRect(), pointerY);
+	if (direction === 0) return 0;
+
+	const { scrollTop } = scroller.node;
+	const next = Math.min(
+		Math.max(scrollTop + direction * autoScrollPxPerSecond * (elapsed / 1000), 0),
+		scroller.range,
+	);
+
+	scroller.node.scrollTop = next;
+
+	return next - scrollTop;
+}
+
 // The transforms are the caller's to clear
 function closeSession(session: DragSession): void {
-	session.controller.abort();
 	if (session.frame !== undefined) cancelAnimationFrame(session.frame);
 }
 
+// Read live: the overlay's slide and sheet drag move the list without scrolling it
 function contentY(list: HTMLElement, clientY: number): number {
 	return clientY - list.getBoundingClientRect().top + list.scrollTop;
 }
 
-// Measures the list once: every later frame reads these rather than the layout
 function openSession(list: HTMLElement, event: RowPointer, from: number): DragSession | undefined {
 	const rows = [...list.querySelectorAll<HTMLElement>('.pzm-tray-track')];
 	const row = rows[from];
@@ -158,11 +169,7 @@ function openSession(list: HTMLElement, event: RowPointer, from: number): DragSe
 	const listTop = list.getBoundingClientRect().top;
 	const { scrollTop } = list;
 	const scroller = scrollerOf(list);
-
-	row.toggleAttribute(dragAttributes.isDragging, true);
-
-	return {
-		controller: new AbortController(),
+	const session: DragSession = {
 		frame: undefined,
 		from,
 		lastFrameTime: undefined,
@@ -171,20 +178,26 @@ function openSession(list: HTMLElement, event: RowPointer, from: number): DragSe
 
 			return rect.top + rect.height / 2 - listTop + scrollTop;
 		}),
+		paintedY: undefined,
 		pointerId: event.pointerId,
 		pointerY: event.clientY,
 		rowHeight: row.getBoundingClientRect().height,
 		rows,
-		scroller,
-		scrollRange: scroller ? scroller.scrollHeight - scroller.clientHeight : 0,
+		scroller: scroller && { node: scroller, range: scroller.scrollHeight - scroller.clientHeight },
 		startContentY: event.clientY - listTop + scrollTop,
 		to: from,
 	};
+
+	// After every read, so the mark costs no forced restyle
+	row.toggleAttribute(dragAttributes.isDragging, true);
+
+	return session;
 }
 
-function paintSession(list: HTMLElement, session: DragSession): void {
-	const y = contentY(list, session.pointerY);
+function paintSession(session: DragSession, y: number): void {
+	if (y === session.paintedY) return;
 
+	session.paintedY = y;
 	session.to = dropIndex(session.midpoints, session.from, y);
 
 	for (const [index, row] of session.rows.entries()) {
@@ -197,11 +210,9 @@ function paintSession(list: HTMLElement, session: DragSession): void {
 	}
 }
 
-function scrollDirection(scroller: HTMLElement, pointerY: number): number {
-	const rect = scroller.getBoundingClientRect();
-
-	if (pointerY - rect.top < autoScrollMarginPx) return -1;
-	if (rect.bottom - pointerY < autoScrollMarginPx) return 1;
+function scrollDirection({ bottom, top }: DOMRect, pointerY: number): number {
+	if (pointerY - top < autoScrollMarginPx) return -1;
+	if (bottom - pointerY < autoScrollMarginPx) return 1;
 
 	return 0;
 }

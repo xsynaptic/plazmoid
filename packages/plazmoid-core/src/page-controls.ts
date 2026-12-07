@@ -125,15 +125,18 @@ export function bindPageControls(
 		if (tracks) store.getState().refreshQueue(tracks);
 	};
 
+	// A change re-marks only the rows it touches, so rows added to the page wait for `refresh`
+	let marked: RowState | undefined;
+
+	const mark = (rowState: RowState): void => {
+		if (marked) markChanges(page, marked, rowState);
+		else markRows(page, rowState);
+
+		marked = rowState;
+	};
+
 	refreshQueue();
-	bind(
-		store,
-		selectRowState,
-		(rowState) => {
-			markRows(page, rowState);
-		},
-		signal,
-	);
+	bind(store, selectRowState, mark, signal);
 	page.addEventListener(
 		'click',
 		(event) => {
@@ -150,7 +153,8 @@ export function bindPageControls(
 	return {
 		refresh: () => {
 			refreshQueue();
-			markRows(page, selectRowState(store.getState()));
+			marked = undefined;
+			mark(selectRowState(store.getState()));
 		},
 		unbind: () => {
 			connection.abort();
@@ -160,6 +164,25 @@ export function bindPageControls(
 
 function attribute(element: Element, name: string): string | undefined {
 	return element.getAttribute(name) ?? undefined;
+}
+
+function queueChanges(before: string, after: string): Array<string> {
+	if (before === after) return [];
+
+	const queuedBefore = new Set(splitIds(before));
+	const queuedAfter = new Set(splitIds(after));
+
+	return [...queuedBefore, ...queuedAfter].filter(
+		(trackId) => queuedBefore.has(trackId) !== queuedAfter.has(trackId),
+	);
+}
+
+function splitIds(joined: string): Array<string> {
+	return joined === '' ? [] : joined.split(' ');
+}
+
+function withValue(name: string, values: Iterable<string>): string {
+	return Array.from(values, (value) => `[${CSS.escape(name)}="${CSS.escape(value)}"]`).join(',');
 }
 
 function idsMissingFrom(
@@ -182,8 +205,38 @@ function groupIds(control: Element): Array<string> {
 	return (attribute(control, playTracksAttribute) ?? '').split(' ');
 }
 
-function markCueRows(page: Document, { cueStartSeconds, trackId }: RowState): void {
-	for (const list of page.querySelectorAll(`[${CSS.escape(cueTrackAttribute)}]`)) {
+function changedTrackIds(before: RowState, after: RowState): Set<string> {
+	const changed = new Set(queueChanges(before.queuedIds, after.queuedIds));
+	if (before.trackId === after.trackId && before.isPlaying === after.isPlaying) return changed;
+
+	for (const trackId of [before.trackId, after.trackId]) {
+		if (trackId !== undefined) changed.add(trackId);
+	}
+
+	return changed;
+}
+
+function markChanges(page: Document, before: RowState, after: RowState): void {
+	const isTrackChanged = before.trackId !== after.trackId;
+	const trackIds = changedTrackIds(before, after);
+
+	if (trackIds.size > 0) {
+		markTrackRows(page.querySelectorAll(withValue(trackIdAttribute, trackIds)), after);
+	}
+	if (isTrackChanged || before.cueStartSeconds !== after.cueStartSeconds) {
+		const trackIdsWithCues = [before.trackId, after.trackId].filter(
+			(trackId) => trackId !== undefined,
+		);
+
+		if (trackIdsWithCues.length > 0) {
+			markCueRows(page.querySelectorAll(withValue(cueTrackAttribute, trackIdsWithCues)), after);
+		}
+	}
+	if (isTrackChanged || before.isPlaying !== after.isPlaying) markTrackGroups(page, after);
+}
+
+function markCueRows(lists: Iterable<Element>, { cueStartSeconds, trackId }: RowState): void {
+	for (const list of lists) {
 		const isLoaded = trackId !== undefined && attribute(list, cueTrackAttribute) === trackId;
 
 		for (const row of list.querySelectorAll(`[${CSS.escape(cueSecondsAttribute)}]`)) {
@@ -202,15 +255,15 @@ function markTrackGroups(page: Document, { isPlaying, trackId }: RowState): void
 }
 
 function markRows(page: Document, state: RowState): void {
-	markTrackRows(page, state);
-	markCueRows(page, state);
+	markTrackRows(page.querySelectorAll(`[${CSS.escape(trackIdAttribute)}]`), state);
+	markCueRows(page.querySelectorAll(`[${CSS.escape(cueTrackAttribute)}]`), state);
 	markTrackGroups(page, state);
 }
 
-function markTrackRows(page: Document, { isPlaying, queuedIds, trackId }: RowState): void {
-	const queued = new Set(queuedIds.split(' '));
+function markTrackRows(rows: Iterable<Element>, { isPlaying, queuedIds, trackId }: RowState): void {
+	const queued = new Set(splitIds(queuedIds));
 
-	for (const row of page.querySelectorAll(`[${CSS.escape(trackIdAttribute)}]`)) {
+	for (const row of rows) {
 		const rowTrackId = attribute(row, trackIdAttribute);
 		const isLoaded = trackId !== undefined && rowTrackId === trackId;
 		const isQueued = rowTrackId !== undefined && queued.has(rowTrackId);

@@ -281,8 +281,8 @@ importers:
         specifier: workspace:^
         version: link:../plazmoid-core
       '@xsynaptic/sonic-ui':
-        specifier: ^0.36.0
-        version: 0.36.0
+        specifier: ^0.36.2
+        version: 0.36.2
       publint:
         specifier: ^0.3.25
         version: 0.3.25
@@ -1255,8 +1255,8 @@ packages:
   '@xsynaptic/eslint-config@6.10.1':
     resolution: {integrity: sha512-ZMFsIg2qT/GOgWp7PLK1q38l6fkGVJELRdHe0ogsh+2zszdsl8Kkn9lGwSAuxEShqZvDX5ILGlNXBUdW0EvUOQ==}
 
-  '@xsynaptic/sonic-ui@0.36.0':
-    resolution: {integrity: sha512-RJjoy2E9NJGT8WKHuSBbFeA90IUn1zoKCfd11RIacbvWm9U/HK9RqHJMd8WAqG33ul3CtodK5MQ/cQUWDdQzlA==}
+  '@xsynaptic/sonic-ui@0.36.2':
+    resolution: {integrity: sha512-PwgaC2zTdPrwEqTq7GQ1BYxHJSQnbWfNXJmCLcMvDXNy+bCYzKQAE44y8HCgxucnVGI+zlFW0+tjsS+Wx0fMjA==}
     engines: {node: '>=24.0.0'}
 
   '@xsynaptic/stylelint-config@1.1.8':
@@ -3560,7 +3560,7 @@ snapshots:
       - typescript
       - vitest
 
-  '@xsynaptic/sonic-ui@0.36.0': {}
+  '@xsynaptic/sonic-ui@0.36.2': {}
 
   '@xsynaptic/stylelint-config@1.1.8(postcss@8.5.34)(stylelint-order@8.1.3(stylelint@17.16.0(supports-color@10.2.2)(typescript@6.0.3)))(stylelint@17.16.0(supports-color@10.2.2)(typescript@6.0.3))':
     dependencies:

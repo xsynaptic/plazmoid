@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.17.0
+
+### Minor Changes
+
+- `PlayerIcons` requires a `playing` icon, which replaces the animated bars. Requires `@xsynaptic/sonic-ui` 0.36.2.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-core@0.10.1
+
 ## 0.16.0
 
 ### Minor Changes

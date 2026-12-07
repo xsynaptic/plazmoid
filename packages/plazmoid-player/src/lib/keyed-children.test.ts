@@ -62,6 +62,17 @@ const reconcileSteps = fc.array(
 	{ maxLength: 40, minLength: 1, size: 'max' },
 );
 
+const singleMoves = fc.integer({ max: 12, min: 2 }).chain((length) =>
+	fc.record(
+		{
+			from: fc.nat({ max: length - 1 }),
+			length: fc.constant(length),
+			to: fc.nat({ max: length - 1 }),
+		},
+		{ noNullPrototype: true },
+	),
+);
+
 afterEach(() => {
 	document.body.replaceChildren();
 });
@@ -99,6 +110,26 @@ describe('keyedChildren', () => {
 		expect(moveBefore).toHaveBeenCalledOnce();
 		expect(moveBefore).toHaveBeenCalledWith(b, a);
 	});
+
+	test.prop([singleMoves])(
+		'moves only the node a single move displaces, whichever way it goes',
+		({ from, length, to }) => {
+			const { list, reconcile } = renderList();
+			const keys = Array.from({ length }, (_, index) => String(index));
+			const moved = keys.toSpliced(from, 1).toSpliced(to, 0, keys[from] ?? '');
+
+			reconcile(keys);
+
+			const moveBefore = stubMoveBefore(list);
+
+			reconcile(moved);
+
+			expect(rowsOf(list).map((row) => row.textContent)).toStrictEqual(moved);
+			expect(moveBefore.mock.calls.length).toBe(from === to ? 0 : 1);
+
+			document.body.replaceChildren();
+		},
+	);
 
 	test.prop([reconcileSteps, fc.boolean()])(
 		'matches the items in order after every reconcile, keeping each surviving node and its focus and ending each one dropped',

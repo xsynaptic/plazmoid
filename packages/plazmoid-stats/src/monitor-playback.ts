@@ -6,9 +6,14 @@ export interface PlaybackMedia extends EventTarget {
 	readonly seeking: boolean;
 }
 
+export interface PlaybackIdentity {
+	durationSeconds: number;
+	trackId: string;
+}
+
 export interface PlaybackOptions {
-	// Asked as each listen opens; `undefined` leaves that playback unreported
-	identify: () => string | undefined;
+	// Read as playback advances; a new answer closes the listen, and `undefined` leaves the playback unreported
+	identify: () => PlaybackIdentity | string | undefined;
 	// Heard seconds before a listen reports at all; a shorter track needs all but its last second
 	minimumSeconds?: number;
 	onReport: (report: PlaybackReport) => void;
@@ -44,24 +49,25 @@ export function monitorPlayback(media: PlaybackMedia, options: PlaybackOptions):
 	let listen: OpenListen | undefined;
 	let lastPosition = media.currentTime;
 
-	function openListen(): void {
-		if (listen) return;
+	function syncListen(): void {
+		const identity = readIdentity(identify());
 
-		const trackId = identify();
-		if (trackId === undefined) return;
+		if (listen && listen.trackId !== identity?.trackId) closeListen();
+		if (!identity) return;
 
-		listen = {
+		listen = listen ?? {
 			durationSeconds: undefined,
 			heardSeconds: 0,
 			listenId: crypto.randomUUID(),
 			reportedSeconds: 0,
-			trackId,
+			trackId: identity.trackId,
 		};
-		readDuration(listen);
-	}
 
-	function readDuration(open: OpenListen): void {
-		if (Number.isFinite(media.duration)) open.durationSeconds = Math.floor(media.duration);
+		if (identity.durationSeconds !== undefined) {
+			listen.durationSeconds = Math.floor(identity.durationSeconds);
+		} else if (Number.isFinite(media.duration)) {
+			listen.durationSeconds = Math.floor(media.duration);
+		}
 	}
 
 	function report(): void {
@@ -92,27 +98,32 @@ export function monitorPlayback(media: PlaybackMedia, options: PlaybackOptions):
 
 		lastPosition = position;
 
-		if (!listen || media.paused || media.seeking) return;
+		if (media.paused || media.seeking) return;
 
-		readDuration(listen);
-		if (step > 0 && step <= maximumStepSeconds) listen.heardSeconds += step;
-		if (listen.heardSeconds - listen.reportedSeconds >= reportEverySeconds) report();
+		if (listen && step > 0 && step <= maximumStepSeconds) listen.heardSeconds += step;
+		syncListen();
+		if (listen && listen.heardSeconds - listen.reportedSeconds >= reportEverySeconds) report();
 	}
 
 	function onSeek(): void {
 		lastPosition = media.currentTime;
 	}
 
+	function onSeeked(): void {
+		if (!media.paused) syncListen();
+	}
+
 	media.addEventListener(
 		'playing',
 		() => {
-			openListen();
+			syncListen();
 			lastPosition = media.currentTime;
 		},
 		{ signal },
 	);
 	media.addEventListener('timeupdate', onTimeUpdate, { signal });
 	media.addEventListener('seeking', onSeek, { signal });
+	media.addEventListener('seeked', onSeeked, { signal });
 	media.addEventListener('pause', report, { signal });
 	media.addEventListener('ended', closeListen, { signal });
 	// `load()` swaps the source, which is how a player changes track
@@ -129,12 +140,18 @@ export function monitorPlayback(media: PlaybackMedia, options: PlaybackOptions):
 	window.addEventListener('pagehide', report, { signal });
 
 	// The `playing` that started this has already fired
-	if (!media.paused) openListen();
+	if (!media.paused) syncListen();
 
 	return () => {
 		report();
 		holding.abort();
 	};
+}
+
+function readIdentity(answer: PlaybackIdentity | string | undefined) {
+	if (typeof answer === 'string') return { durationSeconds: undefined, trackId: answer };
+
+	return answer;
 }
 
 function reportFromSeconds(minimumSeconds: number, durationSeconds: number | undefined): number {

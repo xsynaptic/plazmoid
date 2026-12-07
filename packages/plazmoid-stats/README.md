@@ -16,6 +16,8 @@ const stop = monitorPlayback(element, {
 
 A listen starts when a track plays and ends when it finishes or the source changes. Only time spent playing counts, so skipping ahead adds nothing. A listen reports once `minimumSeconds` are heard, or all but the last second of a shorter track.
 
+`identify` is read again as playback advances. When its answer changes, the listen gives its final report and a new one starts from zero; `undefined` closes it. To count each section of a mix, answer with the cue under the playhead as `{ trackId, durationSeconds }`, so a short section is judged by its own length.
+
 Reports go out every so often while playing, and on pause, when the page is hidden and when it unloads. Each one carries the total so far for its `listenId`, so keep the highest you've seen and a lost or repeated report won't matter.
 
 With `@xsynaptic/plazmoid-core`, `whenMediaElement(store)` resolves with the element once the first play creates it.

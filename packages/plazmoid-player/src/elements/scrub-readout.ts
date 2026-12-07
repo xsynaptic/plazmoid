@@ -9,6 +9,7 @@ import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
 import { formatModeClock } from '#lib/format.ts';
 import { requireChild, template } from '#lib/render.ts';
+import { writeText } from '#lib/write-text.ts';
 
 interface ReadoutView {
 	clock: string;
@@ -57,9 +58,9 @@ export class PlayerScrubReadout extends PlayerElement {
 		if (view === undefined) return;
 
 		this.toggleAttribute(readoutAttributes.isCue, view.isCue);
-		this.#clock.textContent = view.clock;
-		this.#meta.textContent = view.meta;
-		this.#title.textContent = view.title;
+		writeText(this.#clock, view.clock);
+		writeText(this.#meta, view.meta);
+		writeText(this.#title, view.title);
 	}
 }
 

@@ -10,6 +10,7 @@ import { buttonPart } from '#elements/button-part.ts';
 import { viewStore } from '#elements/player-context.ts';
 import { formatModeClock } from '#lib/format.ts';
 import { template } from '#lib/render.ts';
+import { writeText } from '#lib/write-text.ts';
 
 const emptyClock = '--:--';
 
@@ -34,7 +35,7 @@ export const PlayerTime = buttonPart(() => ({
 			context,
 			selectClock,
 			(text) => {
-				button.textContent = text;
+				writeText(button, text);
 			},
 			signal,
 		);
