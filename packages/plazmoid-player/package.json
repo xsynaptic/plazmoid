@@ -91,14 +91,14 @@
 		"@xsynaptic/sonic-ui": "^0.36.0"
 	},
 	"devDependencies": {
-		"@fast-check/vitest": "^0.6.0",
-		"@playwright/test": "^1.65.1",
+		"@fast-check/vitest": "^0.6.1",
+		"@playwright/test": "^1.65.2",
 		"@testing-library/dom": "^10.4.2",
 		"@xsynaptic/plazmoid-core": "workspace:^",
 		"@xsynaptic/sonic-ui": "^0.36.0",
 		"publint": "^0.3.25",
-		"tsdown": "^0.23.7",
+		"tsdown": "^0.23.8",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.0"
+		"vite": "^8.4.1"
 	}
 }

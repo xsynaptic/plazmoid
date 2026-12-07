@@ -46,9 +46,9 @@
 		"check-types": "tsc --noEmit"
 	},
 	"devDependencies": {
-		"@fast-check/vitest": "^0.6.0",
+		"@fast-check/vitest": "^0.6.1",
 		"publint": "^0.3.25",
-		"tsdown": "^0.23.7",
+		"tsdown": "^0.23.8",
 		"typescript": "^6.0.3"
 	}
 }
