@@ -185,7 +185,7 @@ test.describe('in the overlay', () => {
 		await expect(sheet).toBeVisible();
 	});
 
-	test('reaches the head button from Close by Tab, and Escape closes only the host menu', async ({
+	test('reaches the head button by Tab from the time readout, and Escape closes only the host menu', async ({
 		browserName,
 		harness,
 		isMobile,
@@ -201,7 +201,7 @@ test.describe('in the overlay', () => {
 		await harness.open({ query: { menu: 1 } });
 		await page.getByRole('button', { name: 'Queue both' }).click();
 		await openOverlay(page);
-		await head.getByRole('button', { exact: true, name: defaultLabels.close }).focus();
+		await head.getByRole('button', { exact: true, name: defaultLabels.toggleTimeMode }).focus();
 		await page.keyboard.press(tabKey(browserName));
 		await expect(headMenu).toBeFocused();
 

@@ -14,7 +14,10 @@ export const PlayerTrackMenuButton = buttonPart((element) => ({
 	// Soft rather than `disabled`, which would drop focus to the page as the queue empties
 	apply: (button: SonicButton, title: string | undefined, labels) => {
 		button.softDisabled = title === undefined;
-		writeLabel(button, formatTemplate(labels.trackMenu, { title: title ?? '' }).trim());
+		writeLabel(
+			button,
+			title === undefined ? labels.trackMenuEmpty : formatTemplate(labels.trackMenu, { title }),
+		);
 	},
 	// Bound here, since `press` is not handed the signal the opener needs
 	connect: (button, { openTrackMenu, store }, signal) => {

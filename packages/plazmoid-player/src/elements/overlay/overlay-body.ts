@@ -57,8 +57,6 @@ const renderBody = template(
 				</div>
 				<div class="pzm-overlay-deck">
 					<div class="pzm-overlay-head">
-						<sonic-button class="pzm-overlay-close"></sonic-button>
-						<pzm-track-menu-button></pzm-track-menu-button>
 						<div class="pzm-track pzm-overlay-track">
 							<pzm-title></pzm-title>
 							<div class="pzm-track-meta">
@@ -66,6 +64,8 @@ const renderBody = template(
 							</div>
 							<pzm-scrub-readout></pzm-scrub-readout>
 						</div>
+						<pzm-track-menu-button></pzm-track-menu-button>
+						<sonic-button class="pzm-overlay-close"></sonic-button>
 					</div>
 					<div class="pzm-overlay-scrub">
 						<pzm-time-slider></pzm-time-slider><pzm-status></pzm-status>

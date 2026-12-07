@@ -29,6 +29,7 @@ export const defaultLabels = {
 	toggleTimeMode: 'Toggle elapsed and remaining',
 	tracklist: 'Tracklist',
 	trackMenu: 'More options for {title}',
+	trackMenuEmpty: 'More options',
 	unmute: 'Unmute',
 	unplayable: 'This browser cannot play the stream',
 	volume: 'Volume',

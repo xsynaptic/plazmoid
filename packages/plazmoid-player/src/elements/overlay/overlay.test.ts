@@ -376,7 +376,7 @@ describe('the overlay track menu', () => {
 		expect(queryAllByRole(mounted.dialog, 'button', { name: /More options/ })).toHaveLength(0);
 	});
 
-	test('names the displayed track in the head, after Close and before a linked title, from the overlay', async () => {
+	test('names the displayed track in the head, after the track block and before Close, from the overlay', async () => {
 		const onTrackMenu: OnTrackMenu = vi.fn();
 		const mounted = mountOverlay(vi.fn(), onTrackMenu);
 
@@ -389,10 +389,10 @@ describe('the overlay track menu', () => {
 		].map((element) => element.getAttribute('aria-label') ?? element.localName);
 
 		expect(focusOrder).toStrictEqual([
-			defaultLabels.close,
-			'More options for Mix a',
 			'a',
 			defaultLabels.toggleTimeMode,
+			'More options for Mix a',
+			defaultLabels.close,
 		]);
 
 		menu.click();

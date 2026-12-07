@@ -1,5 +1,15 @@
 # @xsynaptic/plazmoid-player
 
+## 0.14.0
+
+### Minor Changes
+
+- Breaking: `PlayerLabels` requires `trackMenuEmpty`, the menu button's name while no track is displayed
+
+### Patch Changes
+
+- Reorder overlay head tabs
+
 ## 0.13.0
 
 ### Minor Changes

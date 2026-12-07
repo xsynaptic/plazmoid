@@ -117,12 +117,7 @@
 
 .pzm-overlay-head:has(> pzm-track-menu-button) > .pzm-overlay-track {
 	flex: 1 1 0%;
-	order: -1;
 	min-inline-size: 0;
-}
-
-.pzm-overlay-head:has(> pzm-track-menu-button) > .pzm-overlay-close > .sonic-button {
-	order: 1;
 }
 
 .pzm-overlay-head:has(> pzm-track-menu-button) > .pzm-overlay-close > .sonic-button,

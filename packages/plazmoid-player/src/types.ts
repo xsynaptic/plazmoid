@@ -74,6 +74,7 @@ export interface PlayerLabels {
 	tracklist: string;
 	// Carries `{title}`, the title of the track its button acts on
 	trackMenu: string;
+	trackMenuEmpty: string;
 	unmute: string;
 	unplayable: string;
 	volume: string;

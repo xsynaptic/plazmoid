@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import type { TrackMenuRequest } from '#types.ts';
 
+import { defaultLabels } from '#labels.ts';
 import { mount, sampleTrack } from '#test/mount.ts';
 
 type OnTrackMenu = Mock<(request: TrackMenuRequest) => void>;
@@ -32,6 +33,7 @@ describe('<pzm-track-menu-button>', () => {
 		const { anchor, store } = mountButton();
 
 		expect(anchor.softDisabled).toBe(true);
+		expect(anchor.getAttribute('aria-label')).toBe(defaultLabels.trackMenuEmpty);
 
 		store.getState().loadQueue([sampleTrack('a'), sampleTrack('b')]);
 
@@ -45,6 +47,7 @@ describe('<pzm-track-menu-button>', () => {
 		store.getState().clearQueue();
 
 		expect(anchor.softDisabled).toBe(true);
+		expect(anchor.getAttribute('aria-label')).toBe(defaultLabels.trackMenuEmpty);
 	});
 
 	test('hands the host the displayed track from the bar, anchored on the button inside the root', () => {
