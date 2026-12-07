@@ -4,6 +4,7 @@ export type { PlayerRoot } from '#elements/player-root.ts';
 export { LazyModuleError } from '#lib/lazy-module.ts';
 export type {
 	IconName,
+	PanelControlsParts,
 	PlayerIcon,
 	PlayerIcons,
 	PlayerLabels,

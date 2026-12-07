@@ -13,6 +13,53 @@ async function openPausedPanel(page: Page, isMobile: boolean): Promise<void> {
 	await page.evaluate(() => window.playerPage?.view.getState().setPanelOpen(true));
 }
 
+function readPanelColour(page: Page): Promise<Array<number>> {
+	return page.locator('sonic-waveform:has(:visible) canvas').evaluate((canvas) => {
+		if (!(canvas instanceof HTMLCanvasElement)) throw new TypeError('The panel has no canvas');
+
+		const context = canvas.getContext('2d');
+		if (!context) throw new Error('The panel canvas has no 2D context');
+
+		const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+		const pixelCount = data.length / 4;
+		let red = 0;
+		let green = 0;
+		let blue = 0;
+
+		for (let offset = 0; offset < data.length; offset += 4) {
+			red += data[offset] ?? 0;
+			green += data[offset + 1] ?? 0;
+			blue += data[offset + 2] ?? 0;
+		}
+
+		return [red / pixelCount, green / pixelCount, blue / pixelCount];
+	});
+}
+
+// Two equal reads in a row, so a change after it comes from what the spec did next
+async function readSettledPanelColour(page: Page): Promise<Array<number>> {
+	let previous = await readPanelColour(page);
+
+	await expect
+		.poll(async () => {
+			const current = await readPanelColour(page);
+			const isSettled = current.every((channel, index) => channel === previous[index]);
+
+			previous = current;
+
+			return isSettled;
+		})
+		.toBe(true);
+
+	return previous;
+}
+
+function setWaveformTheme(page: Page, theme: string): Promise<void> {
+	return page.evaluate((name) => {
+		window.playerPage?.view.getState().setWaveformTheme(name);
+	}, theme);
+}
+
 function readZoom(page: Page): Promise<number | undefined> {
 	return page.evaluate(() => window.playerPage?.view.getState().panelPxPerSecond);
 }
@@ -120,4 +167,26 @@ test('a two-finger pinch zooms the panel without seeking', async ({
 	const after = await harness.read();
 
 	expect(after.currentTimeSeconds).toBe(before.currentTimeSeconds);
+});
+
+test('a live panel takes the palette of a waveform theme, and keeps the theme through a reload', async ({
+	harness,
+	isMobile,
+	page,
+}) => {
+	await harness.open({ query: { waveform: 1 } });
+	await openPausedPanel(page, isMobile);
+	await setWaveformTheme(page, 'ember');
+	await expect(page.locator('sonic-waveform:has(:visible)')).toHaveJSProperty('pending', []);
+
+	const ember = await readSettledPanelColour(page);
+
+	await setWaveformTheme(page, 'frost');
+	await expect.poll(() => readPanelColour(page)).not.toStrictEqual(ember);
+
+	await page.reload();
+	await harness.waitForBind();
+
+	await expect(page.locator('pzm-root')).toHaveAttribute('data-waveform-theme', 'frost');
+	expect(await page.evaluate(() => window.playerPage?.view.getState().waveformTheme)).toBe('frost');
 });

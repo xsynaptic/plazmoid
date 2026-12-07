@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.13.0
+
+### Minor Changes
+
+- Adds waveform themes the listener can switch between, and a `panelControls` option for your own controls beside the panel's zoom buttons. Requires sonic-ui 0.36. **Breaking:** `--pzm-tint-1` to `-5` become one `--pzm-tint-palette` list, and `pzm-panel-zoom` and its define entry become `pzm-panel-controls`, with size tokens ending in `-panel`.
+
 ## 0.12.0
 
 ### Minor Changes

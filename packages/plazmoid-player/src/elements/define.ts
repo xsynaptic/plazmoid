@@ -8,7 +8,7 @@ import {
 
 import type { PlayerButtonPart } from '#elements/button-part.ts';
 import type { PlayerTracklist } from '#elements/overlay/tracklist.ts';
-import type { PlayerPanelZoom } from '#elements/panel/panel-zoom.ts';
+import type { PlayerPanelControls } from '#elements/panel/panel-controls.ts';
 import type { PlayerQueueActions } from '#elements/tray/queue-actions.ts';
 import type { PlayerTray } from '#elements/tray/tray.ts';
 
@@ -48,8 +48,8 @@ declare global {
 		'pzm-overlay-content': PlayerOverlayContent;
 		'pzm-overlay-toggle': PlayerButtonPart;
 		'pzm-panel': PlayerPanel;
+		'pzm-panel-controls': PlayerPanelControls;
 		'pzm-panel-toggle': PlayerButtonPart;
-		'pzm-panel-zoom': PlayerPanelZoom;
 		'pzm-play-button': PlayerButtonPart;
 		'pzm-progress': PlayerProgress;
 		'pzm-queue-actions': PlayerQueueActions;

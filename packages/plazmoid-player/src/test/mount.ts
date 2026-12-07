@@ -38,6 +38,7 @@ export interface MountOptions {
 			| 'labels'
 			| 'onPress'
 			| 'onTrackMenu'
+			| 'panelControls'
 			| 'queueHeader'
 			| 'renderCueMetadata'
 			| 'renderTrackMetadata'

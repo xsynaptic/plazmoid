@@ -15,6 +15,7 @@ interface ViewActions {
 	setPanelZoom: (pxPerSecond: number) => void;
 	setScrubPreview: (seconds: number | undefined) => void;
 	setTrayOpen: (isOpen: boolean) => void;
+	setWaveformTheme: (theme: string | undefined) => void;
 	toggleOverlay: () => void;
 	togglePanel: () => void;
 	toggleTimeMode: () => void;
@@ -30,6 +31,7 @@ export interface ViewState {
 	panelPxPerSecond: number;
 	scrubPreviewSeconds: number | undefined;
 	timeMode: PlayerTimeMode;
+	waveformTheme: string | undefined;
 }
 
 export type ViewStore = ViewActions & ViewState;
@@ -47,6 +49,7 @@ const initialViewState: ViewState = {
 	panelPxPerSecond: panelZoomDefault,
 	scrubPreviewSeconds: undefined,
 	timeMode: 'elapsed',
+	waveformTheme: undefined,
 };
 
 export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
@@ -89,6 +92,14 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 				if (get().isTrayOpen === isOpen) return;
 
 				set({ isTrayOpen: isOpen });
+			},
+
+			setWaveformTheme: (theme) => {
+				const waveformTheme = theme === '' ? undefined : theme;
+
+				if (get().waveformTheme === waveformTheme) return;
+
+				set({ waveformTheme });
 			},
 
 			toggleOverlay: () => {

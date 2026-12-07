@@ -7,7 +7,7 @@ import { SonicWaveform } from '@xsynaptic/sonic-ui';
 import type { PlayerContext } from '#elements/player-context.ts';
 
 import { defineOnce } from '#elements/define-once.ts';
-import { PlayerPanelZoom } from '#elements/panel/panel-zoom.ts';
+import { PlayerPanelControls } from '#elements/panel/panel-controls.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
 import { requireChild, template } from '#lib/render.ts';
 import { panelZoomMax, panelZoomMin } from '#view/zoom-levels.ts';
@@ -32,7 +32,7 @@ const renderSurface = template(
 				zoomable
 			></sonic-waveform>
 			<p class="pzm-panel-now"></p>
-			<pzm-panel-zoom></pzm-panel-zoom>
+			<pzm-panel-controls></pzm-panel-controls>
 		</div>
 	`,
 	HTMLDivElement,
@@ -45,7 +45,7 @@ export function connectPanelSurface(
 ): void {
 	const { labels, store, view } = context;
 
-	defineOnce('pzm-panel-zoom', PlayerPanelZoom);
+	defineOnce('pzm-panel-controls', PlayerPanelControls);
 	defineOnce('sonic-waveform', SonicWaveform);
 
 	panel.removeAttribute('aria-hidden');

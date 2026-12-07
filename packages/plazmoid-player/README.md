@@ -47,6 +47,14 @@ Import each sheet into one of your layers. The stock tokens go at the bottom, so
 - Buttons sit `--pzm-control-gap` apart, measured between their ink. `--pzm-icon-inset` is how much of the viewBox an icon set leaves empty on each side, and a glyph that differs sets its own on its button. `--pzm-icon-shift`, also a share of the viewBox, nudges a glyph whose ink sits off center to the right, taking any count with it. `icons.css` shows both.
 - `<pzm-root>` reflects state as `data-*` attributes, such as `data-status` and `data-paused`.
 - A running loading ring carries `data-pzm-essential-motion`, so a reduced-motion reset can exempt it.
+- `--pzm-tint-palette` takes any number of colours, bass end first.
+- A waveform theme is a set of token overrides the listener can switch to. `view.getState().setWaveformTheme('magma')` sets `data-waveform-theme="magma"` on `<pzm-root>` and remembers it; `undefined` clears it. Define each theme in your sheet; a name it lacks keeps the stock tokens.
+
+```css
+pzm-root[data-waveform-theme='magma'] {
+	--pzm-tint-palette: oklch(0.3 0.12 300), oklch(0.55 0.2 20), oklch(0.9 0.12 90);
+}
+```
 
 ## Presses
 
@@ -110,6 +118,21 @@ queueHeader: ({ clear, shuffle, signal, store }) => {
 },
 ```
 
+## Panel controls
+
+`panelControls({ zoomOut, zoomIn, container, signal, view })` returns what the top right of the waveform panel shows, in order; without it the panel shows the zoom buttons. The `zoomOut` and `zoomIn` it hands you work wherever you put them. The panel clips its content, so put any popover in `container` and remove it when `signal` aborts. The panel calls this each time it opens, so return new nodes. Under Astro it comes from `load()`.
+
+```ts
+panelControls: ({ signal, view, zoomIn, zoomOut }) => {
+	const magma = document.createElement('button');
+
+	magma.textContent = 'Magma';
+	magma.addEventListener('click', () => view.getState().setWaveformTheme('magma'), { signal });
+
+	return [magma, zoomOut, zoomIn];
+},
+```
+
 ## Astro's client router
 
 Render a persisted host on every page and start the player from its script:
@@ -132,4 +155,4 @@ Render a persisted host on every page and start the player from its script:
 </script>
 ```
 
-`stylesheetUrl` points at your own sheet with the imports from Styling. The player loads on the first press or idle moment and replays any press made meanwhile. A `<script type="application/json">` in the host reaches your function parsed, as its second argument; escape `<` in it. An optional `load()` resolves to `onPress`, `onTrackMenu`, `queueHeader`, `renderTrackMetadata`, `renderCueMetadata`, `onReady` and `onEvent` hooks; errors go to `reportError`.
+`stylesheetUrl` points at your own sheet with the imports from Styling. The player loads on the first press or idle moment and replays any press made meanwhile. A `<script type="application/json">` in the host reaches your function parsed, as its second argument; escape `<` in it. An optional `load()` resolves to `onPress`, `onTrackMenu`, `queueHeader`, `panelControls`, `renderTrackMetadata`, `renderCueMetadata`, `onReady` and `onEvent` hooks; errors go to `reportError`.

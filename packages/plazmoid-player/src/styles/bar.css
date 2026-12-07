@@ -34,7 +34,7 @@
 	border-top: 1px solid var(--pzm-bar-border);
 }
 
-.pzm-bar > pzm-panel > .pzm-panel .pzm-panel-zoom {
+.pzm-bar > pzm-panel > .pzm-panel .pzm-panel-controls {
 	right: env(safe-area-inset-right);
 }
 

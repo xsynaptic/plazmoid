@@ -288,7 +288,8 @@ describe('startAstroPlayer', () => {
 		expect(store.getState().queue[0]?.metadata).toStrictEqual({ bpm: '128' });
 	});
 
-	test("the metadata renderers and the queue header from load's hooks reach the root", async () => {
+	test("the metadata renderers, the queue header and the panel controls from load's hooks reach the root", async () => {
+		const panelControls = vi.fn(() => []);
 		const queueHeader = vi.fn(() => []);
 		const renderCueMetadata = vi.fn();
 		const renderTrackMetadata = vi.fn();
@@ -297,9 +298,11 @@ describe('startAstroPlayer', () => {
 		mountPage({ hasPayload: true });
 
 		const { root } = await startReady({
-			load: () => Promise.resolve({ queueHeader, renderCueMetadata, renderTrackMetadata }),
+			load: () =>
+				Promise.resolve({ panelControls, queueHeader, renderCueMetadata, renderTrackMetadata }),
 		});
 
+		expect(root.panelControls).toBe(panelControls);
 		expect(root.queueHeader).toBe(queueHeader);
 		expect(root.renderCueMetadata).toBe(renderCueMetadata);
 		expect(root.renderTrackMetadata).toBe(renderTrackMetadata);

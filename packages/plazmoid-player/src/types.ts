@@ -1,6 +1,17 @@
 import type { PlayerStoreApi, PressOrigin } from '@xsynaptic/plazmoid-core';
 
+import type { ViewStoreApi } from '#view/view-store.ts';
+
 export type IconName = keyof PlayerIcons;
+
+export interface PanelControlsParts {
+	container: HTMLElement;
+	signal: AbortSignal;
+	// Passed rather than captured, since a host's hooks can arrive before the stores exist
+	view: ViewStoreApi;
+	zoomIn: HTMLElement;
+	zoomOut: HTMLElement;
+}
 
 // Structurally the `body` and `viewBox` of Iconify's `iconToSVG()` result, so one passes in as it is
 export interface PlayerIcon {

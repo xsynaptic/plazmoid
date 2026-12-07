@@ -1,7 +1,13 @@
 import type { CuePoint, PlayerPress, PlayerStoreApi, QueuedTrack } from '@xsynaptic/plazmoid-core';
 
 import type { PlayerRoot } from '#elements/player-root.ts';
-import type { PlayerIcons, PlayerLabels, QueueHeaderParts, TrackMenuRequest } from '#types.ts';
+import type {
+	PanelControlsParts,
+	PlayerIcons,
+	PlayerLabels,
+	QueueHeaderParts,
+	TrackMenuRequest,
+} from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { definePlayerElements } from '#elements/define.ts';
@@ -16,6 +22,7 @@ export interface PlayerOptions {
 	labels: PlayerLabels;
 	onPress?: (press: PlayerPress) => void;
 	onTrackMenu?: (request: TrackMenuRequest) => void;
+	panelControls?: (parts: PanelControlsParts) => ReadonlyArray<Node>;
 	// Called again for each surface the header lands in, so it returns fresh nodes
 	queueHeader?: (parts: QueueHeaderParts) => ReadonlyArray<Node>;
 	// Non-interactive phrasing content, since the cell sits inside the row's button
@@ -35,6 +42,7 @@ export function createPlayer({
 	labels,
 	onPress,
 	onTrackMenu,
+	panelControls,
 	queueHeader,
 	renderCueMetadata,
 	renderTrackMetadata,
@@ -51,6 +59,7 @@ export function createPlayer({
 	root.view = view;
 	root.onPress = onPress;
 	root.onTrackMenu = onTrackMenu;
+	root.panelControls = panelControls;
 	root.queueHeader = queueHeader;
 	root.renderCueMetadata = renderCueMetadata;
 	root.renderTrackMetadata = renderTrackMetadata;

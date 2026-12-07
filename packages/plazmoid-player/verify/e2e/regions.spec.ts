@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { openOverlay, openTray, phoneViewport, regions } from '#e2e/surfaces.ts';
+import { columnsViewport, openOverlay, openTray, phoneViewport, regions } from '#e2e/surfaces.ts';
 import { expect, expectAdvancing, test } from '#e2e/test.ts';
 import { defaultLabels } from '#labels.ts';
 
@@ -46,6 +46,10 @@ async function headerLayout(sheet: Locator) {
 		tablistFromMiddle: round(tablistBox.y + tablistBox.height / 2 - middle),
 		tablistStart: round(tablistBox.x - headerBox.x),
 	};
+}
+
+function readZoom(page: Page): Promise<number | undefined> {
+	return page.evaluate(() => window.playerPage?.view.getState().panelPxPerSecond);
 }
 
 function queuedTrackIds(page: Page) {
@@ -177,4 +181,46 @@ test('the stock tray header keeps its title, Shuffle and Clear on one line', asy
 	);
 
 	for (const center of centers) expect(Math.abs(center - (centers[0] ?? 0))).toBeLessThan(2);
+});
+
+async function switchThemeAndZoom(page: Page, surface: Locator): Promise<void> {
+	const root = page.locator('pzm-root');
+	const switcher = surface.getByRole('button', { exact: true, name: 'Switch waveform theme' });
+
+	await switcher.click();
+	await expect(root).toHaveAttribute('data-waveform-theme', 'ember');
+	await switcher.click();
+	await expect(root).toHaveAttribute('data-waveform-theme', 'frost');
+
+	const before = (await readZoom(page)) ?? 0;
+
+	await surface.getByRole('button', { exact: true, name: defaultLabels.zoomIn }).click();
+	await expect.poll(() => readZoom(page)).toBeGreaterThan(before);
+}
+
+test("a site's switcher in the bar's panel controls switches the waveform theme beside working zoom buttons", async ({
+	harness,
+	page,
+}) => {
+	// A phone-width bar hides its panel
+	await page.setViewportSize(columnsViewport);
+	await harness.open({ query: { regions: 1 } });
+	await page.getByRole('button', { name: 'Play long' }).click();
+	await page.getByRole('button', { exact: true, name: defaultLabels.pause }).click();
+	await page.evaluate(() => window.playerPage?.view.getState().setPanelOpen(true));
+
+	await switchThemeAndZoom(page, regions(page).bar);
+});
+
+test("a site's switcher in the overlay's panel controls switches the waveform theme beside working zoom buttons", async ({
+	harness,
+	page,
+}) => {
+	await harness.open({ query: { regions: 1 } });
+	await page.getByRole('button', { name: 'Play long' }).click();
+	await page.getByRole('button', { exact: true, name: defaultLabels.pause }).click();
+	await openOverlay(page);
+	await page.evaluate(() => window.playerPage?.view.getState().setPanelOpen(true));
+
+	await switchThemeAndZoom(page, regions(page).overlay);
 });

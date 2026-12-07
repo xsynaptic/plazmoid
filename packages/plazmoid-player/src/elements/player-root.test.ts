@@ -83,6 +83,20 @@ describe('<pzm-root>', () => {
 		expect(drawn).toStrictEqual(['0 0 24 24', '0 0 2 2', '0 0 24 24']);
 	});
 
+	test('names the waveform theme a host styles against, and drops it for the base tokens', () => {
+		const { root, view } = mount('pzm-time');
+
+		expect(root.dataset.waveformTheme).toBeUndefined();
+
+		view.getState().setWaveformTheme('magma');
+
+		expect(root.dataset.waveformTheme).toBe('magma');
+
+		view.getState().setWaveformTheme(undefined);
+
+		expect(root.dataset.waveformTheme).toBeUndefined();
+	});
+
 	test('refuses a part under a root that holds no icons', () => {
 		definePlayerElements();
 
@@ -103,6 +117,7 @@ describe('<pzm-root>', () => {
 		const early = Object.assign(document.createElement('pzm-early-root'), {
 			labels: defaultLabels,
 			store,
+			view: createViewStore({ storage: createMemoryStorage() }),
 		});
 
 		document.body.append(early);

@@ -1,7 +1,12 @@
 import { createMemoryStorage } from '@xsynaptic/plazmoid-core';
 import { afterEach, describe, expect, test } from 'vitest';
 
-import { panelOpenStorageKey, panelZoomStorageKey, timeModeStorageKey } from '#constants.ts';
+import {
+	panelOpenStorageKey,
+	panelZoomStorageKey,
+	timeModeStorageKey,
+	waveformThemeStorageKey,
+} from '#constants.ts';
 import { createViewStore } from '#view/view-store.ts';
 
 afterEach(() => {
@@ -76,6 +81,25 @@ describe('panel state', () => {
 		store.getState().setPanelZoom(239);
 		store.getState().zoomPanel(1);
 		expect(store.getState().panelPxPerSecond).toBe(240);
+	});
+});
+
+describe('waveform theme', () => {
+	test('persists the choice and restores it on reload', () => {
+		createViewStore().getState().setWaveformTheme('magma');
+
+		expect(localStorage.getItem(waveformThemeStorageKey)).toBe('magma');
+		expect(createViewStore().getState().waveformTheme).toBe('magma');
+	});
+
+	test.each(['', undefined])('removes the stored choice for %j', (theme) => {
+		const store = createViewStore();
+
+		store.getState().setWaveformTheme('magma');
+		store.getState().setWaveformTheme(theme);
+
+		expect(store.getState().waveformTheme).toBeUndefined();
+		expect(localStorage.getItem(waveformThemeStorageKey)).toBeNull();
 	});
 });
 

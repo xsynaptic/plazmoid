@@ -51,15 +51,9 @@
 	--pzm-scope-peaks: #065f46;
 	--pzm-panel-wave: #34d399;
 	--pzm-panel-wave-peaks: #2e2e2e;
-
-	/* `initial` leaves a stop out of the palette */
 	--pzm-tint-hue: spectral;
 	--pzm-tint-dynamics: none;
-	--pzm-tint-1: #047857;
-	--pzm-tint-2: #6ee7b7;
-	--pzm-tint-3: initial;
-	--pzm-tint-4: initial;
-	--pzm-tint-5: initial;
+	--pzm-tint-palette: #047857, #6ee7b7;
 	--pzm-tint-steps: 0;
 	--pzm-tint-sensitivity: 12;
 	--pzm-tint-smoothing: 60ms;
@@ -127,18 +121,18 @@
 	--pzm-button-px-primary: 36;
 	--pzm-button-px-hero: 56;
 	--pzm-button-px-hero-narrow: 48;
-	--pzm-button-px-zoom: 16;
+	--pzm-button-px-panel: 16;
 	--pzm-icon-px: 20;
 	--pzm-icon-px-alert: 18;
 	--pzm-icon-px-close: 18;
 	--pzm-icon-px-close-large: 20;
 	--pzm-icon-px-drag-handle: 18;
 	--pzm-icon-px-hero: 30;
+	--pzm-icon-px-panel: 10;
 	--pzm-icon-px-playing: 10;
 	--pzm-icon-px-queue: 18;
 	--pzm-icon-px-seek: 25;
 	--pzm-icon-px-tracklist: 16;
-	--pzm-icon-px-zoom: 10;
 	--pzm-seek-count-weight: 700;
 
 	/* Shares of the seek icon's height, so the count keeps its place as the icon resizes */

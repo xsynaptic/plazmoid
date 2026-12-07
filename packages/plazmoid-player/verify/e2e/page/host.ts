@@ -9,6 +9,7 @@ import type {
 	TrackDetail,
 } from '@xsynaptic/plazmoid-core';
 import type {
+	PanelControlsParts,
 	QueueHeaderParts,
 	TrackMenuOrigin,
 	TrackMenuRequest,
@@ -309,7 +310,26 @@ function sortHeader({ clear, shuffle, signal, store }: QueueHeaderParts): Array<
 	return [shuffle, sort, clear];
 }
 
+function themeSwitcher({ signal, view, zoomIn, zoomOut }: PanelControlsParts): Array<Node> {
+	const switcher = document.createElement('button');
+
+	switcher.type = 'button';
+	switcher.textContent = 'Switch waveform theme';
+	switcher.addEventListener(
+		'click',
+		() => {
+			const { setWaveformTheme, waveformTheme } = view.getState();
+
+			setWaveformTheme(waveformTheme === 'ember' ? 'frost' : 'ember');
+		},
+		{ signal },
+	);
+
+	return [switcher, zoomOut, zoomIn];
+}
+
 const regionHooks = {
+	panelControls: themeSwitcher,
 	queueHeader: sortHeader,
 	renderCueMetadata: (cue) => bpmOf(cue.metadata),
 	renderTrackMetadata: (track) => bpmOf(track.metadata),

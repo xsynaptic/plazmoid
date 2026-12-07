@@ -5,17 +5,9 @@ import type { PlayerContext } from '#elements/player-context.ts';
 
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
-import { onSurfaceHeld, regionSurface } from '#elements/track-menu.ts';
-import { anySignal } from '#lib/any-signal.ts';
+import { bindRegion } from '#elements/region.ts';
 import { bindButton } from '#lib/bind-button.ts';
 import { template } from '#lib/render.ts';
-import { supersede } from '#lib/supersede.ts';
-
-interface HeaderRegion {
-	actions: HTMLElement;
-	context: PlayerContext;
-	element: HTMLElement;
-}
 
 interface StockPair {
 	clear: SonicButton;
@@ -33,60 +25,32 @@ export class PlayerQueueActions extends PlayerElement {
 
 		this.appendOnce(actions);
 
-		if (!context.queueHeader) {
+		const { queueHeader, root, store } = context;
+
+		if (!queueHeader) {
 			const { clear, shuffle } = renderStockPair(context, signal);
 
 			actions.replaceChildren(shuffle, clear);
 			return;
 		}
 
-		bindQueueHeader({ actions, context, element: this }, signal);
+		bindRegion(
+			{
+				draw: ({ container, signal: drawnSignal }) => {
+					const stock = renderStockPair(context, drawnSignal);
+
+					return {
+						fallback: [stock.shuffle, stock.clear],
+						nodes: () => queueHeader({ ...stock, container, signal: drawnSignal, store }),
+					};
+				},
+				element: this,
+				root,
+				target: actions,
+			},
+			signal,
+		);
 	}
-}
-
-// Drawn in a microtask, so the placements one overlay layout makes in a task draw the header once
-function bindQueueHeader(region: HeaderRegion, signal: AbortSignal): void {
-	const drawn = supersede(signal);
-	let isScheduled = false;
-
-	const draw = (): void => {
-		isScheduled = false;
-		if (signal.aborted) return;
-
-		drawQueueHeader(region, drawn.next());
-	};
-	const schedule = (): void => {
-		if (isScheduled) return;
-
-		isScheduled = true;
-		queueMicrotask(draw);
-	};
-
-	schedule();
-	onSurfaceHeld(region.element, schedule, signal);
-}
-
-function drawQueueHeader(
-	{ actions, context, element }: HeaderRegion,
-	drawnSignal: AbortSignal,
-): void {
-	const { queueHeader, root, store } = context;
-	if (!queueHeader) return;
-
-	const { container, signals } = regionSurface(element, root);
-	const signal = anySignal([drawnSignal, ...signals]);
-	// Bound until the header ends rather than by where the site puts them, so one moved into a menu built later still works
-	const stock = renderStockPair(context, signal);
-	let nodes: ReadonlyArray<Node>;
-
-	try {
-		nodes = queueHeader({ ...stock, container, signal, store });
-	} catch (error) {
-		reportError(error);
-		nodes = [stock.shuffle, stock.clear];
-	}
-
-	actions.replaceChildren(...nodes);
 }
 
 function isShuffling(state: PlayerStore): boolean {

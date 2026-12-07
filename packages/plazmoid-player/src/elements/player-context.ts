@@ -5,7 +5,7 @@ import { guarded } from '@xsynaptic/plazmoid-core';
 import type { PlayerRoot } from '#elements/player-root.ts';
 import type { OpenTrackMenu } from '#elements/track-menu.ts';
 import type { RenderMetadata } from '#lib/metadata-cell.ts';
-import type { PlayerIcons, PlayerLabels, QueueHeaderParts } from '#types.ts';
+import type { PanelControlsParts, PlayerIcons, PlayerLabels, QueueHeaderParts } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { trackMenuOpener } from '#elements/track-menu.ts';
@@ -15,6 +15,7 @@ export interface PlayerContext {
 	icons: PlayerIcons;
 	labels: PlayerLabels;
 	openTrackMenu: OpenTrackMenu | undefined;
+	panelControls: ((parts: PanelControlsParts) => ReadonlyArray<Node>) | undefined;
 	queueHeader: ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined;
 	renderCueMetadata: RenderMetadata<[CuePoint, QueuedTrack]> | undefined;
 	renderTrackMetadata: RenderMetadata<[QueuedTrack]> | undefined;
@@ -50,6 +51,7 @@ export function playerContext(element: Element): PlayerContext {
 		icons: root.icons,
 		labels: root.labels,
 		openTrackMenu: trackMenuOpener(root),
+		panelControls: root.panelControls,
 		queueHeader: root.queueHeader,
 		renderCueMetadata: guardedRender(root.renderCueMetadata),
 		renderTrackMetadata: guardedRender(root.renderTrackMetadata),

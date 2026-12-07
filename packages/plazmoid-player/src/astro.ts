@@ -46,7 +46,12 @@ export interface PlayerEvent {
 
 // Behind `load()`, so a site's code for them stays off the eager path
 type HookOption =
-	'onPress' | 'onTrackMenu' | 'queueHeader' | 'renderCueMetadata' | 'renderTrackMetadata';
+	| 'onPress'
+	| 'onTrackMenu'
+	| 'panelControls'
+	| 'queueHeader'
+	| 'renderCueMetadata'
+	| 'renderTrackMetadata';
 
 const hostSelector = '[data-pzm-host]';
 

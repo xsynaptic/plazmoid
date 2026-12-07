@@ -1,6 +1,6 @@
 {
 	"name": "@xsynaptic/plazmoid-player",
-	"version": "0.12.0",
+	"version": "0.13.0",
 	"description": "The interface for the Plazmoid audio player",
 	"keywords": [
 		"audio-player",
@@ -88,14 +88,14 @@
 	},
 	"peerDependencies": {
 		"@xsynaptic/plazmoid-core": "workspace:^",
-		"@xsynaptic/sonic-ui": "^0.34.0"
+		"@xsynaptic/sonic-ui": "^0.36.0"
 	},
 	"devDependencies": {
 		"@fast-check/vitest": "^0.6.0",
 		"@playwright/test": "^1.65.1",
 		"@testing-library/dom": "^10.4.2",
 		"@xsynaptic/plazmoid-core": "workspace:^",
-		"@xsynaptic/sonic-ui": "^0.34.0",
+		"@xsynaptic/sonic-ui": "^0.36.0",
 		"publint": "^0.3.25",
 		"tsdown": "^0.23.7",
 		"typescript": "^6.0.3",

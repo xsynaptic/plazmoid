@@ -17,7 +17,13 @@ import {
 } from '@xsynaptic/plazmoid-core';
 
 import type { RenderMetadata } from '#lib/metadata-cell.ts';
-import type { PlayerIcons, PlayerLabels, QueueHeaderParts, TrackMenuRequest } from '#types.ts';
+import type {
+	PanelControlsParts,
+	PlayerIcons,
+	PlayerLabels,
+	QueueHeaderParts,
+	TrackMenuRequest,
+} from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { PlayerElement } from '#elements/player-element.ts';
@@ -121,6 +127,16 @@ export class PlayerRoot extends PlayerElement {
 		this.#onTrackMenu = onTrackMenu;
 	}
 
+	get panelControls(): ((parts: PanelControlsParts) => ReadonlyArray<Node>) | undefined {
+		return this.#panelControls;
+	}
+
+	set panelControls(
+		panelControls: ((parts: PanelControlsParts) => ReadonlyArray<Node>) | undefined,
+	) {
+		this.#panelControls = panelControls;
+	}
+
 	get queueHeader(): ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined {
 		return this.#queueHeader;
 	}
@@ -176,6 +192,8 @@ export class PlayerRoot extends PlayerElement {
 
 	#onTrackMenu: ((request: TrackMenuRequest) => void) | undefined;
 
+	#panelControls: ((parts: PanelControlsParts) => ReadonlyArray<Node>) | undefined;
+
 	#queueHeader: ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined;
 
 	#renderCueMetadata: RenderMetadata<[CuePoint, QueuedTrack]> | undefined;
@@ -196,6 +214,7 @@ export class PlayerRoot extends PlayerElement {
 		this.upgradeProperty('labels');
 		this.upgradeProperty('onPress');
 		this.upgradeProperty('onTrackMenu');
+		this.upgradeProperty('panelControls');
 		this.upgradeProperty('queueHeader');
 		this.upgradeProperty('renderCueMetadata');
 		this.upgradeProperty('renderTrackMetadata');
@@ -205,12 +224,23 @@ export class PlayerRoot extends PlayerElement {
 		const store = this.#store;
 		if (!store) throw new Error('<pzm-root> connected without a store');
 
+		const view = this.#view;
+		if (!view) throw new Error('<pzm-root> connected without a view store');
+
 		bindTrackMenus(this, signal);
 		bind(
 			store,
 			selectRoot,
-			(view) => {
-				applyRoot(this, view);
+			(rootView) => {
+				applyRoot(this, rootView);
+			},
+			signal,
+		);
+		bind(
+			view,
+			(state) => state.waveformTheme,
+			(theme) => {
+				applyWaveformTheme(this, theme);
 			},
 			signal,
 		);
@@ -256,6 +286,16 @@ function applyRoot(root: HTMLElement, view: RootView): void {
 	root.toggleAttribute(rootAttributes.isPaused, view.isPaused);
 	root.toggleAttribute(rootAttributes.isPending, view.isPending);
 	root.toggleAttribute(rootAttributes.isWaiting, view.isWaiting);
+}
+
+function applyWaveformTheme(root: HTMLElement, theme: string | undefined): void {
+	if (theme === undefined) {
+		delete root.dataset.waveformTheme;
+
+		return;
+	}
+
+	root.dataset.waveformTheme = theme;
 }
 
 function selectRoot(state: PlayerStore): RootView {

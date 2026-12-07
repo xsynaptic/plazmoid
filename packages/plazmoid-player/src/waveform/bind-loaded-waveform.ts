@@ -6,7 +6,6 @@ import { bind, displayedDetail, displayedTrack, toDurationSeconds } from '@xsyna
 import type { PeaksReader } from '#waveform/waveform-peaks.ts';
 
 import { knownWaveform } from '#waveform/known-waveform.ts';
-import { applyTintCell } from '#waveform/tint-cell.ts';
 import { openPeaks } from '#waveform/waveform-peaks.ts';
 
 interface LoadedWaveformOptions {
@@ -33,7 +32,6 @@ export function bindLoadedWaveform(
 			0;
 	};
 
-	applyTintCell(waveform);
 	waveform.readTime = store.getState().getCurrentTime;
 	bind(
 		store,

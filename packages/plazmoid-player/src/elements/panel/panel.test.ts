@@ -38,19 +38,10 @@ async function openPanel({ part, view }: ReturnType<typeof mountPanel>): Promise
 	});
 }
 
-// happy-dom inherits no custom property, so the rule has to match the waveform itself
-function setTintTokens(declarations: string): void {
-	const sheet = document.createElement('style');
-
-	sheet.textContent = `sonic-waveform { ${declarations} }`;
-	document.head.append(sheet);
-}
-
 afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	document.body.replaceChildren();
-	document.head.replaceChildren();
 	vi.restoreAllMocks();
 });
 
@@ -197,15 +188,6 @@ describe('<pzm-panel>', () => {
 		expect(waveform.bands?.medians).toEqual([180, 140, 100]);
 		expect(waveform.peaks?.rms).toHaveLength(20_000);
 		expect(waveform.peaks?.rmsRange).toEqual([0, 128]);
-	});
-
-	test('takes its tint cell from the tokens, leaving out a reading set to none', async () => {
-		setTintTokens('--pzm-tint-hue: none; --pzm-tint-dynamics: energy');
-
-		const waveform = await openPanel(mountPanel());
-
-		expect(waveform.hasAttribute('tint-hue')).toBe(false);
-		expect(waveform.getAttribute('tint-dynamics')).toBe('energy');
 	});
 
 	test('seeks once to where the waveform commits, and names the group and its slider', async () => {
