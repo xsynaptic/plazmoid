@@ -550,39 +550,53 @@ function expectSettledIntent(session: Session): void {
 	expect(element.isPaused, 'a play intent settled with the element held paused').toBe(false);
 }
 
-test('presses, answers and element events in any order keep the element on the track the bar shows', async () => {
-	const tally: Tally = {
-		errorsShown: 0,
-		eventsDropped: 0,
-		refusals: 0,
-		retries: 0,
-		settledPaused: 0,
-		settledPlaying: 0,
-		staleAnswers: 0,
-		terminalHeld: 0,
-		unplayable: 0,
-	};
+function isEveryPathReached(tally: Tally): boolean {
+	return Object.values(tally).every((count) => count > 0);
+}
 
-	await fc.assert(
-		fc.asyncProperty(
-			fc.scheduler(),
-			steps,
-			answers,
-			async (scheduler, sessionSteps, answerCycle) => {
-				const session = openSession(scheduler, answerCycle, tally);
+function keepsElementOnShownTrack(tally: Tally) {
+	return fc.asyncProperty(
+		fc.scheduler(),
+		steps,
+		answers,
+		async (scheduler, sessionSteps, answerCycle) => {
+			const session = openSession(scheduler, answerCycle, tally);
 
-				for (const step of sessionSteps) await runStep(session, step);
+			for (const step of sessionSteps) await runStep(session, step);
 
-				await settle(session);
+			await settle(session);
 
-				expectElementOnShownTrack(session);
-				expectSettledIntent(session);
-			},
-		),
-		{ numRuns: 2000 },
+			expectElementOnShownTrack(session);
+			expectSettledIntent(session);
+		},
 	);
+}
 
-	for (const [name, count] of Object.entries(tally)) {
-		expect(count, `no run reached ${name}`).toBeGreaterThan(0);
-	}
-});
+// About 1 round in 40 never reaches `errorsShown` or `unplayable`, so a miss gets fresh seeds before it fails
+const coverageRounds = 5;
+
+test(
+	'presses, answers and element events in any order keep the element on the track the bar shows',
+	{ timeout: 30_000 },
+	async () => {
+		const tally: Tally = {
+			errorsShown: 0,
+			eventsDropped: 0,
+			refusals: 0,
+			retries: 0,
+			settledPaused: 0,
+			settledPlaying: 0,
+			staleAnswers: 0,
+			terminalHeld: 0,
+			unplayable: 0,
+		};
+
+		for (let round = 0; round < coverageRounds && !isEveryPathReached(tally); round += 1) {
+			await fc.assert(keepsElementOnShownTrack(tally), { numRuns: 2000 });
+		}
+
+		for (const [name, count] of Object.entries(tally)) {
+			expect(count, `no run reached ${name}`).toBeGreaterThan(0);
+		}
+	},
+);

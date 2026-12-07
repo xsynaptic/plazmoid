@@ -81,16 +81,13 @@ function mountMenus(): MenuRun {
 	};
 }
 
-async function waitForRows(part: HTMLElement): Promise<HTMLElement> {
-	return vi.waitFor(
-		() => {
-			const tray = part.querySelector('pzm-tray');
-			if (!tray?.firstElementChild) throw new Error('The tray has not arrived');
+// A timer poll stretches under load; the preloaded tray lands within a microtask
+async function settleTray(part: HTMLElement): Promise<void> {
+	for (let hop = 0; hop < 4; hop += 1) await Promise.resolve();
 
-			return tray;
-		},
-		{ interval: 1 },
-	);
+	if (!part.querySelector('pzm-tray')?.firstElementChild) {
+		throw new Error('The tray has not arrived');
+	}
 }
 
 function act(run: MenuRun, step: MenuStep): LiveRequest | undefined {
@@ -198,7 +195,8 @@ afterEach(() => {
 	document.body.replaceChildren();
 });
 
-describe('a track menu request', () => {
+// CPU-bound: about 1 s alone, 6 s measured on a machine four times oversubscribed
+describe('a track menu request', { timeout: 30_000 }, () => {
 	test('is live only while it is the newest, its track is still the one the bar shows or its row is still queued, and the tray around it and the root are still there', async () => {
 		const endings = new Map<Ending, number>();
 
@@ -211,7 +209,7 @@ describe('a track menu request', () => {
 				for (const step of steps) {
 					const pressed = act(run, step);
 
-					if (step.kind === 'open-tray') await waitForRows(run.part);
+					if (step.kind === 'open-tray') await settleTray(run.part);
 
 					const next = nextLive(live, {
 						isTrayClosed: step.kind === 'close-tray',
