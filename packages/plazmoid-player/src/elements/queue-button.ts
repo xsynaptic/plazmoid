@@ -84,8 +84,10 @@ export class PlayerQueueButton extends PlayerElement {
 				},
 				button: trigger,
 				press: (state) => {
+					const isOpening = !state.isTrayOpen;
+
 					state.toggleTray();
-					if (!state.isTrayOpen) report({ action: 'open', part: 'tray' });
+					if (isOpening) report({ action: 'open', part: 'tray' });
 				},
 				select: isTrayOpen,
 				store: view,

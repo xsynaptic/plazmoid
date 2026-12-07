@@ -94,10 +94,7 @@ export function connectPanelSurface(
 		},
 		signal,
 	);
-	bindLoadedWaveform(waveform, store, signal, {
-		hasBody: true,
-		showsPending: true,
-	});
+	bindLoadedWaveform(waveform, store, signal, { showsPending: true });
 	bindPlayback(waveform, context, signal);
 }
 

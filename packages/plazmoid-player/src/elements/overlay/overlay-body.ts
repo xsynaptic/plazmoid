@@ -5,7 +5,7 @@ import { bindOverlayGrab } from '#elements/overlay/overlay-grab.ts';
 import { bindSheets } from '#elements/overlay/overlay-sheets.ts';
 import { bindTabs } from '#elements/overlay/overlay-tabs.ts';
 import { PlayerTracklist } from '#elements/overlay/tracklist.ts';
-import { placeSeekButtons } from '#elements/place-seek-buttons.ts';
+import { shapeParts } from '#elements/shape-parts.ts';
 import { holdMenuSurface } from '#elements/track-menu.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { observeResize } from '#lib/observe-resize.ts';
@@ -106,17 +106,12 @@ export function connectOverlayBody(
 ): void {
 	defineOnce('pzm-cue-list', PlayerTracklist);
 
-	const { icons, labels, openTrackMenu, root, store, view } = context;
+	const { icons, isArtworkEnabled, labels, view } = context;
 	const parts = renderBodyParts();
 	const sheet = bindSheets(parts.sheets, context, signal);
 	const placedTabs = supersede(signal);
 
-	if (!root.isArtworkEnabled) parts.art.remove();
-	if (!openTrackMenu) parts.body.querySelector('pzm-track-menu-button')?.remove();
-	if (!root.isPanelEnabled) {
-		for (const part of parts.body.querySelectorAll('pzm-panel, pzm-panel-toggle')) part.remove();
-	}
-	placeSeekButtons(parts.previous, parts.next, store.getState().seekSeconds);
+	shapeParts(parts.body, context);
 
 	parts.close.setAttribute('aria-label', labels.close);
 	parts.close.append(cloneIcon(icons, 'close'));
@@ -136,7 +131,7 @@ export function connectOverlayBody(
 	);
 	bindTabs(parts.tabs, context, signal);
 	host.append(parts.body);
-	if (root.isArtworkEnabled) {
+	if (isArtworkEnabled) {
 		bindOverlayGrab(
 			{
 				onDismiss: () => {

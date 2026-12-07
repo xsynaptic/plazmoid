@@ -1,10 +1,8 @@
 import type {
-	CuePoint,
 	PlayerPress,
 	PlayerStatus,
 	PlayerStore,
 	PlayerStoreApi,
-	QueuedTrack,
 } from '@xsynaptic/plazmoid-core';
 
 import {
@@ -16,15 +14,7 @@ import {
 	togglePress,
 } from '@xsynaptic/plazmoid-core';
 
-import type { RenderMetadata } from '#lib/metadata-cell.ts';
-import type {
-	PanelControlsParts,
-	PlayerIcons,
-	PlayerLabels,
-	QueueHeaderParts,
-	TrackMenuRequest,
-} from '#types.ts';
-import type { ViewStoreApi } from '#view/view-store.ts';
+import type { PlayerOptions } from '#elements/create-player.ts';
 
 import { PlayerElement } from '#elements/player-element.ts';
 import { bindTrackMenus } from '#elements/track-menu.ts';
@@ -55,176 +45,28 @@ const rootAttributes = {
 
 const waveformSurfaces = 'sonic-waveform, sonic-wavestrip';
 
+// No initializers: a class field would wipe a property a host set before the tag was defined
 export class PlayerRoot extends PlayerElement {
-	get icons(): PlayerIcons | undefined {
-		return this.#icons;
-	}
-
-	set icons(icons: PlayerIcons | undefined) {
-		this.#icons = icons;
-	}
-
-	get isArtworkEnabled(): boolean {
-		return this.#isArtworkEnabled;
-	}
-
-	set isArtworkEnabled(isArtworkEnabled: boolean) {
-		this.#isArtworkEnabled = isArtworkEnabled;
-	}
-
-	get isOverlayEnabled(): boolean {
-		return this.#isOverlayEnabled;
-	}
-
-	set isOverlayEnabled(isOverlayEnabled: boolean) {
-		this.#isOverlayEnabled = isOverlayEnabled;
-	}
-
-	get isPanelEnabled(): boolean {
-		return this.#isPanelEnabled;
-	}
-
-	set isPanelEnabled(isPanelEnabled: boolean) {
-		this.#isPanelEnabled = isPanelEnabled;
-	}
-
-	get isScopeEnabled(): boolean {
-		return this.#isScopeEnabled;
-	}
-
-	set isScopeEnabled(isScopeEnabled: boolean) {
-		this.#isScopeEnabled = isScopeEnabled;
-	}
-
-	get isWaveformTransportEnabled(): boolean {
-		return this.#isWaveformTransportEnabled;
-	}
-
-	set isWaveformTransportEnabled(isWaveformTransportEnabled: boolean) {
-		this.#isWaveformTransportEnabled = isWaveformTransportEnabled;
-	}
-
-	get labels(): PlayerLabels | undefined {
-		return this.#labels;
-	}
-
-	set labels(labels: PlayerLabels | undefined) {
-		this.#labels = labels;
-	}
-
-	get onPress(): ((press: PlayerPress) => void) | undefined {
-		return this.#onPress;
-	}
-	set onPress(onPress: ((press: PlayerPress) => void) | undefined) {
-		this.#onPress = onPress;
-	}
-
-	get onTrackMenu(): ((request: TrackMenuRequest) => void) | undefined {
-		return this.#onTrackMenu;
-	}
-
-	set onTrackMenu(onTrackMenu: ((request: TrackMenuRequest) => void) | undefined) {
-		this.#onTrackMenu = onTrackMenu;
-	}
-
-	get panelControls(): ((parts: PanelControlsParts) => ReadonlyArray<Node>) | undefined {
-		return this.#panelControls;
-	}
-
-	set panelControls(
-		panelControls: ((parts: PanelControlsParts) => ReadonlyArray<Node>) | undefined,
-	) {
-		this.#panelControls = panelControls;
-	}
-
-	get queueHeader(): ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined {
-		return this.#queueHeader;
-	}
-
-	set queueHeader(queueHeader: ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined) {
-		this.#queueHeader = queueHeader;
-	}
-
-	get renderCueMetadata(): RenderMetadata<[CuePoint, QueuedTrack]> | undefined {
-		return this.#renderCueMetadata;
-	}
-
-	set renderCueMetadata(renderCueMetadata: RenderMetadata<[CuePoint, QueuedTrack]> | undefined) {
-		this.#renderCueMetadata = renderCueMetadata;
-	}
-
-	get renderTrackMetadata(): RenderMetadata<[QueuedTrack]> | undefined {
-		return this.#renderTrackMetadata;
-	}
-
-	set renderTrackMetadata(renderTrackMetadata: RenderMetadata<[QueuedTrack]> | undefined) {
-		this.#renderTrackMetadata = renderTrackMetadata;
-	}
-
-	get store(): PlayerStoreApi | undefined {
-		return this.#store;
-	}
-
-	set store(store: PlayerStoreApi | undefined) {
-		this.#store = store;
-	}
-
-	get view(): undefined | ViewStoreApi {
-		return this.#view;
-	}
-
-	set view(view: undefined | ViewStoreApi) {
-		this.#view = view;
-	}
-
-	#icons: PlayerIcons | undefined;
-
-	#isArtworkEnabled = true;
-
-	#isOverlayEnabled = true;
-	#isPanelEnabled = true;
-	#isScopeEnabled = false;
-	#isWaveformTransportEnabled = true;
-
-	#labels: PlayerLabels | undefined;
-
-	#onPress: ((press: PlayerPress) => void) | undefined;
-
-	#onTrackMenu: ((request: TrackMenuRequest) => void) | undefined;
-
-	#panelControls: ((parts: PanelControlsParts) => ReadonlyArray<Node>) | undefined;
-
-	#queueHeader: ((parts: QueueHeaderParts) => ReadonlyArray<Node>) | undefined;
-
-	#renderCueMetadata: RenderMetadata<[CuePoint, QueuedTrack]> | undefined;
-
-	#renderTrackMetadata: RenderMetadata<[QueuedTrack]> | undefined;
-
-	#store: PlayerStoreApi | undefined;
-
-	#view: undefined | ViewStoreApi;
+	declare icons: PlayerOptions['icons'] | undefined;
+	declare isArtworkEnabled: PlayerOptions['isArtworkEnabled'];
+	declare isOverlayEnabled: PlayerOptions['isOverlayEnabled'];
+	declare isPanelEnabled: PlayerOptions['isPanelEnabled'];
+	declare isScopeEnabled: PlayerOptions['isScopeEnabled'];
+	declare isWaveformTransportEnabled: PlayerOptions['isWaveformTransportEnabled'];
+	declare labels: PlayerOptions['labels'] | undefined;
+	declare onPress: PlayerOptions['onPress'];
+	declare onTrackMenu: PlayerOptions['onTrackMenu'];
+	declare panelControls: PlayerOptions['panelControls'];
+	declare queueHeader: PlayerOptions['queueHeader'];
+	declare renderCueMetadata: PlayerOptions['renderCueMetadata'];
+	declare renderTrackMetadata: PlayerOptions['renderTrackMetadata'];
+	declare store: PlayerOptions['store'] | undefined;
+	declare view: PlayerOptions['view'] | undefined;
 
 	protected connect(signal: AbortSignal): void {
-		this.upgradeProperty('icons');
-		this.upgradeProperty('isArtworkEnabled');
-		this.upgradeProperty('isOverlayEnabled');
-		this.upgradeProperty('isPanelEnabled');
-		this.upgradeProperty('isScopeEnabled');
-		this.upgradeProperty('isWaveformTransportEnabled');
-		this.upgradeProperty('labels');
-		this.upgradeProperty('onPress');
-		this.upgradeProperty('onTrackMenu');
-		this.upgradeProperty('panelControls');
-		this.upgradeProperty('queueHeader');
-		this.upgradeProperty('renderCueMetadata');
-		this.upgradeProperty('renderTrackMetadata');
-		this.upgradeProperty('store');
-		this.upgradeProperty('view');
-
-		const store = this.#store;
+		const { store, view } = this;
 		if (!store) throw new Error('<pzm-root> connected without a store');
 
-		const view = this.#view;
 		if (!view) throw new Error('<pzm-root> connected without a view store');
 
 		bindTrackMenus(this, signal);
@@ -249,7 +91,7 @@ export class PlayerRoot extends PlayerElement {
 
 	#bindWaveformTransport(store: PlayerStoreApi, signal: AbortSignal): void {
 		const report = guarded((press: PlayerPress) => {
-			this.#onPress?.(press);
+			this.onPress?.(press);
 		});
 		let pointerType: string | undefined;
 
@@ -263,7 +105,7 @@ export class PlayerRoot extends PlayerElement {
 		this.addEventListener(
 			'contextmenu',
 			(event) => {
-				if (pointerType !== 'mouse' || !this.#isWaveformTransportEnabled) return;
+				if (pointerType !== 'mouse' || this.isWaveformTransportEnabled === false) return;
 				if (!(event.target instanceof Element) || !event.target.closest(waveformSurfaces)) return;
 
 				const state = store.getState();

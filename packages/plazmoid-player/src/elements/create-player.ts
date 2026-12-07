@@ -32,44 +32,11 @@ export interface PlayerOptions {
 	view: ViewStoreApi;
 }
 
-export function createPlayer({
-	icons,
-	isArtworkEnabled,
-	isOverlayEnabled,
-	isPanelEnabled,
-	isScopeEnabled,
-	isWaveformTransportEnabled,
-	labels,
-	onPress,
-	onTrackMenu,
-	panelControls,
-	queueHeader,
-	renderCueMetadata,
-	renderTrackMetadata,
-	store,
-	view,
-}: PlayerOptions): PlayerRoot {
+export function createPlayer(options: PlayerOptions): PlayerRoot {
 	definePlayerElements();
 
-	const root = document.createElement('pzm-root');
+	const root = Object.assign(document.createElement('pzm-root'), options);
 
-	root.icons = icons;
-	root.labels = labels;
-	root.store = store;
-	root.view = view;
-	root.onPress = onPress;
-	root.onTrackMenu = onTrackMenu;
-	root.panelControls = panelControls;
-	root.queueHeader = queueHeader;
-	root.renderCueMetadata = renderCueMetadata;
-	root.renderTrackMetadata = renderTrackMetadata;
-	if (isArtworkEnabled !== undefined) root.isArtworkEnabled = isArtworkEnabled;
-	if (isOverlayEnabled !== undefined) root.isOverlayEnabled = isOverlayEnabled;
-	if (isPanelEnabled !== undefined) root.isPanelEnabled = isPanelEnabled;
-	if (isScopeEnabled !== undefined) root.isScopeEnabled = isScopeEnabled;
-	if (isWaveformTransportEnabled !== undefined) {
-		root.isWaveformTransportEnabled = isWaveformTransportEnabled;
-	}
 	root.append(document.createElement('pzm-bar'));
 
 	return root;

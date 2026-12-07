@@ -28,3 +28,11 @@ export const bandsFieldBit = 1;
 export function recordBytes(hasBands: boolean): number {
 	return pairsPerRecord * pairBytes + (hasBands ? bandCount : 0);
 }
+
+export function recordCount(pairCount: number): number {
+	return Math.ceil(pairCount / pairsPerRecord);
+}
+
+export function fileBytes(pairCount: number, hasBands: boolean): number {
+	return headerBytes + recordCount(pairCount) * recordBytes(hasBands);
+}

@@ -32,10 +32,7 @@ export function connectScopeSurface(
 		},
 		signal,
 	);
-	bindLoadedWaveform(waveform, store, signal, {
-		hasBody: true,
-		showsPending: false,
-	});
+	bindLoadedWaveform(waveform, store, signal, { showsPending: false });
 
 	return {
 		trace: (isTracing) => {

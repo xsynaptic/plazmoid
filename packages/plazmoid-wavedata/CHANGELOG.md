@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-wavedata
 
+## 0.4.0
+
+### Minor Changes
+
+- Add `wavedataByteLength`; `headerBytes` leaves the main entry.
+
 ## 0.3.0
 
 ### Minor Changes

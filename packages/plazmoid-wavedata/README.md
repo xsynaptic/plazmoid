@@ -22,4 +22,6 @@ Elsewhere, `createWavedataWriter` takes the output of one ffmpeg command, and ha
 
 `writerRevision` changes when the same source would write different bytes or facts. Store it, or a hash that includes it, beside each file to find the ones written under older rules.
 
+`wavedataByteLength(facts)` is the size of the file those facts describe, so a cached file can be checked as complete without reading it.
+
 The fixtures were assembled by hand from the tables in FORMAT.md, so a writer in another language that reproduces them matches the spec and not just this package.

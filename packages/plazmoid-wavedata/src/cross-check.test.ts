@@ -7,7 +7,8 @@ import { afterAll, expect, test } from 'vitest';
 
 import type { WavedataMode } from '#format.ts';
 
-import { createWavedataWriter, headerBytes, recordBytes, validateWavedata } from '#index.ts';
+import { headerBytes, recordBytes } from '#format.ts';
+import { createWavedataWriter, validateWavedata } from '#index.ts';
 import { stereoInput } from '#test/golden.ts';
 
 const sampleRate = 44_100;

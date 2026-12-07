@@ -40,14 +40,4 @@ export abstract class PlayerElement extends HTMLElement {
 	}
 
 	protected abstract connect(signal: AbortSignal): void;
-
-	// A property set before the tag was defined shadows its accessor until it is sent back through it
-	protected upgradeProperty(name: keyof this): void {
-		if (!Object.hasOwn(this, name)) return;
-
-		const value = this[name];
-
-		Reflect.deleteProperty(this, name);
-		this[name] = value;
-	}
 }

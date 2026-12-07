@@ -28,8 +28,6 @@ export interface PeaksReader {
 	durationSeconds: number;
 	// Silent where a chunk has not landed
 	peaks: WaveformPeaks;
-	// The same samples without RMS, for a surface that draws no body
-	peaksWithoutBody: WaveformPeaks;
 	pending: (fromSeconds: number, toSeconds: number) => Array<[number, number]>;
 	// `undefined` once the window has landed; otherwise settles on the next change, for the caller to ask again
 	request: (fromSeconds: number, toSeconds: number) => Promise<void> | undefined;
@@ -156,7 +154,6 @@ function createReader(url: string, source: WavedataDescriptor): PeaksReader {
 		bands: waveformBands,
 		durationSeconds: pairCount / pairsPerSecond,
 		peaks: { pairsPerSecond, rms, rmsRange: rmsRangeInSampleUnits(source), samples },
-		peaksWithoutBody: { pairsPerSecond, samples },
 		pending: (fromSeconds, toSeconds) =>
 			chunksIn(fromSeconds, toSeconds)
 				.filter((chunk) => !landed.has(chunk))

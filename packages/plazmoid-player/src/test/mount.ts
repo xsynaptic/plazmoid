@@ -4,7 +4,7 @@ import type { StoreApi } from 'zustand/vanilla';
 import { createMemoryStorage } from '@xsynaptic/plazmoid-core';
 import { createMockEngine, createWritablePlayerStore } from '@xsynaptic/plazmoid-core/testing';
 
-import type { PlayerRoot } from '#elements/player-root.ts';
+import type { PlayerOptions } from '#elements/create-player.ts';
 import type { ViewStoreOptions } from '#view/view-store.ts';
 
 import { definePlayerElements } from '#elements/define.ts';
@@ -27,24 +27,7 @@ export function landDetail(
 
 export interface MountOptions {
 	attributes?: Record<string, string>;
-	root?: Partial<
-		Pick<
-			PlayerRoot,
-			| 'icons'
-			| 'isArtworkEnabled'
-			| 'isOverlayEnabled'
-			| 'isPanelEnabled'
-			| 'isScopeEnabled'
-			| 'isWaveformTransportEnabled'
-			| 'labels'
-			| 'onPress'
-			| 'onTrackMenu'
-			| 'panelControls'
-			| 'queueHeader'
-			| 'renderCueMetadata'
-			| 'renderTrackMetadata'
-		>
-	>;
+	root?: Partial<Omit<PlayerOptions, 'store' | 'view'>>;
 	view?: Omit<ViewStoreOptions, 'storage'>;
 }
 

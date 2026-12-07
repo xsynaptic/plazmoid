@@ -1,14 +1,12 @@
 import type { StoreApi } from 'zustand/vanilla';
 
-import type { QueueState } from '#queue/queue-state.ts';
+import type { NextQueueId, QueueState } from '#queue/queue-state.ts';
 import type { MetadataIntake } from '#store/metadata-intake.ts';
 import type { PlaybackController } from '#store/playback-controller.ts';
-import type { PlayerPersistence } from '#store/player-persistence.ts';
 import type { PlayerActions, PlayerStore } from '#store/player-types.ts';
-import type { Track, TrackDetail } from '#types.ts';
+import type { Track } from '#types.ts';
 
 import {
-	createQueueIds,
 	loadedQueue,
 	movedTrack,
 	orderedQueue,
@@ -20,7 +18,6 @@ import {
 	stampQueue,
 	startedQueue,
 } from '#queue/queue-state.ts';
-import { toDurationSeconds } from '#queue/queue.ts';
 import { canMove } from '#queue/reorder.ts';
 
 type QueueActions = Pick<
@@ -40,17 +37,15 @@ type QueueActions = Pick<
 export function createQueueActions({
 	api,
 	intake,
-	persistence,
+	nextQueueId,
 	playback,
 }: {
 	api: StoreApi<PlayerStore>;
 	intake: MetadataIntake;
-	persistence: PlayerPersistence;
+	nextQueueId: NextQueueId;
 	playback: PlaybackController;
-}): QueueActions & { hydrateQueue: () => void } {
+}): QueueActions {
 	const { getState: get, setState: set } = api;
-
-	const nextQueueId = createQueueIds();
 
 	function queueState(): QueueState {
 		const { currentIndex, isShuffling, playOrder, queue } = get();
@@ -75,29 +70,6 @@ export function createQueueActions({
 		clearQueue: () => {
 			playback.unload();
 			set({ currentIndex: undefined, durationSeconds: undefined, playOrder: [], queue: [] });
-		},
-
-		// Positioned, with nothing loaded and nothing playing
-		hydrateQueue: () => {
-			const stored = persistence.readQueue();
-			if (!stored) return;
-
-			const restored = {
-				...loadedQueue(queueState(), stamped(stored.queue)),
-				currentIndex: stored.currentIndex,
-			};
-			const track =
-				stored.currentIndex === undefined ? undefined : stored.queue[stored.currentIndex];
-
-			set({
-				...(stored.playOrder === undefined
-					? shuffledQueue(restored, stored.isShuffling)
-					: { ...restored, isShuffling: true, playOrder: stored.playOrder }),
-				currentTimeSeconds: stored.currentTimeSeconds,
-				details: takenDetails(persistence, intake),
-				durationSeconds: toDurationSeconds(track),
-				status: 'idle',
-			});
 		},
 
 		loadQueue: (tracks) => {
@@ -164,15 +136,4 @@ export function createQueueActions({
 			set(shuffledQueue(state, !state.isShuffling));
 		},
 	};
-}
-
-function takenDetails(
-	persistence: PlayerPersistence,
-	intake: MetadataIntake,
-): Map<string, TrackDetail> {
-	const details = persistence.readDetails();
-
-	for (const [trackId, detail] of details) details.set(trackId, intake.detail(detail));
-
-	return details;
 }

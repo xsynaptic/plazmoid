@@ -2,12 +2,14 @@ import type { WavedataFileFacts } from '#descriptor.ts';
 
 import {
 	bandCount,
+	fileBytes,
 	formatVersion,
 	headerBytes,
 	levelFullScale,
 	pairBytes,
 	pairsPerRecord,
 	recordBytes,
+	recordCount,
 } from '#format.ts';
 import { parseHeader } from '#header.ts';
 import { medianOf, rmsRangeOf } from '#levels.ts';
@@ -18,9 +20,9 @@ const bandsAt = pairsPerRecord * pairBytes;
 export function describeWavedata(file: Uint8Array): WavedataFileFacts {
 	const { hasBands, mode, pairCount, sampleRate } = parseHeader(file);
 	const recordSize = recordBytes(hasBands);
-	const recordCount = Math.ceil(pairCount / pairsPerRecord);
+	const records = recordCount(pairCount);
 
-	if (file.length < headerBytes + recordCount * recordSize) {
+	if (file.length < fileBytes(pairCount, hasBands)) {
 		throw new Error('The file is truncated');
 	}
 
@@ -40,7 +42,7 @@ export function describeWavedata(file: Uint8Array): WavedataFileFacts {
 	const [low = 0, mid = 0, high = 0] = Array.from({ length: bandCount }, (_, band) => {
 		const counts = new Uint32Array(levelFullScale + 1);
 
-		for (let record = 0; record < recordCount; record += 1) {
+		for (let record = 0; record < records; record += 1) {
 			tally(counts, file[headerBytes + record * recordSize + bandsAt + band]);
 		}
 

@@ -11,7 +11,7 @@ import type { ViewStoreApi } from '#view/view-store.ts';
 import { trackMenuOpener } from '#elements/track-menu.ts';
 import { guardedRender } from '#lib/metadata-cell.ts';
 
-export interface PlayerContext {
+export interface PlayerContext extends EnabledParts {
 	icons: PlayerIcons;
 	labels: PlayerLabels;
 	openTrackMenu: OpenTrackMenu | undefined;
@@ -25,8 +25,24 @@ export interface PlayerContext {
 	view: ViewStoreApi;
 }
 
+interface EnabledParts {
+	isArtworkEnabled: boolean;
+	isOverlayEnabled: boolean;
+	isPanelEnabled: boolean;
+	isScopeEnabled: boolean;
+}
+
 export function controlOrigin(element: Element): 'bar' | 'overlay' {
 	return element.closest('pzm-overlay') ? 'overlay' : 'bar';
+}
+
+function enabledParts(root: PlayerRoot): EnabledParts {
+	return {
+		isArtworkEnabled: root.isArtworkEnabled ?? true,
+		isOverlayEnabled: root.isOverlayEnabled ?? true,
+		isPanelEnabled: root.isPanelEnabled ?? true,
+		isScopeEnabled: root.isScopeEnabled ?? false,
+	};
 }
 
 export function playbackStore({ store }: PlayerContext): PlayerStoreApi {
@@ -49,6 +65,7 @@ export function playerContext(element: Element): PlayerContext {
 
 	return {
 		icons: root.icons,
+		...enabledParts(root),
 		labels: root.labels,
 		openTrackMenu: trackMenuOpener(root),
 		panelControls: root.panelControls,

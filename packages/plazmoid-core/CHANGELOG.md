@@ -1,5 +1,13 @@
 # @xsynaptic/plazmoid-core
 
+## 0.9.1
+
+### Patch Changes
+
+- Restore stored state as the store's initial state.
+- Updated dependencies
+  - @xsynaptic/plazmoid-wavedata@0.4.0
+
 ## 0.9.0
 
 ### Minor Changes

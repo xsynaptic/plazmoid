@@ -6,11 +6,13 @@ import { analysisArguments, analysisChannelCount } from '#analysis-arguments.ts'
 import { describeWavedata } from '#describe.ts';
 import {
 	bandCount,
+	fileBytes,
 	headerBytes,
 	overviewBuckets,
 	pairBytes,
 	pairsPerRecord,
 	recordBytes,
+	recordCount,
 	samplesPerPair,
 } from '#format.ts';
 import { buildHeader } from '#header.ts';
@@ -89,12 +91,12 @@ function assemble(
 ): Uint8Array<ArrayBuffer> {
 	const pairCount = pairSquares.length;
 	const recordSize = recordBytes(hasBands);
-	const recordCount = Math.ceil(pairCount / pairsPerRecord);
-	const file = new Uint8Array(headerBytes + recordCount * recordSize);
+	const records = recordCount(pairCount);
+	const file = new Uint8Array(fileBytes(pairCount, hasBands));
 
 	file.set(buildHeader({ hasBands, mode, pairCount, sampleCount, sampleRate }));
 
-	for (let record = 0; record < recordCount; record += 1) {
+	for (let record = 0; record < records; record += 1) {
 		const at = headerBytes + record * recordSize;
 
 		file.set(pairs.subarray(record * recordPairBytes, (record + 1) * recordPairBytes), at);

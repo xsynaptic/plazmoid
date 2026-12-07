@@ -1,11 +1,7 @@
-import type { PlayerContext } from '#elements/player-context.ts';
-
-import { placeSeekButtons } from '#elements/place-seek-buttons.ts';
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
+import { shapeParts } from '#elements/shape-parts.ts';
 import { template } from '#lib/render.ts';
-
-type BarOption = 'isArtworkEnabled' | 'isOverlayEnabled' | 'isPanelEnabled' | 'isScopeEnabled';
 
 const renderBar = template(
 	/* HTML */ `
@@ -33,13 +29,6 @@ const renderBar = template(
 	HTMLElement,
 );
 
-const optionalParts: ReadonlyArray<[option: BarOption, selector: string]> = [
-	['isArtworkEnabled', 'pzm-artwork'],
-	['isOverlayEnabled', 'pzm-overlay, pzm-overlay-toggle'],
-	['isPanelEnabled', 'pzm-panel, pzm-panel-toggle'],
-	['isScopeEnabled', 'pzm-scope'],
-];
-
 // The root's options shape the bar once, as it is first placed, so a host sets them before the bar connects
 export class PlayerBar extends PlayerElement {
 	readonly #bar = renderBar();
@@ -51,21 +40,7 @@ export class PlayerBar extends PlayerElement {
 		const context = playerContext(this);
 
 		bar.setAttribute('aria-label', context.labels.nowPlaying);
-		shapeBar(bar, context);
+		shapeParts(bar, context);
 		this.append(bar);
 	}
-}
-
-function shapeBar(bar: HTMLElement, { openTrackMenu, root, store }: PlayerContext): void {
-	for (const [option, selector] of optionalParts) {
-		if (root[option]) continue;
-
-		for (const part of bar.querySelectorAll(selector)) part.remove();
-	}
-
-	if (!openTrackMenu) bar.querySelector('pzm-track-menu-button')?.remove();
-
-	const [previous, next] = [...bar.querySelectorAll('pzm-step-button')];
-
-	if (previous && next) placeSeekButtons(previous, next, store.getState().seekSeconds);
 }

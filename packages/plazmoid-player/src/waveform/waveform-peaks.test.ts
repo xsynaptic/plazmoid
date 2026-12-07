@@ -104,8 +104,6 @@ test('one range per chunk fills the samples, an RMS in their units, and the band
 	expect([...(reader.peaks.rms?.subarray(0, 2) ?? [])]).toStrictEqual([128, 0]);
 	expect(reader.peaks.rms?.[8192]).toBe(0);
 	expect([...(reader.bands?.levels.subarray(0, 4) ?? [])]).toStrictEqual([200, 150, 100, 200]);
-	expect(reader.peaksWithoutBody.samples).toBe(reader.peaks.samples);
-	expect(reader.peaksWithoutBody.rms).toBeUndefined();
 });
 
 test("hands the tint the descriptor's RMS range in the units of the samples, not as bytes", () => {

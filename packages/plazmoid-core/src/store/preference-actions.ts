@@ -19,7 +19,7 @@ export function createPreferenceActions({
 }: {
 	api: StoreApi<PlayerStore>;
 	playback: PlaybackController;
-}): PreferenceActions & { hydratePreferences: (initial: InitialPreferences) => void } {
+}): PreferenceActions {
 	const { getState: get, setState: set } = api;
 
 	function applyVolume({ isMuted, volume }: Pick<PlayerState, 'isMuted' | 'volume'>): void {
@@ -32,11 +32,6 @@ export function createPreferenceActions({
 			if (get().seekSeconds === seekSeconds && get().urls === urls) return;
 
 			set({ seekSeconds, urls });
-		},
-
-		hydratePreferences: ({ isMuted, volume }) => {
-			if (isMuted !== undefined) set({ isMuted });
-			if (volume !== undefined) set({ volume: clampVolume(volume) });
 		},
 
 		setVolume: (volume) => {
@@ -56,6 +51,13 @@ export function createPreferenceActions({
 			applyVolume({ isMuted: false, volume: volume === 0 ? unmuteVolume : volume });
 		},
 	};
+}
+
+export function initialPreferences({
+	isMuted = false,
+	volume = 1,
+}: InitialPreferences): Pick<PlayerState, 'isMuted' | 'volume'> {
+	return { isMuted, volume: clampVolume(volume) };
 }
 
 function clampVolume(volume: number): number {

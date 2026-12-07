@@ -9,7 +9,6 @@ import { knownWaveform } from '#waveform/known-waveform.ts';
 import { openPeaks } from '#waveform/waveform-peaks.ts';
 
 interface LoadedWaveformOptions {
-	hasBody: boolean;
 	showsPending: boolean;
 }
 
@@ -49,10 +48,10 @@ export function bindLoadedWaveform(
 function feedReader(
 	waveform: SonicWaveform,
 	reader: PeaksReader | undefined,
-	{ hasBody, showsPending }: LoadedWaveformOptions,
+	{ showsPending }: LoadedWaveformOptions,
 ): void {
 	waveform.bands = reader?.bands;
-	waveform.peaks = hasBody ? reader?.peaks : reader?.peaksWithoutBody;
+	waveform.peaks = reader?.peaks;
 	waveform.pending = undefined;
 	waveform.requestPeaks =
 		reader &&

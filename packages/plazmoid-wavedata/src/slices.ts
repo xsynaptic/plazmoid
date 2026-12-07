@@ -1,6 +1,14 @@
 import type { WavedataDescriptor } from '#descriptor.ts';
 
-import { bandCount, headerBytes, pairBytes, pairsPerRecord, recordBytes } from '#format.ts';
+import {
+	bandCount,
+	fileBytes,
+	headerBytes,
+	pairBytes,
+	pairsPerRecord,
+	recordBytes,
+	recordCount,
+} from '#format.ts';
 import { levelSampleUnits } from '#levels.ts';
 
 export interface RecordTargets {
@@ -19,11 +27,18 @@ export function recordsByteRange(
 ): [start: number, end: number] | undefined {
 	const recordSize = recordBytes(bands !== undefined);
 	const from = Math.max(0, fromRecord);
-	const to = Math.min(Math.ceil(pairCount / pairsPerRecord), toRecord);
+	const to = Math.min(recordCount(pairCount), toRecord);
 
 	if (to <= from) return undefined;
 
 	return [headerBytes + from * recordSize, headerBytes + to * recordSize];
+}
+
+export function wavedataByteLength({
+	bands,
+	pairCount,
+}: Pick<WavedataDescriptor, 'bands' | 'pairCount'>): number {
+	return fileBytes(pairCount, bands !== undefined);
 }
 
 // A slot past the end of a target is dropped, as a typed array drops any write out of range

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 
-import { createWavedataWriter, headerBytes, validateWavedata } from '#index.ts';
+import { headerBytes } from '#format.ts';
+import { createWavedataWriter, validateWavedata, wavedataByteLength } from '#index.ts';
 import { stereoInput, toBytes, toHex } from '#test/golden.ts';
 
 const sampleRate = 44_100;
@@ -40,6 +41,7 @@ test('a file without bands has 12-byte records and no band facts', () => {
 	const { facts, file } = write('overall', repeat(1025, [16_384, -16_384]));
 
 	expect(file).toHaveLength(32 + 2 * 12);
+	expect(wavedataByteLength(facts)).toBe(file.length);
 	expect(facts.bands).toBeUndefined();
 	expect(validateWavedata(file)).toStrictEqual([]);
 });

@@ -1,5 +1,15 @@
 # @xsynaptic/plazmoid-player
 
+## 0.15.1
+
+### Patch Changes
+
+- An unset `pzm-root` option reads `undefined`.
+- Updated dependencies
+- Updated dependencies
+  - @xsynaptic/plazmoid-core@0.9.1
+  - @xsynaptic/plazmoid-wavedata@0.4.0
+
 ## 0.15.0
 
 ### Minor Changes

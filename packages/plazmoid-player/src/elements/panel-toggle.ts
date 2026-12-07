@@ -28,8 +28,10 @@ export const PlayerPanelToggle = buttonPart(() => ({
 	},
 	label: 'waveformPanel',
 	press: (view, { report }) => {
+		const isOpening = !view.isPanelOpen;
+
 		view.togglePanel();
-		if (!view.isPanelOpen) report({ action: 'open', part: 'panel' });
+		if (isOpening) report({ action: 'open', part: 'panel' });
 	},
 	render: ({ icons }) => {
 		const button = renderSonicButton({

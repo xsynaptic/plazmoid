@@ -1,6 +1,13 @@
 import type { WavedataHeader } from '#header.ts';
 
-import { headerBytes, pairBytes, pairsPerRecord, recordBytes } from '#format.ts';
+import {
+	fileBytes,
+	headerBytes,
+	pairBytes,
+	pairsPerRecord,
+	recordBytes,
+	recordCount,
+} from '#format.ts';
 import { inspectHeader } from '#header.ts';
 
 interface Fault {
@@ -16,8 +23,7 @@ export function validateWavedata(file: Uint8Array): Array<string> {
 
 	if (!header) return problems;
 
-	const recordCount = Math.ceil(header.pairCount / pairsPerRecord);
-	const expected = headerBytes + recordCount * recordBytes(header.hasBands);
+	const expected = fileBytes(header.pairCount, header.hasBands);
 
 	if (file.length !== expected) {
 		return [
@@ -32,7 +38,7 @@ export function validateWavedata(file: Uint8Array): Array<string> {
 function pairProblems(file: Uint8Array, { hasBands, pairCount }: WavedataHeader): Array<string> {
 	const fields = new Int8Array(file.buffer, file.byteOffset, file.length);
 	const recordSize = recordBytes(hasBands);
-	const slots = Math.ceil(pairCount / pairsPerRecord) * pairsPerRecord;
+	const slots = recordCount(pairCount) * pairsPerRecord;
 	const stored: Array<Fault> = [
 		{ count: 0, first: 0, isBroken: (min, max) => min > max, rule: 'a minimum above the maximum' },
 		{

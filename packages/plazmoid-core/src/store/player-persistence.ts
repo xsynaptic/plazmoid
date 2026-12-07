@@ -1,21 +1,34 @@
-import type { StoreApi } from 'zustand/vanilla';
-
 import type { PlayerStorage } from '#lib/storage.ts';
-import type { PlayerState, PlayerStore } from '#store/player-types.ts';
+import type { NextQueueId } from '#queue/queue-state.ts';
+import type { MetadataIntake } from '#store/metadata-intake.ts';
+import type { PlayerState, PlayerStore, PlayerStoreApi } from '#store/player-types.ts';
 import type { QueuedTrack, Track, TrackDetail } from '#types.ts';
 
 import { queueDetailStorageKey, queueStorageKey, queueTracksStorageKey } from '#constants.ts';
 import { isRecord } from '#lib/is-record.ts';
 import { readStored, removeStored, writeStored } from '#lib/storage.ts';
+import { shuffledQueue, stampQueue } from '#queue/queue-state.ts';
+import { toDurationSeconds } from '#queue/queue.ts';
 import { displayedDetail, displayedTrack } from '#store/selectors.ts';
 import { toStoredDetail, toStoredTrack } from '#store/stored-shapes.ts';
 
 export interface PlayerPersistence {
-	// Bound after the stored state lands, so restoring it writes nothing back
-	bind: () => void;
-	readDetails: () => Map<string, TrackDetail>;
-	readQueue: () => StoredQueue | undefined;
+	// Seeded from the store's initial state, so the restored queue is never written back
+	bind: (api: PlayerStoreApi) => void;
+	// Positioned, with nothing loaded and nothing playing
+	restore: () => RestoredQueue | undefined;
 }
+
+type RestoredQueue = Pick<
+	PlayerState,
+	| 'currentIndex'
+	| 'currentTimeSeconds'
+	| 'details'
+	| 'durationSeconds'
+	| 'isShuffling'
+	| 'playOrder'
+	| 'queue'
+>;
 
 interface StoredQueue {
 	currentIndex: number | undefined;
@@ -33,13 +46,15 @@ interface StoredOrder extends Pick<
 }
 
 // Per store rather than per module, so a second store never inherits a pending write
-export function createPlayerPersistence(
-	api: StoreApi<PlayerStore>,
-	storage: PlayerStorage | undefined,
-): PlayerPersistence {
-	let isBound = false;
-
-	let areTracksStored = false;
+export function createPlayerPersistence({
+	intake,
+	nextQueueId,
+	storage,
+}: {
+	intake: MetadataIntake;
+	nextQueueId: NextQueueId;
+	storage: PlayerStorage | undefined;
+}): PlayerPersistence {
 	let persistedDetail: TrackDetail | undefined;
 	let persistedDetailId: string | undefined;
 	let persistedIndex: number | undefined;
@@ -51,9 +66,13 @@ export function createPlayerPersistence(
 	let hasUnsavedPosition = false;
 
 	// An empty store writes nothing, so a tab unloading idle never deletes a queue another tab saved
-	function writeQueue(): void {
-		const { currentIndex, currentTimeSeconds, isShuffling, playOrder, queue } = api.getState();
-
+	function writeQueue({
+		currentIndex,
+		currentTimeSeconds,
+		isShuffling,
+		playOrder,
+		queue,
+	}: PlayerState): void {
 		hasUnsavedPosition = false;
 		if (queue.length === 0) return;
 
@@ -82,10 +101,6 @@ export function createPlayerPersistence(
 		);
 	}
 
-	function flush(): void {
-		if (hasUnsavedPosition) writeQueue();
-	}
-
 	function persistDetail(state: PlayerStore): void {
 		const trackId = displayedTrack(state)?.trackId;
 		const detail = displayedDetail(state);
@@ -98,7 +113,9 @@ export function createPlayerPersistence(
 	}
 
 	// Queue changes write straight away; the position drifting between them goes out when the page is left
-	function persistQueue({ currentIndex, playOrder, queue }: PlayerStore): void {
+	function persistQueue(state: PlayerStore): void {
+		const { currentIndex, playOrder, queue } = state;
+
 		if (
 			queue === persistedQueue &&
 			currentIndex === persistedIndex &&
@@ -114,7 +131,7 @@ export function createPlayerPersistence(
 		persistedOrder = playOrder;
 
 		if (!hasEmptied) {
-			writeQueue();
+			writeQueue(state);
 			return;
 		}
 
@@ -124,17 +141,13 @@ export function createPlayerPersistence(
 	}
 
 	return {
-		bind() {
-			if (isBound) return;
-
-			isBound = true;
-
+		bind(api) {
 			const state = api.getState();
 
 			({ currentIndex: persistedIndex, playOrder: persistedOrder, queue: persistedQueue } = state);
 			persistedDetail = displayedDetail(state);
 			persistedDetailId = displayedTrack(state)?.trackId;
-			if (areTracksStored) persistedTracks = new Set(state.queue);
+			persistedTracks = new Set(state.queue);
 
 			api.subscribe((next, previous) => {
 				if (next.currentTimeSeconds !== previous.currentTimeSeconds) hasUnsavedPosition = true;
@@ -142,17 +155,12 @@ export function createPlayerPersistence(
 				persistDetail(next);
 				persistQueue(next);
 			});
-			onPageLeft(flush);
+			onPageLeft(() => {
+				if (hasUnsavedPosition) writeQueue(api.getState());
+			});
 		},
 
-		readDetails: () => readStoredDetails(storage),
-		readQueue() {
-			const stored = readStoredQueue(storage);
-
-			areTracksStored = stored !== undefined;
-
-			return stored;
-		},
+		restore: () => restoredQueue(storage, { intake, nextQueueId }),
 	};
 }
 
@@ -233,6 +241,33 @@ function readStoredQueue(storage: PlayerStorage | undefined): StoredQueue | unde
 	} catch {
 		return undefined;
 	}
+}
+
+function restoredQueue(
+	storage: PlayerStorage | undefined,
+	{ intake, nextQueueId }: { intake: MetadataIntake; nextQueueId: NextQueueId },
+): RestoredQueue | undefined {
+	const stored = readStoredQueue(storage);
+	if (!stored) return undefined;
+
+	const queue = stampQueue(
+		stored.queue.map((track) => intake.track(track)),
+		nextQueueId,
+	);
+	const positioned = { currentIndex: stored.currentIndex, queue };
+	const track = stored.currentIndex === undefined ? undefined : stored.queue[stored.currentIndex];
+	const details = readStoredDetails(storage);
+
+	for (const [trackId, detail] of details) details.set(trackId, intake.detail(detail));
+
+	return {
+		...(stored.playOrder === undefined
+			? shuffledQueue({ ...positioned, isShuffling: false, playOrder: [] }, stored.isShuffling)
+			: { ...positioned, isShuffling: true, playOrder: stored.playOrder }),
+		currentTimeSeconds: stored.currentTimeSeconds,
+		details,
+		durationSeconds: toDurationSeconds(track),
+	};
 }
 
 function storedPositions(

@@ -1,14 +1,15 @@
 import { expect, test } from 'vitest';
 
+import { headerBytes } from '#format.ts';
 import {
 	createWavedataWriter,
 	describeWavedata,
-	headerBytes,
 	parseHeader,
 	recordsByteRange,
 	rmsRangeInSampleUnits,
 	splitRecords,
 	validateWavedata,
+	wavedataByteLength,
 } from '#index.ts';
 import { goldenInput, readGolden, toHex } from '#test/golden.ts';
 
@@ -38,6 +39,7 @@ test.for(modes)('the writer makes the committed %s file and facts', async (mode)
 	const { facts, file } = writer.finish();
 
 	expect(toHex(file)).toBe(toHex(files[mode]));
+	expect(wavedataByteLength(facts)).toBe(file.length);
 	expect(facts).toStrictEqual(golden[mode].facts);
 });
 
