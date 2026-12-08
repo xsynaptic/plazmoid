@@ -9,6 +9,10 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+function ranges(end: number) {
+	return { end: () => end, length: 1, start: () => 0 };
+}
+
 function mountStrip() {
 	const mounted = mount('pzm-progress');
 	const slider = mounted.part.querySelector('sonic-slider');
@@ -72,7 +76,7 @@ describe('<pzm-progress>', () => {
 
 	test('shows what the media element has buffered, and again as more arrives', () => {
 		const { fake, slider, store } = mountStrip();
-		const { element } = fake.engine;
+		const element = fake.engine.element();
 		let bufferedSeconds = 30;
 
 		vi.spyOn(element, 'buffered', 'get').mockImplementation(() => ({
@@ -94,7 +98,7 @@ describe('<pzm-progress>', () => {
 
 	test('drops the buffered range when the media element empties for the next track', () => {
 		const { fake, slider, store } = mountStrip();
-		const { element } = fake.engine;
+		const element = fake.engine.element();
 		let rangeCount = 1;
 
 		vi.spyOn(element, 'buffered', 'get').mockImplementation(() => ({
@@ -110,5 +114,24 @@ describe('<pzm-progress>', () => {
 		element.dispatchEvent(new Event('emptied'));
 
 		expect(slider.buffered).toEqual([]);
+	});
+
+	test('follows the deck that takes over at a crossing, and stops hearing the old one', () => {
+		const { fake, slider, store } = mountStrip();
+		const outgoing = document.createElement('audio');
+		const incoming = document.createElement('audio');
+
+		vi.spyOn(outgoing, 'buffered', 'get').mockReturnValue(ranges(30));
+		vi.spyOn(incoming, 'buffered', 'get').mockReturnValue(ranges(120));
+		fake.engine.element.mockReturnValue(outgoing);
+		store.getState().playQueue([sampleTrack('a'), sampleTrack('b')], 'a');
+		fake.callbacks.current?.onDuration(180);
+		fake.engine.element.mockReturnValue(incoming);
+		fake.callbacks.current?.onTime(0);
+
+		expect(slider.buffered).toEqual([[0, 120]]);
+
+		outgoing.dispatchEvent(new Event('progress'));
+		expect(slider.buffered).toEqual([[0, 120]]);
 	});
 });

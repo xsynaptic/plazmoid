@@ -1,5 +1,5 @@
 export type { AudioEngine, AudioEngineCallbacks, CreateAudioEngine } from '#engine/audio-engine.ts';
-export { whenMediaElement } from '#engine/media-element.ts';
+export { observeMediaElement } from '#engine/media-element.ts';
 export { bindMediaSession } from '#engine/media-session.ts';
 export { bind } from '#lib/bind.ts';
 export { guarded } from '#lib/guarded.ts';
@@ -28,8 +28,11 @@ export {
 	isLoaded,
 	loadedDetail,
 	loadedTrack,
+	nextTrack,
+	previousTrack,
 } from '#store/selectors.ts';
 export type {
+	CrossingState,
 	CueMetadata,
 	CuePoint,
 	EngineDiagnostic,

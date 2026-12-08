@@ -23,7 +23,7 @@ import stylesheetUrl from '@xsynaptic/plazmoid-player/player.css?url';
 import '@xsynaptic/plazmoid-player/icons.css';
 import '@xsynaptic/plazmoid-player/theme.css';
 
-import { fixtureOrigin, seekSeconds } from '#e2e/constants.ts';
+import { fixtureOrigin, fixtureSeconds, seekSeconds } from '#e2e/constants.ts';
 import { writeFixtureWavedata } from '#e2e/fixture-wavedata.ts';
 import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
@@ -51,6 +51,7 @@ declare global {
 	}
 }
 
+// Long only; 20 s is past short's end
 const cuePoint = { artistLine: 'Cue Artist', startSeconds: 20, title: 'Cue Title' };
 
 // One cell long enough to crowd its row, so a spec can see the title keep its share
@@ -60,8 +61,8 @@ const metadataOf = {
 } as const satisfies Record<keyof typeof fixtures, JsonRecord>;
 
 const fixtures = {
-	long: { durationMs: 60_000, title: 'Long fixture' },
-	short: { durationMs: 6000, title: 'Short fixture' },
+	long: { durationMs: fixtureSeconds.long * 1000, title: 'Long fixture' },
+	short: { durationMs: fixtureSeconds.short * 1000, title: 'Short fixture' },
 } as const;
 
 const streamTypes = {
@@ -72,6 +73,8 @@ const streamTypes = {
 const unplayableType = 'audio/x-unplayable';
 
 const parameters = new URLSearchParams(location.search);
+
+const streamBehaviours = ['audio', 'missing', 'garbage', 'hang', 'flaky', 'stalled'] as const;
 
 const settings = {
 	bindDelay: Number(parameters.get('bindDelay') ?? 0),
@@ -88,12 +91,17 @@ const settings = {
 	isResolveHeld: parameters.has('held'),
 	rows: (parameters.get('rows') ?? 'long,short').split(',').filter((row) => isFixture(row)),
 	run: parameters.get('run') ?? 'manual',
-	stream: readChoice('stream', ['audio', 'missing', 'garbage', 'hang', 'flaky', 'stalled']),
+	stream: readChoice('stream', streamBehaviours),
 	type: readChoice('type', ['capital', 'lowercase']),
 };
 
-const waveformFacts =
-	settings.hasWaveform || settings.isCued ? writeFixtureWavedata().facts : undefined;
+const wavedataFacts =
+	settings.hasWaveform || settings.isCued
+		? {
+				long: writeFixtureWavedata(fixtureSeconds.long).facts,
+				short: writeFixtureWavedata(fixtureSeconds.short).facts,
+			}
+		: undefined;
 
 let resolveCount = 0;
 
@@ -120,21 +128,26 @@ const urls: PlayerUrls = {
 };
 
 function detailOf({ trackId }: Track): TrackDetail {
+	const cuePoints = cuePointsOf(trackId);
 	const waveform = waveformOf(trackId);
 
-	const cued = settings.isRegions ? { ...cuePoint, metadata: { bpm: '140' } } : cuePoint;
+	return { ...(cuePoints ? { cuePoints } : {}), ...(waveform ? { waveform } : {}) };
+}
 
-	return { ...(settings.isCued ? { cuePoints: [cued] } : {}), ...(waveform ? { waveform } : {}) };
+function cuePointsOf(trackId: string): TrackDetail['cuePoints'] {
+	if (trackId !== 'long' || !settings.isCued) return undefined;
+
+	return [settings.isRegions ? { ...cuePoint, metadata: { bpm: '140' } } : cuePoint];
 }
 
 function waveformOf(trackId: string): TrackDetail['waveform'] {
-	if (!waveformFacts) return undefined;
-	if (!settings.hasWaveform) return waveformFacts;
+	if (!wavedataFacts || !isFixture(trackId)) return undefined;
 
-	return {
-		...waveformFacts,
-		url: wavedataUrl(trackId),
-	};
+	const facts = wavedataFacts[trackId];
+
+	if (!settings.hasWaveform) return facts;
+
+	return { ...facts, url: wavedataUrl(trackId) };
 }
 
 function wavedataUrl(trackId: string): string {
@@ -174,8 +187,11 @@ function refusedUrl(trackId: string): string {
 	return url.href;
 }
 
+// `stream-<trackId>` breaks one track's stream, so a spec can fail the preload and leave the playing track alone
 function streamUrl(trackId: string): string {
-	const url = new URL(`/${settings.stream}/${trackId}.mp4`, fixtureOrigin);
+	const name = `stream-${trackId}`;
+	const behaviour = parameters.has(name) ? readChoice(name, streamBehaviours) : settings.stream;
+	const url = new URL(`/${behaviour}/${trackId}.mp4`, fixtureOrigin);
 
 	url.searchParams.set('run', settings.run);
 

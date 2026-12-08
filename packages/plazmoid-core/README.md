@@ -1,6 +1,6 @@
 # @xsynaptic/plazmoid-core
 
-Playback for the Plazmoid audio player, with no interface of its own. It plays audio through a single media element and handles the queue, saving it between visits, lock screen controls and play buttons on the page. The interface is [`@xsynaptic/plazmoid-player`](https://www.npmjs.com/package/@xsynaptic/plazmoid-player).
+Playback for the Plazmoid audio player, with no interface of its own. It plays audio through two media elements, the next track loading in one while the other plays, and handles the queue, saving it between visits, lock screen controls and play buttons on the page. The interface is [`@xsynaptic/plazmoid-player`](https://www.npmjs.com/package/@xsynaptic/plazmoid-player).
 
 ## Usage
 
@@ -25,7 +25,7 @@ A track lists its audio in `sources`, in order of preference, and the player loa
 
 `bindPlaybackEvents(store, listener)` reports playback health: `failed` and `diagnostic`. What the listener does arrives through the `onPress` option of `bindPageControls` and `bindMediaSession`. A listener that throws goes to `reportError`.
 
-The media element is never added to the document, and it requests audio with `crossOrigin = 'anonymous'`, so the server hosting your audio needs to send CORS headers.
+The media elements are never added to the document, and they request audio with `crossOrigin = 'anonymous'`, so the server hosting your audio needs to send CORS headers.
 
 ## Queue order
 

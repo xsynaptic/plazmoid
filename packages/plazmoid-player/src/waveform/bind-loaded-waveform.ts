@@ -1,12 +1,19 @@
-import type { PlayerStore, PlayerStoreApi } from '@xsynaptic/plazmoid-core';
+import type { PlayerStore, PlayerStoreApi, QueuedTrack } from '@xsynaptic/plazmoid-core';
 import type { SonicWaveform } from '@xsynaptic/sonic-ui';
 
-import { bind, displayedDetail, displayedTrack, toDurationSeconds } from '@xsynaptic/plazmoid-core';
+import {
+	bind,
+	displayedDetail,
+	displayedTrack,
+	nextTrack,
+	previousTrack,
+	toDurationSeconds,
+} from '@xsynaptic/plazmoid-core';
 
 import type { PeaksReader } from '#waveform/waveform-peaks.ts';
 
 import { knownWaveform } from '#waveform/known-waveform.ts';
-import { openPeaks } from '#waveform/waveform-peaks.ts';
+import { keepPeaks, openPeaks } from '#waveform/waveform-peaks.ts';
 
 interface LoadedWaveformOptions {
 	showsPending: boolean;
@@ -43,6 +50,16 @@ export function bindLoadedWaveform(
 		signal,
 	);
 	bind(store, selectDuration, showDuration, signal);
+	// The next track's first chunk lands while this one plays, so the waveform draws it at the crossing
+	bind(
+		store,
+		preparedWaveform,
+		(source) => {
+			if (source?.url !== undefined) void openPeaks(source.url, source).request(0, 0);
+		},
+		signal,
+	);
+	bind(store, keptWavedata, keepPeaks, signal);
 }
 
 function feedReader(
@@ -62,6 +79,22 @@ function feedReader(
 
 			return changed;
 		});
+}
+
+function keptWavedata(state: PlayerStore): Array<string | undefined> {
+	return [previousTrack(state), displayedTrack(state), nextTrack(state), preparedTrack(state)].map(
+		(track) => knownWaveform(track && state.details.get(track.trackId))?.url,
+	);
+}
+
+function preparedTrack(state: PlayerStore): QueuedTrack | undefined {
+	return state.queue.find(({ queueId }) => queueId === state.preparedQueueId);
+}
+
+function preparedWaveform(state: PlayerStore) {
+	const track = preparedTrack(state);
+
+	return knownWaveform(track && state.details.get(track.trackId));
 }
 
 function selectDuration(state: PlayerStore): number | undefined {

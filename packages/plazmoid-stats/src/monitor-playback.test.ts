@@ -12,11 +12,11 @@ interface MediaFields {
 	seeking: boolean;
 }
 
-let unbind: (() => void) | undefined;
+let monitoring: AbortController | undefined;
 
 afterEach(() => {
-	unbind?.();
-	unbind = undefined;
+	monitoring?.abort();
+	monitoring = undefined;
 	vi.restoreAllMocks();
 });
 
@@ -45,11 +45,13 @@ function createPage(overrides: Partial<PlaybackOptions> = {}, media = createMedi
 	}
 
 	function bind(): void {
-		unbind = monitorPlayback(media, {
+		monitoring = new AbortController();
+		monitorPlayback(media, {
 			identify: () => 'voyager',
 			onReport: (report) => {
 				reports.push(report);
 			},
+			signal: monitoring.signal,
 			...overrides,
 		});
 	}
@@ -231,7 +233,7 @@ describe('monitorPlayback', () => {
 		expect(page.reports.map((report) => report.heardSeconds)).toEqual([40]);
 	});
 
-	test('a hidden page reports, and unbinding reports once and then stops', () => {
+	test('a hidden page reports, and aborting reports once and then stops', () => {
 		const page = createPage();
 
 		page.bind();
@@ -243,8 +245,8 @@ describe('monitorPlayback', () => {
 		expect(page.reports.map((report) => report.heardSeconds)).toEqual([40]);
 
 		page.hear(20);
-		unbind?.();
-		unbind = undefined;
+		monitoring?.abort();
+		monitoring = undefined;
 
 		expect(page.reports.map((report) => report.heardSeconds)).toEqual([40, 60]);
 
@@ -252,6 +254,64 @@ describe('monitorPlayback', () => {
 		page.emit('pause', { paused: true });
 
 		expect(page.reports).toHaveLength(2);
+	});
+});
+
+describe('monitorPlayback across a handover between elements', () => {
+	test('each element counts only its own track, and the old one stops counting', () => {
+		const reports: Array<PlaybackReport> = [];
+		let trackId = 'voyager';
+		const outgoing = createMedia();
+		const incoming = createMedia();
+		const outgoingMonitor = new AbortController();
+		const incomingMonitor = new AbortController();
+		const options = {
+			identify: () => trackId,
+			onReport: (report: PlaybackReport) => {
+				reports.push(report);
+			},
+		};
+
+		monitorPlayback(outgoing, { ...options, signal: outgoingMonitor.signal });
+		Object.assign(outgoing, { paused: false });
+		outgoing.dispatchEvent(new Event('playing'));
+
+		for (let second = 1; second <= 30; second++) {
+			Object.assign(outgoing, { currentTime: second });
+			outgoing.dispatchEvent(new Event('timeupdate'));
+		}
+
+		trackId = 'uroboros';
+		outgoingMonitor.abort();
+		monitorPlayback(incoming, { ...options, signal: incomingMonitor.signal });
+		Object.assign(incoming, { paused: false });
+		incoming.dispatchEvent(new Event('playing'));
+
+		for (let second = 1; second <= 10; second++) {
+			Object.assign(incoming, { currentTime: second });
+			incoming.dispatchEvent(new Event('timeupdate'));
+			Object.assign(outgoing, { currentTime: 30 + second });
+			outgoing.dispatchEvent(new Event('timeupdate'));
+		}
+
+		incomingMonitor.abort();
+
+		expect(reports.map(({ heardSeconds, trackId: id }) => [id, heardSeconds])).toEqual([
+			['voyager', 30],
+			['uroboros', 10],
+		]);
+	});
+
+	test('a signal already aborted listens to nothing', () => {
+		const media = createMedia();
+		const onReport = vi.fn();
+
+		monitorPlayback(media, { identify: () => 'voyager', onReport, signal: AbortSignal.abort() });
+		Object.assign(media, { currentTime: 5, paused: false });
+		media.dispatchEvent(new Event('playing'));
+		media.dispatchEvent(new Event('pause'));
+
+		expect(onReport).not.toHaveBeenCalled();
 	});
 });
 
@@ -623,7 +683,9 @@ function simulateEngine({ duration, isPlayingAtBind, steps, ...options }: Simula
 		},
 	};
 
-	const stopMonitoring = monitorPlayback(media, {
+	const monitoring = new AbortController();
+
+	monitorPlayback(media, {
 		...options,
 		identify: () => 'voyager',
 		onReport: (report) => {
@@ -633,11 +695,12 @@ function simulateEngine({ duration, isPlayingAtBind, steps, ...options }: Simula
 				session,
 			});
 		},
+		signal: monitoring.signal,
 	});
 
 	for (const step of steps) engine[step.kind](step);
 
-	stopMonitoring();
+	monitoring.abort();
 	checkpoint();
 
 	return { checkpoints, reports };

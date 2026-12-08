@@ -11,7 +11,7 @@ import {
 	sampleWaveform,
 	stubWavedataFetch,
 } from '#test/wavedata.ts';
-import { openPeaks } from '#waveform/waveform-peaks.ts';
+import { keepPeaks, openPeaks } from '#waveform/waveform-peaks.ts';
 
 function open(name: string, overrides: Partial<WavedataDescriptor> = {}): PeaksReader {
 	const source = sampleWaveform(name, overrides);
@@ -160,12 +160,14 @@ test.each([
 	},
 );
 
-test('keeps only the two readers opened last', () => {
-	const first = open('evicted-first');
-	const second = open('evicted-second');
-	const third = open('evicted-third');
+test('keeps only the readers it is told to, however many opened since', () => {
+	const kept = open('kept');
+	const dropped = open('dropped');
 
-	expect(open('evicted-third')).toBe(third);
-	expect(open('evicted-second')).toBe(second);
-	expect(open('evicted-first')).not.toBe(first);
+	open('later-first');
+	open('later-second');
+	keepPeaks([sampleWaveform('kept').url, undefined]);
+
+	expect(open('kept')).toBe(kept);
+	expect(open('dropped')).not.toBe(dropped);
 });

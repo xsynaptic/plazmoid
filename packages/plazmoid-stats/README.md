@@ -5,12 +5,13 @@ Measures how much of a track was actually heard, from any media element. It has 
 ```ts
 import { monitorPlayback } from '@xsynaptic/plazmoid-stats';
 
-const stop = monitorPlayback(element, {
+monitorPlayback(element, {
 	identify: () => currentTrackId(),
 	minimumSeconds: 30,
 	onReport: (report) => {
 		navigator.sendBeacon('/api/listen', JSON.stringify(report));
 	},
+	signal,
 });
 ```
 
@@ -20,7 +21,17 @@ A listen starts when a track plays and ends when it finishes or the source chang
 
 Reports go out every so often while playing, and on pause, when the page is hidden and when it unloads. Each one carries the total so far for its `listenId`, so keep the highest you've seen and a lost or repeated report won't matter.
 
-With `@xsynaptic/plazmoid-core`, `whenMediaElement(store)` resolves with the element once the first play creates it.
+Aborting `signal` sends the listen's final report and stops listening. With `@xsynaptic/plazmoid-core`, which plays from two elements and hands over between them at each track change, bind through `observeMediaElement`, which aborts the old element's signal as the other takes over:
+
+```ts
+observeMediaElement(
+	store,
+	(element, signal) => {
+		monitorPlayback(element, { identify, onReport, signal });
+	},
+	pageSignal,
+);
+```
 
 ## The server's side
 

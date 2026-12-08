@@ -1,5 +1,18 @@
 # @xsynaptic/plazmoid-player
 
+## 0.18.0
+
+### Minor Changes
+
+- The panel draws the previous and next tracks either side of the current one, and marks where each track starts. Needs `@xsynaptic/sonic-ui` 0.37.
+- The waveform draws the next track at the track change.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @xsynaptic/plazmoid-core@0.11.0
+
 ## 0.17.0
 
 ### Minor Changes

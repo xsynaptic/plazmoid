@@ -1,7 +1,7 @@
 import { getByRole } from '@testing-library/dom';
 import { formatVersion } from '@xsynaptic/plazmoid-wavedata';
 import { SonicWaveform } from '@xsynaptic/sonic-ui';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, assert, describe, expect, test, vi } from 'vitest';
 
 import { panelSurfaceModule } from '#elements/panel/panel-module.ts';
 import { defaultLabels } from '#labels.ts';
@@ -36,6 +36,10 @@ async function openPanel({ part, view }: ReturnType<typeof mountPanel>): Promise
 
 		return waveform;
 	});
+}
+
+function nextLabel(waveform: SonicWaveform): string | undefined {
+	return waveform.nextWave?.markers?.[0]?.label;
 }
 
 afterEach(() => {
@@ -87,6 +91,105 @@ describe('<pzm-panel>', () => {
 
 		void waveform.requestPeaks?.(0, 1);
 		expect(urls()).toStrictEqual(['https://files.test/waveform/b.wavedata']);
+	});
+
+	test('fetches the first chunk of the track preloading next, before the crossing', async () => {
+		const { urls } = stubWavedataFetch(offline);
+		// Tracks of its own, since the readers outlive a test
+		const mounted = mount('pzm-panel');
+		const tracks = ['playing-now', 'playing-next'];
+
+		mounted.store.getState().playQueue(
+			tracks.map((trackId) => sampleTrack(trackId, { durationMs: 200_000 })),
+			'playing-now',
+		);
+		for (const trackId of tracks) {
+			landDetail(mounted.store, trackId, { waveform: sampleWaveform(trackId) });
+		}
+
+		await openPanel(mounted);
+		expect(urls()).toStrictEqual([]);
+
+		mounted.store.setState({ preparedQueueId: mounted.store.getState().queue[1]?.queueId });
+		expect(urls()).toStrictEqual(['https://files.test/waveform/playing-next.wavedata']);
+	});
+
+	test('draws the next track after the current one with its start labelled, and follows a reorder', async () => {
+		const { urls } = stubWavedataFetch(offline);
+		const mounted = mount('pzm-panel');
+		const tracks = ['queued-first', 'queued-second', 'queued-third'];
+
+		mounted.store.getState().playQueue(
+			tracks.map((trackId) => sampleTrack(trackId, { durationMs: 200_000 })),
+			'queued-first',
+		);
+		for (const trackId of tracks) {
+			landDetail(mounted.store, trackId, { waveform: sampleWaveform(trackId) });
+		}
+
+		const waveform = await openPanel(mounted);
+
+		expect(waveform.markers.at(-1)?.label).toBe('Forest Signal - Mix queued-first');
+		expect(nextLabel(waveform)).toBe('Forest Signal - Mix queued-second');
+		expect(waveform.previousWave).toBeUndefined();
+
+		void waveform.nextWave?.requestPeaks?.(0, 1);
+		expect(urls()).toContain('https://files.test/waveform/queued-second.wavedata');
+
+		const [first = '', second = '', third = ''] = mounted.store
+			.getState()
+			.queue.map(({ queueId }) => queueId);
+
+		mounted.store.getState().setQueueOrder([first, third, second]);
+		expect(nextLabel(waveform)).toBe('Forest Signal - Mix queued-third');
+	});
+
+	test('draws the previous track from the reader cache alone, never fetching it', async () => {
+		const { urls } = stubWavedataFetch(offline);
+		const mounted = mount('pzm-panel');
+		const tracks = ['behind-unseen', 'behind-shown', 'behind-now'];
+
+		mounted.store.getState().playQueue(
+			tracks.map((trackId) => sampleTrack(trackId, { durationMs: 200_000 })),
+			'behind-shown',
+		);
+		for (const trackId of tracks) {
+			landDetail(mounted.store, trackId, { waveform: sampleWaveform(trackId) });
+		}
+
+		const waveform = await openPanel(mounted);
+		const { peaks } = waveform;
+
+		expect(waveform.previousWave?.peaks).toBeUndefined();
+
+		mounted.store.getState().next();
+		expect(waveform.previousWave?.peaks).toBe(peaks);
+		expect(waveform.previousWave?.requestPeaks).toBeUndefined();
+		expect(urls().filter((url) => url.includes('behind-unseen'))).toStrictEqual([]);
+	});
+
+	test('keeps the shown reader through two reorders, so the track behind still draws after the next', async () => {
+		stubWavedataFetch(offline);
+		const mounted = mount('pzm-panel');
+		const tracks = ['kept-now', 'kept-b', 'kept-c', 'kept-d'];
+
+		mounted.store.getState().playQueue(
+			tracks.map((trackId) => sampleTrack(trackId, { durationMs: 200_000 })),
+			'kept-now',
+		);
+		for (const trackId of tracks) {
+			landDetail(mounted.store, trackId, { waveform: sampleWaveform(trackId) });
+		}
+
+		const waveform = await openPanel(mounted);
+		const { peaks } = waveform;
+		const [now, b, c, d] = mounted.store.getState().queue.map(({ queueId }) => queueId);
+		assert(now && b && c && d, 'The queue lost a track');
+
+		mounted.store.getState().setQueueOrder([now, c, b, d]);
+		mounted.store.getState().setQueueOrder([now, d, b, c]);
+		mounted.store.getState().next();
+		expect(waveform.previousWave?.peaks).toBe(peaks);
 	});
 
 	test('opens no reader for a descriptor of a format version it does not know', async () => {

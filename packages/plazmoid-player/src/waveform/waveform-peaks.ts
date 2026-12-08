@@ -19,8 +19,6 @@ import { retryDelayMs } from '#waveform/retry-delay.ts';
 
 const chunkPairs = recordsPerChunk * pairsPerRecord;
 
-const cacheLimit = 2;
-
 const cache = new Map<string, PeaksReader>();
 
 export interface PeaksReader {
@@ -39,15 +37,18 @@ export function openPeaks(url: string, source: WavedataDescriptor): PeaksReader 
 
 	const reader = createReader(url, source);
 
-	if (cache.size >= cacheLimit) {
-		const oldest = cache.keys().next().value;
-
-		if (oldest !== undefined) cache.delete(oldest);
-	}
-
 	cache.set(url, reader);
 
 	return reader;
+}
+
+export function peekPeaks(url: string): PeaksReader | undefined {
+	return cache.get(url);
+}
+
+// Dropped by role, not age, so a run of preloads never evicts a reader in view
+export function keepPeaks(urls: ReadonlyArray<string | undefined>): void {
+	for (const url of cache.keys()) if (!urls.includes(url)) cache.delete(url);
 }
 
 // A 200 ignored the range; a 206 of any other length can't be placed, since CORS hides `Content-Range`

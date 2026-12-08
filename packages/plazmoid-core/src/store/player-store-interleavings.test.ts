@@ -5,9 +5,11 @@ import { expect, test, vi } from 'vitest';
 
 import type { AudioEngine, AudioEngineCallbacks } from '#engine/audio-engine.ts';
 import type { PlayerStore } from '#store/player-types.ts';
-import type { PlaybackErrorStage, StreamResolution, Track } from '#types.ts';
+import type { PlaybackErrorStage, QueuedTrack, StreamResolution, Track } from '#types.ts';
 
+import { snapshotMedia } from '#engine/audio-engine.ts';
 import { createMemoryStorage } from '#lib/storage.ts';
+import { nextInOrder } from '#queue/queue.ts';
 import { isTerminalStatus } from '#store/playback-controller.ts';
 import { createWritablePlayerStore } from '#store/player-store.ts';
 import { loadedTrack } from '#store/selectors.ts';
@@ -15,32 +17,44 @@ import { makeTrack } from '#test/player-store.ts';
 
 type Answer = keyof typeof resolutions;
 
-type ElementEvent =
-	{ kind: 'ended' | 'pause' | 'playing' | 'waiting' } | { kind: 'error'; stage: FailureStage };
+type DeckEvent =
+	| { kind: 'ended' | 'pause' | 'playing' | 'timeupdate' | 'waiting' }
+	| { kind: 'error'; stage: FailureStage };
 
 // As in a browser, events wait in a queue, and `load()` throws away whatever is still waiting
-interface ElementDouble {
-	callbacks?: AudioEngineCallbacks;
-	events: Array<ElementEvent>;
+interface DeckDouble {
+	events: Array<DeckEvent>;
 	// A media error aborts the fetch, so a source fails at most once until the next `load()`
 	failure: FailureStage | undefined;
+	isNearEnd: boolean;
 	isPaused: boolean;
-	isReady: boolean;
-	// Makes the next `play()` fail the way autoplay rules refuse one
+	// Makes the next `play()` fail the way autoplay rules refuse one; per element, as WebKit grants playback
 	isRefusing: boolean;
+	readyState: (typeof readyStates)[keyof typeof readyStates];
 	src: string | undefined;
+}
+
+interface Decks {
+	active: DeckDouble;
+	idle: DeckDouble;
 }
 
 type FailureStage = Exclude<PlaybackErrorStage, 'resolve'>;
 
 interface Session {
 	answerOf: (call: number) => Answer;
+	callbacks?: AudioEngineCallbacks;
 	calls: number;
-	element: ElementDouble;
+	decks: Decks;
 	emit: () => AudioEngineCallbacks;
 	// Lets the stream resolver tell a retry after an error from any other load
 	isDeliveringError: boolean;
+	latched: WeakSet<QueuedTrack>;
+	latestLoadCall: number;
+	latestPrepareCall: number;
 	mostRetriesInChain: number;
+	// Checked after the step, since the preparation's catch would swallow a throw from the resolver
+	reasked: boolean;
 	retriesInChain: number;
 	scheduler: fc.Scheduler;
 	store: StoreApi<PlayerStore>;
@@ -57,9 +71,12 @@ interface Step {
 type StepKind = keyof typeof stepActions;
 
 interface Tally {
+	crossings: number;
 	errorsShown: number;
 	eventsDropped: number;
+	prepareFailures: number;
 	refusals: number;
+	refusedCrossings: number;
 	retries: number;
 	settledPaused: number;
 	settledPlaying: number;
@@ -69,8 +86,11 @@ interface Tally {
 }
 
 const catalog = ['a', 'b', 'c', 'd'].map(makeTrack);
+const audio = document.createElement('audio');
 const release = catalog.slice(0, 3);
 const declinedType = 'audio/x-declined';
+
+const readyStates = { enough: 4, metadata: 1, nothing: 0 } as const;
 
 const resolutions = {
 	capped: () => Promise.resolve({ status: 'capped' }),
@@ -80,20 +100,57 @@ const resolutions = {
 	reject: () => Promise.reject(new Error('The resolver is down')),
 } satisfies Record<string, (url: string) => Promise<StreamResolution>>;
 
-function queue(element: ElementDouble, event: ElementEvent): void {
-	element.events.push(event);
+function queue(deck: DeckDouble, event: DeckEvent): void {
+	deck.events.push(event);
+}
+
+function dropQueued(session: Session, deck: DeckDouble): void {
+	session.tally.eventsDropped += deck.events.length;
+	deck.events = [];
+}
+
+function sourceDeck(session: Session, deck: DeckDouble, src: string | undefined): void {
+	dropQueued(session, deck);
+	Object.assign(deck, {
+		failure: undefined,
+		isNearEnd: false,
+		isPaused: true,
+		readyState: readyStates.nothing,
+		src,
+	});
+}
+
+// A failure leaves the metadata it had, as the model's decks keep `meta`
+function failDeck(deck: DeckDouble, stage: FailureStage): void {
+	deck.failure = stage;
+	deck.readyState = Math.min(deck.readyState, readyStates.metadata) as DeckDouble['readyState'];
+	queue(deck, { kind: 'error', stage });
+}
+
+// The idle deck reports only a failure, which belongs to the preload; the engine empties it first
+function deliverIdle(session: Session): void {
+	const { decks, store, tally } = session;
+	const event = decks.idle.events.shift();
+	if (event?.kind !== 'error') return;
+
+	const queueId = queueIdOf(decks.idle.src);
+	const track = store.getState().queue.find((queued) => queued.queueId === queueId);
+
+	if (track) session.latched.add(track);
+	tally.prepareFailures += 1;
+	sourceDeck(session, decks.idle, undefined);
+	session.emit().onPrepareError({ ...snapshotMedia(audio), kind: 'media-error', message: '' });
 }
 
 function deliver(session: Session): void {
-	const event = session.element.events.shift();
+	const event = session.decks.active.events.shift();
 	if (!event) return;
 
 	const callbacks = session.emit();
 
 	switch (event.kind) {
-		// The browser fires `pause` and `ended` back to back
+		// The engine ignores the `pause` the browser fires with it
 		case 'ended': {
-			callbacks.onStatus('paused');
 			callbacks.onEnded();
 			return;
 		}
@@ -112,6 +169,10 @@ function deliver(session: Session): void {
 			callbacks.onStatus('playing');
 			return;
 		}
+		case 'timeupdate': {
+			callbacks.onTime(1);
+			return;
+		}
 		case 'waiting': {
 			callbacks.onStatus('loading');
 			return;
@@ -119,51 +180,78 @@ function deliver(session: Session): void {
 	}
 }
 
-function pauseElement(element: ElementDouble): void {
-	if (element.isPaused) return;
+function pauseDeck(deck: DeckDouble): void {
+	if (deck.isPaused) return;
 
-	element.isPaused = true;
-	queue(element, { kind: 'pause' });
+	deck.isPaused = true;
+	queue(deck, { kind: 'pause' });
 }
 
 const stepActions = {
 	clear: ({ store }) => {
 		store.getState().clearQueue();
 	},
-	'element-buffers': ({ element }) => {
-		if (element.src === undefined || element.isReady || element.failure !== undefined) return;
+	'element-buffers': ({ decks: { active } }) => {
+		if (
+			active.src === undefined ||
+			active.readyState === readyStates.enough ||
+			active.failure !== undefined
+		) {
+			return;
+		}
 
-		element.isReady = true;
-		if (!element.isPaused) queue(element, { kind: 'playing' });
+		active.readyState = readyStates.enough;
+		if (!active.isPaused) queue(active, { kind: 'playing' });
 	},
-	'element-ends': ({ element }) => {
-		if (!element.isReady || element.isPaused) return;
+	'element-ends': ({ decks: { active } }) => {
+		if (active.readyState !== readyStates.enough || active.isPaused) return;
 
-		element.isPaused = true;
-		queue(element, { kind: 'ended' });
+		active.isPaused = true;
+		queue(active, { kind: 'ended' });
 	},
 	// A failed element doesn't pause itself
-	'element-fails': ({ element }, { stage }) => {
-		if (element.src === undefined || element.failure !== undefined) return;
+	'element-fails': ({ decks: { active } }, { stage }) => {
+		if (active.src === undefined || active.failure !== undefined) return;
 
-		element.failure = stage;
-		element.isReady = false;
-		queue(element, { kind: 'error', stage });
+		failDeck(active, stage);
 	},
-	'element-refuses-play': ({ element }) => {
-		element.isRefusing = true;
+	'element-nears-end': ({ decks: { active } }) => {
+		if (active.readyState !== readyStates.enough || active.isPaused) return;
+
+		active.isNearEnd = true;
+		queue(active, { kind: 'timeupdate' });
+	},
+	'element-refuses-play': ({ decks }) => {
+		decks.active.isRefusing = true;
 	},
 	'element-reports': (session) => {
 		deliver(session);
 	},
-	'element-stalls': ({ element }) => {
-		if (!element.isReady || element.isPaused) return;
+	'element-stalls': ({ decks: { active } }) => {
+		if (active.readyState !== readyStates.enough || active.isPaused) return;
 
-		element.isReady = false;
-		queue(element, { kind: 'waiting' });
+		active.readyState = readyStates.metadata;
+		queue(active, { kind: 'waiting' });
 	},
-	'element-system-pause': ({ element }) => {
-		pauseElement(element);
+	'element-system-pause': ({ decks }) => {
+		pauseDeck(decks.active);
+	},
+	'idle-buffers': ({ decks: { idle } }) => {
+		if (idle.src === undefined || idle.failure !== undefined) return;
+
+		idle.readyState =
+			idle.readyState === readyStates.nothing ? readyStates.metadata : readyStates.enough;
+	},
+	'idle-fails': ({ decks: { idle } }, { stage }) => {
+		if (idle.src === undefined || idle.failure !== undefined) return;
+
+		failDeck(idle, stage);
+	},
+	'idle-refuses-play': ({ decks }) => {
+		decks.idle.isRefusing = true;
+	},
+	'idle-reports': (session) => {
+		deliverIdle(session);
 	},
 	move: ({ store }, { at, to }) => {
 		store.getState().moveTrack(at, to);
@@ -191,12 +279,19 @@ const stepActions = {
 	previous: ({ store }) => {
 		store.getState().previous();
 	},
+	queue: ({ store }, { at }) => {
+		const track = catalog[at];
+
+		if (track) store.getState().queueTracks([track]);
+	},
 	remove: ({ store }, { at }) => {
 		store.getState().removeAt(at);
 	},
 	resolve: async ({ scheduler }) => {
 		if (scheduler.count() > 0) await scheduler.waitNext(1);
 	},
+	// Lets every answer and event land, so later steps start from a deck playing more often
+	settle: (session) => settle(session),
 	// Rotated by `at`, so the loaded entry lands somewhere new while a load or a retry is out
 	sort: ({ store }, { at }) => {
 		const queueIds = store.getState().queue.map((track) => track.queueId);
@@ -222,24 +317,27 @@ const steps = fc.array(
 				1,
 				'clear',
 				'move',
-				'next',
 				'play-at',
 				'play-queue',
 				'play-track',
 				'previous',
+				'queue',
 				'remove',
 				'sort',
 			),
 			kinds(3, 'pause', 'play', 'toggle'),
+			kinds(2, 'next', 'settle'),
 			kinds(1, 'element-ends', 'element-refuses-play', 'element-stalls', 'element-system-pause'),
 			kinds(2, 'element-buffers', 'element-fails'),
+			kinds(3, 'element-nears-end', 'idle-buffers'),
+			kinds(1, 'idle-fails', 'idle-refuses-play', 'idle-reports'),
 			kinds(5, 'element-reports'),
 			kinds(3, 'resolve'),
 		),
 		stage: fc.constantFrom('decode' as const, 'network' as const, 'unsupported' as const),
 		to: fc.nat({ max: 3 }),
 	}),
-	{ maxLength: 40, minLength: 1, size: 'max' },
+	{ maxLength: 80, minLength: 1, size: 'max' },
 );
 
 const answers = fc.array(
@@ -262,69 +360,106 @@ function queueIdOf(url: string | undefined): string | undefined {
 	return url?.split('/').at(-2);
 }
 
-function dropQueued(session: Session): void {
-	session.tally.eventsDropped += session.element.events.length;
-	session.element.events = [];
-}
-
-// Mirrors `audio-engine.ts` by hand, so a change to its load, play, pause or reset lands here too
-function createElementDouble(session: () => Session) {
+// Mirrors `audio-engine.ts` by hand, so a change to its load, play, pause, reset or crossing lands here too
+function createEngineDouble(session: () => Session) {
 	function emit(): AudioEngineCallbacks {
-		const { callbacks } = session().element;
+		const { callbacks } = session();
 		if (!callbacks) throw new Error('The engine reported before it was created');
 
 		return callbacks;
 	}
 
 	// An unsupported source can't play, and the engine ignores that rejection
-	async function play(): Promise<void> {
-		const { element, tally } = session();
+	async function playDeck(deck: DeckDouble): Promise<'refused' | undefined> {
+		if (!deck.isPaused || deck.failure === 'unsupported') return;
 
-		if (!element.isPaused || element.failure === 'unsupported') return;
-
-		if (element.isRefusing) {
-			element.isRefusing = false;
-			tally.refusals += 1;
+		if (deck.isRefusing) {
+			deck.isRefusing = false;
+			session().tally.refusals += 1;
 			await Promise.resolve();
+			return 'refused';
+		}
+
+		deck.isPaused = false;
+		queue(deck, { kind: deck.readyState === readyStates.enough ? 'playing' : 'waiting' });
+		return;
+	}
+
+	async function play(): Promise<void> {
+		const { decks } = session();
+		const deck = decks.active;
+
+		if ((await playDeck(deck)) === 'refused' && deck === decks.active) emit().onStatus('paused');
+	}
+
+	// `load()` pauses the element without firing `pause`, even when it had no source
+	async function source(src: string): Promise<void> {
+		sourceDeck(session(), session().decks.active, src);
+
+		if (emit().isPaused()) {
 			emit().onStatus('paused');
 			return;
 		}
 
-		element.isPaused = false;
-		queue(element, { kind: element.isReady ? 'playing' : 'waiting' });
+		emit().onStatus('loading');
+		await play();
+	}
+
+	function swap(): void {
+		const { decks } = session();
+
+		const { active, idle } = decks;
+
+		decks.active = idle;
+		decks.idle = active;
+	}
+
+	async function playCrossed(incoming: DeckDouble): Promise<void> {
+		if ((await playDeck(incoming)) !== 'refused') return;
+
+		const { src } = incoming;
+		if (src === undefined || incoming !== session().decks.active) return;
+
+		session().tally.refusedCrossings += 1;
+		emit().onRefusedCrossing();
+		swap();
+		sourceDeck(session(), incoming, undefined);
+		await source(src);
 	}
 
 	const engine: AudioEngine = {
 		canPlay: (type) => type !== declinedType,
-		currentTime: () => 0,
-		element: document.createElement('audio'),
-		// `load()` pauses the element without firing `pause`, even when it had no source
-		load: async ({ src }) => {
-			const { element } = session();
+		cross: () => {
+			const { decks, tally } = session();
+			const { active: outgoing, idle: incoming } = decks;
 
-			dropQueued(session());
-			Object.assign(element, { failure: undefined, isPaused: true, isReady: false, src });
+			if (incoming.readyState === readyStates.nothing || incoming.src === undefined) return;
 
-			if (emit().isPaused()) {
-				emit().onStatus('paused');
-				return;
-			}
+			swap();
+			sourceDeck(session(), outgoing, undefined);
+			// A crossing opens a new load chain, as a press does
+			session().retriesInChain = 0;
+			tally.crossings += 1;
+			void playCrossed(incoming);
 
-			emit().onStatus('loading');
-			await play();
+			return { durationSeconds: undefined, isReady: incoming.readyState === readyStates.enough };
 		},
+		currentTime: () => 0,
+		element: () => audio,
+		isNearEnd: () => session().decks.active.isNearEnd,
+		load: ({ src }) => source(src),
 		pause: () => {
-			pauseElement(session().element);
+			pauseDeck(session().decks.active);
 		},
 		play,
+		prepare: (src) => {
+			sourceDeck(session(), session().decks.idle, src);
+		},
 		reset: () => {
-			dropQueued(session());
-			Object.assign(session().element, {
-				failure: undefined,
-				isPaused: true,
-				isReady: false,
-				src: undefined,
-			});
+			const { decks } = session();
+
+			sourceDeck(session(), decks.active, undefined);
+			sourceDeck(session(), decks.idle, undefined);
 		},
 		seek: vi.fn(),
 		setMuted: vi.fn(),
@@ -333,11 +468,23 @@ function createElementDouble(session: () => Session) {
 
 	return {
 		createEngine: (callbacks: AudioEngineCallbacks) => {
-			session().element.callbacks = callbacks;
+			session().callbacks = callbacks;
 
 			return engine;
 		},
 		emit,
+	};
+}
+
+function createDeckDouble(): DeckDouble {
+	return {
+		events: [],
+		failure: undefined,
+		isNearEnd: false,
+		isPaused: true,
+		isRefusing: false,
+		readyState: readyStates.nothing,
+		src: undefined,
 	};
 }
 
@@ -346,23 +493,19 @@ function openSession(
 	answerCycle: ReadonlyArray<Answer>,
 	tally: Tally,
 ): Session {
-	const element: ElementDouble = {
-		events: [],
-		failure: undefined,
-		isPaused: true,
-		isReady: false,
-		isRefusing: false,
-		src: undefined,
-	};
-	const { createEngine, emit } = createElementDouble(() => session);
+	const { createEngine, emit } = createEngineDouble(() => session);
 	const store = createWritablePlayerStore({ createEngine, storage: createMemoryStorage() });
 	const session: Session = {
 		answerOf: (call) => answerCycle[call % answerCycle.length] ?? 'ok',
 		calls: 0,
-		element,
+		decks: { active: createDeckDouble(), idle: createDeckDouble() },
 		emit,
 		isDeliveringError: false,
+		latched: new WeakSet(),
+		latestLoadCall: 0,
+		latestPrepareCall: 0,
 		mostRetriesInChain: 0,
+		reasked: false,
 		retriesInChain: 0,
 		scheduler,
 		store,
@@ -372,24 +515,58 @@ function openSession(
 		resolutions[session.answerOf(call)](sourceUrl(track, call)),
 	);
 
-	async function answered(track: Track, call: number): Promise<StreamResolution> {
+	async function loadAnswered(track: Track, call: number): Promise<StreamResolution> {
 		try {
 			return await resolve(track, call);
 		} finally {
-			if (call !== session.calls) tally.staleAnswers += 1;
+			if (call !== session.latestLoadCall) tally.staleAnswers += 1;
 		}
 	}
 
+	// Current while it is the latest prepare and its track still shows as prepared, which a drop clears
+	async function prepareAnswered(track: QueuedTrack, call: number): Promise<StreamResolution> {
+		const isCurrent = () =>
+			call === session.latestPrepareCall && store.getState().preparedQueueId === track.queueId;
+
+		try {
+			const resolution = await resolve(track, call);
+
+			if (isCurrent() && (resolution.status === 'capped' || resolution.sources.length === 0)) {
+				session.latched.add(track);
+			}
+
+			return resolution;
+		} catch (error) {
+			if (isCurrent()) session.latched.add(track);
+			throw error;
+		}
+	}
+
+	function onLoadCall(track: Track, call: number): Promise<StreamResolution> {
+		session.latestLoadCall = call;
+		session.retriesInChain = session.isDeliveringError ? session.retriesInChain + 1 : 0;
+		if (session.retriesInChain > 0) tally.retries += 1;
+		// Checked after the step, since the controller's catch would swallow a throw from here
+		session.mostRetriesInChain = Math.max(session.mostRetriesInChain, session.retriesInChain);
+
+		return loadAnswered(track, call);
+	}
+
+	// Queued from the start, so most runs have a next track to prepare and cross onto
+	store.getState().loadQueue(release);
 	store.getState().configure({
 		urls: {
+			// A load positions the store on its track before it resolves; a prepare asks for the next one
 			stream: (track) => {
 				session.calls += 1;
-				session.retriesInChain = session.isDeliveringError ? session.retriesInChain + 1 : 0;
-				if (session.retriesInChain > 0) tally.retries += 1;
-				// Checked after the step, since the controller's catch would swallow a throw from here
-				session.mostRetriesInChain = Math.max(session.mostRetriesInChain, session.retriesInChain);
 
-				return answered(track, session.calls);
+				const queued = track as QueuedTrack;
+				if (queued.queueId === shownQueueId(session)) return onLoadCall(track, session.calls);
+
+				if (session.latched.has(queued)) session.reasked = true;
+				session.latestPrepareCall = session.calls;
+
+				return prepareAnswered(queued, session.calls);
 			},
 		},
 	});
@@ -401,15 +578,15 @@ function shownQueueId({ store }: Session): string | undefined {
 	return loadedTrack(store.getState())?.queueId;
 }
 
-function playbackSnapshot({ element, store }: Session) {
+function playbackSnapshot({ decks: { active }, store }: Session) {
 	const { currentIndex, isPaused, playbackError, status } = store.getState();
 
 	return {
 		currentIndex,
-		elementPaused: element.isPaused,
+		elementPaused: active.isPaused,
 		isPaused,
 		playbackError,
-		src: element.src,
+		src: active.src,
 		status,
 	};
 }
@@ -426,13 +603,16 @@ interface ExpectedFailure {
 }
 
 // Read before the step, while the element still holds the source that fails
-function expectedFailure({ answerOf, calls, element, retriesInChain }: Session, step: Step) {
-	const [event] = element.events;
+function expectedFailure(
+	{ answerOf, calls, decks: { active }, retriesInChain }: Session,
+	step: Step,
+) {
+	const [event] = active.events;
 	if (step.kind !== 'element-reports' || event?.kind !== 'error') return;
 
 	return {
 		callsBefore: calls,
-		isDeclined: event.stage === 'unsupported' && answerOf(callOf(element.src)) === 'declined',
+		isDeclined: event.stage === 'unsupported' && answerOf(callOf(active.src)) === 'declined',
 		isOwedRetry: retriesInChain === 0,
 	} satisfies ExpectedFailure;
 }
@@ -462,19 +642,38 @@ function expectFailureHandled(
 	expect(['error', 'unplayable'], 'a second failure in a chain showed no error').toContain(status);
 }
 
-function expectElementOnShownTrack(session: Session): void {
-	const { element, store } = session;
+function nextQueueId({ store }: Session): string | undefined {
+	const { currentIndex, playOrder, queue } = store.getState();
+	if (currentIndex === undefined) return undefined;
+
+	const nextIndex = nextInOrder(playOrder, currentIndex);
+
+	return nextIndex === undefined ? undefined : queue[nextIndex]?.queueId;
+}
+
+function expectDecksOnTheirTracks(session: Session): void {
+	const {
+		decks: { active, idle },
+		store,
+	} = session;
 	const { status } = store.getState();
 
 	expect(
-		queueIdOf(element.src) ?? shownQueueId(session),
-		'the element holds a track the bar does not show',
+		queueIdOf(active.src) ?? shownQueueId(session),
+		'the active deck holds a track the bar does not show',
 	).toBe(shownQueueId(session));
+	expect(
+		queueIdOf(idle.src) ?? nextQueueId(session),
+		'the idle deck holds a track next would not play',
+	).toBe(nextQueueId(session));
+	expect(idle.isPaused, 'the idle deck plays').toBe(true);
+	expect(session.reasked, 'a preload that failed was asked for again').toBe(false);
 
 	if (!isTerminalStatus(status)) return;
 
 	session.tally.terminalHeld += 1;
-	expect(element.src, `the element still holds a source at ${status}`).toBeUndefined();
+	expect(active.src, `the active deck still holds a source at ${status}`).toBeUndefined();
+	expect(idle.src, `the idle deck still holds a source at ${status}`).toBeUndefined();
 }
 
 async function runStep(session: Session, step: Step): Promise<void> {
@@ -486,7 +685,8 @@ async function runStep(session: Session, step: Step): Promise<void> {
 	await stepActions[step.kind](session, step);
 	await settleMicrotasks();
 
-	if (tally.staleAnswers > staleBefore) {
+	// A settle lets the current answer land beside the stale ones
+	if (step.kind !== 'settle' && tally.staleAnswers > staleBefore) {
 		expect(playbackSnapshot(session), 'a stale answer changed the player').toStrictEqual(before);
 	}
 
@@ -494,15 +694,21 @@ async function runStep(session: Session, step: Step): Promise<void> {
 
 	if (failure) expectFailureHandled(session, failure);
 
-	expectElementOnShownTrack(session);
+	expectDecksOnTheirTracks(session);
 }
 
-function isBuffering({ element }: Session): boolean {
+function isBuffering({ decks: { active } }: Session): boolean {
 	return (
-		element.src !== undefined &&
-		!element.isPaused &&
-		!element.isReady &&
-		element.failure === undefined
+		active.src !== undefined &&
+		!active.isPaused &&
+		active.readyState !== readyStates.enough &&
+		active.failure === undefined
+	);
+}
+
+function isIdleBuffering({ decks: { idle } }: Session): boolean {
+	return (
+		idle.src !== undefined && idle.readyState !== readyStates.enough && idle.failure === undefined
 	);
 }
 
@@ -511,10 +717,14 @@ async function settle(session: Session): Promise<void> {
 		await session.scheduler.waitIdle();
 		await settleMicrotasks();
 
-		if (session.element.events.length > 0) {
+		if (session.decks.active.events.length > 0) {
 			deliver(session);
+		} else if (session.decks.idle.events.length > 0) {
+			deliverIdle(session);
 		} else if (isBuffering(session)) {
 			stepActions['element-buffers'](session);
+		} else if (isIdleBuffering(session)) {
+			stepActions['idle-buffers'](session);
 		} else if (session.scheduler.count() === 0) {
 			return;
 		}
@@ -526,7 +736,11 @@ async function settle(session: Session): Promise<void> {
 }
 
 function expectSettledIntent(session: Session): void {
-	const { element, store, tally } = session;
+	const {
+		decks: { active: element },
+		store,
+		tally,
+	} = session;
 	const { isPaused, status } = store.getState();
 
 	expect(status === 'loading' && isPaused, 'the bar settled loading while paused').toBe(false);
@@ -566,7 +780,7 @@ function keepsElementOnShownTrack(tally: Tally) {
 
 			await settle(session);
 
-			expectElementOnShownTrack(session);
+			expectDecksOnTheirTracks(session);
 			expectSettledIntent(session);
 		},
 	);
@@ -576,13 +790,16 @@ function keepsElementOnShownTrack(tally: Tally) {
 const coverageRounds = 5;
 
 test(
-	'presses, answers and element events in any order keep the element on the track the bar shows',
+	'presses, answers and deck events in any order keep each deck on its track',
 	{ timeout: 30_000 },
 	async () => {
 		const tally: Tally = {
+			crossings: 0,
 			errorsShown: 0,
 			eventsDropped: 0,
+			prepareFailures: 0,
 			refusals: 0,
+			refusedCrossings: 0,
 			retries: 0,
 			settledPaused: 0,
 			settledPlaying: 0,

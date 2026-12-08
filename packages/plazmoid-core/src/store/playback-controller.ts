@@ -1,19 +1,21 @@
 import type { StoreApi } from 'zustand/vanilla';
 
 import type { AudioEngine, AudioEngineCallbacks, CreateAudioEngine } from '#engine/audio-engine.ts';
+import type { NextPreparation, PickedSource } from '#store/next-preparation.ts';
 import type { PlayerStore } from '#store/player-types.ts';
 import type {
 	EngineDiagnostic,
 	PlaybackErrorStage,
 	PlayerStatus,
-	PlayerUrls,
 	QueuedTrack,
 	StreamResolution,
 } from '#types.ts';
 
 import { snapshotMedia } from '#engine/audio-engine.ts';
 import { toDurationSeconds } from '#queue/queue.ts';
-import { pickSource } from '#store/pick-source.ts';
+import { createCrossingWatch } from '#store/crossing-watch.ts';
+import { createNextPreparation } from '#store/next-preparation.ts';
+import { pickSource, resolveStream } from '#store/pick-source.ts';
 import { isAwaitingPlayback, loadedTrack } from '#store/selectors.ts';
 
 export type TerminalStatus = 'capped' | 'error' | 'unplayable';
@@ -41,6 +43,8 @@ export interface PlaybackController {
 	unload: () => void;
 }
 
+type CrossingWatch = ReturnType<typeof createCrossingWatch>;
+
 type Diagnostics = ReturnType<typeof createDiagnostics>;
 
 // One trip through resolve then load; a late answer is spotted by comparing identity, so this is updated in place
@@ -50,7 +54,7 @@ interface LoadAttempt {
 	source: AttemptSource;
 }
 
-type AttemptSource = { isTypeDeclined: boolean; kind: 'picked' } | { kind: 'resolving' };
+type AttemptSource = PickedSource | { kind: 'resolving' };
 
 interface LoadOptions {
 	isRetry?: boolean;
@@ -59,63 +63,67 @@ interface LoadOptions {
 
 type PressOutcome = 'ignore' | 'resume' | { index: number; resumeAtSeconds: number };
 
+interface Held {
+	// Created on the first action that needs it, inside a user gesture and on the client
+	engine: AudioEngine | undefined;
+	// By queue id rather than by index, which a removal or a reorder shifts under the loaded track
+	loadedQueueId: string | undefined;
+	loading: LoadAttempt | undefined;
+}
+
 export function createPlaybackController(
 	api: StoreApi<PlayerStore>,
 	createEngine: CreateAudioEngine,
 ): PlaybackController {
 	const { getState: get, setState: set } = api;
-
-	// Created on the first action that needs it, inside a user gesture and on the client
-	let engine: AudioEngine | undefined;
-	let loading: LoadAttempt | undefined;
-
-	// By queue id rather than by index, which a removal or a reorder shifts under the loaded track
-	let loadedQueueId: string | undefined;
-
-	const diagnostics = createDiagnostics(api, () => loading);
+	const held: Held = { engine: undefined, loadedQueueId: undefined, loading: undefined };
+	const diagnostics = createDiagnostics(api, () => held.loading);
+	const crossings = createCrossingWatch(diagnostics.report);
+	const preparation = createNextPreparation({
+		api,
+		engine: () => held.engine,
+		report: diagnostics.reportFor,
+	});
 
 	function ensureEngine(): AudioEngine {
-		if (engine) return engine;
+		if (held.engine) return held.engine;
 
-		engine = createEngine(
-			toEngineCallbacks({ api, diagnostics, onError: onEngineError, onPlaying: onEnginePlaying }),
+		const engine = createEngine(
+			toEngineCallbacks({
+				api,
+				crossings,
+				diagnostics,
+				onError: onEngineError,
+				onPlaying: onEnginePlaying,
+				onPrepareError: preparation.onError,
+				onTime: prepareNext,
+			}),
 		);
+
+		held.engine = engine;
 		syncLevel(engine, get());
 
 		return engine;
 	}
 
-	// A resolved URL can go stale while the page sits open, so one failure earns one re-resolve from where playback stood
-	function onEngineError(stage: PlaybackErrorStage): void {
-		const { currentIndex, currentTimeSeconds, isPaused } = get();
-
-		const isUnplayable = stage === 'unsupported' && isTypeDeclined(loading);
-
-		if (!isUnplayable && currentIndex !== undefined && loading && !loading.isRetry) {
-			diagnostics.retrying(stage);
-			loadIndex(currentIndex, !isPaused, {
-				isRetry: true,
-				resumeAtSeconds: currentTimeSeconds,
-			});
-			return;
-		}
-
-		fail(stage, isUnplayable);
+	// Only while the active deck plays the shown track, whose end the window is measured against
+	function prepareNext(): void {
+		if (isPlayingShown(held, get())) preparation.prepare();
 	}
 
-	// A load that reached playback closes its attempt chain, so a later failure earns a re-resolve of its own
-	function onEnginePlaying(): void {
-		if (engine) diagnostics.playing(engine.element);
-		if (loading) loading.isRetry = false;
+	function resetEngine(): void {
+		held.engine?.reset();
+		preparation.forget();
 	}
 
-	// The element and the play promise can both report one failure; clearing the attempt makes the second a no-op
-	function fail(stage: PlaybackErrorStage, isUnplayable = false): void {
-		if (loading === undefined) return;
-
-		loading = undefined;
-		endAttempt(api, engine, isUnplayable ? unplayableState : errorState(get(), stage));
-	}
+	const { fail, onEngineError, onEnginePlaying } = createRetryPolicy({
+		api,
+		crossings,
+		diagnostics,
+		held,
+		loadIndex,
+		resetEngine,
+	});
 
 	// The synchronous half of a load: everything autoplay policy requires to happen inside the gesture
 	function loadIndex(
@@ -128,23 +136,33 @@ export function createPlaybackController(
 		if (!track || urls === undefined) return;
 
 		const activeEngine = ensureEngine();
+		const options = { isRetry, resumeAtSeconds, shouldAutoplay };
+
+		if (
+			didCross({ api, crossings, engine: activeEngine, held, index, options, preparation, track })
+		) {
+			return;
+		}
+
+		crossings.loaded('cold');
 
 		set(loadingState({ index, resumeAtSeconds, shouldAutoplay, track }));
 
 		// Silenced before the next track resolves, so nothing on screen disagrees with what is heard
-		if (isSwitch(loadedQueueId, track.queueId)) activeEngine.reset();
+		if (isSwitch(held.loadedQueueId, track.queueId)) resetEngine();
 
 		const attempt: LoadAttempt = { isRetry, source: { kind: 'resolving' } };
 
-		loading = attempt;
-		loadedQueueId = track.queueId;
+		held.loading = attempt;
+		held.loadedQueueId = track.queueId;
 
 		void streamIntoEngine({
 			attempt,
 			engine: activeEngine,
-			isCurrent: () => loading === attempt,
+			isCurrent: () => held.loading === attempt,
 			onCapped: () => {
-				endAttempt(api, activeEngine, { isPaused: true, status: 'capped' });
+				resetEngine();
+				set({ isPaused: true, status: 'capped' });
 			},
 			onFail: () => {
 				fail('resolve');
@@ -154,44 +172,159 @@ export function createPlaybackController(
 		});
 	}
 
-	function play(): void {
-		const press = pressOutcome(get(), loadedQueueId);
-		if (press === 'ignore') return;
+	return {
+		...createTransport({ api, crossings, ensureEngine, held, loadIndex }),
+		loadIndex,
+		unload() {
+			crossings.cancel();
+			resetEngine();
+			held.loading = undefined;
+			held.loadedQueueId = undefined;
+			set({ currentTimeSeconds: 0, isPaused: true, status: 'idle' });
+		},
+	};
+}
 
-		if (press === 'resume') {
-			set(resumedState(loading));
-			void ensureEngine().play();
-			return;
-		}
+// A load from the start that plays takes the idle deck's copy when it holds this very track, written as a load writes it
+function didCross({
+	api,
+	crossings,
+	engine,
+	held,
+	index,
+	options,
+	preparation,
+	track,
+}: {
+	api: StoreApi<PlayerStore>;
+	crossings: CrossingWatch;
+	engine: AudioEngine;
+	held: Held;
+	index: number;
+	options: Required<LoadOptions> & { shouldAutoplay: boolean };
+	preparation: NextPreparation;
+	track: QueuedTrack;
+}): boolean {
+	if (!options.shouldAutoplay || options.isRetry || options.resumeAtSeconds > 0) return false;
 
-		loadIndex(press.index, true, { resumeAtSeconds: press.resumeAtSeconds });
+	const source = preparation.sourceFor(track);
+	if (source === undefined) return false;
+
+	const crossed = engine.cross();
+	if (crossed === undefined) return false;
+
+	preparation.handOver();
+	crossings.loaded(crossed.isReady ? 'ready' : 'buffering');
+	held.loadedQueueId = track.queueId;
+	held.loading = { isRetry: false, source };
+	api.setState(crossedState({ crossed, index, track }));
+
+	return true;
+}
+
+// One failure earns one re-resolve from where playback stood, since a resolved URL can go stale while the page sits open
+function createRetryPolicy({
+	api,
+	crossings,
+	diagnostics,
+	held,
+	loadIndex,
+	resetEngine,
+}: {
+	api: StoreApi<PlayerStore>;
+	crossings: CrossingWatch;
+	diagnostics: Diagnostics;
+	held: Held;
+	loadIndex: PlaybackController['loadIndex'];
+	resetEngine: () => void;
+}) {
+	const { getState: get, setState: set } = api;
+
+	// The element and the play promise can both report one failure; clearing the attempt makes the second a no-op
+	function fail(stage: PlaybackErrorStage, isUnplayable = false): void {
+		if (held.loading === undefined) return;
+
+		held.loading = undefined;
+		crossings.cancel();
+		resetEngine();
+		set(isUnplayable ? unplayableState : errorState(get(), stage));
 	}
 
 	return {
-		currentTime: () => heldTime(engine, get(), loadedQueueId),
-		loadIndex,
-		mediaElement: () => engine?.element,
+		fail,
+		onEngineError: (stage: PlaybackErrorStage) => {
+			const { currentIndex, currentTimeSeconds, isPaused } = get();
+			const { loading } = held;
+
+			const isUnplayable = stage === 'unsupported' && isTypeDeclined(loading);
+
+			if (!isUnplayable && currentIndex !== undefined && loading && !loading.isRetry) {
+				diagnostics.retrying(stage);
+				loadIndex(currentIndex, !isPaused, {
+					isRetry: true,
+					resumeAtSeconds: currentTimeSeconds,
+				});
+				return;
+			}
+
+			fail(stage, isUnplayable);
+		},
+		// A load that reached playback closes its attempt chain, so a later failure earns a re-resolve of its own
+		onEnginePlaying: () => {
+			if (held.engine) {
+				diagnostics.playing(held.engine.element());
+				crossings.playing(held.engine.element());
+			}
+
+			if (held.loading) held.loading.isRetry = false;
+		},
+	};
+}
+
+function createTransport({
+	api,
+	crossings,
+	ensureEngine,
+	held,
+	loadIndex,
+}: {
+	api: StoreApi<PlayerStore>;
+	crossings: CrossingWatch;
+	ensureEngine: () => AudioEngine;
+	held: Held;
+	loadIndex: PlaybackController['loadIndex'];
+}): Omit<PlaybackController, 'loadIndex' | 'unload'> {
+	const { getState: get, setState: set } = api;
+
+	return {
+		currentTime: () => heldTime(held.engine, get(), held.loadedQueueId),
+		mediaElement: () => held.engine?.element(),
 
 		pause: () => {
+			crossings.cancel();
 			set(pausedState(get().status));
-			engine?.pause();
+			held.engine?.pause();
 		},
 
-		play,
+		play: () => {
+			const press = pressOutcome(get(), held.loadedQueueId);
+			if (press === 'ignore') return;
+
+			if (press === 'resume') {
+				set(resumedState(held.loading));
+				void ensureEngine().play();
+				return;
+			}
+
+			loadIndex(press.index, true, { resumeAtSeconds: press.resumeAtSeconds });
+		},
 
 		seek: (seconds) => {
 			ensureEngine().seek(seconds);
 		},
 
 		syncVolume() {
-			if (engine) syncLevel(engine, get());
-		},
-
-		unload() {
-			engine?.reset();
-			loading = undefined;
-			loadedQueueId = undefined;
-			set({ currentTimeSeconds: 0, isPaused: true, status: 'idle' });
+			if (held.engine) syncLevel(held.engine, get());
 		},
 	};
 }
@@ -200,11 +333,15 @@ export function createPlaybackController(
 function createDiagnostics(api: StoreApi<PlayerStore>, attempt: () => LoadAttempt | undefined) {
 	let retriedStage: PlaybackErrorStage | undefined;
 
+	function reportFor(trackId: string, diagnostic: EngineDiagnostic): void {
+		api.setState({ diagnostic: { ...diagnostic, isRetry: attempt()?.isRetry ?? false, trackId } });
+	}
+
 	function report(diagnostic: EngineDiagnostic): void {
 		const trackId = loadedTrack(api.getState())?.trackId;
 		if (trackId === undefined) return;
 
-		api.setState({ diagnostic: { ...diagnostic, isRetry: attempt()?.isRetry ?? false, trackId } });
+		reportFor(trackId, diagnostic);
 	}
 
 	return {
@@ -215,19 +352,11 @@ function createDiagnostics(api: StoreApi<PlayerStore>, attempt: () => LoadAttemp
 			report({ ...snapshotMedia(element), kind: 'retry-recovered', stage: retriedStage });
 		},
 		report,
+		reportFor,
 		retrying: (stage: PlaybackErrorStage) => {
 			retriedStage = stage;
 		},
 	};
-}
-
-function endAttempt(
-	api: StoreApi<PlayerStore>,
-	engine: AudioEngine | undefined,
-	state: Partial<PlayerStore>,
-): void {
-	engine?.reset();
-	api.setState(state);
 }
 
 // Without a current track there is nothing to pin the failure to, so the status carries it alone
@@ -251,6 +380,12 @@ function heldTime(
 	return engine?.currentTime();
 }
 
+function isPlayingShown(held: Held, state: PlayerStore): boolean {
+	return (
+		held.loading?.source.kind === 'picked' && loadedTrack(state)?.queueId === held.loadedQueueId
+	);
+}
+
 function isTypeDeclined(attempt: LoadAttempt | undefined): boolean {
 	return attempt?.source.kind === 'picked' && attempt.source.isTypeDeclined;
 }
@@ -261,6 +396,27 @@ export function isTerminalStatus(status: PlayerStatus): status is TerminalStatus
 
 function isSwitch(loadedQueueId: string | undefined, queueId: string): boolean {
 	return loadedQueueId !== undefined && loadedQueueId !== queueId;
+}
+
+// A ready deck's own `playing` confirms the status the bar already shows, so a clean crossing never reads loading
+function crossedState({
+	crossed,
+	index,
+	track,
+}: {
+	crossed: NonNullable<ReturnType<AudioEngine['cross']>>;
+	index: number;
+	track: QueuedTrack;
+}): Partial<PlayerStore> {
+	return {
+		currentIndex: index,
+		currentTimeSeconds: 0,
+		durationSeconds: crossed.durationSeconds ?? toDurationSeconds(track),
+		isPaused: false,
+		playbackError: undefined,
+		preparedQueueId: undefined,
+		...(crossed.isReady ? {} : { status: 'loading' }),
+	};
 }
 
 // Positions the store on a track before anything has resolved; the duration is the queue's until metadata lands
@@ -362,12 +518,6 @@ async function streamIntoEngine({
 	}
 }
 
-function resolveStream(urls: PlayerUrls, track: QueuedTrack): Promise<StreamResolution> {
-	if (urls.stream) return urls.stream(track);
-
-	return Promise.resolve({ sources: track.sources ?? [], status: 'ok' });
-}
-
 function syncLevel(
 	engine: AudioEngine,
 	{ isMuted, volume }: Pick<PlayerStore, 'isMuted' | 'volume'>,
@@ -376,17 +526,23 @@ function syncLevel(
 	engine.setVolume(volume);
 }
 
-// Every report but `onDiagnostic`, `onError` and `onPlaying` is a state write; the retry policy is the caller's
+// Every report but `onDiagnostic`, `onError`, `onPlaying` and `onPrepareError` is a state write; the retry policy is the caller's
 function toEngineCallbacks({
 	api,
+	crossings,
 	diagnostics,
 	onError,
 	onPlaying,
+	onPrepareError,
+	onTime,
 }: {
 	api: StoreApi<PlayerStore>;
+	crossings: CrossingWatch;
 	diagnostics: Diagnostics;
 	onError: (stage: PlaybackErrorStage) => void;
 	onPlaying: () => void;
+	onPrepareError: (diagnostic: EngineDiagnostic) => void;
+	onTime: () => void;
 }): AudioEngineCallbacks {
 	const { getState: get, setState: set } = api;
 
@@ -397,9 +553,12 @@ function toEngineCallbacks({
 			set({ durationSeconds });
 		},
 		onEnded: () => {
+			crossings.ended();
 			get().next();
 		},
 		onError,
+		onPrepareError,
+		onRefusedCrossing: crossings.refused,
 		onStatus: (status) => {
 			if (status === 'loading') {
 				set({ status });
@@ -416,6 +575,8 @@ function toEngineCallbacks({
 		},
 		onTime: (currentTimeSeconds) => {
 			set({ currentTimeSeconds });
+			crossings.time(currentTimeSeconds, get().durationSeconds);
+			onTime();
 		},
 	};
 }

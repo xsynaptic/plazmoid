@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 
-import { fixturePort } from '#e2e/constants.ts';
+import { fixturePort, fixtureSeconds } from '#e2e/constants.ts';
 import { writeFixtureWavedata } from '#e2e/fixture-wavedata.ts';
 
 interface LoggedRequest {
@@ -24,12 +24,18 @@ const contentTypes: Record<string, string> = {
 
 const garbage = randomBytes(256 * 1024);
 
-const { file } = writeFixtureWavedata();
-const problems = validateWavedata(file);
+const wavedata = new Map(
+	Object.entries(fixtureSeconds).map(([trackId, seconds]) => {
+		const { file } = writeFixtureWavedata(seconds);
+		const problems = validateWavedata(file);
 
-if (problems.length > 0) throw new Error(`The fixture wavedata is invalid: ${problems.join('; ')}`);
+		if (problems.length > 0) {
+			throw new Error(`The ${trackId} fixture wavedata is invalid: ${problems.join('; ')}`);
+		}
 
-const wavedata = Buffer.from(file.buffer, file.byteOffset, file.byteLength);
+		return [`${trackId}.wavedata`, Buffer.from(file.buffer, file.byteOffset, file.byteLength)];
+	}),
+);
 
 // Per page run, so parallel tests read only their own requests
 const requestLog = new Map<string, Array<LoggedRequest>>();
@@ -98,7 +104,14 @@ async function respond(
 			return undefined;
 		}
 		case 'wavedata': {
-			return sendBody(request, response, { body: wavedata, type: contentType(name) });
+			const body = wavedata.get(name);
+
+			if (body === undefined) {
+				response.writeHead(404).end();
+				return 404;
+			}
+
+			return sendBody(request, response, { body, type: contentType(name) });
 		}
 		default: {
 			response.writeHead(404).end();

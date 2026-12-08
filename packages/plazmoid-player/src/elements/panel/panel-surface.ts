@@ -1,7 +1,7 @@
-import type { PlayerStore, TrackDetail } from '@xsynaptic/plazmoid-core';
+import type { PlayerStore, QueuedTrack, TrackDetail } from '@xsynaptic/plazmoid-core';
 import type { WaveMarker } from '@xsynaptic/sonic-ui';
 
-import { bind, displayedDetail, isLoaded } from '@xsynaptic/plazmoid-core';
+import { bind, displayedDetail, displayedTrack, isLoaded } from '@xsynaptic/plazmoid-core';
 import { SonicWaveform } from '@xsynaptic/sonic-ui';
 
 import type { PlayerContext } from '#elements/player-context.ts';
@@ -11,12 +11,14 @@ import { PlayerPanelControls } from '#elements/panel/panel-controls.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
 import { requireChild, template } from '#lib/render.ts';
 import { panelZoomMax, panelZoomMin } from '#view/zoom-levels.ts';
+import { bindAdjacentWaves } from '#waveform/bind-adjacent-waves.ts';
 import { bindLoadedWaveform } from '#waveform/bind-loaded-waveform.ts';
-import { toPanelMarkers } from '#waveform/cue-markers.ts';
+import { toPanelMarkers, toTrackStartMarker } from '#waveform/cue-markers.ts';
 
 interface PanelSource {
 	detail: TrackDetail | undefined;
 	isTrackLoaded: boolean;
+	track: QueuedTrack | undefined;
 }
 
 const renderSurface = template(
@@ -95,6 +97,7 @@ export function connectPanelSurface(
 		signal,
 	);
 	bindLoadedWaveform(waveform, store, signal, { showsPending: true });
+	bindAdjacentWaves(waveform, store, signal);
 	bindPlayback(waveform, context, signal);
 }
 
@@ -144,16 +147,22 @@ function renderLabel({ artist, label = '', title }: WaveMarker, element: HTMLEle
 }
 
 function selectPanelSource(state: PlayerStore): PanelSource {
-	return { detail: displayedDetail(state), isTrackLoaded: isLoaded(state) };
+	return {
+		detail: displayedDetail(state),
+		isTrackLoaded: isLoaded(state),
+		track: displayedTrack(state),
+	};
 }
 
 function showTrack(
 	waveform: SonicWaveform,
-	{ detail, isTrackLoaded }: PanelSource,
+	{ detail, isTrackLoaded, track }: PanelSource,
 	partialNote: string,
 ): void {
 	const cuePoints = detail?.cuePoints ?? [];
+	const cues = toPanelMarkers(cuePoints, detail?.trackCount ?? cuePoints.length, partialNote);
 
 	waveform.disabled = !isTrackLoaded;
-	waveform.markers = toPanelMarkers(cuePoints, detail?.trackCount ?? cuePoints.length, partialNote);
+	// Last, so it parks over a cue at the same time
+	waveform.markers = track ? [...cues, toTrackStartMarker(track)] : cues;
 }

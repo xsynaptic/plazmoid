@@ -1,4 +1,4 @@
-import type { StreamSource } from '#types.ts';
+import type { PlayerUrls, QueuedTrack, StreamResolution, StreamSource } from '#types.ts';
 
 interface PickedSource {
 	isTypeDeclined: boolean;
@@ -19,4 +19,10 @@ export function pickSource(
 	}
 
 	return { isTypeDeclined: true, source: first };
+}
+
+export function resolveStream(urls: PlayerUrls, track: QueuedTrack): Promise<StreamResolution> {
+	if (urls.stream) return urls.stream(track);
+
+	return Promise.resolve({ sources: track.sources ?? [], status: 'ok' });
 }

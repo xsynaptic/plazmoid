@@ -18,6 +18,8 @@ export interface PlaybackOptions {
 	minimumSeconds?: number;
 	onReport: (report: PlaybackReport) => void;
 	reportEverySeconds?: number;
+	// Aborting gives the listen its final report and stops listening, as a player hands over to another element
+	signal: AbortSignal;
 }
 
 // `heardSeconds` is the listen's running total, so a report lost or repeated costs nothing
@@ -41,10 +43,10 @@ interface OpenListen {
 // `seeking` names a seek outright, so this is the backstop for an engine that moves the clock without one
 const maximumStepSeconds = 2;
 
-export function monitorPlayback(media: PlaybackMedia, options: PlaybackOptions): () => void {
-	const { identify, minimumSeconds = 0, onReport, reportEverySeconds = 300 } = options;
-	const holding = new AbortController();
-	const { signal } = holding;
+export function monitorPlayback(media: PlaybackMedia, options: PlaybackOptions): void {
+	const { identify, minimumSeconds = 0, onReport, reportEverySeconds = 300, signal } = options;
+
+	if (signal.aborted) return;
 
 	let listen: OpenListen | undefined;
 	let lastPosition = media.currentTime;
@@ -139,13 +141,10 @@ export function monitorPlayback(media: PlaybackMedia, options: PlaybackOptions):
 	);
 	window.addEventListener('pagehide', report, { signal });
 
+	signal.addEventListener('abort', report, { once: true });
+
 	// The `playing` that started this has already fired
 	if (!media.paused) syncListen();
-
-	return () => {
-		report();
-		holding.abort();
-	};
 }
 
 function readIdentity(answer: PlaybackIdentity | string | undefined) {

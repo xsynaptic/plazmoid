@@ -34,6 +34,7 @@ const initialPlayerState: Omit<PlayerState, 'isMuted' | 'volume'> = {
 	isShuffling: false,
 	playbackError: undefined,
 	playOrder: [],
+	preparedQueueId: undefined,
 	queue: [],
 	seekSeconds: 10,
 	status: 'idle',

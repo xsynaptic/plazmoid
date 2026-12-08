@@ -145,11 +145,12 @@ test("a site's sort reorders the queue mid-play without reloading or pausing", a
 	await sheet.getByRole('button', { exact: true, name: 'Sort by tempo, slowest first' }).click();
 
 	expect(await queuedTrackIds(page)).toStrictEqual(['short', 'long']);
+	// The sort puts long next, which preloads on the next `timeupdate`
+	await expect.poll(() => harness.read()).toMatchObject({ resolveCount: before.resolveCount + 1 });
 	await expectAdvancing(harness, (before.element?.currentTime ?? 0) + 1);
 	expect(await harness.read()).toMatchObject({
 		currentIndex: 0,
 		element: { currentSrc: before.element?.currentSrc, paused: false },
-		resolveCount: before.resolveCount,
 		status: 'playing',
 	});
 });

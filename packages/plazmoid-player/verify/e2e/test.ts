@@ -15,6 +15,13 @@ interface ConsoleGuard {
 	allow: (...patterns: Array<RegExp>) => void;
 }
 
+interface DeckSnapshot {
+	currentSrc: string;
+	hasSource: boolean;
+	paused: boolean;
+	readyState: number;
+}
+
 interface ElementSnapshot {
 	currentSrc: string;
 	currentTime: number;
@@ -27,6 +34,7 @@ interface ElementSnapshot {
 }
 
 interface Harness {
+	decks: () => Promise<Array<DeckSnapshot>>;
 	observed: () => Promise<Observed>;
 	// `isBound: false` returns at the load event, before a `bindDelay` has let the player bind
 	open: (options?: { isBound?: boolean; query?: Record<string, number | string> }) => Promise<void>;
@@ -60,6 +68,7 @@ interface PlayerSnapshot {
 
 declare global {
 	interface Window {
+		playerAudios?: Array<HTMLAudioElement>;
 		playerObserved?: Observed;
 	}
 }
@@ -67,12 +76,14 @@ declare global {
 // Wraps the constructor and each element's `play()`, so a spec can count them without the player exposing either
 function observeAudio(): void {
 	const observed = { audioCount: 0, loadstarts: 0, playCalls: 0 };
+	const audios: Array<HTMLAudioElement> = [];
 	const audioProxy = new Proxy(window.Audio, {
 		construct(target, argumentsList: ConstructorParameters<typeof Audio>) {
 			const audio = Reflect.construct(target, argumentsList);
 			const nativePlay = audio.play.bind(audio);
 
 			observed.audioCount += 1;
+			audios.push(audio);
 			audio.addEventListener('loadstart', () => {
 				observed.loadstarts += 1;
 			});
@@ -88,6 +99,7 @@ function observeAudio(): void {
 
 	Object.defineProperties(window, {
 		Audio: { value: audioProxy },
+		playerAudios: { value: audios },
 		playerObserved: { value: observed },
 	});
 }
@@ -229,6 +241,15 @@ export const test = base.extend<{ consoleGuard: ConsoleGuard; harness: Harness }
 
 		await page.addInitScript(observeAudio);
 		await use({
+			decks: () =>
+				page.evaluate(() =>
+					(window.playerAudios ?? []).map((audio) => ({
+						currentSrc: audio.currentSrc,
+						hasSource: audio.hasAttribute('src'),
+						paused: audio.paused,
+						readyState: audio.readyState,
+					})),
+				),
 			observed: () =>
 				page.evaluate(
 					() => window.playerObserved ?? { audioCount: 0, loadstarts: 0, playCalls: 0 },

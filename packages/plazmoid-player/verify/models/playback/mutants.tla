@@ -21,4 +21,13 @@ UnloadKeepsElement(e) == e
 
 \* The bug this model found: a paused load stays quiet about the pause it dropped
 PausedLoadReportsNothing(s) == s
+
+\* A stale prepare answer still preloads
+EveryPrepareAnswerIsCurrent(att) == TRUE
+
+\* The crossing leaves the old deck as it was, playing if it was
+CrossingKeepsOutgoing(e) == e
+
+\* A preload that failed is asked for again
+NothingIsLatched(track) == FALSE
 =============================================================================

@@ -1,14 +1,21 @@
 ---------------------------------- MODULE spec ----------------------------------
 (*
- Playback: packages/plazmoid-core/src/store/playback-controller.ts and
- packages/plazmoid-core/src/engine/audio-engine.ts, checked against the commit
- that adds this file.
+ Playback: packages/plazmoid-core/src/store/playback-controller.ts,
+ packages/plazmoid-core/src/store/next-preparation.ts,
+ packages/plazmoid-core/src/engine/audio-engine.ts and
+ packages/plazmoid-core/src/engine/decks.ts, checked against the commit that
+ changes this file.
 
  Where an action's name differs from the code:
    YouPressPlay, YouPressPause   the controller's play and pause
+   YouPressNext                  next, through loadIndex, which crosses when it can
    YouPickATrack, YouRemoveIt    playAt and removeAt, through loadIndex and unload
+   TheQueueChanges               any queue action that changes what plays next
    TheStreamAnswers              streamIntoEngine after `await stream()`, through engine.load
-   TheElementReports             the engine's event listeners and the store callbacks behind them
+   TheWindowOpens                prepare, from a `timeupdate` once isNearEnd holds
+   ThePrepareAnswers             resolveInto after `await resolveStream()`, through engine.prepare
+   TheElementReports             the active deck's event listeners and the store callbacks behind them
+   TheIdleReports                the idle deck's error listener and the preparation's onError
    TheTabReturnsStarved          the engine's visibilitychange handler
 
  What the model takes as given:
@@ -17,41 +24,69 @@
      Chromium, Firefox and WebKit on 2026-12-02.
    - Only a paused element can refuse play(), never during a press, and one that
      failed as unsupported refuses it outright.
-   - A stream answer and the play() refusal after it count as one step. Anything else
-     that could run in between is a stream answer that is already stale.
-   - Two tracks, played 1 then 2. Seeking, volume and diagnostics are left out.
-   - At most four stream requests out at once, and four element events queued.
+   - A stream answer and the play() refusal after it count as one step, and so do a
+     crossing and its refusal. Anything else that could run in between is an answer
+     that is already stale.
+   - The natural end fires pause and ended in one task, and the engine ignores that
+     pause, so they travel as one ended event.
+   - The idle deck reports only a failure; everything else it fires is dropped, so its
+     queue holds at most one error.
+   - Three tracks in one of two play orders. Seeking, volume and diagnostics are left out.
+   - Two stream attempts and two prepare attempts, so a stale answer can land after a
+     newer one starts, and three events queued on the active deck.
 *)
 EXTENDS Naturals, Sequences
 
-Attempts == 4
-MaxEvents == 4
-Tracks == {1, 2}
+Attempts == 2
+PrepAttempts == 2
+MaxEvents == 3
+Tracks == {1, 2, 3}
+\* A queue change moves track 3 before or after track 2
+Orders == {<<1, 2, 3>>, <<1, 3, 2>>}
 Terminal == {"capped", "error", "unplayable"}
 \* An error event is named for how the source failed
 Failures == {"network", "unsupported"}
 
 NoAttempt == [att |-> 0, source |-> "resolving", isRetry |-> FALSE, isTypeDeclined |-> FALSE]
+NoPrep == [att |-> 0, track |-> 0, source |-> "none", isTypeDeclined |-> FALSE]
 NoSource == [track |-> 0, isTypeDeclined |-> FALSE]
 
 VARIABLES
-  st,        \* the store: status, isPaused, and the track the bar shows (0 for none)
-  ctl,       \* the controller: the current load attempt and the track it loaded
-  el,        \* the element: its source, paused, ready, failure and queued events
-  inflight,  \* stream requests not answered yet
-  retries,   \* re-resolves since the last press or the last time playback started
-  unretried  \* a failure was shown without a re-resolve first
+  st,           \* the store: status, isPaused, and the track the bar shows (0 for none)
+  ctl,          \* the controller: the current load attempt and the track it loaded
+  act,          \* the active deck, which holds the shown track: source, paused, metadata,
+                \* ready, failure and queued events
+  idl,          \* the idle deck, which holds nothing or the next track; a crossing swaps the two
+  order,        \* the play order
+  inflight,     \* stream requests not answered yet
+  prep,         \* the preparation: its attempt and the track it is preloading
+  prepInflight, \* prepare requests not answered yet
+  failedPrep,   \* tracks whose preload failed
+  retries,      \* re-resolves since the last press or the last time playback started
+  unretried,    \* a failure was shown without a re-resolve first
+  reasked       \* a preload was asked for again after it failed
 
-vars == <<st, ctl, el, inflight, retries, unretried>>
+vars == <<st, ctl, act, idl, order, inflight, prep, prepInflight, failedPrep, retries,
+          unretried, reasked>>
+
+A == act
+I == idl
+
+NextOf(track, o) ==
+  IF track = 0 THEN 0
+  ELSE LET at == CHOOSE i \in 1..Len(o) : o[i] = track
+       IN IF at = Len(o) THEN 0 ELSE o[at + 1]
 
 -----------------------------------------------------------------------------
-\* The element
+\* The elements
 
 Queue(e, event) == [e EXCEPT !.events = Append(@, event)]
 
-Queued(kinds) == \E i \in 1..Len(el.events) : el.events[i] \in kinds
+Queued(e, kinds) == \E i \in 1..Len(e.events) : e.events[i] \in kinds
 
-ElLoad(source) == [src |-> source, paused |-> TRUE, ready |-> FALSE, failed |-> "none", events |-> <<>>]
+ElLoad(source) ==
+  [src |-> source, paused |-> TRUE, meta |-> FALSE, ready |-> FALSE, failed |-> "none",
+   events |-> <<>>]
 
 ElReset == ElLoad(NoSource)
 
@@ -75,80 +110,163 @@ ClosedChain(loading) == IF loading.att = 0 THEN loading ELSE [loading EXCEPT !.i
 EndAttempt(e) == ElReset
 UnloadElement(e) == ElReset
 ReportAfterLoad(s) == OnPaused(s)
+PrepIsCurrent(att) == prep.att = att
+EmptyOutgoing(e) == ElReset
+IsLatched(track) == track \in failedPrep
+
+-----------------------------------------------------------------------------
+\* The preparation
+
+\* The store subscription: a preload of anything but what plays next is dropped at once
+Kept(shown, o) == prep.track /= 0 /\ NextOf(shown, o) = prep.track
+
+AfterStore(shown, o, a, i) ==
+  /\ act' = a
+  /\ IF prep.track = 0 \/ Kept(shown, o) THEN /\ prep' = prep /\ idl' = i
+     ELSE /\ prep' = NoPrep
+          /\ idl' = ElReset
+
+GiveUp ==
+  /\ failedPrep' = failedPrep \cup {prep.track}
+  /\ prep' = NoPrep
+
+FreePrepAttempts ==
+  {a \in 1..PrepAttempts : a /= prep.att /\ \A r \in prepInflight : r.att /= a}
 
 -----------------------------------------------------------------------------
 \* The controller
 
 FreeAttempts == {a \in 1..Attempts : a /= ctl.loading.att /\ \A r \in inflight : r.att /= a}
 
-LoadIndex(track, shouldAutoplay, isRetry, s, e, retriesAfter) ==
-  LET att == CHOOSE a \in FreeAttempts : \A b \in FreeAttempts : a <= b
+FreshAttempt == CHOOSE a \in FreeAttempts : \A b \in FreeAttempts : a <= b
+
+CanCross(track, shouldAutoplay, isRetry, i) ==
+  /\ shouldAutoplay /\ ~isRetry
+  /\ prep.track = track /\ prep.source = "picked"
+  /\ i.src.track /= 0 /\ i.meta
+
+\* The idle deck becomes active and plays; the old active deck empties and turns idle
+Cross(track, s, a, i) ==
+  LET incoming == i
+      onto == [s EXCEPT !.shown = track, !.isPaused = FALSE,
+                         !.status = IF incoming.ready THEN s.status ELSE "loading"]
+  IN /\ FreeAttempts /= {}
+     /\ ctl' = [loading |-> [NoAttempt EXCEPT !.att = FreshAttempt, !.source = "picked",
+                                              !.isTypeDeclined = prep.isTypeDeclined],
+                loadedQueueId |-> track]
+     /\ prep' = NoPrep
+     /\ retries' = 0
+     /\ UNCHANGED <<order, inflight, prepInflight, failedPrep, unretried, reasked>>
+     /\ \E isRefused \in BOOLEAN :
+          /\ isRefused => CanRefuse(incoming)
+          /\ IF ~isRefused
+             THEN /\ act' = ElPlay(incoming)
+                  /\ idl' = EmptyOutgoing(a)
+                  /\ st' = onto
+             \* Back to the deck that just played, which holds the grant, with the same stream
+             ELSE \E isRefusedAgain \in BOOLEAN :
+                    LET reloaded == ElLoad(incoming.src)
+                    IN /\ isRefusedAgain => CanRefuse(reloaded)
+                       /\ act' = IF isRefusedAgain THEN reloaded ELSE ElPlay(reloaded)
+                       /\ idl' = ElReset
+                       /\ st' = IF isRefusedAgain THEN OnPaused([onto EXCEPT !.status = "loading"])
+                                ELSE [onto EXCEPT !.status = "loading"]
+
+LoadCold(track, shouldAutoplay, isRetry, s, a, i, retriesAfter) ==
+  LET switched == IsSwitch(ctl.loadedQueueId, track)
   IN /\ FreeAttempts /= {}
      /\ st' = [s EXCEPT !.status = IF shouldAutoplay THEN "loading" ELSE "paused",
                         !.isPaused = ~shouldAutoplay, !.shown = track]
-     /\ el' = IF IsSwitch(ctl.loadedQueueId, track) THEN ElReset ELSE e
-     /\ ctl' = [loading |-> [NoAttempt EXCEPT !.att = att, !.isRetry = isRetry],
+     /\ IF switched
+        THEN /\ act' = ElReset /\ idl' = ElReset
+             /\ prep' = NoPrep
+        ELSE AfterStore(track, order, a, i)
+     /\ ctl' = [loading |-> [NoAttempt EXCEPT !.att = FreshAttempt, !.isRetry = isRetry],
                 loadedQueueId |-> track]
-     /\ inflight' = inflight \cup {[att |-> att, track |-> track]}
+     /\ inflight' = inflight \cup {[att |-> FreshAttempt, track |-> track]}
      /\ retries' = retriesAfter
-     /\ UNCHANGED unretried
+     /\ UNCHANGED <<order, prepInflight, failedPrep, unretried, reasked>>
 
-Unload(s, e) ==
-  /\ el' = UnloadElement(e)
+LoadIndex(track, shouldAutoplay, isRetry, s, a, i, retriesAfter) ==
+  IF CanCross(track, shouldAutoplay, isRetry, i)
+  THEN Cross(track, s, a, i)
+  ELSE LoadCold(track, shouldAutoplay, isRetry, s, a, i, retriesAfter)
+
+Unload(s, activeDeck) ==
+  /\ act' = UnloadElement(activeDeck) /\ idl' = ElReset
+  /\ prep' = NoPrep
   /\ ctl' = [loading |-> NoAttempt, loadedQueueId |-> 0]
   /\ st' = [s EXCEPT !.status = "idle", !.isPaused = TRUE]
-  /\ UNCHANGED <<inflight, retries, unretried>>
+  /\ UNCHANGED <<order, inflight, prepInflight, failedPrep, retries, unretried, reasked>>
 
 \* The code's `loading === undefined` guard is left out; GuardsNeverNeeded shows it never fires
-Fail(status, e) ==
+Fail(status, activeDeck) ==
   /\ ctl' = [ctl EXCEPT !.loading = NoAttempt]
-  /\ el' = EndAttempt(e)
+  /\ act' = EndAttempt(activeDeck) /\ idl' = ElReset
+  /\ prep' = NoPrep
   /\ st' = [st EXCEPT !.status = status, !.isPaused = TRUE]
-  /\ UNCHANGED retries
+  /\ UNCHANGED <<order, prepInflight, failedPrep, retries, reasked>>
 
 \* `retries` stops at 2, so a mutant that retries forever still has finitely many states
-OnError(stage, e) ==
+OnError(stage, activeDeck) ==
   LET isUnplayable ==
         stage = "unsupported" /\ ctl.loading.source = "picked" /\ ctl.loading.isTypeDeclined
   IN IF ~isUnplayable /\ st.shown /= 0 /\ ctl.loading.att /= 0 /\ CanRetry(ctl.loading)
-     THEN LoadIndex(st.shown, ~st.isPaused, TRUE, st, e, IF retries < 2 THEN retries + 1 ELSE 2)
-     ELSE /\ Fail(IF isUnplayable THEN "unplayable" ELSE "error", e)
+     THEN LoadIndex(st.shown, ~st.isPaused, TRUE, st, activeDeck, idl,
+                    IF retries < 2 THEN retries + 1 ELSE 2)
+     ELSE /\ Fail(IF isUnplayable THEN "unplayable" ELSE "error", activeDeck)
           /\ unretried' = (unretried \/ (~isUnplayable /\ retries = 0))
           /\ UNCHANGED inflight
 
-OnEnded(s, e) == IF s.shown = 1 THEN LoadIndex(2, TRUE, FALSE, s, e, 0) ELSE Unload(s, e)
+\* Next, from a press or the track ending: the next track in play order, or an unload at the end
+GoNext(s, activeDeck) ==
+  LET upcoming == NextOf(s.shown, order)
+  IN IF upcoming = 0 THEN Unload(s, activeDeck)
+     ELSE LoadIndex(upcoming, TRUE, FALSE, s, activeDeck, idl, 0)
 
 -----------------------------------------------------------------------------
 \* You
 
 YouPressPlay ==
-  /\ Len(el.events) < MaxEvents
+  /\ Len(A.events) < MaxEvents
   /\ CASE st.shown = 0 ->
-            LoadIndex(1, TRUE, FALSE, st, el, 0)
+            LoadIndex(1, TRUE, FALSE, st, act, idl, 0)
        [] ~st.isPaused /\ st.status = "loading" ->
             UNCHANGED vars
        [] st.status \in Terminal \/ st.shown /= ctl.loadedQueueId ->
-            LoadIndex(st.shown, TRUE, FALSE, st, el, 0)
+            LoadIndex(st.shown, TRUE, FALSE, st, act, idl, 0)
        [] OTHER ->
             /\ st' = [st EXCEPT !.isPaused = FALSE,
                                 !.status = IF ctl.loading.att /= 0 /\ ctl.loading.source = "resolving"
                                            THEN "loading" ELSE @]
-            /\ el' = ElPlay(el)
-            /\ UNCHANGED <<ctl, inflight, retries, unretried>>
+            /\ act' = ElPlay(A)
+            /\ UNCHANGED <<ctl, idl, order, inflight, prep, prepInflight, failedPrep, retries,
+                           unretried, reasked>>
 
 YouPressPause ==
-  /\ Len(el.events) < MaxEvents
+  /\ Len(A.events) < MaxEvents
   /\ st' = [st EXCEPT !.isPaused = TRUE, !.status = IF @ = "loading" THEN "paused" ELSE @]
-  /\ el' = ElPause(el)
-  /\ UNCHANGED <<ctl, inflight, retries, unretried>>
+  /\ act' = ElPause(A)
+  /\ UNCHANGED <<ctl, idl, order, inflight, prep, prepInflight, failedPrep, retries, unretried,
+                 reasked>>
+
+YouPressNext ==
+  /\ st.shown /= 0
+  /\ GoNext(st, A)
 
 YouPickATrack(track) ==
   /\ track /= st.shown
-  /\ LoadIndex(track, TRUE, FALSE, st, el, 0)
+  /\ LoadIndex(track, TRUE, FALSE, st, act, idl, 0)
 
 YouRemoveIt ==
   /\ st.shown /= 0
-  /\ Unload([st EXCEPT !.shown = 0], el)
+  /\ Unload([st EXCEPT !.shown = 0], A)
+
+TheQueueChanges(o) ==
+  /\ o /= order
+  /\ order' = o
+  /\ AfterStore(st.shown, o, act, idl)
+  /\ UNCHANGED <<st, ctl, inflight, prepInflight, failedPrep, retries, unretried, reasked>>
 
 -----------------------------------------------------------------------------
 \* The stream resolver
@@ -156,102 +274,165 @@ YouRemoveIt ==
 TheStreamAnswers(request, answer) ==
   /\ request \in inflight
   /\ inflight' = inflight \ {request}
-  /\ IF ~IsCurrent(request.att) THEN UNCHANGED <<st, ctl, el, retries, unretried>>
+  /\ UNCHANGED <<order, prepInflight, failedPrep, reasked>>
+  /\ IF ~IsCurrent(request.att) THEN UNCHANGED <<st, ctl, act, idl, prep, retries, unretried>>
      ELSE CASE answer = "capped" ->
-                 /\ el' = EndAttempt(el)
+                 /\ act' = EndAttempt(A) /\ idl' = ElReset
+                 /\ prep' = NoPrep
                  /\ st' = [st EXCEPT !.status = "capped", !.isPaused = TRUE]
                  /\ UNCHANGED <<ctl, retries, unretried>>
             [] answer = "fail" ->
-                 /\ Fail("error", el)
+                 /\ Fail("error", A)
                  /\ UNCHANGED unretried
             [] OTHER ->
                  LET declined == answer = "declined"
                      loaded == ElLoad([track |-> request.track, isTypeDeclined |-> declined])
                  IN /\ ctl' = [ctl EXCEPT !.loading.source = "picked",
                                           !.loading.isTypeDeclined = declined]
-                    /\ UNCHANGED <<retries, unretried>>
+                    /\ UNCHANGED <<idl, prep, retries, unretried>>
                     /\ IF st.isPaused
-                       THEN /\ el' = loaded
+                       THEN /\ act' = loaded
                             /\ st' = ReportAfterLoad(st)
                        ELSE \E isRefused \in BOOLEAN :
                               /\ isRefused => CanRefuse(loaded)
-                              /\ el' = IF isRefused THEN loaded ELSE ElPlay(loaded)
+                              /\ act' = IF isRefused THEN loaded ELSE ElPlay(loaded)
                               /\ st' = IF isRefused THEN OnPaused([st EXCEPT !.status = "loading"])
                                        ELSE [st EXCEPT !.status = "loading"]
 
 -----------------------------------------------------------------------------
-\* The element, on its own
+\* The preparation, on its own
+
+\* Only while the active deck plays the shown track, whose end the window is measured against
+TheWindowOpens ==
+  LET upcoming == NextOf(st.shown, order)
+  IN /\ ctl.loading.source = "picked" /\ st.shown = ctl.loadedQueueId
+     /\ prep.track = 0 /\ upcoming /= 0 /\ ~IsLatched(upcoming)
+     /\ FreePrepAttempts /= {}
+     /\ LET att == CHOOSE a \in FreePrepAttempts : \A b \in FreePrepAttempts : a <= b
+        IN /\ prep' = [NoPrep EXCEPT !.att = att, !.track = upcoming, !.source = "resolving"]
+           /\ prepInflight' = prepInflight \cup {[att |-> att, track |-> upcoming]}
+     /\ reasked' = (reasked \/ upcoming \in failedPrep)
+     /\ UNCHANGED <<st, ctl, act, idl, order, inflight, failedPrep, retries, unretried>>
+
+ThePrepareAnswers(request, answer) ==
+  /\ request \in prepInflight
+  /\ prepInflight' = prepInflight \ {request}
+  /\ UNCHANGED <<st, ctl, act, order, inflight, retries, unretried, reasked>>
+  /\ IF ~PrepIsCurrent(request.att) THEN UNCHANGED <<idl, prep, failedPrep>>
+     ELSE IF answer \in {"capped", "fail"}
+          THEN /\ GiveUp
+               /\ UNCHANGED idl
+          ELSE LET declined == answer = "declined"
+               IN /\ idl' = ElLoad([track |-> request.track, isTypeDeclined |-> declined])
+                  /\ prep' = [prep EXCEPT !.source = "picked", !.isTypeDeclined = declined]
+                  /\ UNCHANGED failedPrep
+
+-----------------------------------------------------------------------------
+\* The active deck, on its own
 
 TheElementBuffers ==
-  /\ el.src.track /= 0 /\ ~el.ready /\ el.failed = "none"
-  /\ Len(el.events) < MaxEvents
-  /\ el' = IF el.paused THEN [el EXCEPT !.ready = TRUE]
-           ELSE Queue([el EXCEPT !.ready = TRUE], "playing")
-  /\ UNCHANGED <<st, ctl, inflight, retries, unretried>>
+  /\ A.src.track /= 0 /\ ~A.ready /\ A.failed = "none"
+  /\ Len(A.events) < MaxEvents
+  /\ act' = IF A.paused THEN [A EXCEPT !.meta = TRUE, !.ready = TRUE]
+            ELSE Queue([A EXCEPT !.meta = TRUE, !.ready = TRUE], "playing")
+  /\ UNCHANGED <<st, ctl, idl, order, inflight, prep, prepInflight, failedPrep, retries,
+                 unretried, reasked>>
 
 TheElementStalls ==
-  /\ el.ready /\ ~el.paused
-  /\ Len(el.events) < MaxEvents
-  /\ el' = Queue([el EXCEPT !.ready = FALSE], "waiting")
-  /\ UNCHANGED <<st, ctl, inflight, retries, unretried>>
+  /\ A.ready /\ ~A.paused
+  /\ Len(A.events) < MaxEvents
+  /\ act' = Queue([A EXCEPT !.ready = FALSE], "waiting")
+  /\ UNCHANGED <<st, ctl, idl, order, inflight, prep, prepInflight, failedPrep, retries,
+                 unretried, reasked>>
 
 TheElementFails(stage) ==
-  /\ el.src.track /= 0 /\ el.failed = "none"
-  /\ Len(el.events) < MaxEvents
-  /\ el' = Queue([el EXCEPT !.failed = stage, !.ready = FALSE], stage)
-  /\ UNCHANGED <<st, ctl, inflight, retries, unretried>>
+  /\ A.src.track /= 0 /\ A.failed = "none"
+  /\ Len(A.events) < MaxEvents
+  /\ act' = Queue([A EXCEPT !.failed = stage, !.ready = FALSE], stage)
+  /\ UNCHANGED <<st, ctl, idl, order, inflight, prep, prepInflight, failedPrep, retries,
+                 unretried, reasked>>
 
-\* The browser fires pause and ended together, so they travel as one event
+\* The browser fires pause and ended together, and the engine ignores that pause
 TheTrackEnds ==
-  /\ el.ready /\ ~el.paused
-  /\ Len(el.events) < MaxEvents
-  /\ el' = Queue([el EXCEPT !.paused = TRUE], "ended")
-  /\ UNCHANGED <<st, ctl, inflight, retries, unretried>>
+  /\ A.ready /\ ~A.paused
+  /\ Len(A.events) < MaxEvents
+  /\ act' = Queue([A EXCEPT !.paused = TRUE], "ended")
+  /\ UNCHANGED <<st, ctl, idl, order, inflight, prep, prepInflight, failedPrep, retries,
+                 unretried, reasked>>
 
 \* A headset, a call or the lock screen
 TheSystemPauses ==
-  /\ ~el.paused
-  /\ Len(el.events) < MaxEvents
-  /\ el' = ElPause(el)
-  /\ UNCHANGED <<st, ctl, inflight, retries, unretried>>
+  /\ ~A.paused
+  /\ Len(A.events) < MaxEvents
+  /\ act' = ElPause(A)
+  /\ UNCHANGED <<st, ctl, idl, order, inflight, prep, prepInflight, failedPrep, retries,
+                 unretried, reasked>>
 
 TheTabReturnsStarved ==
-  /\ el.src.track /= 0 /\ ~el.ready /\ ~st.isPaused
-  /\ LET reloaded == ElLoad(el.src)
+  /\ A.src.track /= 0 /\ ~A.meta /\ ~st.isPaused
+  /\ LET reloaded == ElLoad(A.src)
      IN \E isRefused \in BOOLEAN :
           /\ isRefused => CanRefuse(reloaded)
-          /\ el' = IF isRefused THEN reloaded ELSE ElPlay(reloaded)
+          /\ act' = IF isRefused THEN reloaded ELSE ElPlay(reloaded)
           /\ st' = IF isRefused THEN OnPaused(st) ELSE st
-  /\ UNCHANGED <<ctl, inflight, retries, unretried>>
+  /\ UNCHANGED <<ctl, idl, order, inflight, prep, prepInflight, failedPrep, retries, unretried,
+                 reasked>>
 
 TheElementReports ==
-  /\ el.events /= <<>>
-  /\ LET event == Head(el.events)
-         e == [el EXCEPT !.events = Tail(@)]
+  /\ A.events /= <<>>
+  /\ LET event == Head(A.events)
+         e == [A EXCEPT !.events = Tail(@)]
      IN CASE event = "pause" ->
-               /\ el' = e
+               /\ act' = e
                /\ st' = OnPaused(st)
-               /\ UNCHANGED <<ctl, inflight, retries, unretried>>
+               /\ UNCHANGED <<ctl, retries, unretried>>
+               /\ UNCHANGED <<idl, order, inflight, prep, prepInflight, failedPrep, reasked>>
           [] event = "waiting" ->
-               /\ el' = e
+               /\ act' = e
                /\ st' = [st EXCEPT !.status = "loading"]
-               /\ UNCHANGED <<ctl, inflight, retries, unretried>>
+               /\ UNCHANGED <<ctl, retries, unretried>>
+               /\ UNCHANGED <<idl, order, inflight, prep, prepInflight, failedPrep, reasked>>
           [] event = "playing" ->
-               /\ el' = e
+               /\ act' = e
                /\ ctl' = [ctl EXCEPT !.loading = ClosedChain(@)]
                /\ st' = [st EXCEPT !.isPaused = FALSE, !.status = "playing"]
                /\ retries' = 0
-               /\ UNCHANGED <<inflight, unretried>>
+               /\ UNCHANGED unretried
+               /\ UNCHANGED <<idl, order, inflight, prep, prepInflight, failedPrep, reasked>>
           [] event = "ended" ->
-               OnEnded(OnPaused(st), e)
+               GoNext(st, e)
           [] OTHER ->
                OnError(event, e)
 
-\* Nothing queued, nothing in flight, and the element isn't still buffering for a play
+-----------------------------------------------------------------------------
+\* The idle deck, on its own
+
+\* Metadata first, then enough to play
+TheIdleBuffers ==
+  /\ I.src.track /= 0 /\ ~I.ready /\ I.failed = "none"
+  /\ idl' = IF I.meta THEN [I EXCEPT !.ready = TRUE] ELSE [I EXCEPT !.meta = TRUE]
+  /\ UNCHANGED <<st, ctl, act, order, inflight, prep, prepInflight, failedPrep, retries,
+                 unretried, reasked>>
+
+TheIdleFails(stage) ==
+  /\ I.src.track /= 0 /\ I.failed = "none" /\ I.events = <<>>
+  /\ idl' = Queue([I EXCEPT !.failed = stage, !.ready = FALSE], stage)
+  /\ UNCHANGED <<st, ctl, act, order, inflight, prep, prepInflight, failedPrep, retries,
+                 unretried, reasked>>
+
+\* The engine empties the deck before the preparation hears of it; the preparation's
+\* `attempt === undefined` guard is left out, and GuardsNeverNeeded shows it never fires
+TheIdleReports ==
+  /\ I.events /= <<>>
+  /\ idl' = ElReset
+  /\ GiveUp
+  /\ UNCHANGED <<st, ctl, act, order, inflight, prepInflight, retries, unretried, reasked>>
+
+\* Nothing queued on either deck, nothing in flight, and the active deck isn't still buffering for a play
 Settled ==
-  /\ el.events = <<>>
-  /\ inflight = {}
-  /\ ~(el.src.track /= 0 /\ ~el.paused /\ ~el.ready /\ el.failed = "none")
+  /\ A.events = <<>> /\ I.events = <<>>
+  /\ inflight = {} /\ prepInflight = {}
+  /\ ~(A.src.track /= 0 /\ ~A.paused /\ ~A.ready /\ A.failed = "none")
 
 Done == Settled /\ UNCHANGED vars
 
@@ -260,18 +441,29 @@ Done == Settled /\ UNCHANGED vars
 Init ==
   /\ st = [status |-> "idle", isPaused |-> TRUE, shown |-> 0]
   /\ ctl = [loading |-> NoAttempt, loadedQueueId |-> 0]
-  /\ el = ElReset
+  /\ act = ElReset
+  /\ idl = ElReset
+  /\ order = <<1, 2, 3>>
   /\ inflight = {}
+  /\ prep = NoPrep
+  /\ prepInflight = {}
+  /\ failedPrep = {}
   /\ retries = 0
   /\ unretried = FALSE
+  /\ reasked = FALSE
 
 Next ==
   \/ YouPressPlay
   \/ YouPressPause
+  \/ YouPressNext
   \/ \E track \in Tracks : YouPickATrack(track)
   \/ YouRemoveIt
+  \/ \E o \in Orders : TheQueueChanges(o)
   \/ \E request \in inflight, answer \in {"ok", "declined", "capped", "fail"} :
        TheStreamAnswers(request, answer)
+  \/ TheWindowOpens
+  \/ \E request \in prepInflight, answer \in {"ok", "declined", "capped", "fail"} :
+       ThePrepareAnswers(request, answer)
   \/ TheElementBuffers
   \/ TheElementStalls
   \/ \E stage \in Failures : TheElementFails(stage)
@@ -279,6 +471,9 @@ Next ==
   \/ TheSystemPauses
   \/ TheTabReturnsStarved
   \/ TheElementReports
+  \/ TheIdleBuffers
+  \/ \E stage \in Failures : TheIdleFails(stage)
+  \/ TheIdleReports
   \/ Done
 
 Spec == Init /\ [][Next]_vars
@@ -286,26 +481,37 @@ Spec == Init /\ [][Next]_vars
 -----------------------------------------------------------------------------
 \* The rules
 
-\* The element only ever holds the track the bar shows, or nothing
-ElementOnShownTrack == el.src.track \in {0, st.shown}
+\* The active deck only ever holds the track the bar shows, or nothing
+ActiveOnShownTrack == A.src.track \in {0, st.shown}
 
-\* After capped, error or unplayable, the element holds nothing
-TerminalHoldsNothing == st.status \in Terminal => el.src.track = 0
+\* The idle deck only ever holds the track next would play, or nothing
+IdleHoldsNextOrNothing == I.src.track \in {0, NextOf(st.shown, order)}
+
+\* The idle deck never makes a sound
+IdleNeverPlays == I.paused
+
+\* A preload that failed is never asked for again
+OnePreparePerTrack == ~reasked
+
+\* After capped, error or unplayable, both decks hold nothing
+TerminalHoldsNothing == st.status \in Terminal => A.src.track = 0 /\ I.src.track = 0
 
 \* A failing track gets exactly one fresh stream before the error shows, and another once it has played
 OneReResolveBeforeFailing == retries <= 1 /\ ~unretried
 
-\* Once things settle, the bar agrees with the element
+\* Once things settle, the bar agrees with the active deck
 SettledBarMatchesElement ==
   Settled =>
-    /\ st.isPaused => el.paused
-    /\ ~st.isPaused /\ st.status \notin Terminal => ~el.paused /\ el.src.track = st.shown /\ st.shown /= 0
+    /\ st.isPaused => A.paused
+    /\ ~st.isPaused /\ st.status \notin Terminal => ~A.paused /\ A.src.track = st.shown /\ st.shown /= 0
     /\ st.status = "loading" => ~st.isPaused
-    /\ st.status = "playing" => ~el.paused
+    /\ st.status = "playing" => ~A.paused
 
-\* Two guards the code keeps for browsers we haven't measured never fire here: an idle
-\* player hears no pause, and no failure arrives without a load attempt
+\* Guards the code keeps for browsers we haven't measured never fire here: an idle
+\* player hears no pause, no failure arrives without a load attempt, and the idle deck
+\* never holds a source the preparation has forgotten
 GuardsNeverNeeded ==
-  /\ st.status = "idle" => el.src.track = 0 /\ ~Queued({"pause", "ended"})
-  /\ ctl.loading.att = 0 => ~Queued(Failures)
+  /\ st.status = "idle" => A.src.track = 0 /\ ~Queued(A, {"pause", "ended"})
+  /\ ctl.loading.att = 0 => ~Queued(A, Failures)
+  /\ I.src.track /= 0 => prep.source = "picked" /\ prep.track = I.src.track
 =============================================================================

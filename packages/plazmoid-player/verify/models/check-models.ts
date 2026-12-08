@@ -13,6 +13,14 @@ interface CheckResult {
 	output?: string;
 }
 
+interface ExpressionRow {
+	count: number;
+	end: number;
+	label: string;
+	module: string;
+	start: number;
+}
+
 interface TlcRun {
 	cfg: Array<string>;
 	flags?: Array<string>;
@@ -32,8 +40,8 @@ const tlcExitCode = {
 } as const;
 
 const coverageRowPattern = /^<(\w+) line [^>]*>: \d+:(\d+)$/gm;
-const deadExpressionPattern =
-	/^\s+\|*line (\d+), col (\d+) to line \d+, col \d+ of module (\w+): 0$/gm;
+const expressionRowPattern =
+	/^\s+\|*line (\d+), col (\d+) to line (\d+), col (\d+) of module (\w+): (\d+)$/gm;
 const coverageHeader = 'The coverage statistics at';
 // Progress lines repeat this phrase with thousands separators; only the final summary starts a line
 const finalCountPattern = /^\d+ states generated, (\d+) distinct states found/m;
@@ -115,12 +123,43 @@ function readCoverage(output: string) {
 		deadActions.push(action);
 	}
 
-	const deadExpressions = Array.from(
-		finalCoverage.matchAll(deadExpressionPattern),
-		([, line, column, module]) => `${String(module)}.tla:${String(line)}:${String(column)}`,
-	);
+	const deadExpressions = readDeadExpressions(finalCoverage);
 
 	return { deadActions, deadExpressions, isInitCovered };
+}
+
+// Line and column as one number, so ranges compare directly; no TLA+ line runs past 10,000 columns
+function toPosition(line: string | undefined, column: string | undefined): number {
+	return Number(line) * 10_000 + Number(column);
+}
+
+// TLC counts per call site, so a branch one caller can never take reads 0 there while another caller takes it
+// Rows split finer at some call sites than at others, so a zero row inside any evaluated row is live
+function readDeadExpressions(finalCoverage: string): Array<string> {
+	const rows: Array<ExpressionRow> = Array.from(
+		finalCoverage.matchAll(expressionRowPattern),
+		([, startLine, startColumn, endLine, endColumn, module = '', count]) => ({
+			count: Number(count),
+			end: toPosition(endLine, endColumn),
+			label: `${module}.tla:${String(startLine)}:${String(startColumn)}`,
+			module,
+			start: toPosition(startLine, startColumn),
+		}),
+	);
+	const liveRows = rows.filter((row) => row.count > 0);
+	const dead = new Set<string>();
+
+	for (const row of rows) {
+		if (row.count > 0) continue;
+
+		const isCovered = liveRows.some(
+			(live) => live.module === row.module && live.start <= row.start && row.end <= live.end,
+		);
+
+		if (!isCovered) dead.add(row.label);
+	}
+
+	return [...dead];
 }
 
 function getCoverageFailure(model: string, output: string): CheckResult | undefined {

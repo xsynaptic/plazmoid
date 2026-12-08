@@ -1,20 +1,29 @@
 import type { PlayerStoreApi } from '#store/player-types.ts';
 
-export function whenMediaElement(store: PlayerStoreApi): Promise<HTMLMediaElement> {
-	return new Promise((resolve) => {
-		const element = store.getState().getMediaElement();
+import { bind } from '#lib/bind.ts';
 
-		if (element) {
-			resolve(element);
-			return;
-		}
+// Called for each element that takes over playback; its signal aborts as another takes over, or with `signal`
+export function observeMediaElement(
+	store: PlayerStoreApi,
+	observe: (element: HTMLMediaElement, signal: AbortSignal) => void,
+	signal: AbortSignal,
+): void {
+	let observing: AbortController | undefined;
 
-		const unsubscribe = store.subscribe((state) => {
-			const loaded = state.getMediaElement();
-			if (!loaded) return;
+	signal.addEventListener('abort', () => observing?.abort(), { once: true });
+	// Wrapped, since `shallow` finds no keys on two elements and calls them equal
+	bind(
+		store,
+		(state) => ({ element: state.getMediaElement() }),
+		({ element }) => {
+			observing?.abort();
+			observing = undefined;
 
-			unsubscribe();
-			resolve(loaded);
-		});
-	});
+			if (element === undefined || signal.aborted) return;
+
+			observing = new AbortController();
+			observe(element, observing.signal);
+		},
+		signal,
+	);
 }

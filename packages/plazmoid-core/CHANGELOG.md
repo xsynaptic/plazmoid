@@ -1,5 +1,12 @@
 # @xsynaptic/plazmoid-core
 
+## 0.11.0
+
+### Minor Changes
+
+- Adds the `nextTrack` and `previousTrack` selectors.
+- The next track preloads into a second element and starts without a pause; `observeMediaElement` replaces `whenMediaElement`.
+
 ## 0.10.1
 
 ### Patch Changes

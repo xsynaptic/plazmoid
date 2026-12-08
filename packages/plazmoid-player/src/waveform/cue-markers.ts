@@ -1,7 +1,7 @@
-import type { CuePoint } from '@xsynaptic/plazmoid-core';
+import type { CuePoint, Track } from '@xsynaptic/plazmoid-core';
 import type { WaveMarker } from '@xsynaptic/sonic-ui';
 
-function cueLabel({ artistLine, title }: CuePoint): string {
+function cueLabel({ artistLine, title }: Pick<CuePoint, 'artistLine' | 'title'>): string {
 	return artistLine === '' ? title : `${artistLine} - ${title}`;
 }
 
@@ -31,4 +31,8 @@ export function toPanelMarkers(
 
 export function toStripMarkers(cuePoints: ReadonlyArray<CuePoint>): Array<WaveMarker> {
 	return cuePoints.map((cuePoint) => ({ label: cueLabel(cuePoint), start: cuePoint.startSeconds }));
+}
+
+export function toTrackStartMarker(track: Track): WaveMarker {
+	return { artist: track.artistLine, label: cueLabel(track), start: 0, title: track.title };
 }

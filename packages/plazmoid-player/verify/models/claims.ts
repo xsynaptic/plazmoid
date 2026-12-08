@@ -24,15 +24,25 @@ export const claims = {
 	playback: {
 		findings: [],
 		holds: [
-			'ElementOnShownTrack',
+			'ActiveOnShownTrack',
+			'IdleHoldsNextOrNothing',
+			'IdleNeverPlays',
+			'OnePreparePerTrack',
 			'TerminalHoldsNothing',
 			'OneReResolveBeforeFailing',
 			'SettledBarMatchesElement',
 			'GuardsNeverNeeded',
 		],
 		mutants: [
-			{ mutant: 'EveryAnswerIsCurrent', replace: 'IsCurrent', rule: 'ElementOnShownTrack' },
-			{ mutant: 'NeverASwitch', replace: 'IsSwitch', rule: 'ElementOnShownTrack' },
+			{ mutant: 'EveryAnswerIsCurrent', replace: 'IsCurrent', rule: 'ActiveOnShownTrack' },
+			{ mutant: 'NeverASwitch', replace: 'IsSwitch', rule: 'ActiveOnShownTrack' },
+			{
+				mutant: 'EveryPrepareAnswerIsCurrent',
+				replace: 'PrepIsCurrent',
+				rule: 'IdleHoldsNextOrNothing',
+			},
+			{ mutant: 'CrossingKeepsOutgoing', replace: 'EmptyOutgoing', rule: 'IdleNeverPlays' },
+			{ mutant: 'NothingIsLatched', replace: 'IsLatched', rule: 'OnePreparePerTrack' },
 			{ mutant: 'EndAttemptKeepsSource', replace: 'EndAttempt', rule: 'TerminalHoldsNothing' },
 			{ mutant: 'EveryFailureRetries', replace: 'CanRetry', rule: 'OneReResolveBeforeFailing' },
 			{ mutant: 'ChainNeverCloses', replace: 'ClosedChain', rule: 'OneReResolveBeforeFailing' },

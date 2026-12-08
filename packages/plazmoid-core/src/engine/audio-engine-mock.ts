@@ -23,14 +23,18 @@ export interface MockEngine {
 // Annotated because the inferred type names a private vitest chunk, which a published declaration cannot
 export function createMockEngine(): MockEngine {
 	let time = 0;
+	const element = document.createElement('audio');
 	const callbacks: MockEngine['callbacks'] = { current: undefined };
 	const engine: MockedEngine = {
 		canPlay: vi.fn(() => true),
+		cross: vi.fn<AudioEngine['cross']>(),
 		currentTime: vi.fn(() => time),
-		element: document.createElement('audio'),
+		element: vi.fn(() => element),
+		isNearEnd: vi.fn(() => false),
 		load: vi.fn(() => Promise.resolve()),
 		pause: vi.fn(),
 		play: vi.fn(() => Promise.resolve()),
+		prepare: vi.fn(),
 		reset: vi.fn(() => {
 			time = 0;
 		}),

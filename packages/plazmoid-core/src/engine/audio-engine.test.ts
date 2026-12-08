@@ -22,6 +22,8 @@ function createCallbacks(): AudioEngineCallbacks {
 		onDuration: vi.fn(),
 		onEnded: vi.fn(),
 		onError: vi.fn(),
+		onPrepareError: vi.fn(),
+		onRefusedCrossing: vi.fn(),
 		onStatus: vi.fn(),
 		onTime: vi.fn(),
 	};
@@ -116,9 +118,7 @@ describe('audio engine', () => {
 
 		engine.reset();
 
-		const [element] = media.pause.mock.contexts as Array<HTMLMediaElement>;
-
-		element?.dispatchEvent(new Event('pause'));
+		engine.element().dispatchEvent(new Event('pause'));
 		expect(callbacks.onStatus).toHaveBeenCalledWith('paused');
 	});
 
@@ -126,15 +126,17 @@ describe('audio engine', () => {
 	test('holds the clock back while a resume offset waits on metadata', () => {
 		const callbacks = createCallbacks();
 
-		void createAudioEngine(callbacks).load({ ...request, resumeAtSeconds: 600 });
+		const engine = createAudioEngine(callbacks);
 
-		const [element] = media.load.mock.contexts as Array<HTMLMediaElement>;
+		void engine.load({ ...request, resumeAtSeconds: 600 });
 
-		element?.dispatchEvent(new Event('timeupdate'));
+		const element = engine.element();
+
+		element.dispatchEvent(new Event('timeupdate'));
 		expect(callbacks.onTime).not.toHaveBeenCalled();
 
-		element?.dispatchEvent(new Event('loadedmetadata'));
-		element?.dispatchEvent(new Event('timeupdate'));
+		element.dispatchEvent(new Event('loadedmetadata'));
+		element.dispatchEvent(new Event('timeupdate'));
 		expect(callbacks.onTime).toHaveBeenCalled();
 	});
 
@@ -142,22 +144,24 @@ describe('audio engine', () => {
 		const callbacks = createCallbacks();
 
 		vi.spyOn(HTMLMediaElement.prototype, 'duration', 'get').mockReturnValue(1234.5);
-		void createAudioEngine(callbacks).load(request);
 
-		const [element] = media.load.mock.contexts as Array<HTMLMediaElement>;
+		const engine = createAudioEngine(callbacks);
 
-		element?.dispatchEvent(new Event('loadedmetadata'));
+		void engine.load(request);
+
+		const element = engine.element();
+
+		element.dispatchEvent(new Event('loadedmetadata'));
 		expect(callbacks.onDuration).toHaveBeenCalledWith(1234.5);
 	});
 
 	test('a stream without a finite length reports no duration over the queue one', () => {
 		const callbacks = createCallbacks();
 
-		void createAudioEngine(callbacks).load(request);
+		const engine = createAudioEngine(callbacks);
 
-		const [element] = media.load.mock.contexts as Array<HTMLMediaElement>;
-
-		element?.dispatchEvent(new Event('loadedmetadata'));
+		void engine.load(request);
+		engine.element().dispatchEvent(new Event('loadedmetadata'));
 		expect(callbacks.onDuration).not.toHaveBeenCalled();
 	});
 
@@ -173,15 +177,17 @@ describe('audio engine', () => {
 		test('reports a load that never plays once, however often it waits again', async () => {
 			const callbacks = createCallbacks();
 
-			await createAudioEngine(callbacks).load(request);
+			const engine = createAudioEngine(callbacks);
 
-			const [element] = media.load.mock.contexts as Array<HTMLMediaElement>;
+			await engine.load(request);
+
+			const element = engine.element();
 
 			vi.advanceTimersByTime(stallAfterMs - 1);
 			expect(callbacks.onDiagnostic).not.toHaveBeenCalled();
 
 			vi.advanceTimersByTime(1);
-			element?.dispatchEvent(new Event('waiting'));
+			element.dispatchEvent(new Event('waiting'));
 			vi.advanceTimersByTime(stallAfterMs * 2);
 
 			expect(callbacks.onDiagnostic).toHaveBeenCalledOnce();
@@ -193,12 +199,14 @@ describe('audio engine', () => {
 		test('stays quiet when playback starts first', async () => {
 			const callbacks = createCallbacks();
 
-			await createAudioEngine(callbacks).load(request);
+			const engine = createAudioEngine(callbacks);
 
-			const [element] = media.load.mock.contexts as Array<HTMLMediaElement>;
+			await engine.load(request);
+
+			const element = engine.element();
 
 			vi.advanceTimersByTime(stallAfterMs / 2);
-			element?.dispatchEvent(new Event('playing'));
+			element.dispatchEvent(new Event('playing'));
 			vi.advanceTimersByTime(stallAfterMs * 2);
 
 			expect(callbacks.onDiagnostic).not.toHaveBeenCalled();
@@ -213,9 +221,9 @@ describe('audio engine', () => {
 			showPageAfter(stallAfterMs);
 			showPageAfter(stallAfterMs);
 
-			expect(callsOn(media.load, engine.element)).toBe(2);
-			expect(callsOn(media.play, engine.element)).toBe(2);
-			expect(engine.element.getAttribute('src')).toBe(request.src);
+			expect(callsOn(media.load, engine.element())).toBe(2);
+			expect(callsOn(media.play, engine.element())).toBe(2);
+			expect(engine.element().getAttribute('src')).toBe(request.src);
 		});
 
 		test('is left alone before the stall threshold', async () => {
@@ -224,17 +232,17 @@ describe('audio engine', () => {
 			await engine.load(request);
 			showPageAfter(stallAfterMs / 2);
 
-			expect(callsOn(media.load, engine.element)).toBe(1);
+			expect(callsOn(media.load, engine.element())).toBe(1);
 		});
 
 		test('is left alone once the element holds anything', async () => {
 			const engine = createAudioEngine(createCallbacks());
 
 			await engine.load(request);
-			vi.spyOn(engine.element, 'readyState', 'get').mockReturnValue(1);
+			vi.spyOn(engine.element(), 'readyState', 'get').mockReturnValue(1);
 			showPageAfter(stallAfterMs);
 
-			expect(callsOn(media.load, engine.element)).toBe(1);
+			expect(callsOn(media.load, engine.element())).toBe(1);
 		});
 
 		test('is left alone after a pause', async () => {
@@ -244,7 +252,7 @@ describe('audio engine', () => {
 			isPaused = true;
 			showPageAfter(stallAfterMs);
 
-			expect(callsOn(media.load, engine.element)).toBe(1);
+			expect(callsOn(media.load, engine.element())).toBe(1);
 		});
 
 		test('is left alone after an unload', async () => {
@@ -254,7 +262,7 @@ describe('audio engine', () => {
 			engine.reset();
 			showPageAfter(stallAfterMs);
 
-			expect(callsOn(media.load, engine.element)).toBe(2);
+			expect(callsOn(media.load, engine.element())).toBe(2);
 		});
 	});
 
@@ -264,9 +272,7 @@ describe('audio engine', () => {
 		void engine.load(request);
 		engine.reset();
 
-		const [element] = media.load.mock.contexts as Array<HTMLMediaElement>;
-
-		expect(element?.hasAttribute('src')).toBe(false);
+		expect(engine.element().hasAttribute('src')).toBe(false);
 		expect(media.pause).toHaveBeenCalled();
 	});
 });

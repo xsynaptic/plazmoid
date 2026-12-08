@@ -1,7 +1,6 @@
 import { createWavedataWriter } from '@xsynaptic/plazmoid-wavedata';
 
 const sampleRate = 44_100;
-const fixtureSeconds = 60;
 // Left and right, then each band's left and right, low first, as the overall graph lays them out
 const channelCount = 8;
 
@@ -26,10 +25,10 @@ function secondOf(second: number): Uint8Array {
 	return new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength);
 }
 
-export function writeFixtureWavedata() {
+export function writeFixtureWavedata(seconds: number) {
 	const writer = createWavedataWriter({ hasBands: true, mode: 'overall', sampleRate });
 
-	for (let second = 0; second < fixtureSeconds; second += 1) writer.push(secondOf(second));
+	for (let second = 0; second < seconds; second += 1) writer.push(secondOf(second));
 
 	return writer.finish();
 }

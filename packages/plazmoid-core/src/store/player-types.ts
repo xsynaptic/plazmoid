@@ -22,7 +22,7 @@ export interface PlayerActions {
 	configure: (config: { seekSeconds?: number | undefined; urls?: PlayerUrls | undefined }) => void;
 	// The element's own clock, far finer than the `timeupdate` behind `currentTimeSeconds`; read inside a rAF loop rather than subscribed to
 	getCurrentTime: () => number | undefined;
-	// Created on the first load, so an observer waits for it
+	// A crossing hands over to the other element, so observe it through `observeMediaElement`
 	getMediaElement: () => HTMLMediaElement | undefined;
 	hasPlayed: (queueId: string) => boolean;
 	// Replaces the queue and unloads whatever played; nothing plays until a gesture asks
@@ -73,6 +73,8 @@ export interface PlayerState {
 	playbackError: PlaybackError | undefined;
 	// A permutation of queue indices
 	playOrder: Array<number>;
+	// The next track, once it is preloading ahead of the end
+	preparedQueueId: string | undefined;
 	queue: Array<QueuedTrack>;
 	// Read once, as the bar and the overlay connect
 	seekSeconds: number;

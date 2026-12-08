@@ -3,11 +3,21 @@ import type { WavedataDescriptor } from '@xsynaptic/plazmoid-wavedata';
 // Reported beside the statuses, never in place of one
 export type EngineDiagnostic = MediaSnapshot &
 	(
+		| {
+				// From when the ended track should have finished, by the clock at its last `timeupdate`
+				gapMs: number;
+				isHiddenAtEnd: boolean;
+				isHiddenAtPlaying: boolean;
+				kind: 'crossing';
+				state: CrossingState;
+		  }
 		| { bufferedAheadSeconds: number; hasPlayed: boolean; kind: 'stall' }
 		| { code?: number; kind: 'media-error'; message: string }
 		| { isActivationLive?: boolean; kind: 'play-rejected'; message: string; name: string }
 		| { kind: 'retry-recovered'; stage: PlaybackErrorStage }
 	);
+
+export type CrossingState = 'buffering' | 'cold' | 'ready' | 'refused';
 
 export type PlaybackDiagnostic = EngineDiagnostic & { isRetry: boolean; trackId: string };
 

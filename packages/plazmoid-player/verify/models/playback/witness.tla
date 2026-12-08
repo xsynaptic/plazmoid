@@ -9,8 +9,8 @@ Observed == [status |-> st.status, isPaused |-> st.isPaused]
 
 \* The stream answers only when the path says so, so a held request still counts as settled
 WitnessSettled ==
-  /\ el.events = <<>>
-  /\ ~(el.src.track /= 0 /\ ~el.paused /\ ~el.ready /\ el.failed = "none")
+  /\ A.events = <<>>
+  /\ ~(A.src.track /= 0 /\ ~A.paused /\ ~A.ready /\ A.failed = "none")
 
 Path == <<
   [step |-> "YouPressPlay", seen |-> [status |-> "loading", isPaused |-> FALSE]],

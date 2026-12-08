@@ -4,17 +4,18 @@ import { mkdir, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
+import { fixtureSeconds } from '#e2e/constants.ts';
+
 const run = promisify(execFile);
 
 const fixturesDirectory = path.join(import.meta.dirname, '.fixtures');
 
 // Real music, not a synthetic tone, which has given a false positive through Safari automation before
+// Short starts 30 s into long's stretch, so a crossing between them changes what plays
 const cuts = [
-	{ name: 'long.mp4', seconds: 60 },
-	{ name: 'short.mp4', seconds: 6 },
+	{ name: 'long.mp4', seconds: fixtureSeconds.long, startSeconds: 600 },
+	{ name: 'short.mp4', seconds: fixtureSeconds.short, startSeconds: 630 },
 ] as const;
-
-const cutStartSeconds = 600;
 
 // WebKit has no output mute and a zero volume exempts it from autoplay policy, so the file itself is quiet
 const attenuationDb = -60;
@@ -36,13 +37,16 @@ async function cutArtwork(): Promise<void> {
 	]);
 }
 
-async function cutAudio(source: string, name: string, seconds: number): Promise<void> {
+async function cutAudio(
+	source: string,
+	{ name, seconds, startSeconds }: (typeof cuts)[number],
+): Promise<void> {
 	await run('ffmpeg', [
 		'-loglevel',
 		'error',
 		'-y',
 		'-ss',
-		String(cutStartSeconds),
+		String(startSeconds),
 		'-i',
 		source,
 		'-t',
@@ -75,10 +79,7 @@ async function cutFixtures(sourceArgument: string | undefined): Promise<void> {
 	const source = await resolveSource(sourceArgument);
 
 	await mkdir(fixturesDirectory, { recursive: true });
-	await Promise.all([
-		...cuts.map(({ name, seconds }) => cutAudio(source, name, seconds)),
-		cutArtwork(),
-	]);
+	await Promise.all([...cuts.map((cut) => cutAudio(source, cut)), cutArtwork()]);
 	console.log(`Cut ${names.join(', ')} from ${path.basename(source)}`);
 }
 

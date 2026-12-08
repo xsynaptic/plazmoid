@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-stats
 
+## 0.4.0
+
+### Minor Changes
+
+- `monitorPlayback` takes a `signal` in place of returning a stop function.
+
 ## 0.3.0
 
 ### Minor Changes
