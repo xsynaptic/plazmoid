@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.18.1
+
+### Patch Changes
+
+- The panel names a track's first cue instead of the track when the cue starts within 50 ms of the start.
+
 ## 0.18.0
 
 ### Minor Changes

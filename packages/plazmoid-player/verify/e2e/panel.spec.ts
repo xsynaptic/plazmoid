@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { SonicWaveform } from '@xsynaptic/sonic-ui';
 
 import { expect, test } from '#e2e/test.ts';
 import { defaultLabels } from '#labels.ts';
@@ -190,3 +191,30 @@ test('a live panel takes the palette of a waveform theme, and keeps the theme th
 	await expect(page.locator('pzm-root')).toHaveAttribute('data-waveform-theme', 'frost');
 	expect(await page.evaluate(() => window.playerPage?.view.getState().waveformTheme)).toBe('frost');
 });
+
+for (const { cueStart, named } of [
+	{ cueStart: 0, named: 'Cue Artist - Cue Title' },
+	{ cueStart: 20, named: 'Fixture Artist - Long fixture' },
+]) {
+	test(`a cued track with its first cue at ${String(cueStart)} s names ${named} at the start`, async ({
+		harness,
+		isMobile,
+		page,
+	}) => {
+		const waveform = page.locator('sonic-waveform:has(:visible)');
+
+		await harness.open({ query: { cued: 1, cueStart, waveform: 1 } });
+		await openPausedPanel(page, isMobile);
+		await page.evaluate(() => window.playerPage?.store.getState().seek(0));
+
+		await expect
+			.poll(() => waveform.evaluate((element: SonicWaveform) => element.currentMarker?.label))
+			.toBe(named);
+		await expect(waveform.locator('xpath=..').locator('.pzm-panel-now')).toHaveText(named);
+		expect(
+			await waveform.evaluate(
+				(element: SonicWaveform) => element.markers.filter(({ start }) => start === 0).length,
+			),
+		).toBe(1);
+	});
+}

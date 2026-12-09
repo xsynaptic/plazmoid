@@ -1,6 +1,9 @@
 import type { CuePoint, Track } from '@xsynaptic/plazmoid-core';
 import type { WaveMarker } from '@xsynaptic/sonic-ui';
 
+// Cue sheets round times to hundredths of a second or CD frames, so a cue this close to 0 starts the track
+const trackStartToleranceSeconds = 0.05;
+
 function cueLabel({ artistLine, title }: Pick<CuePoint, 'artistLine' | 'title'>): string {
 	return artistLine === '' ? title : `${artistLine} - ${title}`;
 }
@@ -27,6 +30,16 @@ export function toPanelMarkers(
 			title: `${title} (${partialNote})`,
 		};
 	});
+}
+
+export function withTrackStart(cues: ReadonlyArray<WaveMarker>, track: Track): Array<WaveMarker> {
+	const [first, ...rest] = cues;
+
+	if (!first || first.start > trackStartToleranceSeconds) {
+		return [toTrackStartMarker(track), ...cues];
+	}
+
+	return [{ ...first, start: 0 }, ...rest];
 }
 
 export function toStripMarkers(cuePoints: ReadonlyArray<CuePoint>): Array<WaveMarker> {

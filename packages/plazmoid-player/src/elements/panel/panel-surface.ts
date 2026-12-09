@@ -13,7 +13,7 @@ import { requireChild, template } from '#lib/render.ts';
 import { panelZoomMax, panelZoomMin } from '#view/zoom-levels.ts';
 import { bindAdjacentWaves } from '#waveform/bind-adjacent-waves.ts';
 import { bindLoadedWaveform } from '#waveform/bind-loaded-waveform.ts';
-import { toPanelMarkers, toTrackStartMarker } from '#waveform/cue-markers.ts';
+import { toPanelMarkers, withTrackStart } from '#waveform/cue-markers.ts';
 
 interface PanelSource {
 	detail: TrackDetail | undefined;
@@ -163,6 +163,5 @@ function showTrack(
 	const cues = toPanelMarkers(cuePoints, detail?.trackCount ?? cuePoints.length, partialNote);
 
 	waveform.disabled = !isTrackLoaded;
-	// Last, so it parks over a cue at the same time
-	waveform.markers = track ? [...cues, toTrackStartMarker(track)] : cues;
+	waveform.markers = track ? withTrackStart(cues, track) : cues;
 }

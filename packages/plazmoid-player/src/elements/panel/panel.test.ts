@@ -144,6 +144,52 @@ describe('<pzm-panel>', () => {
 		expect(nextLabel(waveform)).toBe('Forest Signal - Mix queued-third');
 	});
 
+	test('names a cued track by its first cue when that cue starts at 0, not by the track', async () => {
+		const mounted = mountPanel();
+
+		landDetail(mounted.store, 'a', {
+			cuePoints: [
+				{ artistLine: 'Lake Choir', startSeconds: 0, title: 'Opening' },
+				{ artistLine: 'Lake Choir', startSeconds: 90, title: 'Second' },
+			],
+			waveform: sampleWaveform('a'),
+		});
+
+		const waveform = await openPanel(mounted);
+		const now = mounted.part.querySelector('.pzm-panel-now');
+
+		expect(waveform.markers.map(({ label }) => label)).toStrictEqual([
+			'Lake Choir - Opening',
+			'Lake Choir - Second',
+		]);
+		await vi.waitFor(() => {
+			expect(now?.textContent).toBe('Lake Choir - Opening');
+		});
+	});
+
+	test('counts a first cue within a few frames as the track start, and labels a later one apart', async () => {
+		const mounted = mountPanel();
+		const cuedAt = (startSeconds: number) => {
+			landDetail(mounted.store, 'a', {
+				cuePoints: [{ artistLine: '', startSeconds, title: 'Opening' }],
+				waveform: sampleWaveform('a'),
+			});
+		};
+
+		cuedAt(0.0133);
+		const waveform = await openPanel(mounted);
+
+		expect(waveform.markers.map(({ label, start }) => [label, start])).toStrictEqual([
+			['Opening', 0],
+		]);
+
+		cuedAt(12);
+		expect(waveform.markers.map(({ label, start }) => [label, start])).toStrictEqual([
+			['Forest Signal - Mix a', 0],
+			['Opening', 12],
+		]);
+	});
+
 	test('draws the previous track from the reader cache alone, never fetching it', async () => {
 		const { urls } = stubWavedataFetch(offline);
 		const mounted = mount('pzm-panel');
