@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.20.1
+
+### Patch Changes
+
+- Buttons take sonic-ui's default press scale.
+
 ## 0.20.0
 
 ### Minor Changes

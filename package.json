@@ -10,7 +10,7 @@
 		"type": "git",
 		"url": "git+https://github.com/xsynaptic/plazmoid.git"
 	},
-	"packageManager": "pnpm@12.26.0",
+	"packageManager": "pnpm@12.28.0",
 	"engines": {
 		"node": ">=24.0.0"
 	},
@@ -30,15 +30,15 @@
 		"@changesets/cli": "^3.1.0",
 		"@types/node": "^24.19.4",
 		"@xsynaptic/eslint-config": "^6.10.1",
-		"@xsynaptic/stylelint-config": "^1.1.8",
+		"@xsynaptic/stylelint-config": "^2.0.0",
 		"eslint": "^10.16.0",
-		"fallow": "^3.53.0",
+		"fallow": "^3.54.0",
 		"globals": "^17.15.0",
 		"happy-dom": "^21.0.4",
-		"knip": "^6.51.1",
+		"knip": "^6.53.0",
 		"lefthook": "^2.3.1",
 		"prettier": "^3.10.2",
-		"stylelint": "^17.16.0",
+		"stylelint": "^18.2.0",
 		"tsdown": "^0.23.8",
 		"typescript": "^6.0.3",
 		"vitest": "^5.1.2"

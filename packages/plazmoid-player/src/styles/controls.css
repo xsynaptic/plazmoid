@@ -40,7 +40,6 @@ pzm-root {
 /* On the button itself, so the dial's tokens on `.pzm-volume` never reach the mute button beside it */
 pzm-root sonic-button {
 	--sonic-button-icon-ratio: calc(var(--pzm-icon-px) / var(--pzm-button-px));
-	--sonic-button-press-scale: 0.95;
 	--sonic-button-size: calc(var(--pzm-button-px) / 16 * 1rem);
 	--sonic-cap: initial;
 	--sonic-cap-hover: initial;
