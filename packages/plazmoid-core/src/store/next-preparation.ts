@@ -4,8 +4,8 @@ import type { AudioEngine } from '#engine/audio-engine.ts';
 import type { PlayerStore } from '#store/player-types.ts';
 import type { EngineDiagnostic, PlayerUrls, QueuedTrack, StreamResolution } from '#types.ts';
 
-import { nextInOrder } from '#queue/queue.ts';
 import { pickSource, resolveStream } from '#store/pick-source.ts';
+import { nextTrack } from '#store/selectors.ts';
 
 export interface PickedSource {
 	isTypeDeclined: boolean;
@@ -80,7 +80,7 @@ export function createNextPreparation({
 
 	// Every queue action is covered without listing them
 	api.subscribe((state) => {
-		if (preparing !== undefined && nextTrack(state) !== preparing.track) drop();
+		if (preparing !== undefined && trackAfterCurrent(state) !== preparing.track) drop();
 	});
 
 	return {
@@ -104,7 +104,7 @@ export function createNextPreparation({
 		prepare: () => {
 			const activeEngine = engine();
 			const state = get();
-			const track = nextTrack(state);
+			const track = trackAfterCurrent(state);
 			const { urls } = state;
 
 			if (!activeEngine || preparing !== undefined || track === undefined || !urls) return;
@@ -124,10 +124,6 @@ export function createNextPreparation({
 	};
 }
 
-function nextTrack(state: PlayerStore): QueuedTrack | undefined {
-	if (state.currentIndex === undefined) return undefined;
-
-	const nextIndex = nextInOrder(state.playOrder, state.currentIndex);
-
-	return nextIndex === undefined ? undefined : state.queue[nextIndex];
+function trackAfterCurrent(state: PlayerStore): QueuedTrack | undefined {
+	return state.currentIndex === undefined ? undefined : nextTrack(state);
 }

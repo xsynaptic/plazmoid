@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-core
 
+## 0.11.1
+
+### Patch Changes
+
+- Preparing the next track reads the `nextTrack` selector.
+
 ## 0.11.0
 
 ### Minor Changes

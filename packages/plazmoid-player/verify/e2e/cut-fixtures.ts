@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
@@ -21,6 +21,9 @@ const cuts = [
 const attenuationDb = -60;
 
 const names = [...cuts.map(({ name }) => name), 'art.png'];
+
+const stampPath = path.join(fixturesDirectory, 'cut.json');
+const stamp = JSON.stringify({ attenuationDb, cuts });
 
 async function cutArtwork(): Promise<void> {
 	await run('ffmpeg', [
@@ -80,6 +83,7 @@ async function cutFixtures(sourceArgument: string | undefined): Promise<void> {
 
 	await mkdir(fixturesDirectory, { recursive: true });
 	await Promise.all([...cuts.map((cut) => cutAudio(source, cut)), cutArtwork()]);
+	await writeFile(stampPath, stamp);
 	console.log(`Cut ${names.join(', ')} from ${path.basename(source)}`);
 }
 
@@ -96,6 +100,13 @@ async function resolveSource(source: string): Promise<string> {
 	return path.join(source, first);
 }
 
-if (names.some((name) => !existsSync(path.join(fixturesDirectory, name)))) {
+async function isCutCurrent(): Promise<boolean> {
+	if (names.some((name) => !existsSync(path.join(fixturesDirectory, name)))) return false;
+	if (!existsSync(stampPath)) return false;
+
+	return (await readFile(stampPath, 'utf8')) === stamp;
+}
+
+if (!(await isCutCurrent())) {
 	await cutFixtures(process.argv[2] ?? process.env.PZM_FIXTURE_SOURCE);
 }
