@@ -2,6 +2,7 @@ import type { PlayerStore, QueuedTrack, TrackDetail } from '@xsynaptic/plazmoid-
 import type { WaveMarker } from '@xsynaptic/sonic-ui';
 
 import { bind, displayedDetail, displayedTrack, isLoaded } from '@xsynaptic/plazmoid-core';
+import '@xsynaptic/sonic-ui/define/wave-tint';
 import { SonicWaveform } from '@xsynaptic/sonic-ui';
 
 import type { PlayerContext } from '#elements/player-context.ts';

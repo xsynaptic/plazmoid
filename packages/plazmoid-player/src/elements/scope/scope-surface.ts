@@ -1,5 +1,6 @@
 import type { PlayerStoreApi } from '@xsynaptic/plazmoid-core';
 
+import '@xsynaptic/sonic-ui/define/wave-tint';
 import { SonicWaveform } from '@xsynaptic/sonic-ui';
 
 import { defineOnce } from '#elements/define-once.ts';

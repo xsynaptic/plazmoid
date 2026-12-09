@@ -214,6 +214,37 @@ describe('<pzm-panel>', () => {
 		expect(urls().filter((url) => url.includes('behind-unseen'))).toStrictEqual([]);
 	});
 
+	test('draws a chunk of the previous track that lands after the crossing', async () => {
+		const { promise: inFlight, resolve: land } = Promise.withResolvers<Response>();
+
+		stubWavedataFetch((url) => (url.includes('crossed-from') ? inFlight : offline()));
+		const mounted = mount('pzm-panel');
+		const tracks = ['crossed-from', 'crossed-to'];
+
+		mounted.store.getState().playQueue(
+			tracks.map((trackId) => sampleTrack(trackId, { durationMs: 200_000 })),
+			'crossed-from',
+		);
+		for (const trackId of tracks) {
+			landDetail(mounted.store, trackId, { waveform: sampleWaveform(trackId) });
+		}
+
+		const waveform = await openPanel(mounted);
+
+		void waveform.requestPeaks?.(0, 10);
+		mounted.store.getState().next();
+		expect(waveform.previousWave?.pending).toHaveLength(3);
+
+		land(chunkOf(7));
+		await vi.waitFor(() => {
+			expect(waveform.previousWave?.pending).toEqual([
+				[81.92, 163.84],
+				[163.84, 200],
+			]);
+		});
+		expect(waveform.previousWave?.peaks?.samples[0]).toBe(7);
+	});
+
 	test('keeps the shown reader through two reorders, so the track behind still draws after the next', async () => {
 		stubWavedataFetch(offline);
 		const mounted = mount('pzm-panel');

@@ -24,6 +24,7 @@ const cache = new Map<string, PeaksReader>();
 export interface PeaksReader {
 	bands: undefined | WaveformBands;
 	durationSeconds: number;
+	nextChange: () => Promise<void>;
 	// Silent where a chunk has not landed
 	peaks: WaveformPeaks;
 	pending: (fromSeconds: number, toSeconds: number) => Array<[number, number]>;
@@ -173,6 +174,7 @@ function createReader(url: string, source: WavedataDescriptor): PeaksReader {
 	return {
 		bands: waveformBands,
 		durationSeconds: pairCount / pairsPerSecond,
+		nextChange: () => changed,
 		peaks: { pairsPerSecond, rms, rmsRange: rmsRangeInSampleUnits(source), samples },
 		pending: (fromSeconds, toSeconds) =>
 			gapsIn(fromSeconds, toSeconds).map((chunk) => [

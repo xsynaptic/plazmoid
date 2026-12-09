@@ -23,11 +23,14 @@ export function bindAdjacentWaves(
 	store: PlayerStoreApi,
 	signal: AbortSignal,
 ): void {
+	let shownPrevious: AdjacentSource | undefined;
+
 	bind(
 		store,
 		(state) => adjacentSource(state, previousTrack(state)),
 		(source) => {
-			waveform.previousWave = previousWave(source);
+			shownPrevious = source;
+			showPrevious(waveform, source, () => !signal.aborted && shownPrevious === source);
 		},
 		signal,
 	);
@@ -54,13 +57,38 @@ function adjacentSource(state: PlayerStore, track: QueuedTrack | undefined): Adj
 }
 
 // Cache only; asking for peaks would fetch a track that already played
-function previousWave({ track, waveform }: AdjacentSource): AdjacentWave | undefined {
-	const reader = waveform?.url === undefined ? undefined : peekPeaks(waveform.url);
-	const durationSeconds = reader?.durationSeconds ?? toDurationSeconds(track);
-	if (durationSeconds === undefined) return undefined;
-	if (!reader) return { durationSeconds };
+function showPrevious(
+	waveform: SonicWaveform,
+	{ track, waveform: source }: AdjacentSource,
+	isShown: () => boolean,
+): void {
+	const reader = source?.url === undefined ? undefined : peekPeaks(source.url);
 
-	return { durationSeconds, peaks: reader.peaks, pending: reader.pending(0, durationSeconds) };
+	if (reader) {
+		void followPrevious(waveform, reader, isShown);
+		return;
+	}
+
+	const durationSeconds = toDurationSeconds(track);
+
+	waveform.previousWave = durationSeconds === undefined ? undefined : { durationSeconds };
+}
+
+// A chunk asked for before the crossing lands in place, with no `requestPeaks` here to settle
+async function followPrevious(
+	waveform: SonicWaveform,
+	{ durationSeconds, nextChange, peaks, pending }: PeaksReader,
+	isShown: () => boolean,
+): Promise<void> {
+	for (;;) {
+		const unlanded = pending(0, durationSeconds);
+
+		waveform.previousWave = { durationSeconds, peaks, pending: unlanded };
+		if (unlanded.length === 0) return;
+
+		await nextChange();
+		if (!isShown()) return;
+	}
 }
 
 function nextWave(

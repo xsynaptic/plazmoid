@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.19.0
+
+### Minor Changes
+
+- Needs `@xsynaptic/sonic-ui` 0.38. The panel draws a chunk of the previous track that lands after the crossing.
+
 ## 0.18.1
 
 ### Patch Changes
