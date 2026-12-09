@@ -16,6 +16,10 @@
 .pzm-panel {
 	--sonic-lit: var(--pzm-panel-wave);
 	--sonic-marker: var(--pzm-panel-cue);
+	--sonic-waveform-adjacent-base: var(--_pzm-adjacent-base);
+	--sonic-waveform-adjacent-opacity: var(--pzm-adjacent-opacity);
+	--sonic-waveform-adjacent-peaks: var(--_pzm-adjacent-peaks);
+	--sonic-waveform-adjacent-tint-palette: var(--_pzm-adjacent-tint-palette);
 	--sonic-waveform-base: var(--pzm-panel-wave);
 	--sonic-waveform-ends: var(--pzm-panel-ends);
 	--sonic-waveform-ghost: var(--pzm-panel-ghost);

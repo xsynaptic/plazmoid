@@ -62,6 +62,7 @@
 	--pzm-tint-outline-curve: 0;
 	--pzm-tint-peaks-spread: 0s;
 	--pzm-tint-peaks-depth: 0.6;
+	--pzm-adjacent-opacity: 0.5;
 	--pzm-panel-ghost: #a3a3a3;
 	--pzm-panel-grid: #262626;
 	--pzm-panel-ends: #525252;

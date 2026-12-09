@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.20.0
+
+### Minor Changes
+
+- Needs `@xsynaptic/sonic-ui` 0.40. The panel tints neighbouring tracks, styled by `--pzm-adjacent-*`.
+
 ## 0.19.0
 
 ### Minor Changes

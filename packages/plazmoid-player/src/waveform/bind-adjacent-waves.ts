@@ -77,14 +77,14 @@ function showPrevious(
 // A chunk asked for before the crossing lands in place, with no `requestPeaks` here to settle
 async function followPrevious(
 	waveform: SonicWaveform,
-	{ durationSeconds, nextChange, peaks, pending }: PeaksReader,
+	reader: PeaksReader,
 	isShown: () => boolean,
 ): Promise<void> {
-	for (;;) {
-		const unlanded = pending(0, durationSeconds);
+	const { durationSeconds, nextChange, peaks, pending } = reader;
 
-		waveform.previousWave = { durationSeconds, peaks, pending: unlanded };
-		if (unlanded.length === 0) return;
+	for (;;) {
+		waveform.previousWave = withBands({ durationSeconds, peaks }, reader);
+		if (pending(0, durationSeconds).length === 0) return;
 
 		await nextChange();
 		if (!isShown()) return;
@@ -114,7 +114,7 @@ function openedReader(source: AdjacentSource['waveform']): PeaksReader | undefin
 
 function feedNext(waveform: SonicWaveform, shown: AdjacentWave, reader: PeaksReader): AdjacentWave {
 	const fed: AdjacentWave = {
-		...shown,
+		...withBands(shown, reader),
 		peaks: reader.peaks,
 		requestPeaks: (fromSeconds, toSeconds) => {
 			const changed = reader.request(fromSeconds, toSeconds);
@@ -126,4 +126,8 @@ function feedNext(waveform: SonicWaveform, shown: AdjacentWave, reader: PeaksRea
 	};
 
 	return fed;
+}
+
+function withBands(wave: AdjacentWave, { bands }: PeaksReader): AdjacentWave {
+	return bands ? { ...wave, bands } : wave;
 }

@@ -12,6 +12,9 @@ pzm-root {
 }
 
 pzm-root {
+	--_pzm-adjacent-base: var(--pzm-adjacent-base, var(--pzm-panel-wave));
+	--_pzm-adjacent-peaks: var(--pzm-adjacent-peaks, var(--pzm-panel-wave-peaks));
+	--_pzm-adjacent-tint-palette: var(--pzm-adjacent-tint-palette, var(--pzm-tint-palette));
 	--_pzm-current-icon: var(--pzm-current-icon, var(--pzm-current));
 	--_pzm-current-meta: var(--pzm-current-meta, var(--pzm-meta));
 	--_pzm-dial-focus: var(--pzm-dial-focus, var(--pzm-focus-ring));

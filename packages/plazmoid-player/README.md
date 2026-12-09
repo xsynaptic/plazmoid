@@ -42,7 +42,7 @@ Import each sheet into one of your layers. The stock tokens go at the bottom, so
 
 - `player.css` reads the `--pzm-*` tokens without fallbacks, and `theme.css` sets all of them. Anything named `--_pzm-*` is internal.
 - `icons.css` spaces `defaultIcons`, so leave it out if you bring your own icons.
-- Optional, each following its base token until set: `--pzm-current-icon`, `--pzm-current-meta`, `--pzm-dial-focus`, `--pzm-dial-lit`, `--pzm-dial-size`, `--pzm-progress-played`, `--pzm-transition` and `--pzm-transition-slow`.
+- Optional, each following its base token until set: `--pzm-adjacent-base`, `--pzm-adjacent-peaks`, `--pzm-adjacent-tint-palette`, `--pzm-current-icon`, `--pzm-current-meta`, `--pzm-dial-focus`, `--pzm-dial-lit`, `--pzm-dial-size`, `--pzm-progress-played`, `--pzm-transition` and `--pzm-transition-slow`.
 - Sizes are unitless px that scale as rem: `--pzm-button-px`, `--pzm-icon-px` and a `--pzm-icon-px-<role>` per icon role.
 - Buttons sit `--pzm-control-gap` apart, measured between their ink. `--pzm-icon-inset` is how much of the viewBox an icon set leaves empty on each side, and a glyph that differs sets its own on its button. `--pzm-icon-shift`, also a share of the viewBox, nudges a glyph whose ink sits off center to the right, taking any count with it. `icons.css` shows both.
 - `<pzm-root>` reflects state as `data-*` attributes, such as `data-status` and `data-paused`.

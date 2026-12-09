@@ -233,16 +233,41 @@ describe('<pzm-panel>', () => {
 
 		void waveform.requestPeaks?.(0, 10);
 		mounted.store.getState().next();
-		expect(waveform.previousWave?.pending).toHaveLength(3);
+		const crossed = waveform.previousWave;
+
+		expect(crossed?.pending).toBeUndefined();
 
 		land(chunkOf(7));
 		await vi.waitFor(() => {
-			expect(waveform.previousWave?.pending).toEqual([
-				[81.92, 163.84],
-				[163.84, 200],
-			]);
+			expect(waveform.previousWave).not.toBe(crossed);
 		});
 		expect(waveform.previousWave?.peaks?.samples[0]).toBe(7);
+		expect(waveform.previousWave?.pending).toBeUndefined();
+	});
+
+	test('tints both neighbours with their own bands', async () => {
+		stubWavedataFetch(offline);
+		const mounted = mount('pzm-panel');
+		const tracks = ['banded-behind', 'banded-now', 'banded-ahead'];
+
+		mounted.store.getState().playQueue(
+			tracks.map((trackId) => sampleTrack(trackId, { durationMs: 200_000 })),
+			'banded-behind',
+		);
+		landDetail(mounted.store, 'banded-behind', {
+			waveform: sampleWaveform('banded-behind', { bands: { medians: [180, 140, 100] } }),
+		});
+		landDetail(mounted.store, 'banded-now', { waveform: sampleWaveform('banded-now') });
+		landDetail(mounted.store, 'banded-ahead', {
+			waveform: sampleWaveform('banded-ahead', { bands: { medians: [170, 130, 90] } }),
+		});
+
+		const waveform = await openPanel(mounted);
+
+		mounted.store.getState().next();
+		expect(waveform.previousWave?.bands?.medians).toEqual([180, 140, 100]);
+		expect(waveform.nextWave?.bands?.medians).toEqual([170, 130, 90]);
+		expect(waveform.bands).toBeUndefined();
 	});
 
 	test('keeps the shown reader through two reorders, so the track behind still draws after the next', async () => {
