@@ -294,8 +294,8 @@ describe('the waveform theme switcher', () => {
 		const sheet = document.createElement('style');
 
 		sheet.textContent = `
-			[data-waveform-theme='ember'] { --pzm-tint-palette: rgb(127, 29, 29), #fca5a5; }
-			[data-waveform-theme='mono'] { --pzm-tint-palette: #f00; }
+			[data-waveform-theme='ember'] { --pzm-waveform-tint-palette: rgb(127, 29, 29), #fca5a5; }
+			[data-waveform-theme='mono'] { --pzm-waveform-tint-palette: #f00; }
 		`;
 		document.head.append(sheet);
 

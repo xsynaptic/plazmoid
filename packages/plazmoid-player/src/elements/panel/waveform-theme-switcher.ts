@@ -74,7 +74,7 @@ export function renderWaveformThemeSwitcher(
 }
 
 function paintSwatch(swatch: HTMLElement): void {
-	const palette = getComputedStyle(swatch).getPropertyValue('--pzm-tint-palette').trim();
+	const palette = getComputedStyle(swatch).getPropertyValue('--pzm-waveform-tint-palette').trim();
 	if (palette === '') return;
 
 	const stops = topLevelCount(palette) === 1 ? `${palette}, ${palette}` : palette;

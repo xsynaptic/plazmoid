@@ -1,29 +1,10 @@
-.pzm-panel,
-.pzm-scope {
-	--pzm-waveform-outline-curve: var(--pzm-tint-outline-curve);
-	--pzm-waveform-peaks-depth: var(--pzm-tint-peaks-depth);
-	--pzm-waveform-peaks-spread: var(--pzm-tint-peaks-spread);
-	--pzm-waveform-tint-dynamics: var(--pzm-tint-dynamics);
-	--pzm-waveform-tint-hardness: var(--pzm-tint-hardness);
-	--pzm-waveform-tint-hue: var(--pzm-tint-hue);
-	--pzm-waveform-tint-onset-edge: var(--pzm-tint-onset-edge);
-	--pzm-waveform-tint-palette: var(--pzm-tint-palette);
-	--pzm-waveform-tint-sensitivity: var(--pzm-tint-sensitivity);
-	--pzm-waveform-tint-smoothing: var(--pzm-tint-smoothing);
-	--pzm-waveform-tint-steps: var(--pzm-tint-steps);
-}
-
 .pzm-panel {
 	--pzm-lit: var(--pzm-panel-wave);
 	--pzm-marker: var(--pzm-panel-cue);
 	--pzm-waveform-adjacent-base: var(--_pzm-adjacent-base);
-	--pzm-waveform-adjacent-opacity: var(--pzm-adjacent-opacity);
 	--pzm-waveform-adjacent-peaks: var(--_pzm-adjacent-peaks);
 	--pzm-waveform-adjacent-tint-palette: var(--_pzm-adjacent-tint-palette);
 	--pzm-waveform-base: var(--pzm-panel-wave);
-	--pzm-waveform-ends: var(--pzm-panel-ends);
-	--pzm-waveform-ghost: var(--pzm-panel-ghost);
-	--pzm-waveform-grid: var(--pzm-panel-grid);
 	--pzm-waveform-label: var(--pzm-cue-title);
 	--pzm-waveform-label-fade-end: 0.75;
 	--pzm-waveform-label-fade-start: 0.25;
@@ -32,9 +13,6 @@
 	--pzm-waveform-label-inset-inline: calc(1rem + var(--_pzm-panel-inset-left, 0px));
 	--pzm-waveform-label-line-height: var(--pzm-line-height);
 	--pzm-waveform-length: 100%;
-	--pzm-waveform-peaks: var(--pzm-panel-wave-peaks);
-	--pzm-waveform-placeholder: var(--pzm-panel-placeholder);
-	--pzm-waveform-playhead: var(--pzm-playhead);
 	--pzm-waveform-playhead-width: 1px;
 
 	/* As tall as the label's row */
