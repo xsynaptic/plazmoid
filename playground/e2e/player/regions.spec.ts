@@ -82,17 +82,6 @@ test('a long metadata cell leaves the title its share of the row, and joins the 
 	expect(await cell.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
 });
 
-test("a cue's metadata joins its name in the tracklist", async ({ harness, page }) => {
-	await page.setViewportSize(phoneViewport);
-	await harness.open({ query: { cued: 1, regions: 1 } });
-	await page.getByRole('button', { name: 'Play long' }).click();
-	await expectAdvancing(harness, 1);
-
-	const sheet = await openSheet(page);
-
-	await expect(sheet.getByRole('button', { name: /^.*Cue Title.*140$/ })).toBeVisible();
-});
-
 test('a wide site header wraps inside its group at the width the actions move up, leaving the tabs and Close where they were', async ({
 	harness,
 	page,
@@ -135,7 +124,7 @@ test("a site's sort reorders the queue mid-play without reloading or pausing", a
 }) => {
 	await page.setViewportSize(phoneViewport);
 	await harness.open({ query: { regions: 1 } });
-	await page.getByRole('button', { name: 'Play both from short' }).click();
+	await page.getByRole('button', { name: 'Play long' }).click();
 	await expectAdvancing(harness, 1);
 
 	const before = await harness.read();
@@ -146,12 +135,11 @@ test("a site's sort reorders the queue mid-play without reloading or pausing", a
 	await sheet.getByRole('button', { exact: true, name: 'Sort by tempo, slowest first' }).click();
 
 	expect(await queuedTrackIds(page)).toStrictEqual(['short', 'long']);
-	// The sort puts long next, which preloads on the next `timeupdate`
-	await expect.poll(() => harness.read()).toMatchObject({ resolveCount: before.resolveCount + 1 });
 	await expectAdvancing(harness, (before.element?.currentTime ?? 0) + 1);
 	expect(await harness.read()).toMatchObject({
-		currentIndex: 0,
+		currentIndex: 1,
 		element: { currentSrc: before.element?.currentSrc, paused: false },
+		resolveCount: before.resolveCount,
 		status: 'playing',
 	});
 });

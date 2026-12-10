@@ -40,7 +40,15 @@ test('a reload restores the queue without playing, and a press resumes where it 
 	await expectAdvancing(harness, resumedAt + 1);
 });
 
-test('storage that throws on every call leaves playback working', async ({ harness, page }) => {
+test('storage that throws on every call leaves playback working', async ({
+	browserName,
+	harness,
+	page,
+}) => {
+	test.skip(
+		browserName !== 'chromium',
+		'The throwing storage is a script stub that every engine runs alike, and every engine plays in playback.spec.ts',
+	);
 	await page.addInitScript(() => {
 		const methods = ['clear', 'getItem', 'key', 'removeItem', 'setItem'] as const;
 

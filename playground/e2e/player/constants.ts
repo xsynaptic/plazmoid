@@ -8,4 +8,4 @@ export const devFixturePort = 4185;
 
 export const seekSeconds = 30;
 
-export const fixtureSeconds = { long: 60, short: 6 } as const;
+export const fixtureSeconds = { long: 60, short: 3 } as const;

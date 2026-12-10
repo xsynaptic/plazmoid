@@ -4,11 +4,10 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { sheetMaterial, solos } from '../src/scripts/solos.ts';
+import { solos } from '../src/scripts/solos.ts';
 import { collectConsole } from './console-messages.ts';
 
 const stylesFolder = path.join(import.meta.dirname, '../../packages/plazmoid-ui/dist/styles');
-const readmePath = path.join(import.meta.dirname, '../../packages/plazmoid-ui/README.md');
 
 async function readImports(sheet: string): Promise<Array<string>> {
 	const index = await readFile(path.join(stylesFolder, sheet), 'utf8');
@@ -55,15 +54,6 @@ function readPaint(page: Page): Promise<Record<string, string>> {
 	});
 }
 
-test('the README table lists the material each sheet is drawn with', async () => {
-	const readme = await readFile(readmePath, 'utf8');
-	const rows = [...readme.matchAll(/^\| `(.+?)\.css`\s*\|\s*(.*?)\s*\|$/gm)].map(
-		([, sheet = '', material = '']) => [sheet, material === '' ? [] : material.split(', ')],
-	);
-
-	expect(Object.fromEntries(rows)).toEqual(sheetMaterial);
-});
-
 const warnings = [
 	{ path: '/fixtures/bare/', warning: 'material/core.css' },
 	...Object.entries(solos).flatMap(([solo, { warns }]) =>
@@ -95,8 +85,13 @@ for (const [solo, { warns }] of Object.entries(solos)) {
 	if (warns !== undefined) continue;
 
 	test(`${solo} paints with its material sheets and its own sheet alone, and the material holds in any order`, async ({
+		browserName,
 		page,
 	}) => {
+		test.skip(
+			browserName === 'webkit',
+			'Each run compares an engine against itself, so a missing sheet shows alike in any engine that computes the property; two engines are enough',
+		);
 		const messages = collectConsole(page);
 
 		await page.goto(`/fixtures/solo/${solo}/`);

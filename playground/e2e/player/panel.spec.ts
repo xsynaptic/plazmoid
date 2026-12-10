@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import type { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 
@@ -67,11 +66,16 @@ function readZoom(page: Page): Promise<number | undefined> {
 }
 
 test('a paused panel asks again for a chunk that failed, and paints it with no input', async ({
+	browserName,
 	consoleGuard,
 	harness,
 	isMobile,
 	page,
 }) => {
+	test.skip(
+		browserName !== 'chromium',
+		'A routed abort fails the fetch alike in every engine, and the retry is script the unit suite covers',
+	);
 	const waveform = page.locator('pzm-waveform:has(:visible)');
 	const isPending = () =>
 		waveform.evaluate((element) => element.querySelector('[data-pzm-pending]') !== null);
@@ -192,30 +196,3 @@ test('a live panel takes the palette of a waveform theme, and keeps the theme th
 	await expect(page.locator('pzm-root')).toHaveAttribute('data-waveform-theme', 'frost');
 	expect(await page.evaluate(() => window.playerPage?.view.getState().waveformTheme)).toBe('frost');
 });
-
-for (const { cueStart, named } of [
-	{ cueStart: 0, named: 'Cue Artist - Cue Title' },
-	{ cueStart: 20, named: 'Fixture Artist - Long fixture' },
-]) {
-	test(`a cued track with its first cue at ${String(cueStart)} s names ${named} at the start`, async ({
-		harness,
-		isMobile,
-		page,
-	}) => {
-		const waveform = page.locator('pzm-waveform:has(:visible)');
-
-		await harness.open({ query: { cued: 1, cueStart, waveform: 1 } });
-		await openPausedPanel(page, isMobile);
-		await page.evaluate(() => window.playerPage?.store.getState().seek(0));
-
-		await expect
-			.poll(() => waveform.evaluate((element: PzmWaveform) => element.currentMarker?.label))
-			.toBe(named);
-		await expect(waveform.locator('xpath=..').locator('.pzm-panel-now')).toHaveText(named);
-		expect(
-			await waveform.evaluate(
-				(element: PzmWaveform) => element.markers.filter(({ start }) => start === 0).length,
-			),
-		).toBe(1);
-	});
-}

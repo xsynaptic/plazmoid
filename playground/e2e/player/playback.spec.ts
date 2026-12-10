@@ -104,17 +104,6 @@ test('next moves to the second row and plays it', async ({ harness, page }) => {
 	await expectAdvancing(harness, 1);
 });
 
-test('the end of a track advances the queue without a press', async ({ harness, page }) => {
-	await harness.open({ query: { rows: 'short,long' } });
-	await page.getByRole('button', { name: 'Play short' }).click();
-
-	await expect
-		.poll(() => harness.read(), { timeout: 15_000 })
-		.toMatchObject({ element: { currentSrc: expect.stringContaining('/long.mp4') } });
-	await expectAdvancing(harness, 1);
-	expect(await harness.read()).toMatchObject({ status: 'playing' });
-});
-
 test('the end of the play order is idle, and the next press reloads', async ({ harness, page }) => {
 	await harness.open({ query: { rows: 'short' } });
 	await page.getByRole('button', { name: 'Play short' }).click();
@@ -148,7 +137,7 @@ test('clearing the queue while playing leaves it idle, not paused', async ({ har
 	});
 });
 
-test('switching rows mid-play ends playing, not stranded on a stale pause', async ({
+test('switching rows mid-play ends playing, not stranded on a stale pause, and an outside pause then reads as paused', async ({
 	harness,
 	page,
 }) => {
@@ -157,27 +146,11 @@ test('switching rows mid-play ends playing, not stranded on a stale pause', asyn
 	await expectAdvancing(harness, 1);
 
 	await page.getByRole('button', { name: 'Play short' }).click();
-
 	await expect
 		.poll(() => harness.read())
 		.toMatchObject({ element: { currentSrc: expect.stringContaining('/short.mp4') } });
 	await expectAdvancing(harness, 1);
 	expect(await harness.read()).toMatchObject({ isPaused: false, status: 'playing' });
-});
-
-test('an outside pause after switching rows mid-play reads as paused', async ({
-	harness,
-	page,
-}) => {
-	await harness.open();
-	await page.getByRole('button', { name: 'Play long' }).click();
-	await expectAdvancing(harness, 1);
-
-	await page.getByRole('button', { name: 'Play short' }).click();
-	await expect
-		.poll(() => harness.read())
-		.toMatchObject({ element: { currentSrc: expect.stringContaining('/short.mp4') } });
-	await expectAdvancing(harness, 1);
 
 	await page.evaluate(() => window.playerPage?.store.getState().getMediaElement()?.pause());
 

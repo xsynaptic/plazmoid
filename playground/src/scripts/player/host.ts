@@ -56,7 +56,7 @@ declare global {
 	}
 }
 
-const cuePoint = { artistLine: 'Cue Artist', title: 'Cue Title' };
+const cuePoint = { artistLine: 'Cue Artist', startSeconds: 20, title: 'Cue Title' };
 
 // One cell long enough to crowd its row, so a spec can see the title keep its share
 const metadataOf = {
@@ -86,8 +86,6 @@ const streamBehaviours = ['audio', 'missing', 'garbage', 'hang', 'flaky', 'stall
 
 const settings = {
 	bindDelay: Number(parameters.get('bindDelay') ?? 0),
-	// Only the long fixture gets a cue; the default of 20 seconds is after the short one ends
-	cueStart: Number(parameters.get('cueStart') ?? 20),
 	hasFallback: parameters.has('fallback'),
 	hasThemes: parameters.has('themes'),
 	hasWaveform: parameters.has('waveform'),
@@ -147,9 +145,7 @@ function detailOf({ trackId }: Track): TrackDetail {
 function cuePointsOf(trackId: string): TrackDetail['cuePoints'] {
 	if (trackId !== 'long' || !settings.isCued) return undefined;
 
-	const placed = { ...cuePoint, startSeconds: settings.cueStart };
-
-	return [settings.isRegions ? { ...placed, metadata: { bpm: '140' } } : placed];
+	return [settings.isRegions ? { ...cuePoint, metadata: { bpm: '140' } } : cuePoint];
 }
 
 function waveformOf(trackId: string): TrackDetail['waveform'] {

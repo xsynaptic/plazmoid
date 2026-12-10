@@ -63,6 +63,15 @@ function readHeldCalls(page: Page): Promise<number | undefined> {
 	return page.evaluate(() => window.heldStream?.calls);
 }
 
+function settle(page: Page): Promise<void> {
+	return page.evaluate(
+		() =>
+			new Promise<void>((resolve) => {
+				requestAnimationFrame(() => setTimeout(resolve, 0));
+			}),
+	);
+}
+
 // Chromium and WebKit log the 404 a missing stream answers with; Firefox does not
 const notFoundLog = /the server responded with a status of 404/;
 
@@ -266,7 +275,7 @@ test('an outside pause after a capped answer stays capped, and the next play res
 	await page.evaluate(() => {
 		window.playerPage?.store.getState().pause();
 	});
-	await page.waitForTimeout(500);
+	await settle(page);
 	expect(await harness.read()).toMatchObject({ isPaused: true, status: 'capped' });
 
 	await page.evaluate(() => {
@@ -292,7 +301,7 @@ test('a resolve failing as a paused load resumes stays in error, and the next pl
 		window.heldStream?.reject?.();
 	});
 	await expect.poll(() => harness.read()).toMatchObject({ isPaused: true, status: 'error' });
-	await page.waitForTimeout(500);
+	await settle(page);
 	expect(await harness.read()).toMatchObject({ element: { paused: true }, status: 'error' });
 
 	await page.getByRole('button', { exact: true, name: defaultLabels.play }).click();

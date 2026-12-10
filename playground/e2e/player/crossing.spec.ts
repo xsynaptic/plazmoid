@@ -4,7 +4,7 @@ import type { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 
-import { fixtureOrigin } from './constants.ts';
+import { fixtureOrigin, fixtureSeconds } from './constants.ts';
 import { expect, expectAdvancing, test } from './test.ts';
 
 interface Transition {
@@ -20,7 +20,6 @@ declare global {
 	}
 }
 
-// Short first, so its 6 s sit inside the preload window from the start and the crossing comes without a wait
 const shortThenLong = { rows: 'short,long' };
 
 const onLong = { element: { currentSrc: expect.stringContaining('/long.mp4') } };
@@ -232,7 +231,7 @@ test("the panel draws the next track's waveform after the current one before the
 	await expect(page.locator('pzm-waveform:has(:visible) [data-pzm-pending]')).toHaveCount(0);
 	await expect
 		.poll(adjacent)
-		.toStrictEqual({ next: undefined, previous: 6, previousHasPeaks: true });
+		.toStrictEqual({ next: undefined, previous: fixtureSeconds.short, previousHasPeaks: true });
 });
 
 test("a crossing starts without a fresh gesture under each engine's shipped autoplay policy", async ({
