@@ -1,5 +1,5 @@
 import { fc, test } from '@fast-check/vitest';
-import { parseClock } from '@xsynaptic/sonic-ui';
+import { parseClock } from '@xsynaptic/plazmoid-ui';
 import { describe, expect } from 'vitest';
 
 import { formatModeClock, formatTemplate } from '#lib/format.ts';

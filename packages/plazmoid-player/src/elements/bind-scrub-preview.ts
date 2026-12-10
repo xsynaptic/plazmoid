@@ -1,9 +1,9 @@
-import type { SonicSlider, SonicWavestrip } from '@xsynaptic/sonic-ui';
+import type { PzmSlider, PzmWavestrip } from '@xsynaptic/plazmoid-ui';
 
 import type { ViewStore } from '#view/view-store.ts';
 
 export function bindScrubPreview(
-	control: SonicSlider | SonicWavestrip,
+	control: PzmSlider | PzmWavestrip,
 	preview: ViewStore['setScrubPreview'],
 	signal: AbortSignal,
 ): void {
@@ -14,7 +14,7 @@ export function bindScrubPreview(
 	};
 
 	control.addEventListener('input', showPreview, { signal });
-	control.addEventListener('sonic-reveal', showPreview, { signal });
+	control.addEventListener('pzm-reveal', showPreview, { signal });
 	signal.addEventListener(
 		'abort',
 		() => {

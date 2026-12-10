@@ -7,7 +7,7 @@ import {
 	displayedTrack,
 	isLoaded,
 } from '@xsynaptic/plazmoid-core';
-import { formatClock } from '@xsynaptic/sonic-ui';
+import { formatClock } from '@xsynaptic/plazmoid-ui';
 
 import type { RenderMetadata } from '#lib/metadata-cell.ts';
 import type { PlayerIcons } from '#types.ts';

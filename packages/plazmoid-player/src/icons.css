@@ -4,7 +4,7 @@
 }
 
 /* Measured from a render of each stock glyph whose ink departs from the set's */
-:where(pzm-root sonic-button:has([data-pzm-icon='close'])) {
+:where(pzm-root pzm-button:has([data-pzm-icon='close'])) {
 	--pzm-icon-inset: calc(5 / 24);
 }
 
@@ -12,21 +12,21 @@
 	--pzm-icon-inset: calc(7 / 24);
 }
 
-:where(pzm-root sonic-button:has([data-pzm-icon='expand'])) {
+:where(pzm-root pzm-button:has([data-pzm-icon='expand'])) {
 	--pzm-icon-inset: calc(1.75 / 24);
 }
 
-:where(pzm-root sonic-button:has([data-pzm-icon='more'])) {
+:where(pzm-root pzm-button:has([data-pzm-icon='more'])) {
 	--pzm-icon-inset: calc(3 / 24);
 }
 
 /* Its ink sits off center in its viewBox, with all of the empty room on its left */
-:where(pzm-root sonic-button:has([data-pzm-icon='queue'])) {
+:where(pzm-root pzm-button:has([data-pzm-icon='queue'])) {
 	--pzm-icon-inset: calc(8 / 512);
 	--pzm-icon-shift: calc(-8 / 512);
 }
 
 /* The mute button holds every level, so the loudest sets its room */
-:where(pzm-root sonic-button:has([data-pzm-icon='volume'], [data-pzm-icon='waveform'])) {
+:where(pzm-root pzm-button:has([data-pzm-icon='volume'], [data-pzm-icon='waveform'])) {
 	--pzm-icon-inset: calc(1 / 24);
 }

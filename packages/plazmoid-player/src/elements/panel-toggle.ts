@@ -1,4 +1,4 @@
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { bind, displayedTrack } from '@xsynaptic/plazmoid-core';
 
@@ -9,10 +9,10 @@ import { panelSurfaceModule } from '#elements/panel/panel-module.ts';
 import { viewStore } from '#elements/player-context.ts';
 import { bindPreload } from '#lib/bind-preload.ts';
 import { cloneIcon } from '#lib/icons.ts';
-import { renderSonicButton } from '#lib/sonic-button.ts';
+import { renderPzmButton } from '#lib/pzm-button.ts';
 
 export const PlayerPanelToggle = buttonPart(() => ({
-	apply: (button: SonicButton, isOpen: boolean) => {
+	apply: (button: PzmButton, isOpen: boolean) => {
 		button.pressed = isOpen;
 	},
 	connect: (button, { store }, signal) => {
@@ -34,7 +34,7 @@ export const PlayerPanelToggle = buttonPart(() => ({
 		if (isOpening) report({ action: 'open', part: 'panel' });
 	},
 	render: ({ icons }) => {
-		const button = renderSonicButton({
+		const button = renderPzmButton({
 			className: 'pzm-panel-toggle',
 			icons: [cloneIcon(icons, 'waveform')],
 		});

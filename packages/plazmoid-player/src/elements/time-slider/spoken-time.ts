@@ -1,4 +1,4 @@
-import { formatClock } from '@xsynaptic/sonic-ui';
+import { formatClock } from '@xsynaptic/plazmoid-ui';
 
 import { formatTemplate } from '#lib/format.ts';
 

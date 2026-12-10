@@ -2,11 +2,19 @@ import { getByRole } from '@testing-library/dom';
 import { createMemoryStorage, createPlayerStore } from '@xsynaptic/plazmoid-core';
 import { describe, expect, test } from 'vitest';
 
+import type { PlayerElement } from '#elements/player-element.ts';
+
 import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { createViewStore } from '#view/view-store.ts';
 
-type PartName<Tag = keyof HTMLElementTagNameMap> = Tag extends `pzm-${infer Name}` ? Name : never;
+// plazmoid-ui's controls share the `pzm` prefix, so only a tag whose element extends `PlayerElement` counts as a player part
+type PartName<Tag extends keyof HTMLElementTagNameMap = keyof HTMLElementTagNameMap> =
+	Tag extends `pzm-${infer Name}`
+		? HTMLElementTagNameMap[Tag] extends PlayerElement
+			? Name
+			: never
+		: never;
 
 const partNames = {
 	'artist-line': true,

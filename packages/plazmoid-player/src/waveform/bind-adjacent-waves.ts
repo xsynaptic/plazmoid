@@ -1,5 +1,5 @@
 import type { PlayerStore, PlayerStoreApi, QueuedTrack } from '@xsynaptic/plazmoid-core';
-import type { AdjacentWave, SonicWaveform } from '@xsynaptic/sonic-ui';
+import type { AdjacentWave, PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import { bind, nextTrack, previousTrack, toDurationSeconds } from '@xsynaptic/plazmoid-core';
 
@@ -19,7 +19,7 @@ interface NextSource extends AdjacentSource {
 }
 
 export function bindAdjacentWaves(
-	waveform: SonicWaveform,
+	waveform: PzmWaveform,
 	store: PlayerStoreApi,
 	signal: AbortSignal,
 ): void {
@@ -58,7 +58,7 @@ function adjacentSource(state: PlayerStore, track: QueuedTrack | undefined): Adj
 
 // Cache only; asking for peaks would fetch a track that already played
 function showPrevious(
-	waveform: SonicWaveform,
+	waveform: PzmWaveform,
 	{ track, waveform: source }: AdjacentSource,
 	isShown: () => boolean,
 ): void {
@@ -76,7 +76,7 @@ function showPrevious(
 
 // A chunk asked for before the crossing lands in place, with no `requestPeaks` here to settle
 async function followPrevious(
-	waveform: SonicWaveform,
+	waveform: PzmWaveform,
 	reader: PeaksReader,
 	isShown: () => boolean,
 ): Promise<void> {
@@ -92,7 +92,7 @@ async function followPrevious(
 }
 
 function nextWave(
-	waveform: SonicWaveform,
+	waveform: PzmWaveform,
 	{ isPending, track, waveform: source }: NextSource,
 ): AdjacentWave | undefined {
 	if (!track) return undefined;
@@ -112,7 +112,7 @@ function openedReader(source: AdjacentSource['waveform']): PeaksReader | undefin
 	return source?.url === undefined ? undefined : openPeaks(source.url, source);
 }
 
-function feedNext(waveform: SonicWaveform, shown: AdjacentWave, reader: PeaksReader): AdjacentWave {
+function feedNext(waveform: PzmWaveform, shown: AdjacentWave, reader: PeaksReader): AdjacentWave {
 	const fed: AdjacentWave = {
 		...withBands(shown, reader),
 		peaks: reader.peaks,

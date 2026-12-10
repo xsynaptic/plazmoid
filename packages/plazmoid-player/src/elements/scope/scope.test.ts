@@ -1,4 +1,4 @@
-import { SonicWaveform } from '@xsynaptic/sonic-ui';
+import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { scopeSurfaceModule } from '#elements/scope/scope-module.ts';
@@ -19,11 +19,11 @@ function mountPlaying(width: number) {
 	return mounted;
 }
 
-function traced(part: HTMLElement): Promise<SonicWaveform> {
+function traced(part: HTMLElement): Promise<PzmWaveform> {
 	return vi.waitFor(() => {
-		const waveform = part.querySelector('sonic-waveform');
+		const waveform = part.querySelector('pzm-waveform');
 
-		if (!(waveform instanceof SonicWaveform)) throw new TypeError('The scope has no waveform yet');
+		if (!(waveform instanceof PzmWaveform)) throw new TypeError('The scope has no waveform yet');
 
 		return waveform;
 	});
@@ -42,7 +42,7 @@ describe('<pzm-scope>', () => {
 
 		await scopeSurfaceModule.load();
 
-		expect(part.querySelector('sonic-waveform')).toBeNull();
+		expect(part.querySelector('pzm-waveform')).toBeNull();
 
 		fake.callbacks.current?.onStatus('playing');
 
@@ -141,6 +141,6 @@ describe('<pzm-scope>', () => {
 		await scopeSurfaceModule.load();
 		await Promise.resolve();
 
-		expect(part.querySelector('sonic-waveform')).toBeNull();
+		expect(part.querySelector('pzm-waveform')).toBeNull();
 	});
 });

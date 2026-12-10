@@ -1,11 +1,11 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { isAwaitingPlayback, togglePress } from '@xsynaptic/plazmoid-core';
 
 import { buttonPart } from '#elements/button-part.ts';
 import { controlOrigin, playbackStore } from '#elements/player-context.ts';
-import { legendIcons, renderSonicButton } from '#lib/sonic-button.ts';
+import { legendIcons, renderPzmButton } from '#lib/pzm-button.ts';
 
 interface PlayButtonView {
 	isDisabled: boolean;
@@ -14,12 +14,12 @@ interface PlayButtonView {
 }
 
 export const PlayerPlayButton = buttonPart((element) => ({
-	apply: (button: SonicButton, view: PlayButtonView, labels) => {
+	apply: (button: PzmButton, view: PlayButtonView, labels) => {
 		button.disabled = view.isDisabled;
 		button.legend = view.isPaused ? 'play' : 'pause';
 		button.setAttribute('aria-label', view.isPaused ? labels.play : labels.pause);
 		button
-			.querySelector('.sonic-button-cap')
+			.querySelector('.pzm-button-cap')
 			?.toggleAttribute('data-pzm-essential-motion', view.isWaiting);
 	},
 	press: (state: PlayerStore, { report }) => {
@@ -29,7 +29,7 @@ export const PlayerPlayButton = buttonPart((element) => ({
 		report(press);
 	},
 	render: ({ icons }) =>
-		renderSonicButton({
+		renderPzmButton({
 			className: 'pzm-button-primary',
 			icons: legendIcons(icons, ['play', 'pause']),
 		}),

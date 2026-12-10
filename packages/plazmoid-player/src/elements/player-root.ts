@@ -43,7 +43,7 @@ const rootAttributes = {
 	isWaiting: 'data-waiting',
 } as const satisfies Record<Exclude<keyof RootView, 'status'>, `data-${string}`>;
 
-const waveformSurfaces = 'sonic-waveform, sonic-wavestrip';
+const waveformSurfaces = 'pzm-waveform, pzm-wavestrip';
 
 // No initializers: a class field would wipe a property a host set before the tag was defined
 export class PlayerRoot extends PlayerElement {

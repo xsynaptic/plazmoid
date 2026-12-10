@@ -1,49 +1,49 @@
 .pzm-panel,
 .pzm-scope {
-	--sonic-waveform-outline-curve: var(--pzm-tint-outline-curve);
-	--sonic-waveform-peaks-depth: var(--pzm-tint-peaks-depth);
-	--sonic-waveform-peaks-spread: var(--pzm-tint-peaks-spread);
-	--sonic-waveform-tint-dynamics: var(--pzm-tint-dynamics);
-	--sonic-waveform-tint-hardness: var(--pzm-tint-hardness);
-	--sonic-waveform-tint-hue: var(--pzm-tint-hue);
-	--sonic-waveform-tint-onset-edge: var(--pzm-tint-onset-edge);
-	--sonic-waveform-tint-palette: var(--pzm-tint-palette);
-	--sonic-waveform-tint-sensitivity: var(--pzm-tint-sensitivity);
-	--sonic-waveform-tint-smoothing: var(--pzm-tint-smoothing);
-	--sonic-waveform-tint-steps: var(--pzm-tint-steps);
+	--pzm-waveform-outline-curve: var(--pzm-tint-outline-curve);
+	--pzm-waveform-peaks-depth: var(--pzm-tint-peaks-depth);
+	--pzm-waveform-peaks-spread: var(--pzm-tint-peaks-spread);
+	--pzm-waveform-tint-dynamics: var(--pzm-tint-dynamics);
+	--pzm-waveform-tint-hardness: var(--pzm-tint-hardness);
+	--pzm-waveform-tint-hue: var(--pzm-tint-hue);
+	--pzm-waveform-tint-onset-edge: var(--pzm-tint-onset-edge);
+	--pzm-waveform-tint-palette: var(--pzm-tint-palette);
+	--pzm-waveform-tint-sensitivity: var(--pzm-tint-sensitivity);
+	--pzm-waveform-tint-smoothing: var(--pzm-tint-smoothing);
+	--pzm-waveform-tint-steps: var(--pzm-tint-steps);
 }
 
 .pzm-panel {
-	--sonic-lit: var(--pzm-panel-wave);
-	--sonic-marker: var(--pzm-panel-cue);
-	--sonic-waveform-adjacent-base: var(--_pzm-adjacent-base);
-	--sonic-waveform-adjacent-opacity: var(--pzm-adjacent-opacity);
-	--sonic-waveform-adjacent-peaks: var(--_pzm-adjacent-peaks);
-	--sonic-waveform-adjacent-tint-palette: var(--_pzm-adjacent-tint-palette);
-	--sonic-waveform-base: var(--pzm-panel-wave);
-	--sonic-waveform-ends: var(--pzm-panel-ends);
-	--sonic-waveform-ghost: var(--pzm-panel-ghost);
-	--sonic-waveform-grid: var(--pzm-panel-grid);
-	--sonic-waveform-label: var(--pzm-cue-title);
-	--sonic-waveform-label-fade-end: 0.75;
-	--sonic-waveform-label-fade-start: 0.25;
-	--sonic-waveform-label-font-size: var(--pzm-font-size);
-	--sonic-waveform-label-inset-block: 0.25rem;
-	--sonic-waveform-label-inset-inline: calc(1rem + var(--_pzm-panel-inset-left, 0px));
-	--sonic-waveform-label-line-height: var(--pzm-line-height);
-	--sonic-waveform-length: 100%;
-	--sonic-waveform-peaks: var(--pzm-panel-wave-peaks);
-	--sonic-waveform-placeholder: var(--pzm-panel-placeholder);
-	--sonic-waveform-playhead: var(--pzm-playhead);
-	--sonic-waveform-playhead-width: 1px;
+	--pzm-lit: var(--pzm-panel-wave);
+	--pzm-marker: var(--pzm-panel-cue);
+	--pzm-waveform-adjacent-base: var(--_pzm-adjacent-base);
+	--pzm-waveform-adjacent-opacity: var(--pzm-adjacent-opacity);
+	--pzm-waveform-adjacent-peaks: var(--_pzm-adjacent-peaks);
+	--pzm-waveform-adjacent-tint-palette: var(--_pzm-adjacent-tint-palette);
+	--pzm-waveform-base: var(--pzm-panel-wave);
+	--pzm-waveform-ends: var(--pzm-panel-ends);
+	--pzm-waveform-ghost: var(--pzm-panel-ghost);
+	--pzm-waveform-grid: var(--pzm-panel-grid);
+	--pzm-waveform-label: var(--pzm-cue-title);
+	--pzm-waveform-label-fade-end: 0.75;
+	--pzm-waveform-label-fade-start: 0.25;
+	--pzm-waveform-label-font-size: var(--pzm-font-size);
+	--pzm-waveform-label-inset-block: 0.25rem;
+	--pzm-waveform-label-inset-inline: calc(1rem + var(--_pzm-panel-inset-left, 0px));
+	--pzm-waveform-label-line-height: var(--pzm-line-height);
+	--pzm-waveform-length: 100%;
+	--pzm-waveform-peaks: var(--pzm-panel-wave-peaks);
+	--pzm-waveform-placeholder: var(--pzm-panel-placeholder);
+	--pzm-waveform-playhead: var(--pzm-playhead);
+	--pzm-waveform-playhead-width: 1px;
 
 	/* As tall as the label's row */
-	--sonic-waveform-scrim: linear-gradient(
+	--pzm-waveform-scrim: linear-gradient(
 		to top,
 		var(--pzm-surface),
-		transparent calc(var(--pzm-line-height) + 2 * var(--sonic-waveform-label-inset-block))
+		transparent calc(var(--pzm-line-height) + 2 * var(--pzm-waveform-label-inset-block))
 	);
-	--sonic-waveform-size: var(--pzm-panel-height);
+	--pzm-waveform-size: var(--pzm-panel-height);
 
 	position: relative;
 	height: var(--pzm-panel-height);
@@ -88,7 +88,7 @@
 	padding: var(--pzm-gap-small);
 }
 
-.pzm-panel-controls sonic-button {
+.pzm-panel-controls pzm-button {
 	--pzm-button-px: var(--pzm-button-px-panel);
 	--pzm-icon-px: var(--pzm-icon-px-panel);
 }

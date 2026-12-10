@@ -1,7 +1,7 @@
 import type { PlayerStoreApi } from '@xsynaptic/plazmoid-core';
 
-import '@xsynaptic/sonic-ui/define/wave-tint';
-import { SonicWaveform } from '@xsynaptic/sonic-ui';
+import '@xsynaptic/plazmoid-ui/define/wave-tint';
+import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import { defineOnce } from '#elements/define-once.ts';
 import { observeResize } from '#lib/observe-resize.ts';
@@ -18,9 +18,9 @@ export function connectScopeSurface(
 	store: PlayerStoreApi,
 	signal: AbortSignal,
 ): ScopeSurface {
-	defineOnce('sonic-waveform', SonicWaveform);
+	defineOnce('pzm-waveform', PzmWaveform);
 
-	const waveform = document.createElement('sonic-waveform');
+	const waveform = document.createElement('pzm-waveform');
 
 	waveform.inert = true;
 	waveform.reducedMotion = 'scroll';

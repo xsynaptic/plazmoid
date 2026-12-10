@@ -7,13 +7,14 @@ const firefoxSilent = { launchOptions: { firefoxUserPrefs: { 'media.volume_scale
 
 export default defineConfig({
 	fullyParallel: true,
+	outputDir: './temp/playwright-results',
 	projects: [
 		{ name: 'chromium', use: { ...devices['Desktop Chrome'], ...chromiumSilent } },
 		{ name: 'firefox', use: { ...devices['Desktop Firefox'], ...firefoxSilent } },
 		{ name: 'webkit', use: { ...devices['Desktop Safari'] } },
 		{ name: 'mobile-webkit', use: { ...devices['iPhone 17'] } },
 	],
-	reporter: [['list'], ['html', { open: 'never' }]],
+	reporter: [['list'], ['html', { open: 'never', outputFolder: './temp/playwright-report' }]],
 	retries: 0,
 	testDir: './verify/e2e',
 	use: {

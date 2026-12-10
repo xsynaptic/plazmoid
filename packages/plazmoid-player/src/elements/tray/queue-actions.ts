@@ -1,5 +1,5 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 
@@ -10,8 +10,8 @@ import { bindButton } from '#lib/bind-button.ts';
 import { template } from '#lib/render.ts';
 
 interface StockPair {
-	clear: SonicButton;
-	shuffle: SonicButton;
+	clear: PzmButton;
+	shuffle: PzmButton;
 }
 
 const renderActions = template('<div class="pzm-queue-actions"></div>', HTMLDivElement);
@@ -57,8 +57,8 @@ function isShuffling(state: PlayerStore): boolean {
 	return state.isShuffling;
 }
 
-function renderAction(label: string): SonicButton {
-	const button = document.createElement('sonic-button');
+function renderAction(label: string): PzmButton {
+	const button = document.createElement('pzm-button');
 	const text = document.createElement('span');
 
 	button.className = 'pzm-button-pill pzm-tray-action';

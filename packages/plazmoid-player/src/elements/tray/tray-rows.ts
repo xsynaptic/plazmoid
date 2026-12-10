@@ -7,8 +7,8 @@ import { formatTemplate } from '#lib/format.ts';
 import { cloneIcon, clonePlayingIcon } from '#lib/icons.ts';
 import { keyedChildren } from '#lib/keyed-children.ts';
 import { writeMetadataCell } from '#lib/metadata-cell.ts';
+import { renderPzmButton, writeLabel } from '#lib/pzm-button.ts';
 import { requireChild, requireChildren, template } from '#lib/render.ts';
-import { renderSonicButton, writeLabel } from '#lib/sonic-button.ts';
 import { writeText } from '#lib/write-text.ts';
 
 interface RowEntry {
@@ -49,7 +49,7 @@ const renderRow = template(
 			><button class="pzm-tray-pick" type="button">
 				<span class="pzm-tray-title"><span class="pzm-tray-name"></span></span
 				><span class="pzm-tray-artist"></span></button
-			><sonic-button class="pzm-button-small"></sonic-button>
+			><pzm-button class="pzm-button-small"></pzm-button>
 		</li>
 	`,
 	HTMLLIElement,
@@ -65,7 +65,7 @@ export function rowPressAt(target: EventTarget | null): RowPress | undefined {
 	if (!(target instanceof Element)) return undefined;
 
 	const button = target.closest('button');
-	const control = button ? rowControls.get(button.closest('sonic-button') ?? button) : undefined;
+	const control = button ? rowControls.get(button.closest('pzm-button') ?? button) : undefined;
 	if (!button || !control) return undefined;
 
 	return { ...control, button };
@@ -121,7 +121,7 @@ function createRow(
 ): TrayChild {
 	const node = renderRow();
 	const [handle, pick] = requireChildren(node, 'button', 2, HTMLButtonElement);
-	const remove = requireChild(node, 'sonic-button', HTMLElement);
+	const remove = requireChild(node, 'pzm-button', HTMLElement);
 	const name = requireChild(node, '.pzm-tray-name', HTMLElement);
 	const artist = requireChild(node, '.pzm-tray-artist', HTMLElement);
 	const menu = isMenuShown ? renderMenuButton(icons) : undefined;
@@ -173,7 +173,7 @@ function isSameRow(previous: RowEntry, entry: RowEntry): boolean {
 }
 
 function renderMenuButton(icons: PlayerIcons): HTMLElement {
-	return renderSonicButton({ className: 'pzm-button-small', icons: [cloneIcon(icons, 'more')] });
+	return renderPzmButton({ className: 'pzm-button-small', icons: [cloneIcon(icons, 'more')] });
 }
 
 function trayEntries({ currentIndex, queue }: TrayListView): Array<RowEntry> {

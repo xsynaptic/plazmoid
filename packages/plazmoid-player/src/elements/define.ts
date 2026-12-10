@@ -1,10 +1,4 @@
-import {
-	SonicButton,
-	SonicDial,
-	SonicSlider,
-	SonicTicker,
-	SonicWavestrip,
-} from '@xsynaptic/sonic-ui';
+import { PzmButton, PzmDial, PzmSlider, PzmTicker, PzmWavestrip } from '@xsynaptic/plazmoid-ui';
 
 import type { PlayerButtonPart } from '#elements/button-part.ts';
 import type { PlayerTracklist } from '#elements/overlay/tracklist.ts';
@@ -70,11 +64,11 @@ declare global {
 
 // Registered before the parts, which need an upgraded control when they connect
 const playerElements = [
-	['sonic-button', SonicButton],
-	['sonic-dial', SonicDial],
-	['sonic-slider', SonicSlider],
-	['sonic-ticker', SonicTicker],
-	['sonic-wavestrip', SonicWavestrip],
+	['pzm-button', PzmButton],
+	['pzm-dial', PzmDial],
+	['pzm-slider', PzmSlider],
+	['pzm-ticker', PzmTicker],
+	['pzm-wavestrip', PzmWavestrip],
 	['pzm-root', PlayerRoot],
 	['pzm-play-button', PlayerPlayButton],
 	['pzm-time', PlayerTime],

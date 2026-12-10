@@ -8,7 +8,7 @@ import {
 	isLoaded,
 	toDurationSeconds,
 } from '@xsynaptic/plazmoid-core';
-import { formatClock, SonicWavestrip } from '@xsynaptic/sonic-ui';
+import { formatClock, PzmWavestrip } from '@xsynaptic/plazmoid-ui';
 
 import type { LabelPlacement } from '#elements/time-slider/label-placement.ts';
 import type { PlayerLabels } from '#types.ts';
@@ -45,7 +45,7 @@ interface StripParts {
 	artist: HTMLSpanElement;
 	frame: HTMLDivElement;
 	label: HTMLSpanElement;
-	strip: SonicWavestrip;
+	strip: PzmWavestrip;
 	time: HTMLSpanElement;
 	title: HTMLSpanElement;
 }
@@ -74,14 +74,14 @@ const noCuePoints: ReadonlyArray<CuePoint> = [];
 const renderFrame = template(
 	/* HTML */ `
 		<div class="pzm-waveform-frame">
-			<sonic-wavestrip
+			<pzm-wavestrip
 				cancellable
 				double-press="none"
 				fill
 				key-step="5"
 				spoken-step="1"
 				step="0"
-			></sonic-wavestrip
+			></pzm-wavestrip
 			><span aria-hidden="true" class="pzm-cue-label" hidden
 				><span class="pzm-cue-time"></span><span class="pzm-cue-artist"></span
 				><span class="pzm-cue-title"></span
@@ -175,7 +175,7 @@ function bindReadout(
 		writeReadout(parts, readout, { ...labelPlacement(x, frameWidth), x, y });
 	};
 
-	for (const type of ['input', 'sonic-hover', 'sonic-reveal']) {
+	for (const type of ['input', 'pzm-value-hover', 'pzm-reveal']) {
 		parts.strip.addEventListener(type, show, { signal });
 	}
 }
@@ -184,13 +184,13 @@ function isTimed(view: StripView): boolean {
 	return view.isLoaded && view.durationSeconds !== undefined;
 }
 
-function isHeld(strip: SonicWavestrip): boolean {
+function isHeld(strip: PzmWavestrip): boolean {
 	if (strip.revealed) return true;
 
 	return strip.pointerType === 'mouse' && strip.dragging && !strip.cancelling;
 }
 
-function readoutFor(strip: SonicWavestrip, view: StripView): Readout | undefined {
+function readoutFor(strip: PzmWavestrip, view: StripView): Readout | undefined {
 	const isHolding = isHeld(strip);
 	const seconds = isHolding ? strip.value : strip.hoverValue;
 	if (seconds === undefined) return undefined;
@@ -214,7 +214,7 @@ function readoutFor(strip: SonicWavestrip, view: StripView): Readout | undefined
 
 function measureStrip({ frame, strip }: StripParts): StripGeometry {
 	const box = frame.getBoundingClientRect();
-	const dots = strip.querySelectorAll<HTMLElement>('.sonic-wavestrip-marker');
+	const dots = strip.querySelectorAll<HTMLElement>('.pzm-wavestrip-marker');
 
 	return {
 		frameWidth: box.width,
@@ -230,7 +230,7 @@ function readParts(frame: HTMLDivElement): StripParts {
 		artist: requireChild(label, '.pzm-cue-artist', HTMLSpanElement),
 		frame,
 		label,
-		strip: requireChild(frame, 'sonic-wavestrip', SonicWavestrip),
+		strip: requireChild(frame, 'pzm-wavestrip', PzmWavestrip),
 		time: requireChild(label, '.pzm-cue-time', HTMLSpanElement),
 		title: requireChild(label, '.pzm-cue-title', HTMLSpanElement),
 	};
@@ -248,7 +248,7 @@ function selectStrip(state: PlayerStore): StripView {
 	};
 }
 
-function showStrip(strip: SonicWavestrip, view: StripView, labels: PlayerLabels): void {
+function showStrip(strip: PzmWavestrip, view: StripView, labels: PlayerLabels): void {
 	strip.setAttribute('aria-hidden', String(!isTimed(view)));
 	strip.disabled = !isTimed(view);
 	strip.max = view.durationSeconds ?? view.cueDurationSeconds ?? 0;

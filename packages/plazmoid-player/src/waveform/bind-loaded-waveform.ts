@@ -1,5 +1,5 @@
 import type { PlayerStore, PlayerStoreApi, QueuedTrack } from '@xsynaptic/plazmoid-core';
-import type { SonicWaveform } from '@xsynaptic/sonic-ui';
+import type { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import {
 	bind,
@@ -21,7 +21,7 @@ interface LoadedWaveformOptions {
 
 // eslint-disable-next-line max-params -- control, store and lifetime read left to right as `bind` does, then the options
 export function bindLoadedWaveform(
-	waveform: SonicWaveform,
+	waveform: PzmWaveform,
 	store: PlayerStoreApi,
 	signal: AbortSignal,
 	options: LoadedWaveformOptions,
@@ -63,7 +63,7 @@ export function bindLoadedWaveform(
 }
 
 function feedReader(
-	waveform: SonicWaveform,
+	waveform: PzmWaveform,
 	reader: PeaksReader | undefined,
 	{ showsPending }: LoadedWaveformOptions,
 ): void {

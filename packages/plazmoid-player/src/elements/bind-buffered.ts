@@ -1,12 +1,12 @@
 import type { PlayerStoreApi } from '@xsynaptic/plazmoid-core';
-import type { SonicSlider, SonicWavestrip } from '@xsynaptic/sonic-ui';
+import type { PzmSlider, PzmWavestrip } from '@xsynaptic/plazmoid-ui';
 
 import { observeMediaElement } from '@xsynaptic/plazmoid-core';
 
 const bufferedEvents = ['emptied', 'loadeddata', 'progress', 'suspend'] as const;
 
 export function bindBuffered(
-	control: SonicSlider | SonicWavestrip,
+	control: PzmSlider | PzmWavestrip,
 	store: PlayerStoreApi,
 	signal: AbortSignal,
 ): void {

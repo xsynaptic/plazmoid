@@ -1,4 +1,4 @@
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import type { PlayerIcons } from '#types.ts';
 import type { ViewStore } from '#view/view-store.ts';
@@ -12,13 +12,13 @@ import { bindPreload } from '#lib/bind-preload.ts';
 import { bindDismiss } from '#lib/dismiss.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { openModule } from '#lib/lazy-module.ts';
+import { renderPzmButton } from '#lib/pzm-button.ts';
 import { requireChild, template } from '#lib/render.ts';
-import { renderSonicButton } from '#lib/sonic-button.ts';
 import { supersede } from '#lib/supersede.ts';
 
 interface QueueParts {
 	control: HTMLDivElement;
-	trigger: SonicButton;
+	trigger: PzmButton;
 }
 
 const trayParts = '.pzm-queue-popover > :is(.pzm-header, pzm-tray)';
@@ -118,7 +118,7 @@ function showTray(control: HTMLElement, title: string, signal: AbortSignal): voi
 
 function renderQueueParts(icons: PlayerIcons): QueueParts {
 	const control = renderControl();
-	const trigger = renderSonicButton({ icons: [cloneIcon(icons, 'queue')] });
+	const trigger = renderPzmButton({ icons: [cloneIcon(icons, 'queue')] });
 
 	control.append(trigger);
 

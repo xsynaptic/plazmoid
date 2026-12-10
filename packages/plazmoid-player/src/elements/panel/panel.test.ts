@@ -1,6 +1,6 @@
 import { getByRole } from '@testing-library/dom';
+import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 import { formatVersion } from '@xsynaptic/plazmoid-wavedata';
-import { SonicWaveform } from '@xsynaptic/sonic-ui';
 import { afterEach, assert, describe, expect, test, vi } from 'vitest';
 
 import { panelSurfaceModule } from '#elements/panel/panel-module.ts';
@@ -26,19 +26,19 @@ function mountPanel() {
 	return mounted;
 }
 
-async function openPanel({ part, view }: ReturnType<typeof mountPanel>): Promise<SonicWaveform> {
+async function openPanel({ part, view }: ReturnType<typeof mountPanel>): Promise<PzmWaveform> {
 	view.getState().setPanelOpen(true);
 
 	return vi.waitFor(() => {
-		const waveform = part.querySelector('sonic-waveform');
+		const waveform = part.querySelector('pzm-waveform');
 
-		if (!(waveform instanceof SonicWaveform)) throw new TypeError('The panel has no waveform yet');
+		if (!(waveform instanceof PzmWaveform)) throw new TypeError('The panel has no waveform yet');
 
 		return waveform;
 	});
 }
 
-function nextLabel(waveform: SonicWaveform): string | undefined {
+function nextLabel(waveform: PzmWaveform): string | undefined {
 	return waveform.nextWave?.markers?.[0]?.label;
 }
 
@@ -71,7 +71,7 @@ describe('<pzm-panel>', () => {
 		target.replaceWith(mounted.root);
 		await Promise.resolve();
 
-		expect(mounted.part.querySelector('sonic-waveform')).toBe(waveform);
+		expect(mounted.part.querySelector('pzm-waveform')).toBe(waveform);
 
 		mounted.fake.callbacks.current?.onTime(40);
 		expect(waveform.value).toBe(40);
@@ -434,7 +434,7 @@ describe('<pzm-panel>', () => {
 		expect([waveform.zoomable, waveform.zoomMin, waveform.zoomMax]).toEqual([true, 20, 240]);
 
 		waveform.zoom = 239;
-		waveform.dispatchEvent(new Event('sonic-zoom'));
+		waveform.dispatchEvent(new Event('pzm-zoom'));
 
 		const zoomIn = getByRole(mounted.part, 'button', { name: defaultLabels.zoomIn });
 

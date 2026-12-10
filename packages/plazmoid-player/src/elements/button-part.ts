@@ -1,4 +1,4 @@
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 import type { StoreApi } from 'zustand/vanilla';
 
 import type { PlayerContext } from '#elements/player-context.ts';
@@ -22,7 +22,7 @@ interface ButtonPart<State, Selected, Button> {
 export abstract class PlayerButtonPart extends PlayerElement {}
 
 // Called at every connect, so a part can read attributes that a constructor cannot see yet
-export function buttonPart<State, Selected, Button extends HTMLButtonElement | SonicButton>(
+export function buttonPart<State, Selected, Button extends HTMLButtonElement | PzmButton>(
 	readPart: (element: HTMLElement) => ButtonPart<State, Selected, Button>,
 ): new () => PlayerButtonPart {
 	return class extends PlayerButtonPart {

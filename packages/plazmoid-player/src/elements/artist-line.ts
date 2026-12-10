@@ -1,5 +1,5 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
-import type { SonicTicker } from '@xsynaptic/sonic-ui';
+import type { PzmTicker } from '@xsynaptic/plazmoid-ui';
 
 import { bind, displayedTrack } from '@xsynaptic/plazmoid-core';
 
@@ -10,7 +10,7 @@ import { template } from '#lib/render.ts';
 const renderLine = template('<span class="pzm-track-artist"></span>', HTMLSpanElement);
 
 export class PlayerArtistLine extends PlayerElement {
-	readonly #ticker = document.createElement('sonic-ticker');
+	readonly #ticker = document.createElement('pzm-ticker');
 	readonly #line = lineAround(this.#ticker);
 
 	protected connect(signal: AbortSignal): void {
@@ -30,7 +30,7 @@ export class PlayerArtistLine extends PlayerElement {
 	}
 }
 
-function lineAround(ticker: SonicTicker): HTMLSpanElement {
+function lineAround(ticker: PzmTicker): HTMLSpanElement {
 	const line = renderLine();
 
 	line.append(ticker);

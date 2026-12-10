@@ -1,15 +1,15 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { buttonPart } from '#elements/button-part.ts';
 import { overlayBodyModule } from '#elements/overlay/overlay-module.ts';
 import { playbackStore } from '#elements/player-context.ts';
 import { bindPreload } from '#lib/bind-preload.ts';
 import { cloneIcon } from '#lib/icons.ts';
-import { renderSonicButton } from '#lib/sonic-button.ts';
+import { renderPzmButton } from '#lib/pzm-button.ts';
 
 export const PlayerOverlayToggle = buttonPart(() => ({
-	apply: (button: SonicButton, isEmpty: boolean) => {
+	apply: (button: PzmButton, isEmpty: boolean) => {
 		button.disabled = isEmpty;
 	},
 	// The press lands on the view store, which this button never reads, so it is bound here
@@ -28,7 +28,7 @@ export const PlayerOverlayToggle = buttonPart(() => ({
 	},
 	label: 'expand',
 	render: ({ icons }) => {
-		const button = renderSonicButton({
+		const button = renderPzmButton({
 			className: 'pzm-overlay-toggle',
 			icons: [cloneIcon(icons, 'expand')],
 		});

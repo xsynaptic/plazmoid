@@ -138,7 +138,7 @@ function indexOfQueued(queue: ReadonlyArray<QueuedTrack>, queueId: string): numb
 }
 
 function openRowMenu({ openTrackMenu, store }: PlayerContext, press: RowPress): void {
-	const anchor = press.button.closest('sonic-button');
+	const anchor = press.button.closest('pzm-button');
 	const trackId = store.getState().queue.find((track) => track.queueId === press.queueId)?.trackId;
 	if (!openTrackMenu || !anchor || trackId === undefined) return;
 

@@ -139,7 +139,7 @@ function rightClick(target: Element, pointerType: string): MouseEvent {
 
 function mountWaveform(root: MountOptions['root'] = {}, tracks = [sampleTrack('a')]) {
 	const mounted = mount('pzm-time', { root });
-	const waveform = document.createElement('sonic-waveform');
+	const waveform = document.createElement('pzm-waveform');
 
 	mounted.root.append(waveform);
 	mounted.store.getState().loadQueue(tracks);

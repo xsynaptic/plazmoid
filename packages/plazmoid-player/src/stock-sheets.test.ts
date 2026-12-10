@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
@@ -29,11 +30,31 @@ function across(collect: (sheet: string) => Array<string>): Set<string> {
 
 const stockTokens = new Set(stockSheets.flatMap((sheet) => declared(sheet)));
 
+const libraryStyles = path.dirname(
+	createRequire(import.meta.url).resolve('@xsynaptic/plazmoid-ui/controls.css'),
+);
+
+// plazmoid-ui's tokens share the `pzm` prefix, so a library token the player sets next to where it reads it needs no stock default
+const libraryTokens = new Set(
+	readdirSync(libraryStyles, { recursive: true })
+		.map(String)
+		.filter((name) => name.endsWith('.css'))
+		.flatMap((name) =>
+			names(readFileSync(path.join(libraryStyles, name), 'utf8'), /var\(\s*(--pzm-[\da-z-]+)/g),
+		),
+);
+
 describe('the stock sheets', () => {
 	test('define every token the player reads that the player does not derive itself', () => {
 		const derived = new Set(declared(derivedSheet));
+		const playerDeclared = across((sheet) => declared(sheet));
 		const required = across((sheet) => names(sheet, /var\((--pzm-[\da-z-]+)\)/g));
-		const missing = [...required].filter((name) => !stockTokens.has(name) && !derived.has(name));
+		const missing = [...required].filter(
+			(name) =>
+				!stockTokens.has(name) &&
+				!derived.has(name) &&
+				!(libraryTokens.has(name) && playerDeclared.has(name)),
+		);
 
 		expect(missing).toStrictEqual([]);
 	});

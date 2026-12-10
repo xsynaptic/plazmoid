@@ -37,9 +37,7 @@ test('a drag the browser cancels leaves the position where it was', async ({ har
 	await expect(strip(page)).toBeVisible();
 	await page.getByRole('button', { exact: true, name: defaultLabels.pause }).click();
 
-	const slider = page
-		.getByRole('region', { name: defaultLabels.nowPlaying })
-		.locator('sonic-slider');
+	const slider = page.getByRole('region', { name: defaultLabels.nowPlaying }).locator('pzm-slider');
 	const { currentTimeSeconds: before } = await harness.read();
 	const box = await strip(page).boundingBox();
 	if (!box) throw new Error('The strip has no box to press');

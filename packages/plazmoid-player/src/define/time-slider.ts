@@ -1,4 +1,4 @@
-import '@xsynaptic/sonic-ui/define/wavestrip';
+import '@xsynaptic/plazmoid-ui/define/wavestrip';
 
 import { defineOnce } from '#elements/define-once.ts';
 import { PlayerTimeSlider } from '#elements/time-slider/time-slider.ts';

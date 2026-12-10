@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { SonicWaveform } from '@xsynaptic/sonic-ui';
+import type { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import { expect, test } from '#e2e/test.ts';
 import { defaultLabels } from '#labels.ts';
@@ -15,7 +15,7 @@ async function openPausedPanel(page: Page, isMobile: boolean): Promise<void> {
 }
 
 function readPanelColour(page: Page): Promise<Array<number>> {
-	return page.locator('sonic-waveform:has(:visible) canvas').evaluate((canvas) => {
+	return page.locator('pzm-waveform:has(:visible) canvas').evaluate((canvas) => {
 		if (!(canvas instanceof HTMLCanvasElement)) throw new TypeError('The panel has no canvas');
 
 		const context = canvas.getContext('2d');
@@ -71,9 +71,9 @@ test('a paused panel asks again for a chunk that failed, and paints it with no i
 	isMobile,
 	page,
 }) => {
-	const waveform = page.locator('sonic-waveform:has(:visible)');
+	const waveform = page.locator('pzm-waveform:has(:visible)');
 	const isPending = () =>
-		waveform.evaluate((element) => element.querySelector('[data-sonic-pending]') !== null);
+		waveform.evaluate((element) => element.querySelector('[data-pzm-pending]') !== null);
 	let chunkRequests = 0;
 
 	consoleGuard.allow(
@@ -108,7 +108,7 @@ test('a paused panel asks again for a chunk that failed, and paints it with no i
 });
 
 test('the zoom keys and the wheel set the panel scale', async ({ harness, isMobile, page }) => {
-	const control = page.locator('sonic-waveform:has(:visible)').getByRole('slider');
+	const control = page.locator('pzm-waveform:has(:visible)').getByRole('slider');
 
 	await harness.open({ query: { waveform: 1 } });
 	await openPausedPanel(page, isMobile);
@@ -137,7 +137,7 @@ test('a two-finger pinch zooms the panel without seeking', async ({
 }) => {
 	test.skip(browserName !== 'chromium', 'Two touch points need the DevTools protocol');
 
-	const control = page.locator('sonic-waveform:has(:visible)').getByRole('slider');
+	const control = page.locator('pzm-waveform:has(:visible)').getByRole('slider');
 	const devtools = await page.context().newCDPSession(page);
 
 	await harness.open({ query: { waveform: 1 } });
@@ -178,7 +178,7 @@ test('a live panel takes the palette of a waveform theme, and keeps the theme th
 	await harness.open({ query: { waveform: 1 } });
 	await openPausedPanel(page, isMobile);
 	await setWaveformTheme(page, 'ember');
-	await expect(page.locator('sonic-waveform:has(:visible)')).toHaveJSProperty('pending', []);
+	await expect(page.locator('pzm-waveform:has(:visible)')).toHaveJSProperty('pending', []);
 
 	const ember = await readSettledPanelColour(page);
 
@@ -201,19 +201,19 @@ for (const { cueStart, named } of [
 		isMobile,
 		page,
 	}) => {
-		const waveform = page.locator('sonic-waveform:has(:visible)');
+		const waveform = page.locator('pzm-waveform:has(:visible)');
 
 		await harness.open({ query: { cued: 1, cueStart, waveform: 1 } });
 		await openPausedPanel(page, isMobile);
 		await page.evaluate(() => window.playerPage?.store.getState().seek(0));
 
 		await expect
-			.poll(() => waveform.evaluate((element: SonicWaveform) => element.currentMarker?.label))
+			.poll(() => waveform.evaluate((element: PzmWaveform) => element.currentMarker?.label))
 			.toBe(named);
 		await expect(waveform.locator('xpath=..').locator('.pzm-panel-now')).toHaveText(named);
 		expect(
 			await waveform.evaluate(
-				(element: SonicWaveform) => element.markers.filter(({ start }) => start === 0).length,
+				(element: PzmWaveform) => element.markers.filter(({ start }) => start === 0).length,
 			),
 		).toBe(1);
 	});

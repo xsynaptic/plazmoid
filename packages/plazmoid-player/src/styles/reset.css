@@ -1,4 +1,4 @@
-/* Preflight's values, so a host with it sees no change; a bare element rule would beat sonic-ui's layered buttons */
+/* Preflight's values, so a host with it sees no change; a bare element rule would beat plazmoid-ui's layered buttons */
 :where(
 	.pzm-overlay-cue,
 	.pzm-overlay-tab,

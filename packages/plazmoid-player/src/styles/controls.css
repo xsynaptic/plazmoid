@@ -1,35 +1,25 @@
 /* One surface for every boxed readout: the typed entries and the dial's */
 pzm-root {
-	--sonic-entry-selection: var(--pzm-control-active);
-	--sonic-glass: var(--pzm-popover);
-	--sonic-glass-edge: var(--pzm-border);
-	--sonic-glass-font: var(--pzm-font-mono);
-	--sonic-glass-text: var(--pzm-clock);
-	--sonic-radius: var(--pzm-radius);
-	--sonic-readout-depth: 0;
-	--sonic-readout-size: var(--pzm-readout-size);
+	--pzm-entry-selection: var(--pzm-control-active);
+	--pzm-glass: var(--pzm-popover);
+	--pzm-glass-edge: var(--pzm-border);
+	--pzm-glass-font: var(--pzm-font-mono);
+	--pzm-glass-text: var(--pzm-clock);
+	--pzm-readout-depth: 0;
 }
 
 /* Mapped here, not on `:root`, so a host overriding the player tokens also restyles the dial */
 .pzm-volume {
-	--sonic-cap: var(--pzm-dial-cap);
-	--sonic-cap-hover: var(--pzm-dial-cap-hover);
-	--sonic-dial-face-drift: var(--pzm-dial-face-drift);
-	--sonic-dial-gap-ratio: var(--pzm-dial-gap-ratio);
-	--sonic-dial-indicator-ratio: var(--pzm-dial-indicator-ratio);
-	--sonic-dial-indicator-taper: var(--pzm-dial-indicator-taper);
-	--sonic-dial-ridge-pitch: var(--pzm-dial-ridge-pitch);
-	--sonic-dial-ring-ratio: var(--pzm-dial-ring-ratio);
-	--sonic-dial-size: var(--_pzm-dial-size);
-	--sonic-dial-sweep: var(--pzm-dial-sweep);
-	--sonic-dial-travel: var(--pzm-dial-travel);
-	--sonic-dimmed: var(--pzm-dial-dimmed);
-	--sonic-focus: var(--_pzm-dial-focus);
-	--sonic-ink: var(--pzm-dial-ink);
-	--sonic-light-tilt: var(--pzm-dial-light-tilt);
-	--sonic-lit: var(--_pzm-dial-lit);
-	--sonic-relief: var(--pzm-dial-relief);
-	--sonic-unlit: var(--pzm-dial-unlit);
+	--pzm-cap: var(--pzm-dial-cap);
+	--pzm-cap-hover: var(--pzm-dial-cap-hover);
+	--pzm-dial-size: var(--_pzm-volume-dial-size);
+	--pzm-dimmed: var(--pzm-dial-dimmed);
+	--pzm-focus: var(--_pzm-dial-focus);
+	--pzm-ink: var(--pzm-dial-ink);
+	--pzm-light-tilt: var(--pzm-dial-light-tilt);
+	--pzm-lit: var(--_pzm-volume-dial-lit);
+	--pzm-relief: var(--pzm-dial-relief);
+	--pzm-unlit: var(--pzm-dial-unlit);
 
 	display: flex;
 	flex-shrink: 0;
@@ -38,37 +28,36 @@ pzm-root {
 }
 
 /* On the button itself, so the dial's tokens on `.pzm-volume` never reach the mute button beside it */
-pzm-root sonic-button {
-	--sonic-button-icon-ratio: calc(var(--pzm-icon-px) / var(--pzm-button-px));
-	--sonic-button-size: calc(var(--pzm-button-px) / 16 * 1rem);
-	--sonic-cap: initial;
-	--sonic-cap-hover: initial;
+pzm-root pzm-button {
+	--pzm-button-icon-ratio: calc(var(--pzm-icon-px) / var(--pzm-button-px));
+	--pzm-button-size: calc(var(--pzm-button-px) / 16 * 1rem);
+	--pzm-cap: initial;
+	--pzm-cap-hover: initial;
 
-	/* sonic-ui fades a disabled cap by default; the inert ink already marks it here */
-	--sonic-disabled-opacity: 1;
-	--sonic-focus-glow: 0;
-	--sonic-focus-outline: var(--pzm-focus-width) solid var(--pzm-focus-ring);
-	--sonic-focus-outline-offset: var(--pzm-focus-offset);
-	--sonic-ink: initial;
-	--sonic-ink-disabled: var(--pzm-control-inert);
-	--sonic-ink-hover: var(--pzm-control-hover);
-	--sonic-lit: var(--pzm-control-active);
-	--sonic-lit-hover: var(--pzm-control-active-hover);
-	--sonic-radius: var(--pzm-radius);
-	--sonic-relief: 0;
+	/* plazmoid-ui fades a disabled cap by default; the inert ink already marks it here */
+	--pzm-disabled-opacity: 1;
+	--pzm-focus-glow: 0;
+	--pzm-focus-outline: var(--pzm-focus-width) solid var(--pzm-focus-ring);
+	--pzm-focus-outline-offset: var(--pzm-focus-offset);
+	--pzm-ink: initial;
+	--pzm-ink-disabled: var(--pzm-control-inert);
+	--pzm-ink-hover: var(--pzm-control-hover);
+	--pzm-lit: var(--pzm-control-active);
+	--pzm-lit-hover: var(--pzm-control-active-hover);
+	--pzm-relief: 0;
 
 	color: var(--pzm-control);
 }
 
 /* Buttons sit apart by their ink, not their boxes, so a margin of this takes back the room around each glyph */
-pzm-root :is(sonic-button, .pzm-tray-handle) {
+pzm-root :is(pzm-button, .pzm-tray-handle) {
 	--_pzm-icon-margin: calc(
 		(var(--pzm-icon-px) * (1 - 2 * var(--pzm-icon-inset)) - var(--pzm-button-px)) / 32 * 1rem
 	);
 	--_pzm-icon-shift: calc(var(--pzm-icon-shift) * var(--pzm-icon-px) / 16 * 1rem);
 }
 
-pzm-root :is(sonic-button, .pzm-tray-handle) [data-pzm-icon] {
+pzm-root :is(pzm-button, .pzm-tray-handle) [data-pzm-icon] {
 	translate: var(--_pzm-icon-shift);
 }
 
@@ -78,15 +67,15 @@ pzm-root :is(sonic-button, .pzm-tray-handle) [data-pzm-icon] {
 
 .pzm-button-primary {
 	--pzm-button-px: var(--pzm-button-px-primary);
-	--sonic-button-face-radius-ratio: 0.5;
-	--sonic-button-radius-ratio: 0.5;
-	--sonic-cap: var(--pzm-play-fill);
-	--sonic-cap-edge: transparent;
-	--sonic-cap-hover: var(--pzm-play-fill-hover);
-	--sonic-disabled-opacity: 0.4;
-	--sonic-ink: var(--pzm-play-glyph);
-	--sonic-ink-disabled: var(--pzm-play-glyph);
-	--sonic-ink-hover: var(--pzm-play-glyph-hover);
+	--pzm-button-face-radius-ratio: 0.5;
+	--pzm-button-radius-ratio: 0.5;
+	--pzm-cap: var(--pzm-play-fill);
+	--pzm-cap-edge: transparent;
+	--pzm-cap-hover: var(--pzm-play-fill-hover);
+	--pzm-disabled-opacity: 0.4;
+	--pzm-ink: var(--pzm-play-glyph);
+	--pzm-ink-disabled: var(--pzm-play-glyph);
+	--pzm-ink-hover: var(--pzm-play-glyph-hover);
 }
 
 /* On the cap, since the library keeps the button's own `::after` for its touch target */
@@ -142,14 +131,14 @@ pzm-root :is(sonic-button, .pzm-tray-handle) [data-pzm-icon] {
 
 .pzm-seek-button {
 	--pzm-icon-px: var(--pzm-icon-px-seek);
-	--sonic-button-overlay-font-ratio: calc(
+	--pzm-button-overlay-font-ratio: calc(
 		var(--pzm-seek-count-ratio) * var(--pzm-icon-px) / var(--pzm-button-px)
 	);
-	--sonic-ink: color-mix(in oklab, var(--pzm-control) 80%, var(--pzm-surface));
+	--pzm-ink: color-mix(in oklab, var(--pzm-control) 80%, var(--pzm-surface));
 }
 
 /* Trimmed to the digits' height, so the offset measures from their ink rather than the font's line box */
-.pzm-seek-button [data-sonic-overlay] {
+.pzm-seek-button [data-pzm-button-overlay] {
 	font-weight: var(--pzm-seek-count-weight);
 	text-box: trim-both cap alphabetic;
 	translate: var(--_pzm-icon-shift)
@@ -157,56 +146,56 @@ pzm-root :is(sonic-button, .pzm-tray-handle) [data-pzm-icon] {
 }
 
 /* Takes back the step glyph's room, so step to seek sits as close as seek to play */
-pzm-step-button:has(+ pzm-seek-button) > .pzm-step-button > .sonic-button {
+pzm-step-button:has(+ pzm-seek-button) > .pzm-step-button > .pzm-button {
 	margin-inline-end: var(--_pzm-icon-margin);
 }
 
-pzm-seek-button + pzm-step-button > .pzm-step-button > .sonic-button {
+pzm-seek-button + pzm-step-button > .pzm-step-button > .pzm-button {
 	margin-inline-start: var(--_pzm-icon-margin);
 }
 
 :is(.pzm-waveform-frame, .pzm-panel) {
-	--sonic-focus: var(--pzm-focus-ring);
-	--sonic-scrub: var(--pzm-waveform-scrub);
+	--pzm-focus: var(--pzm-focus-ring);
+	--pzm-scrub: var(--pzm-waveform-scrub);
 }
 
 .pzm-waveform-frame {
-	--sonic-buffered: var(--pzm-waveform-buffered);
-	--sonic-focus-radius: var(--pzm-radius);
-	--sonic-lit: var(--pzm-waveform-played);
-	--sonic-marker: var(--pzm-cue-dot);
-	--sonic-reveal-delay: 150ms;
-	--sonic-unplayed: var(--pzm-waveform-base);
-	--sonic-wavestrip-groove-size: 0.25rem;
-	--sonic-wavestrip-length: 100%;
-	--sonic-wavestrip-marker-edge-width: 1px;
-	--sonic-wavestrip-marker-size: var(--pzm-cue-size);
+	--pzm-buffered: var(--pzm-waveform-buffered);
+	--pzm-focus-radius: var(--pzm-radius);
+	--pzm-lit: var(--pzm-waveform-played);
+	--pzm-marker: var(--pzm-cue-dot);
+	--pzm-reveal-delay: 150ms;
+	--pzm-unplayed: var(--pzm-waveform-unplayed);
+	--pzm-wavestrip-groove-size: 0.25rem;
+	--pzm-wavestrip-length: 100%;
+	--pzm-wavestrip-marker-edge-width: 1px;
+	--pzm-wavestrip-marker-size: var(--pzm-cue-size);
 
 	position: relative;
 	block-size: var(--pzm-waveform-height);
 }
 
-.pzm-waveform-frame sonic-wavestrip:not([disabled]) {
-	--sonic-touch-action: none;
+.pzm-waveform-frame pzm-wavestrip:not([disabled]) {
+	--pzm-touch-action: none;
 }
 
 .pzm-scope {
 	--pzm-focus-offset: calc(-1 * var(--pzm-focus-width));
-	--sonic-lit: var(--pzm-waveform-played);
-	--sonic-screen-radius-ratio: 0.25;
-	--sonic-screen-size: 2rem;
-	--sonic-waveform-base: var(--pzm-waveform-played);
-	--sonic-waveform-ends: transparent;
-	--sonic-waveform-grid: var(--pzm-waveform-played);
-	--sonic-waveform-length: 100%;
-	--sonic-waveform-peaks: var(--pzm-scope-peaks);
-	--sonic-waveform-playhead: color-mix(in oklab, var(--pzm-waveform-played) 20%, transparent);
-	--sonic-waveform-playhead-width: 1px;
-	--sonic-waveform-size: var(--sonic-screen-size);
+	--pzm-lit: var(--pzm-waveform-played);
+	--pzm-screen-radius-ratio: 0.25;
+	--pzm-screen-size: 2rem;
+	--pzm-waveform-base: var(--pzm-waveform-played);
+	--pzm-waveform-ends: transparent;
+	--pzm-waveform-grid: var(--pzm-waveform-played);
+	--pzm-waveform-length: 100%;
+	--pzm-waveform-peaks: var(--pzm-scope-peaks);
+	--pzm-waveform-playhead: color-mix(in oklab, var(--pzm-waveform-played) 20%, transparent);
+	--pzm-waveform-playhead-width: 1px;
+	--pzm-waveform-size: var(--pzm-screen-size);
 
 	position: relative;
 	inline-size: 6rem;
-	block-size: var(--sonic-screen-size);
+	block-size: var(--pzm-screen-size);
 	padding-inline: 0;
 	overflow: hidden;
 }

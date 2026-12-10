@@ -14,14 +14,14 @@ export function legendIcons(
 	return names.map((name) => {
 		const icon = cloneIcon(icons, name);
 
-		icon.dataset.sonicWhen = name;
+		icon.dataset.pzmWhen = name;
 
 		return icon;
 	});
 }
 
-export function renderSonicButton({ className, icons }: ButtonRender) {
-	const button = document.createElement('sonic-button');
+export function renderPzmButton({ className, icons }: ButtonRender) {
+	const button = document.createElement('pzm-button');
 
 	if (className !== undefined) button.className = className;
 	button.append(...icons);
@@ -29,7 +29,7 @@ export function renderSonicButton({ className, icons }: ButtonRender) {
 	return button;
 }
 
-// Every attribute write re-renders the sonic-button
+// Every attribute write re-renders the pzm-button
 export function writeLabel(button: HTMLElement, label: string): void {
 	if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
 }

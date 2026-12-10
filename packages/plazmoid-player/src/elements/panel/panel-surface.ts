@@ -1,9 +1,9 @@
 import type { PlayerStore, QueuedTrack, TrackDetail } from '@xsynaptic/plazmoid-core';
-import type { WaveMarker } from '@xsynaptic/sonic-ui';
+import type { WaveMarker } from '@xsynaptic/plazmoid-ui';
 
 import { bind, displayedDetail, displayedTrack, isLoaded } from '@xsynaptic/plazmoid-core';
-import '@xsynaptic/sonic-ui/define/wave-tint';
-import { SonicWaveform } from '@xsynaptic/sonic-ui';
+import '@xsynaptic/plazmoid-ui/define/wave-tint';
+import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 
@@ -25,7 +25,7 @@ interface PanelSource {
 const renderSurface = template(
 	/* HTML */ `
 		<div>
-			<sonic-waveform
+			<pzm-waveform
 				key-step="1"
 				pending-delay="400"
 				reduced-motion="scroll"
@@ -33,7 +33,7 @@ const renderSurface = template(
 				step="0"
 				wheel-zoom
 				zoomable
-			></sonic-waveform>
+			></pzm-waveform>
 			<p class="pzm-panel-now"></p>
 			<pzm-panel-controls></pzm-panel-controls>
 		</div>
@@ -49,14 +49,14 @@ export function connectPanelSurface(
 	const { labels, store, view } = context;
 
 	defineOnce('pzm-panel-controls', PlayerPanelControls);
-	defineOnce('sonic-waveform', SonicWaveform);
+	defineOnce('pzm-waveform', PzmWaveform);
 
 	panel.removeAttribute('aria-hidden');
 	panel.setAttribute('aria-label', labels.waveformPanel);
 	panel.setAttribute('role', 'group');
 	panel.replaceChildren(...renderSurface().children);
 
-	const waveform = requireChild(panel, 'sonic-waveform', SonicWaveform);
+	const waveform = requireChild(panel, 'pzm-waveform', PzmWaveform);
 	// The waveform's own labels are hidden from assistive tech, so the current Track is said here
 	const now = requireChild(panel, '.pzm-panel-now', HTMLParagraphElement);
 
@@ -75,14 +75,14 @@ export function connectPanelSurface(
 		{ signal },
 	);
 	waveform.addEventListener(
-		'sonic-zoom',
+		'pzm-zoom',
 		() => {
 			view.getState().setPanelZoom(waveform.zoom);
 		},
 		{ signal },
 	);
 	waveform.addEventListener(
-		'sonic-marker',
+		'pzm-marker',
 		() => {
 			now.textContent = waveform.currentMarker?.label ?? '';
 		},
@@ -103,7 +103,7 @@ export function connectPanelSurface(
 }
 
 function bindPlayback(
-	waveform: SonicWaveform,
+	waveform: PzmWaveform,
 	{ store, view }: PlayerContext,
 	signal: AbortSignal,
 ): void {
@@ -156,7 +156,7 @@ function selectPanelSource(state: PlayerStore): PanelSource {
 }
 
 function showTrack(
-	waveform: SonicWaveform,
+	waveform: PzmWaveform,
 	{ detail, isTrackLoaded, track }: PanelSource,
 	partialNote: string,
 ): void {

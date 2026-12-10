@@ -79,7 +79,7 @@
 		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json && tsc --noEmit -p type-fixtures/registered && tsc --noEmit -p type-fixtures/non-json",
 		"cut-fixtures": "node verify/e2e/cut-fixtures.ts",
 		"check-models": "node verify/models/check-models.ts",
-		"playground": "node verify/e2e/playground.ts",
+		"player-page": "node verify/e2e/player-page.ts",
 		"test-e2e": "pnpm cut-fixtures && playwright test"
 	},
 	"dependencies": {
@@ -88,14 +88,14 @@
 	},
 	"peerDependencies": {
 		"@xsynaptic/plazmoid-core": "workspace:^",
-		"@xsynaptic/sonic-ui": "^0.40.0"
+		"@xsynaptic/plazmoid-ui": "workspace:^"
 	},
 	"devDependencies": {
 		"@fast-check/vitest": "^0.6.1",
 		"@playwright/test": "^1.65.2",
 		"@testing-library/dom": "^10.4.2",
 		"@xsynaptic/plazmoid-core": "workspace:^",
-		"@xsynaptic/sonic-ui": "^0.40.0",
+		"@xsynaptic/plazmoid-ui": "workspace:^",
 		"publint": "^0.3.25",
 		"tsdown": "^0.23.8",
 		"typescript": "^6.0.3",

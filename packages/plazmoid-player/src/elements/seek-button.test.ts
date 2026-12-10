@@ -9,7 +9,7 @@ afterEach(() => {
 describe('<pzm-seek-button>', () => {
 	test('stays disabled until a track is loaded, and again once the queue clears', () => {
 		const { part, store } = mount('pzm-seek-button', { attributes: { seconds: '-30' } });
-		const isDisabled = () => part.querySelector('sonic-button')?.softDisabled;
+		const isDisabled = () => part.querySelector('pzm-button')?.softDisabled;
 
 		expect(isDisabled()).toBe(true);
 
@@ -26,7 +26,7 @@ describe('<pzm-seek-button>', () => {
 		const back = mount('pzm-seek-button', { attributes: { seconds: '-15' } });
 		const forward = mount('pzm-seek-button', { attributes: { seconds: '45' } });
 		const counts = [back, forward].map(
-			({ part }) => part.querySelector('[data-sonic-overlay]')?.textContent,
+			({ part }) => part.querySelector('[data-pzm-button-overlay]')?.textContent,
 		);
 
 		expect(counts).toStrictEqual(['15', '45']);

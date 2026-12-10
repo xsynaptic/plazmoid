@@ -399,7 +399,7 @@ describe('the overlay track menu', () => {
 
 		expect(onTrackMenu).toHaveBeenCalledExactlyOnceWith(
 			expect.objectContaining({
-				anchor: menu.closest('sonic-button'),
+				anchor: menu.closest('pzm-button'),
 				container: mounted.dialog,
 				origin: 'overlay',
 				trackId: 'a',

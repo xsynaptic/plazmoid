@@ -2,11 +2,6 @@
 	min-width: 0;
 }
 
-:is(.pzm-track-title, .pzm-track-artist) {
-	--sonic-ticker-fade: var(--pzm-ticker-fade);
-	--sonic-ticker-hold: var(--pzm-ticker-hold);
-}
-
 .pzm-track-meta {
 	position: relative;
 	display: flex;

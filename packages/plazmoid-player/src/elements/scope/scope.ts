@@ -12,7 +12,7 @@ import { observeResize } from '#lib/observe-resize.ts';
 import { requireChild, template } from '#lib/render.ts';
 
 const renderScreen = template(
-	'<div class="pzm-scope sonic-screen"><div class="pzm-scope-trace"></div><button aria-pressed="true" class="pzm-scope-toggle" type="button"></button></div>',
+	'<div class="pzm-scope pzm-screen"><div class="pzm-scope-trace"></div><button aria-pressed="true" class="pzm-scope-toggle" type="button"></button></div>',
 	HTMLDivElement,
 );
 

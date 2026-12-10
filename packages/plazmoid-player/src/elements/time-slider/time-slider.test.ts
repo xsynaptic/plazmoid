@@ -1,7 +1,7 @@
 import type { CuePoint } from '@xsynaptic/plazmoid-core';
 
+import { PzmWavestrip } from '@xsynaptic/plazmoid-ui';
 import { formatVersion } from '@xsynaptic/plazmoid-wavedata';
-import { SonicWavestrip } from '@xsynaptic/sonic-ui';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { landDetail, mount, sampleTrack } from '#test/mount.ts';
@@ -39,7 +39,7 @@ function mountSlider(options: {
 const gestureStates = ['cancelling', 'dragging', 'revealed'] as const;
 
 function hold(
-	strip: SonicWavestrip,
+	strip: PzmWavestrip,
 	held: { pointerType: string; states: Array<(typeof gestureStates)[number]> },
 ): void {
 	vi.spyOn(strip, 'pointerType', 'get').mockReturnValue(held.pointerType);
@@ -49,9 +49,9 @@ function hold(
 	}
 }
 
-function hover(strip: SonicWavestrip, seconds: number | undefined): void {
+function hover(strip: PzmWavestrip, seconds: number | undefined): void {
 	vi.spyOn(strip, 'hoverValue', 'get').mockReturnValue(seconds);
-	strip.dispatchEvent(new Event('sonic-hover'));
+	strip.dispatchEvent(new Event('pzm-value-hover'));
 }
 
 function readout(part: HTMLElement): string | undefined {
@@ -68,7 +68,7 @@ function pressEnter(target: Element | null): void {
 	);
 }
 
-function typeEntry(strip: SonicWavestrip, text: string): void {
+function typeEntry(strip: PzmWavestrip, text: string): void {
 	const entry = strip.querySelector('input');
 
 	if (!entry) throw new Error('The strip rendered no entry');
@@ -78,10 +78,10 @@ function typeEntry(strip: SonicWavestrip, text: string): void {
 	pressEnter(entry);
 }
 
-function requireStrip(part: HTMLElement): SonicWavestrip {
-	const strip = part.querySelector('sonic-wavestrip');
+function requireStrip(part: HTMLElement): PzmWavestrip {
+	const strip = part.querySelector('pzm-wavestrip');
 
-	if (!(strip instanceof SonicWavestrip)) throw new TypeError('The slider rendered no wave strip');
+	if (!(strip instanceof PzmWavestrip)) throw new TypeError('The slider rendered no wave strip');
 
 	return strip;
 }
@@ -191,12 +191,12 @@ describe('<pzm-time-slider>', () => {
 		expect(readout(part)).toBeUndefined();
 
 		hold(strip, { pointerType: 'touch', states: ['dragging', 'revealed'] });
-		strip.dispatchEvent(new Event('sonic-reveal'));
+		strip.dispatchEvent(new Event('pzm-reveal'));
 		expect(view.getState().scrubPreviewSeconds).toBe(100.6);
 		expect(part.querySelector('.pzm-cue-label')?.hasAttribute('data-above')).toBe(true);
 
 		hold(strip, { pointerType: 'touch', states: [] });
-		strip.dispatchEvent(new Event('sonic-reveal'));
+		strip.dispatchEvent(new Event('pzm-reveal'));
 		expect(view.getState().scrubPreviewSeconds).toBeUndefined();
 	});
 
@@ -206,11 +206,11 @@ describe('<pzm-time-slider>', () => {
 		strip.value = 100;
 
 		hold(strip, { pointerType: 'mouse', states: ['dragging', 'revealed'] });
-		strip.dispatchEvent(new Event('sonic-reveal'));
+		strip.dispatchEvent(new Event('pzm-reveal'));
 		expect(view.getState().scrubPreviewSeconds).toBeUndefined();
 
 		hold(strip, { pointerType: 'touch', states: ['dragging', 'revealed'] });
-		strip.dispatchEvent(new Event('sonic-reveal'));
+		strip.dispatchEvent(new Event('pzm-reveal'));
 		expect(view.getState().scrubPreviewSeconds).toBe(100);
 	});
 

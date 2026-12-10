@@ -12,7 +12,7 @@ type OnTrackMenu = Mock<(request: TrackMenuRequest) => void>;
 
 function mountButton(onTrackMenu: OnTrackMenu = vi.fn()) {
 	const mounted = mount('pzm-track-menu-button', { root: { onTrackMenu } });
-	const anchor = mounted.part.querySelector('sonic-button');
+	const anchor = mounted.part.querySelector('pzm-button');
 	if (!anchor) throw new Error('The part rendered no button');
 
 	const press = (): void => {

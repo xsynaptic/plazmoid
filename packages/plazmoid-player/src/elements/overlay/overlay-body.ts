@@ -64,7 +64,7 @@ const renderBody = template(
 							<pzm-scrub-readout></pzm-scrub-readout>
 						</div>
 						<pzm-track-menu-button></pzm-track-menu-button>
-						<sonic-button class="pzm-overlay-close"></sonic-button>
+						<pzm-button class="pzm-overlay-close"></pzm-button>
 					</div>
 					<div class="pzm-overlay-scrub">
 						<pzm-time-slider></pzm-time-slider><pzm-status></pzm-status>
@@ -86,9 +86,9 @@ const renderBody = template(
 						<div class="pzm-overlay-list" role="tabpanel"></div>
 					</div>
 					<div class="pzm-overlay-sheets" hidden>
-						<sonic-button popup="dialog"></sonic-button><pzm-panel-toggle></pzm-panel-toggle>
+						<pzm-button popup="dialog"></pzm-button><pzm-panel-toggle></pzm-panel-toggle>
 						<dialog class="pzm-overlay-sheet" tabindex="-1">
-							<sonic-button class="pzm-overlay-close"></sonic-button>
+							<pzm-button class="pzm-overlay-close"></pzm-button>
 						</dialog>
 					</div>
 				</div>

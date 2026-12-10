@@ -1,6 +1,6 @@
 @media (pointer: coarse) {
-	pzm-root sonic-button {
-		--sonic-target-size: var(--pzm-hit-target);
+	pzm-root pzm-button {
+		--pzm-target-size: var(--pzm-hit-target);
 	}
 
 	.pzm-tray-handle {

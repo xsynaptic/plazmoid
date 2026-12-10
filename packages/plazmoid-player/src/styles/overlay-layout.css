@@ -71,15 +71,15 @@
 		--pzm-icon-px: var(--pzm-icon-px-close);
 	}
 
-	.pzm-overlay-close > .sonic-button {
+	.pzm-overlay-close > .pzm-button {
 		margin-inline-end: var(--_pzm-icon-margin);
 	}
 
-	pzm-queue-actions + .pzm-overlay-close > .sonic-button {
+	pzm-queue-actions + .pzm-overlay-close > .pzm-button {
 		margin-inline-start: var(--_pzm-icon-margin);
 	}
 
-	.pzm-overlay-head > .pzm-overlay-close > .sonic-button {
+	.pzm-overlay-head > .pzm-overlay-close > .pzm-button {
 		inset-inline-end: 0;
 	}
 
@@ -227,7 +227,7 @@
 		background: none;
 	}
 
-	.pzm-overlay-deck .pzm-panel :is(.sonic-waveform-canvas, .sonic-waveform-scrim) {
+	.pzm-overlay-deck .pzm-panel :is(.pzm-waveform-canvas, .pzm-waveform-scrim) {
 		mask-image: linear-gradient(
 			to right,
 			transparent,
@@ -242,7 +242,7 @@
 		margin-inline-end: auto;
 	}
 
-	.pzm-overlay-controls .pzm-transport > :first-child > sonic-button > .sonic-button {
+	.pzm-overlay-controls .pzm-transport > :first-child > pzm-button > .pzm-button {
 		margin-inline-start: var(--_pzm-icon-margin);
 	}
 

@@ -70,7 +70,7 @@ async function openQueue(root: MountOptions['root'] = {}) {
 
 function menuButton(container: HTMLElement, title: string) {
 	const anchor = getByRole(container, 'button', { name: `More options for ${title}` }).closest(
-		'sonic-button',
+		'pzm-button',
 	);
 	if (!anchor) throw new Error(`The row for ${title} has no menu button`);
 

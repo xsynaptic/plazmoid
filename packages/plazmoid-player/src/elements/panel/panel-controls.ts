@@ -1,4 +1,4 @@
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { bind } from '@xsynaptic/plazmoid-core';
 
@@ -10,13 +10,13 @@ import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
 import { bindRegion } from '#elements/region.ts';
 import { cloneIcon } from '#lib/icons.ts';
+import { renderPzmButton } from '#lib/pzm-button.ts';
 import { template } from '#lib/render.ts';
-import { renderSonicButton } from '#lib/sonic-button.ts';
 import { stepPanelZoom } from '#view/zoom-levels.ts';
 
 interface ZoomPair {
-	zoomIn: SonicButton;
-	zoomOut: SonicButton;
+	zoomIn: PzmButton;
+	zoomOut: PzmButton;
 }
 
 const renderControls = template('<div class="pzm-panel-controls"></div>', HTMLDivElement);
@@ -60,7 +60,7 @@ function stockPanelControls({ view, waveformTheme, zoomIn, zoomOut }: PanelContr
 }
 
 function renderZoomButton(icons: PlayerIcons, icon: 'zoomIn' | 'zoomOut') {
-	return renderSonicButton({
+	return renderPzmButton({
 		className: 'pzm-button-pill',
 		icons: [cloneIcon(icons, icon)],
 	});

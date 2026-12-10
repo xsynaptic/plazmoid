@@ -1,12 +1,12 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { canStepBack, canStepForward, stepPress } from '@xsynaptic/plazmoid-core';
 
 import { buttonPart } from '#elements/button-part.ts';
 import { controlOrigin, playbackStore } from '#elements/player-context.ts';
 import { cloneIcon } from '#lib/icons.ts';
-import { renderSonicButton } from '#lib/sonic-button.ts';
+import { renderPzmButton } from '#lib/pzm-button.ts';
 
 type StepDirection = keyof typeof stepSelectors;
 
@@ -20,7 +20,7 @@ export const PlayerStepButton = buttonPart((element) => {
 
 	return {
 		// Soft rather than `disabled`, which would drop focus to the page on the last step
-		apply: (button: SonicButton, isEnabled: boolean) => {
+		apply: (button: PzmButton, isEnabled: boolean) => {
 			button.softDisabled = !isEnabled;
 		},
 		label: direction,
@@ -29,7 +29,7 @@ export const PlayerStepButton = buttonPart((element) => {
 			report(stepPress(store.getState(), direction, controlOrigin(element)));
 		},
 		render: ({ icons }) =>
-			renderSonicButton({ className: 'pzm-step-button', icons: [cloneIcon(icons, direction)] }),
+			renderPzmButton({ className: 'pzm-step-button', icons: [cloneIcon(icons, direction)] }),
 		select: stepSelectors[direction],
 		store: playbackStore,
 	};

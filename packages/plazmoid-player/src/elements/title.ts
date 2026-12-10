@@ -24,7 +24,7 @@ export class PlayerTitle extends PlayerElement {
 	readonly #empty = renderEmpty();
 	readonly #link = renderLink();
 	readonly #text = renderText();
-	readonly #ticker = document.createElement('sonic-ticker');
+	readonly #ticker = document.createElement('pzm-ticker');
 
 	protected connect(signal: AbortSignal): void {
 		const { labels, store } = playerContext(this);

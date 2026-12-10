@@ -20,7 +20,7 @@ describe('<pzm-play-button>', () => {
 			false,
 		);
 		expect(marked()).toHaveLength(1);
-		expect(marked()[0]?.matches('sonic-button > .sonic-button > .sonic-button-cap')).toBe(true);
+		expect(marked()[0]?.matches('pzm-button > .pzm-button > .pzm-button-cap')).toBe(true);
 
 		store.getState().pause();
 

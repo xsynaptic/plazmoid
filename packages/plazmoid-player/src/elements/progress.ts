@@ -1,7 +1,7 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { bind, isLoaded } from '@xsynaptic/plazmoid-core';
-import { SonicSlider } from '@xsynaptic/sonic-ui';
+import { PzmSlider } from '@xsynaptic/plazmoid-ui';
 
 import { bindBuffered } from '#elements/bind-buffered.ts';
 import { bindScrubPreview } from '#elements/bind-scrub-preview.ts';
@@ -13,14 +13,14 @@ import { requireChild, template } from '#lib/render.ts';
 const renderStrip = template(
 	/* HTML */ `
 		<div class="pzm-progress">
-			<sonic-slider
+			<pzm-slider
 				double-press="none"
 				entry="none"
 				key-step="5"
 				scrub
 				spoken-step="1"
 				step="0"
-			></sonic-slider>
+			></pzm-slider>
 		</div>
 	`,
 	HTMLDivElement,
@@ -34,7 +34,7 @@ export class PlayerProgress extends PlayerElement {
 
 		this.appendOnce(this.#strip);
 
-		const slider = requireChild(this.#strip, 'sonic-slider', SonicSlider);
+		const slider = requireChild(this.#strip, 'pzm-slider', PzmSlider);
 
 		slider.setAttribute('aria-label', labels.seek);
 		slider.addEventListener(

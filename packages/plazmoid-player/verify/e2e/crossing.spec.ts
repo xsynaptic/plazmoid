@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { PlayerStatus } from '@xsynaptic/plazmoid-core';
-import type { SonicWaveform } from '@xsynaptic/sonic-ui';
+import type { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import { fixtureOrigin } from '#e2e/constants.ts';
 import { expect, expectAdvancing, test } from '#e2e/test.ts';
@@ -217,9 +217,9 @@ test("the panel draws the next track's waveform after the current one before the
 		.toContainEqual(expect.objectContaining({ path: '/wavedata/long.wavedata' }));
 	expect(await harness.read()).toMatchObject({ currentIndex: 0 });
 
-	const panel = page.locator('sonic-waveform:has(:visible)');
+	const panel = page.locator('pzm-waveform:has(:visible)');
 	const adjacent = () =>
-		panel.evaluate((waveform: SonicWaveform) => ({
+		panel.evaluate((waveform: PzmWaveform) => ({
 			next: waveform.nextWave?.markers?.[0]?.label,
 			previous: Math.round(waveform.previousWave?.durationSeconds ?? 0),
 			previousHasPeaks: waveform.previousWave?.peaks !== undefined,
@@ -228,7 +228,7 @@ test("the panel draws the next track's waveform after the current one before the
 	await expect.poll(adjacent).toMatchObject({ next: 'Fixture Artist - Long fixture', previous: 0 });
 
 	await expect.poll(() => harness.read(), { timeout: 15_000 }).toMatchObject(onLong);
-	await expect(page.locator('sonic-waveform:has(:visible) [data-sonic-pending]')).toHaveCount(0);
+	await expect(page.locator('pzm-waveform:has(:visible) [data-pzm-pending]')).toHaveCount(0);
 	await expect
 		.poll(adjacent)
 		.toStrictEqual({ next: undefined, previous: 6, previousHasPeaks: true });

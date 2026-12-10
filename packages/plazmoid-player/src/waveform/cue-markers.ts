@@ -1,5 +1,5 @@
 import type { CuePoint, Track } from '@xsynaptic/plazmoid-core';
-import type { WaveMarker } from '@xsynaptic/sonic-ui';
+import type { WaveMarker } from '@xsynaptic/plazmoid-ui';
 
 // Cue sheets round times to hundredths of a second or CD frames, so a cue this close to 0 starts the track
 const trackStartToleranceSeconds = 0.05;

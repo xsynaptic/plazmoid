@@ -1,5 +1,5 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { bind, displayedTrack } from '@xsynaptic/plazmoid-core';
 
@@ -7,12 +7,12 @@ import { buttonPart } from '#elements/button-part.ts';
 import { controlOrigin, playbackStore } from '#elements/player-context.ts';
 import { formatTemplate } from '#lib/format.ts';
 import { cloneIcon } from '#lib/icons.ts';
-import { renderSonicButton, writeLabel } from '#lib/sonic-button.ts';
+import { renderPzmButton, writeLabel } from '#lib/pzm-button.ts';
 import { supersede } from '#lib/supersede.ts';
 
 export const PlayerTrackMenuButton = buttonPart((element) => ({
 	// Soft rather than `disabled`, which would drop focus to the page as the queue empties
-	apply: (button: SonicButton, title: string | undefined, labels) => {
+	apply: (button: PzmButton, title: string | undefined, labels) => {
 		button.softDisabled = title === undefined;
 		writeLabel(
 			button,
@@ -45,7 +45,7 @@ export const PlayerTrackMenuButton = buttonPart((element) => ({
 		);
 	},
 	render: ({ icons }) =>
-		renderSonicButton({ className: 'pzm-track-menu', icons: [cloneIcon(icons, 'more')] }),
+		renderPzmButton({ className: 'pzm-track-menu', icons: [cloneIcon(icons, 'more')] }),
 	select: displayedTitle,
 	store: playbackStore,
 }));

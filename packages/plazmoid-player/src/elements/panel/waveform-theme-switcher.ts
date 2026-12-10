@@ -1,16 +1,16 @@
-import type { SonicButton } from '@xsynaptic/sonic-ui';
+import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 import type { WaveformTheme } from '#types.ts';
 
 import { anySignal } from '#lib/any-signal.ts';
 import { cloneIcon } from '#lib/icons.ts';
+import { renderPzmButton } from '#lib/pzm-button.ts';
 import { template } from '#lib/render.ts';
-import { renderSonicButton } from '#lib/sonic-button.ts';
 import { stepIndex } from '#lib/step-index.ts';
 
 interface ThemeRow {
-	button: SonicButton;
+	button: PzmButton;
 	close: () => void;
 	container: HTMLElement;
 	context: PlayerContext;
@@ -32,8 +32,8 @@ export function renderWaveformThemeSwitcher(
 	context: PlayerContext,
 	container: HTMLElement,
 	signal: AbortSignal,
-): SonicButton {
-	const button = renderSonicButton({
+): PzmButton {
+	const button = renderPzmButton({
 		className: 'pzm-button-pill',
 		icons: [cloneIcon(context.icons, 'waveformTheme')],
 	});

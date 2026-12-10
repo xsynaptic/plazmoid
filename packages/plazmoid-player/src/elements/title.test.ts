@@ -19,6 +19,6 @@ describe('<pzm-title>', () => {
 
 		expect(queryByRole(part, 'link')).toBeNull();
 		expect(getByText(part, 'Mix b').closest('.pzm-track-title')?.localName).toBe('span');
-		expect(part.querySelectorAll('sonic-ticker')).toHaveLength(1);
+		expect(part.querySelectorAll('pzm-ticker')).toHaveLength(1);
 	});
 });

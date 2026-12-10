@@ -18,7 +18,7 @@ export function bindSheets(
 	{ icons, labels }: PlayerContext,
 	signal: AbortSignal,
 ): SheetControls {
-	const opener = requireChild(sheets, ':scope > sonic-button', HTMLElement);
+	const opener = requireChild(sheets, ':scope > pzm-button', HTMLElement);
 	const dialog = requireChild(sheets, 'dialog', HTMLDialogElement);
 	const close = requireChild(sheets, '.pzm-overlay-close', HTMLElement);
 	const opened = supersede(signal);

@@ -1,4 +1,4 @@
-import { SonicSlider } from '@xsynaptic/sonic-ui';
+import { PzmSlider } from '@xsynaptic/plazmoid-ui';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { defaultLabels } from '#labels.ts';
@@ -15,9 +15,9 @@ function ranges(end: number) {
 
 function mountStrip() {
 	const mounted = mount('pzm-progress');
-	const slider = mounted.part.querySelector('sonic-slider');
+	const slider = mounted.part.querySelector('pzm-slider');
 
-	if (!(slider instanceof SonicSlider)) throw new TypeError('The strip rendered no slider');
+	if (!(slider instanceof PzmSlider)) throw new TypeError('The strip rendered no slider');
 
 	return {
 		...mounted,

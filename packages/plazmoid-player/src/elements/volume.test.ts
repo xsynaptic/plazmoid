@@ -25,7 +25,7 @@ describe('<pzm-volume>', () => {
 		expect(
 			getByRole(part, 'slider', { name: defaultLabels.volume }).getAttribute('aria-valuenow'),
 		).toBe('0.3');
-		expect(part.querySelector('sonic-dial')?.hasAttribute('dimmed')).toBe(true);
+		expect(part.querySelector('pzm-dial')?.hasAttribute('dimmed')).toBe(true);
 	});
 
 	test('unmutes at the new level when the dial turns', () => {
@@ -38,7 +38,7 @@ describe('<pzm-volume>', () => {
 		});
 
 		expect(store.getState()).toMatchObject({ isMuted: false, volume: 0.31 });
-		expect(part.querySelector('sonic-dial')?.hasAttribute('dimmed')).toBe(false);
+		expect(part.querySelector('pzm-dial')?.hasAttribute('dimmed')).toBe(false);
 	});
 
 	test('leaves only the mute where volume is read-only', () => {

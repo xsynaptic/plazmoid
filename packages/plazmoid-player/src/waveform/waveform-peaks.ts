@@ -1,5 +1,5 @@
+import type { WaveformBands, WaveformPeaks } from '@xsynaptic/plazmoid-ui';
 import type { RecordTargets, WavedataDescriptor } from '@xsynaptic/plazmoid-wavedata';
-import type { WaveformBands, WaveformPeaks } from '@xsynaptic/sonic-ui';
 
 import {
 	bandCount,

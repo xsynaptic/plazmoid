@@ -1,7 +1,7 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { bind } from '@xsynaptic/plazmoid-core';
-import { formatPercent, parsePercent, SonicDial } from '@xsynaptic/sonic-ui';
+import { formatPercent, parsePercent, PzmDial } from '@xsynaptic/plazmoid-ui';
 
 import { playerContext } from '#elements/player-context.ts';
 import { PlayerElement } from '#elements/player-element.ts';
@@ -11,7 +11,7 @@ import { requireChild, template } from '#lib/render.ts';
 const renderControl = template(
 	/* HTML */ `
 		<div class="pzm-volume">
-			<pzm-mute-button></pzm-mute-button><sonic-dial max="1" readout step="0.01"></sonic-dial>
+			<pzm-mute-button></pzm-mute-button><pzm-dial max="1" readout step="0.01"></pzm-dial>
 		</div>
 	`,
 	HTMLDivElement,
@@ -31,7 +31,7 @@ export class PlayerVolume extends PlayerElement {
 		// The cloned dial upgrades on connect, so query it only after appending
 		this.appendOnce(control);
 
-		const dial = requireChild(control, 'sonic-dial', SonicDial);
+		const dial = requireChild(control, 'pzm-dial', PzmDial);
 
 		dial.hidden = !canSetVolume();
 		dial.setAttribute('aria-label', labels.volume);

@@ -63,40 +63,40 @@
 	--_pzm-pill-speed: 150ms;
 	--_pzm-pill-cap: var(--_pzm-pill-fill);
 	--_pzm-pill-edge: var(--_pzm-pill-fill);
-	--sonic-button-bevel-ratio: 0;
-	--sonic-button-face-radius-ratio: 0.5;
-	--sonic-button-radius-ratio: 0.5;
-	--sonic-cap: var(--_pzm-pill-cap);
-	--sonic-cap-edge: var(--_pzm-pill-edge);
-	--sonic-cap-hover: var(--_pzm-pill-cap);
-	--sonic-fade-duration: var(--_pzm-pill-speed);
-	--sonic-ink: var(--pzm-pill-text);
-	--sonic-ink-hover: var(--pzm-meta-hover);
+	--pzm-button-bevel-ratio: 0;
+	--pzm-button-face-radius-ratio: 0.5;
+	--pzm-button-radius-ratio: 0.5;
+	--pzm-cap: var(--_pzm-pill-cap);
+	--pzm-cap-edge: var(--_pzm-pill-edge);
+	--pzm-cap-hover: var(--_pzm-pill-cap);
+	--pzm-fade-duration: var(--_pzm-pill-speed);
+	--pzm-ink: var(--pzm-pill-text);
+	--pzm-ink-hover: var(--pzm-meta-hover);
 
 	transition: --_pzm-pill-cap var(--_pzm-pill-speed) var(--pzm-ease);
 }
 
 @media (hover: hover) {
-	.pzm-button-pill:has(> .sonic-button:not([aria-disabled='true']):hover) {
+	.pzm-button-pill:has(> .pzm-button:not([aria-disabled='true']):hover) {
 		--_pzm-pill-fill: var(--pzm-pill-hover);
 		--_pzm-pill-speed: 50ms;
 	}
 }
 
-.pzm-button-pill:has(> .sonic-button:focus-visible) {
+.pzm-button-pill:has(> .pzm-button:focus-visible) {
 	--_pzm-pill-fill: var(--pzm-pill-hover);
 	--_pzm-pill-speed: 50ms;
 }
 
-.pzm-button-pill:has(> .sonic-button[aria-pressed='true']) {
+.pzm-button-pill:has(> .pzm-button[aria-pressed='true']) {
 	--pzm-pill: var(--pzm-pill-active);
 	--pzm-pill-hover: var(--pzm-pill-active-hover);
 }
 
-.pzm-button-pill:has(> .sonic-button[aria-disabled='true']) {
+.pzm-button-pill:has(> .pzm-button[aria-disabled='true']) {
 	--_pzm-pill-cap: var(--pzm-pill-inert);
 	--_pzm-pill-edge: var(--pzm-pill);
-	--sonic-ink-disabled: var(--pzm-control-inert);
+	--pzm-ink-disabled: var(--pzm-control-inert);
 }
 
 .pzm-header {
