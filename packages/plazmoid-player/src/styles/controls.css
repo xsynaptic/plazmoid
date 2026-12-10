@@ -50,14 +50,15 @@ pzm-root pzm-button {
 }
 
 /* Buttons sit apart by their ink, not their boxes, so a margin of this takes back the room around each glyph */
-pzm-root :is(pzm-button, .pzm-tray-handle) {
+pzm-root pzm-button,
+pzm-root .pzm-tray-handle {
 	--_pzm-icon-margin: calc(
 		(var(--pzm-icon-px) * (1 - 2 * var(--pzm-icon-inset)) - var(--pzm-button-px)) / 32 * 1rem
 	);
 	--_pzm-icon-shift: calc(var(--pzm-icon-shift) * var(--pzm-icon-px) / 16 * 1rem);
 }
 
-pzm-root :is(pzm-button, .pzm-tray-handle) [data-pzm-icon] {
+pzm-root [data-pzm-icon] {
 	translate: var(--_pzm-icon-shift);
 }
 
@@ -104,10 +105,12 @@ pzm-root :is(pzm-button, .pzm-tray-handle) [data-pzm-icon] {
 }
 
 /* Takes back the step glyph's room, so step to seek sits as close as seek to play */
+/* fallow-ignore-next-line css-selector-complexity -- the margin depends on the next host, two hosts above the drawn button */
 pzm-step-button:has(+ pzm-seek-button) > .pzm-step-button > .pzm-button {
 	margin-inline-end: var(--_pzm-icon-margin);
 }
 
+/* fallow-ignore-next-line css-selector-complexity -- the margin depends on the previous host, two hosts above the drawn button */
 pzm-seek-button + pzm-step-button > .pzm-step-button > .pzm-button {
 	margin-inline-start: var(--_pzm-icon-margin);
 }
@@ -133,7 +136,7 @@ pzm-seek-button + pzm-step-button > .pzm-step-button > .pzm-button {
 	block-size: var(--pzm-waveform-height);
 }
 
-.pzm-waveform-frame pzm-wavestrip:not([disabled]) {
+.pzm-waveform-frame > :not([disabled]) {
 	--pzm-touch-action: none;
 }
 
@@ -163,14 +166,15 @@ pzm-seek-button + pzm-step-button > .pzm-step-button > .pzm-button {
 	align-content: center;
 	inline-size: 100%;
 	block-size: 100%;
+	opacity: var(--_pzm-scope-trace-opacity, 1);
 	filter: drop-shadow(0 0 2px color-mix(in oklab, var(--pzm-waveform-played) 50%, transparent));
 	mask-image: linear-gradient(to right, rgb(0 0 0 / 55%), #000 15% 85%, rgb(0 0 0 / 55%));
 	mask-repeat: no-repeat;
 	transition: opacity var(--_pzm-transition-slow);
 }
 
-.pzm-scope:has(.pzm-scope-toggle[aria-pressed='false']) .pzm-scope-trace {
-	opacity: 0;
+.pzm-scope:has(.pzm-scope-toggle[aria-pressed='false']) {
+	--_pzm-scope-trace-opacity: 0;
 }
 
 .pzm-scope-toggle {

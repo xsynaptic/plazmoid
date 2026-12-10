@@ -1,6 +1,6 @@
 # plazmoid-ui
 
-The controls and the root `playground/`. Light DOM, no framework, no runtime dependencies; Astro lives only in the playground.
+The controls and the root `playground/`, which also holds the player's page. Light DOM, no framework, no runtime dependencies; Astro lives only in the playground.
 
 `.claude/reference/plazmoid-ui/controls.md` (gitignored, so it may be absent) records why each control behaves as it does. Read the control's section before changing a gesture, a default or an ARIA choice that looks arbitrary; it is guidance, and a better reason wins.
 
@@ -40,7 +40,6 @@ Tokens, hook classes, attributes, events and state names are the API. Renaming o
 - The phone project runs only tests tagged `@mobile`. A test that depends on touch, viewport width, 3dppx or a pointer that cannot hover carries the tag; when unsure, tag it.
 - Choose inputs that move the arithmetic: `step` other than 1, `min` other than 0. Listen for `input` and `change` on a parent, as consumers do; bubbling is API.
 - A unit test checks a data attribute with `element.dataset.name !== undefined`. In happy-dom `Object.hasOwn(element.dataset, …)` is always false, and the lint autofix `unicorn/prefer-dom-node-dataset` rewrites `hasAttribute('data-…')` into that form.
-- `pnpm stryker-file <file>` audits a pure module's tests, property tests above all, when the module is written or reworked. Read the survivors, not the score, and confirm one with `pnpm stryker-confirm <file>:<line>-<line>` before writing a test for it.
 
 ## README
 
@@ -52,4 +51,5 @@ The package README is written for an agent wiring the library into an app: setup
 - Spacing belongs to `Section`, `SpecimenGrid` and `Cell`; a specimen sets only a control's size token, plus a plate's padding or a stereo meter pair's gap. A specimen that fits no existing grid size or cell span is a question for the operator.
 - A specimen earns its place by showing something no other on its page shows. Captions name a use (Volume, Cutoff), except in the States group that closes a page.
 - `/fixtures/` holds only what a test drives.
+- `/player/` imports the built player as a host would; `e2e/player/` drives it as the `player-*` projects, which run every spec on every engine and only under `pnpm test-e2e-player`. Its query string picks the setup a spec needs (`src/scripts/player/host.ts`). Its audio comes from a fixture server on a second origin, port 4184 under test and 4185 under `pnpm playground`.
 - The lab page (`src/pages/lab/`) is gitignored, so the gate skips it and Tailwind's source detection never scans it: it takes a Tailwind entry of its own with `@source './'`.

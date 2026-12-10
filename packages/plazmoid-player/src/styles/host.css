@@ -3,33 +3,35 @@ pzm-root {
 	font-family: var(--pzm-font-family);
 }
 
-:is(
-	pzm-artist-line,
-	pzm-artwork,
-	pzm-bar,
-	pzm-mute-button,
-	pzm-overlay,
-	pzm-overlay-content,
-	pzm-overlay-toggle,
-	pzm-panel,
-	pzm-panel-controls,
-	pzm-panel-toggle,
-	pzm-play-button,
-	pzm-progress,
-	pzm-queue-actions,
-	pzm-queue-button,
-	pzm-scope,
-	pzm-scrub-readout,
-	pzm-seek-button,
-	pzm-status,
-	pzm-step-button,
-	pzm-time,
-	pzm-time-slider,
-	pzm-title,
-	pzm-track-menu-button,
-	pzm-cue-list,
-	pzm-tray,
-	pzm-volume
-):not([hidden]) {
+pzm-artist-line:not([hidden]),
+pzm-artwork:not([hidden]),
+pzm-bar:not([hidden]),
+pzm-mute-button:not([hidden]),
+pzm-overlay:not([hidden]),
+pzm-overlay-content:not([hidden]),
+pzm-overlay-toggle:not([hidden]),
+pzm-panel:not([hidden]),
+pzm-panel-controls:not([hidden]),
+pzm-panel-toggle:not([hidden]),
+pzm-play-button:not([hidden]),
+pzm-progress:not([hidden]),
+pzm-queue-actions:not([hidden]),
+pzm-scope:not([hidden]),
+pzm-scrub-readout:not([hidden]),
+pzm-seek-button:not([hidden]),
+pzm-status:not([hidden]),
+pzm-step-button:not([hidden]),
+pzm-time:not([hidden]),
+pzm-time-slider:not([hidden]),
+pzm-title:not([hidden]),
+pzm-cue-list:not([hidden]),
+pzm-tray:not([hidden]),
+pzm-volume:not([hidden]) {
 	display: contents;
+}
+
+/* The bar's narrow layout tucks these away by setting `--_pzm-bar-tucked` on its grid */
+pzm-queue-button:not([hidden]),
+pzm-track-menu-button:not([hidden]) {
+	display: var(--_pzm-bar-tucked, contents);
 }

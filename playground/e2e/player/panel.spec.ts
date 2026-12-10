@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
 import type { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
-import { expect, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { expect, test } from './test.ts';
 
 // The placeholder animates otherwise, and its frames ask again whether or not the promise settles
 test.use({ reducedMotion: 'reduce' });

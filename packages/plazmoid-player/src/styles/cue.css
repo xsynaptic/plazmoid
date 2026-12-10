@@ -35,6 +35,7 @@
 	color: var(--pzm-clock);
 }
 
+/* fallow-ignore-next-line css-selector-complexity -- the separator needs the time and a later part both filled */
 .pzm-cue-time:not(:empty):has(~ :not(:empty))::after {
 	padding-inline: 0.3em;
 	color: var(--pzm-cue-title);
@@ -46,7 +47,11 @@
 	color: var(--pzm-cue-artist);
 }
 
-.pzm-cue-artist:not(:empty)::after {
+.pzm-cue-artist:empty {
+	display: none;
+}
+
+.pzm-cue-artist::after {
 	padding-inline: 0.3em;
 	color: var(--pzm-cue-title);
 	content: '-';

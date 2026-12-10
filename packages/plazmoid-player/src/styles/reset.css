@@ -1,12 +1,6 @@
 /* Preflight's values, so a host with it sees no change; a bare element rule would beat plazmoid-ui's layered buttons */
-:where(
-	.pzm-overlay-cue,
-	.pzm-overlay-tab,
-	.pzm-theme-swatch,
-	.pzm-time,
-	.pzm-tray-handle,
-	.pzm-tray-pick
-) {
+:where(.pzm-overlay-cue, .pzm-overlay-tab, .pzm-theme-swatch),
+:where(.pzm-time, .pzm-tray-handle, .pzm-tray-pick) {
 	padding: 0;
 	font: inherit;
 	color: inherit;

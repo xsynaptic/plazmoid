@@ -2,9 +2,10 @@ import type { Page } from '@playwright/test';
 import type { PlayerStatus } from '@xsynaptic/plazmoid-core';
 import type { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
-import { fixtureOrigin } from '#e2e/constants.ts';
-import { expect, expectAdvancing, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { fixtureOrigin } from './constants.ts';
+import { expect, expectAdvancing, test } from './test.ts';
 
 interface Transition {
 	currentIndex: number | undefined;

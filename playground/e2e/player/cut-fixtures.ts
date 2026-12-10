@@ -4,7 +4,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-import { fixtureSeconds } from '#e2e/constants.ts';
+import { fixtureSeconds } from './constants.ts';
 
 const run = promisify(execFile);
 

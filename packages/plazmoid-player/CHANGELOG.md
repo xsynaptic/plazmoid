@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.21.0
+
+### Minor Changes
+
+- Peers on `@xsynaptic/plazmoid-ui`. The panel's waveform takes the library's `--pzm-waveform-*` tokens, the stock tokens sit on `pzm-root`, the volume dial's are `--pzm-volume-*`, and the play button's loading ring is the library's busy spinner.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.41.0
+
 ## 0.20.1
 
 ### Patch Changes

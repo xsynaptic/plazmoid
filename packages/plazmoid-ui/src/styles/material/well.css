@@ -7,7 +7,10 @@
 		--_pzm-well-depth: var(--_pzm-glass-depth, 1);
 	}
 
-	:is(.pzm-button, .pzm-screen, .pzm-segmented, .pzm-toggle) {
+	.pzm-button,
+	.pzm-screen,
+	.pzm-segmented,
+	.pzm-toggle {
 		--_pzm-well:
 			inset calc(var(--_pzm-well-depth) * var(--_pzm-cast-x))
 				calc(var(--_pzm-well-depth) * var(--_pzm-cast-y))

@@ -8,7 +8,7 @@ temp/
 .claude/
 
 # Cut from a local track by `cut-fixtures`; no audio is committed
-packages/plazmoid-player/verify/e2e/.fixtures/
+playground/e2e/player/.fixtures/
 
 .astro
 playground/src/pages/lab/

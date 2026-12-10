@@ -42,6 +42,7 @@
 		--_pzm-slider-length: var(--pzm-slider-length, 8rem);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-slider):not([hidden]) {
 		display: contents;
 	}
@@ -55,6 +56,7 @@
 		overflow: hidden;
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- before the definition loads no script has run, so the host is known only by its tag and the consumer's markup */
 	pzm-slider[orientation='vertical']:not(:defined, [hidden]) {
 		inline-size: var(--_pzm-slider-size);
 		block-size: var(--_pzm-slider-length);
@@ -124,13 +126,13 @@
 		}
 	}
 
-	:where(:not(:disabled)) > .pzm-slider:focus-visible,
+	.pzm-slider:focus-visible,
 	.pzm-slider[data-pzm-dragging] {
 		--_pzm-slider-groove-held: 1;
 	}
 
 	@media (hover: hover) {
-		:where(:not(:disabled)) > .pzm-slider:hover {
+		.pzm-slider:hover {
 			--_pzm-slider-groove-hovered: 1;
 			--_pzm-slider-groove-hover-delay: var(--pzm-slider-groove-hover-delay, 0s);
 		}
@@ -138,23 +140,11 @@
 
 	.pzm-slider::before {
 		position: absolute;
-		inset: min(0px, calc((100% - var(--pzm-target-size, 100%)) / 2)) 0;
+		inset: var(
+			--_pzm-slider-target-inset,
+			min(0px, calc((100% - var(--pzm-target-size, 100%)) / 2)) 0
+		);
 		content: '';
-	}
-
-	[orientation='vertical'] > .pzm-slider::before {
-		inset: 0 min(0px, calc((100% - var(--pzm-target-size, 100%)) / 2));
-	}
-
-	[orientation='vertical'] > .pzm-slider {
-		--_pzm-slider-toward: to top;
-		--_pzm-slider-across: to right;
-		--_pzm-slider-cursor: ns-resize;
-		--_pzm-slider-travel: calc(100cqb - var(--_pzm-slider-cap));
-
-		inline-size: var(--_pzm-slider-size);
-		block-size: var(--_pzm-slider-length);
-		touch-action: var(--pzm-touch-action, pan-x);
 	}
 
 	.pzm-slider[data-pzm-dragging] {
@@ -213,21 +203,9 @@
 		}
 	}
 
-	[dimmed] > .pzm-slider {
-		--_pzm-slider-lit: var(--_pzm-lit-off);
-	}
-
-	:disabled > .pzm-slider {
-		--_pzm-slider-lit: var(--_pzm-lit-disabled);
-		--_pzm-slider-cursor: default;
-	}
-
+	/* fallow-ignore-next-line css-selector-complexity -- gates on the consumer's value labels, which may sit on either side of the drawn control */
 	.pzm-slider:is([data-pzm-value] ~ *, :has(~ [data-pzm-value])) {
 		--_pzm-slider-scale-band: calc(var(--_pzm-slider-size) * var(--_pzm-slider-scale-ratio));
-	}
-
-	[groove-press='none'] > .pzm-slider:not([data-pzm-dragging]) {
-		cursor: default;
 	}
 
 	.pzm-slider-notches {
@@ -254,13 +232,10 @@
 		);
 	}
 
-	[orientation='vertical'] > .pzm-slider > .pzm-slider-notches {
-		inset: calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) 0
-			calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) var(--_pzm-slider-scale-band);
-	}
-
-	:not([notched]) > .pzm-slider > .pzm-slider-notches {
-		display: none;
+	:not([notched]) > .pzm-slider {
+		& > .pzm-slider-notches {
+			display: none;
+		}
 	}
 
 	.pzm-slider-scale {
@@ -280,20 +255,6 @@
 			inset-inline-start: calc(var(--_pzm-slider-scale-along) - var(--_pzm-hairline) / 2);
 			inline-size: var(--_pzm-hairline);
 			block-size: calc(var(--_pzm-slider-scale-band) * 0.4);
-			translate: none;
-		}
-	}
-
-	[orientation='vertical'] > .pzm-slider > .pzm-slider-scale {
-		& > * {
-			inset: auto var(--_pzm-slider-scale-edge) var(--_pzm-slider-scale-along) auto;
-			translate: 0 50%;
-		}
-
-		& > .pzm-scale-tick {
-			inset-block-end: calc(var(--_pzm-slider-scale-along) - var(--_pzm-hairline) / 2);
-			inline-size: calc(var(--_pzm-slider-scale-band) * 0.4);
-			block-size: var(--_pzm-hairline);
 			translate: none;
 		}
 	}
@@ -329,13 +290,6 @@
 		box-shadow: var(--_pzm-groove), var(--_pzm-focus-shadow);
 	}
 
-	[orientation='vertical'] > .pzm-slider > .pzm-slider-groove {
-		inset: calc(var(--_pzm-slider-cap) / 2 - var(--_pzm-slider-groove-end))
-			calc(100% - var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2)
-			calc(var(--_pzm-slider-cap) / 2 - var(--_pzm-slider-groove-end))
-			calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2);
-	}
-
 	.pzm-slider-modulation {
 		--_pzm-slider-modulation: var(
 			--pzm-modulation,
@@ -359,15 +313,10 @@
 		border-radius: calc(var(--_pzm-slider-modulation-band) / 2);
 	}
 
-	[orientation='vertical'] > .pzm-slider > .pzm-slider-modulation {
-		inset: auto auto var(--_pzm-slider-modulation-start)
-			calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-modulation-band) / 2);
-		inline-size: var(--_pzm-slider-modulation-band);
-		block-size: var(--_pzm-slider-modulation-length);
-	}
-
-	:not([modulation]) > .pzm-slider > .pzm-slider-modulation {
-		display: none;
+	:not([modulation]) > .pzm-slider {
+		& > .pzm-slider-modulation {
+			display: none;
+		}
 	}
 
 	.pzm-slider[data-pzm-modulated] > .pzm-slider-modulation {
@@ -423,17 +372,19 @@
 		}
 	}
 
-	:where([orientation='vertical']) > .pzm-slider[data-pzm-modulated] > .pzm-slider-modulation {
-		&::before {
-			inset: auto 0 var(--_pzm-slider-live-start);
-			inline-size: auto;
-			block-size: var(--_pzm-slider-live-length);
-		}
+	:where([orientation='vertical']) > .pzm-slider {
+		&[data-pzm-modulated] > .pzm-slider-modulation {
+			&::before {
+				inset: auto 0 var(--_pzm-slider-live-start);
+				inline-size: auto;
+				block-size: var(--_pzm-slider-live-length);
+			}
 
-		&::after {
-			inset: auto var(--_pzm-slider-tick-overhang) var(--_pzm-slider-tick-start);
-			inline-size: auto;
-			block-size: var(--_pzm-hairline);
+			&::after {
+				inset: auto var(--_pzm-slider-tick-overhang) var(--_pzm-slider-tick-start);
+				inline-size: auto;
+				block-size: var(--_pzm-hairline);
+			}
 		}
 	}
 
@@ -485,35 +436,102 @@
 		}
 	}
 
-	[orientation='vertical'] > .pzm-slider > .pzm-slider-cap {
-		inset: auto 0 0 var(--_pzm-slider-scale-band);
-		inline-size: auto;
-		block-size: var(--_pzm-slider-cap);
-		translate: 0 calc(-1 * var(--_pzm-slider-offset));
+	[orientation='vertical'] > .pzm-slider {
+		--_pzm-slider-toward: to top;
+		--_pzm-slider-across: to right;
+		--_pzm-slider-cursor: ns-resize;
+		--_pzm-slider-travel: calc(100cqb - var(--_pzm-slider-cap));
+		--_pzm-slider-target-inset: 0 min(0px, calc((100% - var(--pzm-target-size, 100%)) / 2));
 
-		&::after {
-			inset: calc(50% - var(--_pzm-slider-indicator-width) / 2) var(--_pzm-slider-indicator-inset);
+		inline-size: var(--_pzm-slider-size);
+		block-size: var(--_pzm-slider-length);
+		touch-action: var(--pzm-touch-action, pan-x);
+
+		& > .pzm-slider-notches {
+			inset: calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) 0
+				calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) var(--_pzm-slider-scale-band);
+		}
+
+		& > .pzm-slider-scale {
+			& > * {
+				inset: auto var(--_pzm-slider-scale-edge) var(--_pzm-slider-scale-along) auto;
+				translate: 0 50%;
+			}
+
+			& > .pzm-scale-tick {
+				inset-block-end: calc(var(--_pzm-slider-scale-along) - var(--_pzm-hairline) / 2);
+				inline-size: calc(var(--_pzm-slider-scale-band) * 0.4);
+				block-size: var(--_pzm-hairline);
+				translate: none;
+			}
+		}
+
+		& > .pzm-slider-groove {
+			inset: calc(var(--_pzm-slider-cap) / 2 - var(--_pzm-slider-groove-end))
+				calc(100% - var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2)
+				calc(var(--_pzm-slider-cap) / 2 - var(--_pzm-slider-groove-end))
+				calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2);
+		}
+
+		& > .pzm-slider-modulation {
+			inset: auto auto var(--_pzm-slider-modulation-start)
+				calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-modulation-band) / 2);
+			inline-size: var(--_pzm-slider-modulation-band);
+			block-size: var(--_pzm-slider-modulation-length);
+		}
+
+		& > .pzm-slider-cap {
+			inset: auto 0 0 var(--_pzm-slider-scale-band);
+			inline-size: auto;
+			block-size: var(--_pzm-slider-cap);
+			translate: 0 calc(-1 * var(--_pzm-slider-offset));
+
+			&::after {
+				inset: calc(50% - var(--_pzm-slider-indicator-width) / 2) var(--_pzm-slider-indicator-inset);
+			}
 		}
 	}
 
-	:disabled > .pzm-slider > .pzm-slider-cap::after {
-		background: var(--_pzm-ink-disabled);
+	[dimmed] > .pzm-slider {
+		--_pzm-slider-lit: var(--_pzm-lit-off);
 	}
 
-	[groove-press='none'] > .pzm-slider > .pzm-slider-cap {
-		cursor: var(--_pzm-slider-cursor);
+	:disabled > .pzm-slider {
+		--_pzm-slider-lit: var(--_pzm-lit-disabled);
+		--_pzm-slider-cursor: default;
+		--_pzm-slider-groove-held: 0;
+		--_pzm-slider-groove-hovered: 0;
+		--_pzm-slider-groove-hover-delay: 0s;
+
+		& > .pzm-slider-cap {
+			&::after {
+				background: var(--_pzm-ink-disabled);
+			}
+		}
+	}
+
+	[groove-press='none'] > .pzm-slider {
+		&:not([data-pzm-dragging]) {
+			cursor: default;
+		}
+
+		& > .pzm-slider-cap {
+			cursor: var(--_pzm-slider-cursor);
+		}
 	}
 
 	/* Bare `block-start` spans the viewport; `translate` belongs to the open transition */
-	:not([orientation='vertical']) > .pzm-slider > .pzm-slider-readout {
-		--_pzm-slider-readout-at: calc(
-			var(--_pzm-slider-cap) / 2 + var(--_pzm-slider-readout-value, var(--_pzm-slider-value, 0)) *
-				var(--_pzm-slider-travel)
-		);
+	:not([orientation='vertical']) > .pzm-slider {
+		& > .pzm-slider-readout {
+			--_pzm-slider-readout-at: calc(
+				var(--_pzm-slider-cap) / 2 + var(--_pzm-slider-readout-value, var(--_pzm-slider-value, 0)) *
+					var(--_pzm-slider-travel)
+			);
 
-		inset-inline: var(--_pzm-slider-readout-at) calc(100cqi - var(--_pzm-slider-readout-at));
-		justify-self: center;
-		position-area: block-start center;
+			inset-inline: var(--_pzm-slider-readout-at) calc(100cqi - var(--_pzm-slider-readout-at));
+			justify-self: center;
+			position-area: block-start center;
+		}
 	}
 
 	@media (forced-colors: active) {

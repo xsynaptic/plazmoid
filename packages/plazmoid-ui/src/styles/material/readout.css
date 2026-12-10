@@ -11,18 +11,21 @@
 }
 
 @layer pzm.material {
-	:is(.pzm-dial, .pzm-envelope, .pzm-slider, .pzm-waveform, .pzm-wavestrip, .pzm-xy) {
+	.pzm-dial,
+	.pzm-envelope,
+	.pzm-slider,
+	.pzm-waveform,
+	.pzm-wavestrip,
+	.pzm-xy {
 		--_pzm-readout-size: var(--pzm-readout-size, 1.5rem);
 	}
 
-	:is(
-		.pzm-dial-readout,
-		.pzm-envelope-readout,
-		.pzm-slider-readout,
-		.pzm-waveform-readout,
-		.pzm-wavestrip-readout,
-		.pzm-xy-readout
-	) {
+	.pzm-dial-readout,
+	.pzm-envelope-readout,
+	.pzm-slider-readout,
+	.pzm-waveform-readout,
+	.pzm-wavestrip-readout,
+	.pzm-xy-readout {
 		--_pzm-unit: calc(var(--_pzm-readout-size) / 32);
 		--_pzm-readout-radius-own: calc(var(--_pzm-readout-size) * var(--pzm-readout-radius-ratio));
 		--_pzm-readout-depth: var(--pzm-readout-depth, var(--_pzm-relief));
@@ -93,7 +96,10 @@
 			}
 		}
 
-		:is(.pzm-dial, .pzm-slider, .pzm-waveform, .pzm-wavestrip)[data-pzm-editing] > & {
+		.pzm-dial[data-pzm-editing] > &,
+		.pzm-slider[data-pzm-editing] > &,
+		.pzm-waveform[data-pzm-editing] > &,
+		.pzm-wavestrip[data-pzm-editing] > & {
 			pointer-events: auto;
 			cursor: text;
 		}

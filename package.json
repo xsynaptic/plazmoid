@@ -21,7 +21,7 @@
 		"test": "pnpm build && vitest run",
 		"test-e2e": "pnpm build && pnpm -F @playground/plazmoid-ui test-e2e",
 		"test-e2e-full": "pnpm build && pnpm -F @playground/plazmoid-ui test-e2e-full",
-		"test-e2e-player": "pnpm build && pnpm -F @xsynaptic/plazmoid-player test-e2e",
+		"test-e2e-player": "pnpm build && pnpm -F @playground/plazmoid-ui test-e2e-player",
 		"stryker-file": "stryker run --mutate",
 		"stryker-confirm": "stryker run --concurrency 2 --mutate",
 		"mutant-diff": "node scripts/mutant-diff.ts",
@@ -30,7 +30,6 @@
 		"check": "lefthook run check --no-auto-install",
 		"fix": "lefthook run fix --no-auto-install",
 		"playground": "pnpm -F @playground/plazmoid-ui dev",
-		"player-page": "pnpm -F @xsynaptic/plazmoid-player player-page",
 		"release": "node scripts/release.ts"
 	},
 	"devDependencies": {

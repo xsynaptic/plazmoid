@@ -24,6 +24,7 @@
 		--_pzm-meter-length: var(--pzm-meter-length, 8rem);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-meter):not([hidden]) {
 		display: contents;
 	}
@@ -35,6 +36,7 @@
 		block-size: var(--_pzm-meter-length);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- before the definition loads no script has run, so the host is known only by its tag and the consumer's markup */
 	pzm-meter[orientation='horizontal']:not(:defined, [hidden]) {
 		inline-size: var(--_pzm-meter-length);
 		block-size: var(--_pzm-meter-size);
@@ -77,19 +79,9 @@
 		}
 	}
 
-	[orientation='horizontal'] > .pzm-meter {
-		--_pzm-meter-toward: to right;
-
-		inline-size: var(--_pzm-meter-length);
-		block-size: var(--_pzm-meter-size);
-	}
-
-	:is([value] > .pzm-meter, .pzm-meter[data-pzm-ladder]) {
-		--_pzm-meter-clip-space: 0px;
-	}
-
+	[value] > .pzm-meter,
 	.pzm-meter[data-pzm-ladder] {
-		--_pzm-meter-gap: 0px;
+		--_pzm-meter-clip-space: 0px;
 	}
 
 	/* A percentage length means the parent only on the meter's own box; its parts measure the box */
@@ -155,115 +147,6 @@
 		block-size: calc(var(--_pzm-meter-segments) - var(--_pzm-meter-gap));
 		mask: var(--_pzm-meter-segment-mask);
 		mask-composite: add;
-	}
-
-	.pzm-meter[data-pzm-ladder] > :is(.pzm-meter-segments, .pzm-meter-bar) {
-		--_pzm-meter-pitch: calc(
-			(var(--_pzm-meter-length) - 2 * var(--_pzm-meter-inset)) / var(--_pzm-meter-count, 1)
-		);
-		--_pzm-meter-segments: calc(var(--_pzm-meter-length) - 2 * var(--_pzm-meter-inset));
-		--_pzm-meter-ladder-radius: calc(
-			min(var(--_pzm-meter-lens), var(--_pzm-meter-pitch) * (1 - var(--_pzm-meter-gap-ratio))) / 2
-		);
-		--_pzm-meter-hot-at: calc(var(--_pzm-meter-hot-segments, 0) * var(--_pzm-meter-pitch));
-		--_pzm-meter-clip-at: calc(var(--_pzm-meter-clip-segments, 0) * var(--_pzm-meter-pitch));
-		--_pzm-meter-segment-mask: radial-gradient(
-				circle var(--_pzm-meter-ladder-radius),
-				#000 calc(100% - var(--_pzm-feather)),
-				transparent
-			)
-			0 100% / 100% var(--_pzm-meter-pitch) no-repeat repeat;
-	}
-
-	[value] > .pzm-meter > :is(.pzm-meter-segments, .pzm-meter-bar) {
-		--_pzm-meter-hot-at: var(--_pzm-meter-segments);
-		--_pzm-meter-clip-at: var(--_pzm-meter-segments);
-	}
-
-	[orientation='horizontal'] > .pzm-meter > :is(.pzm-meter-segments, .pzm-meter-bar) {
-		--_pzm-meter-length: 100cqi;
-		--_pzm-meter-segment-mask:
-			linear-gradient(to right, #000 var(--_pzm-meter-segment), transparent 0) 0
-				var(--_pzm-meter-segment-radius) / var(--_pzm-meter-pitch)
-				calc(100% - 2 * var(--_pzm-meter-segment-radius)) repeat no-repeat,
-			linear-gradient(
-					to right,
-					transparent var(--_pzm-meter-segment-radius),
-					#000 0 calc(var(--_pzm-meter-segment) - var(--_pzm-meter-segment-radius)),
-					transparent 0
-				)
-				0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat,
-			radial-gradient(
-					circle var(--_pzm-meter-segment-radius) at left var(--_pzm-meter-segment-radius) top
-						var(--_pzm-meter-segment-radius),
-					#000 calc(100% - var(--_pzm-feather)),
-					transparent
-				)
-				0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat,
-			radial-gradient(
-					circle var(--_pzm-meter-segment-radius) at left var(--_pzm-meter-segment-radius)
-						/* fallow-ignore-next-line code-duplication -- one gradient per segment corner is geometry, not copied logic */
-						bottom var(--_pzm-meter-segment-radius),
-					#000 calc(100% - var(--_pzm-feather)),
-					transparent
-				)
-				0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat,
-			radial-gradient(
-					circle var(--_pzm-meter-segment-radius) at left
-						calc(var(--_pzm-meter-segment) - var(--_pzm-meter-segment-radius)) top
-						/* fallow-ignore-next-line code-duplication -- one gradient per segment corner is geometry, not copied logic */
-						var(--_pzm-meter-segment-radius),
-					#000 calc(100% - var(--_pzm-feather)),
-					transparent
-				)
-				0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat,
-			radial-gradient(
-					circle var(--_pzm-meter-segment-radius) at left
-						calc(var(--_pzm-meter-segment) - var(--_pzm-meter-segment-radius)) bottom
-						var(--_pzm-meter-segment-radius),
-					#000 calc(100% - var(--_pzm-feather)),
-					transparent
-				)
-				0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat;
-
-		inset: var(--_pzm-meter-inset) auto var(--_pzm-meter-inset) var(--_pzm-meter-inset);
-		inline-size: calc(var(--_pzm-meter-segments) - var(--_pzm-meter-gap));
-		block-size: auto;
-	}
-
-	[orientation='horizontal']
-		> .pzm-meter[data-pzm-ladder]
-		> :is(.pzm-meter-segments, .pzm-meter-bar) {
-		--_pzm-meter-segment-mask: radial-gradient(
-				circle var(--_pzm-meter-ladder-radius),
-				#000 calc(100% - var(--_pzm-feather)),
-				transparent
-			)
-			0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat;
-	}
-
-	.pzm-meter[data-pzm-ladder] > :is(.pzm-meter-segments, .pzm-meter-bar)::after {
-		position: absolute;
-		inset: 0;
-		content: '';
-		background: var(--_pzm-lens-glint) 0 100% / 100% var(--_pzm-meter-pitch) repeat-y;
-	}
-
-	.pzm-meter[data-pzm-ladder] > .pzm-meter-bar::after {
-		background: radial-gradient(
-				circle var(--_pzm-meter-ladder-radius),
-				color-mix(in srgb, var(--_pzm-shine) calc(45% * var(--_pzm-relief)), transparent),
-				transparent
-			)
-			0 100% / 100% var(--_pzm-meter-pitch) repeat-y;
-	}
-
-	[orientation='horizontal']
-		> .pzm-meter[data-pzm-ladder]
-		> :is(.pzm-meter-segments, .pzm-meter-bar)::after {
-		background-repeat: repeat-x;
-		background-position: 0 0;
-		background-size: var(--_pzm-meter-pitch) 100%;
 	}
 
 	.pzm-meter-segments {
@@ -336,14 +219,142 @@
 		}
 	}
 
-	:is([value] > .pzm-meter, .pzm-meter[data-pzm-ladder]) > .pzm-meter-clip {
-		display: none;
+	.pzm-meter[data-pzm-ladder] {
+		--_pzm-meter-gap: 0px;
+
+		& > .pzm-meter-segments,
+		& > .pzm-meter-bar {
+			--_pzm-meter-pitch: calc(
+				(var(--_pzm-meter-length) - 2 * var(--_pzm-meter-inset)) / var(--_pzm-meter-count, 1)
+			);
+			--_pzm-meter-segments: calc(var(--_pzm-meter-length) - 2 * var(--_pzm-meter-inset));
+			--_pzm-meter-ladder-radius: calc(
+				min(var(--_pzm-meter-lens), var(--_pzm-meter-pitch) * (1 - var(--_pzm-meter-gap-ratio))) / 2
+			);
+			--_pzm-meter-hot-at: calc(var(--_pzm-meter-hot-segments, 0) * var(--_pzm-meter-pitch));
+			--_pzm-meter-clip-at: calc(var(--_pzm-meter-clip-segments, 0) * var(--_pzm-meter-pitch));
+			--_pzm-meter-segment-mask: radial-gradient(
+					circle var(--_pzm-meter-ladder-radius),
+					#000 calc(100% - var(--_pzm-feather)),
+					transparent
+				)
+				0 100% / 100% var(--_pzm-meter-pitch) no-repeat repeat;
+
+			&::after {
+				position: absolute;
+				inset: 0;
+				content: '';
+				background: var(--_pzm-lens-glint) 0 100% / 100% var(--_pzm-meter-pitch) repeat-y;
+			}
+		}
+
+		& > .pzm-meter-bar {
+			&::after {
+				background: radial-gradient(
+						circle var(--_pzm-meter-ladder-radius),
+						color-mix(in srgb, var(--_pzm-shine) calc(45% * var(--_pzm-relief)), transparent),
+						transparent
+					)
+					0 100% / 100% var(--_pzm-meter-pitch) repeat-y;
+			}
+		}
+
+		& > .pzm-meter-clip {
+			display: none;
+		}
 	}
 
-	[orientation='horizontal'] > .pzm-meter > .pzm-meter-clip {
-		inset: var(--_pzm-meter-inset) var(--_pzm-meter-inset) var(--_pzm-meter-inset) auto;
-		inline-size: var(--_pzm-meter-lens);
-		block-size: auto;
+	[value] > .pzm-meter {
+		& > .pzm-meter-segments,
+		& > .pzm-meter-bar {
+			--_pzm-meter-hot-at: var(--_pzm-meter-segments);
+			--_pzm-meter-clip-at: var(--_pzm-meter-segments);
+		}
+
+		& > .pzm-meter-clip {
+			display: none;
+		}
+	}
+
+	[orientation='horizontal'] > .pzm-meter {
+		--_pzm-meter-toward: to right;
+
+		inline-size: var(--_pzm-meter-length);
+		block-size: var(--_pzm-meter-size);
+
+		& > .pzm-meter-segments,
+		& > .pzm-meter-bar {
+			--_pzm-meter-length: 100cqi;
+			--_pzm-meter-segment-mask:
+				linear-gradient(to right, #000 var(--_pzm-meter-segment), transparent 0) 0
+					var(--_pzm-meter-segment-radius) / var(--_pzm-meter-pitch)
+					calc(100% - 2 * var(--_pzm-meter-segment-radius)) repeat no-repeat,
+				linear-gradient(
+						to right,
+						transparent var(--_pzm-meter-segment-radius),
+						#000 0 calc(var(--_pzm-meter-segment) - var(--_pzm-meter-segment-radius)),
+						transparent 0
+					)
+					0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat,
+				radial-gradient(
+						circle var(--_pzm-meter-segment-radius) at left var(--_pzm-meter-segment-radius) top
+							var(--_pzm-meter-segment-radius),
+						#000 calc(100% - var(--_pzm-feather)),
+						transparent
+					)
+					0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat,
+				radial-gradient(
+						circle var(--_pzm-meter-segment-radius) at left var(--_pzm-meter-segment-radius)
+							/* fallow-ignore-next-line code-duplication -- one gradient per segment corner is geometry, not copied logic */
+							bottom var(--_pzm-meter-segment-radius),
+						#000 calc(100% - var(--_pzm-feather)),
+						transparent
+					)
+					0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat,
+				radial-gradient(
+						circle var(--_pzm-meter-segment-radius) at left
+							calc(var(--_pzm-meter-segment) - var(--_pzm-meter-segment-radius)) top
+							/* fallow-ignore-next-line code-duplication -- one gradient per segment corner is geometry, not copied logic */
+							var(--_pzm-meter-segment-radius),
+						#000 calc(100% - var(--_pzm-feather)),
+						transparent
+					)
+					0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat,
+				radial-gradient(
+						circle var(--_pzm-meter-segment-radius) at left
+							calc(var(--_pzm-meter-segment) - var(--_pzm-meter-segment-radius)) bottom
+							var(--_pzm-meter-segment-radius),
+						#000 calc(100% - var(--_pzm-feather)),
+						transparent
+					)
+					0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat;
+
+			inset: var(--_pzm-meter-inset) auto var(--_pzm-meter-inset) var(--_pzm-meter-inset);
+			inline-size: calc(var(--_pzm-meter-segments) - var(--_pzm-meter-gap));
+			block-size: auto;
+		}
+
+		&[data-pzm-ladder] > .pzm-meter-segments,
+		&[data-pzm-ladder] > .pzm-meter-bar {
+			--_pzm-meter-segment-mask: radial-gradient(
+					circle var(--_pzm-meter-ladder-radius),
+					#000 calc(100% - var(--_pzm-feather)),
+					transparent
+				)
+				0 0 / var(--_pzm-meter-pitch) 100% repeat no-repeat;
+
+			&::after {
+				background-repeat: repeat-x;
+				background-position: 0 0;
+				background-size: var(--_pzm-meter-pitch) 100%;
+			}
+		}
+
+		& > .pzm-meter-clip {
+			inset: var(--_pzm-meter-inset) var(--_pzm-meter-inset) var(--_pzm-meter-inset) auto;
+			inline-size: var(--_pzm-meter-lens);
+			block-size: auto;
+		}
 	}
 
 	/* Takes no focus, so the whole meter opts out */
@@ -370,8 +381,13 @@
 			background: Mark;
 		}
 
-		.pzm-meter[data-pzm-ladder] > :is(.pzm-meter-segments, .pzm-meter-bar)::after {
-			display: none;
+		.pzm-meter[data-pzm-ladder] {
+			& > .pzm-meter-segments,
+			& > .pzm-meter-bar {
+				&::after {
+					display: none;
+				}
+			}
 		}
 	}
 }

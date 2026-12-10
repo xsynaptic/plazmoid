@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { expect, test } from './test.ts';
 
 test.skip(({ isMobile }) => !isMobile, 'The strip exists only in the mini layout');
 

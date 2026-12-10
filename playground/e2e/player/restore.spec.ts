@@ -1,5 +1,6 @@
-import { expect, expectAdvancing, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { expect, expectAdvancing, test } from './test.ts';
 
 test('a reload restores the queue without playing, and a press resumes where it stood', async ({
 	harness,

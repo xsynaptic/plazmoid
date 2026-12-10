@@ -22,3 +22,5 @@ allowBuilds:
 permissions:
   fallow:
     skills: false
+  tsdown:
+    skills: false

@@ -22,7 +22,8 @@
 	}
 
 	@media (forced-colors: active) {
-		:is(.pzm-dial-scale, .pzm-slider-scale) > .pzm-scale-tick {
+		.pzm-dial-scale > .pzm-scale-tick,
+		.pzm-slider-scale > .pzm-scale-tick {
 			forced-color-adjust: none;
 			background: var(--_pzm-etch);
 		}

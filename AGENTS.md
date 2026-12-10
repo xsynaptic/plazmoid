@@ -20,17 +20,18 @@ Add to this file only what an agent can't infer from the code and config.
 
 - Lefthook is the gate and there is no CI: `pnpm check` reports, `pnpm fix` autofixes then rechecks. The gate is green, so anything it reports is yours
 - Some files have a formal model in `packages/plazmoid-player/verify/models/`. Before changing a file, grep that folder for its path; if a model names it, keep the model in step and run `pnpm -F @xsynaptic/plazmoid-player check-models` (needs Docker)
-- The player's Playwright suite runs on demand: `pnpm test-e2e-player` builds, then runs it, with `PZM_FIXTURE_SOURCE` naming a local track. Run it after changing core's `engine/`, `store/` or `page-controls.ts`, or anything the player renders; `pnpm player-page` opens its test page
+- The player's Playwright projects run on demand: `pnpm test-e2e-player` builds, then runs them, with `PZM_FIXTURE_SOURCE` naming a local track. Run it after changing core's `engine/`, `store/` or `page-controls.ts`, or anything the player renders; the page they drive is the playground's `/player/`
 
 ## Tests
 
 - A test earns its place by failing on a plausible bug. One that reads back template markup, or restates a constant as a table, fails only when someone edits that line
 - Unit tests run in happy-dom, which has no layout, computed styles, canvas, popover or `ElementInternals`: test geometry as pure functions and mock `getBoundingClientRect` for pointer maths
 - E2E covers only what needs a real engine: trusted input, computed CSS, focus, forced colours, forms
+- `pnpm stryker-file <file>` audits a pure module's tests in core, the player or plazmoid-ui, property tests above all, when the module is written or reworked. Read the survivors, not the score, and confirm one with `pnpm stryker-confirm <file>:<line>-<line>` before writing a test for it
 
 ## Visual checks
 
-When a person needs to judge how something looks, show it to them live (the playground, or the player's test page) and give them the URL. To check your own work, take one look at the running page in a single browser; when the right appearance can be stated as a fact (a size, a colour, an edge), assert it in an e2e test instead.
+When a person needs to judge how something looks, show it to them live in the playground (the player is on `/player/`) and give them the URL. To check your own work, take one look at the running page in a single browser; when the right appearance can be stated as a fact (a size, a colour, an edge), assert it in an e2e test instead.
 
 ## Releases
 

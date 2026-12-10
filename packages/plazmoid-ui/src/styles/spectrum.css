@@ -54,6 +54,7 @@
 		--_pzm-spectrum-length: var(--pzm-spectrum-length, 20rem);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-spectrum):not([hidden]) {
 		display: contents;
 	}
@@ -88,6 +89,7 @@
 		user-select: none;
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- before the definition loads no script has run, so the host is known only by its tag and the consumer's markup */
 	[fill] > .pzm-spectrum,
 	pzm-spectrum[fill]:not(:defined, [hidden]) {
 		block-size: 100%;

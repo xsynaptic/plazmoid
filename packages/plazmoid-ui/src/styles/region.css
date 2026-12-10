@@ -29,8 +29,14 @@
 		box-shadow: var(--_pzm-focus-shadow);
 	}
 
-	:is(.pzm-region[aria-disabled='true'], [dimmed] > .pzm-wavestrip .pzm-region) {
+	.pzm-region[aria-disabled='true'] {
 		--_pzm-region-colour: color-mix(in oklab, var(--_pzm-region-paint) 45%, transparent);
+	}
+
+	[dimmed] > .pzm-wavestrip {
+		& .pzm-region {
+			--_pzm-region-colour: color-mix(in oklab, var(--_pzm-region-paint) 45%, transparent);
+		}
 	}
 
 	.pzm-region-bracket {
@@ -65,8 +71,14 @@
 			--_pzm-region-colour: CanvasText;
 		}
 
-		:is(.pzm-region[aria-disabled='true'], [dimmed] > .pzm-wavestrip .pzm-region) {
+		.pzm-region[aria-disabled='true'] {
 			--_pzm-region-colour: GrayText;
+		}
+
+		[dimmed] > .pzm-wavestrip {
+			& .pzm-region {
+				--_pzm-region-colour: GrayText;
+			}
 		}
 
 		.pzm-region-bracket {

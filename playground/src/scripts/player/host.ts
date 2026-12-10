@@ -19,14 +19,19 @@ import type { AstroPlayerHooks } from '@xsynaptic/plazmoid-player/astro';
 import type { AstroPlayer } from '@xsynaptic/plazmoid-player/astro';
 
 import { startAstroPlayer } from '@xsynaptic/plazmoid-player/astro';
-import stylesheetUrl from '@xsynaptic/plazmoid-player/player.css?url';
+import { defaultIcons } from '@xsynaptic/plazmoid-player/icons';
 import '@xsynaptic/plazmoid-player/icons.css';
 import '@xsynaptic/plazmoid-player/theme.css';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+import stylesheetUrl from '@xsynaptic/plazmoid-player/player.css?url';
 
-import { fixtureOrigin, fixtureSeconds, seekSeconds } from '#e2e/constants.ts';
-import { writeFixtureWavedata } from '#e2e/fixture-wavedata.ts';
-import { defaultIcons } from '#icons.ts';
-import { defaultLabels } from '#labels.ts';
+import {
+	devFixturePort,
+	fixtureSeconds,
+	seekSeconds,
+	fixtureOrigin as suiteFixtureOrigin,
+} from '../../../e2e/player/constants.ts';
+import { writeFixtureWavedata } from '../../../e2e/player/fixture-wavedata.ts';
 
 interface MenuRecord {
 	origin: TrackMenuOrigin;
@@ -70,6 +75,10 @@ const streamTypes = {
 } as const;
 
 const unplayableType = 'audio/x-unplayable';
+
+const fixtureOrigin = import.meta.env.DEV
+	? `http://localhost:${String(devFixturePort)}`
+	: suiteFixtureOrigin;
 
 const parameters = new URLSearchParams(location.search);
 

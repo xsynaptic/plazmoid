@@ -78,8 +78,10 @@
 			}
 
 			@media (prefers-reduced-motion: no-preference) {
-				&:is(:focus-visible, :focus-within)::before,
-				&:has([data-pzm-dragging])::before {
+				/* fallow-ignore-next-line css-selector-complexity -- the glass breathes while a control inside it is dragged, which only `:has()` sees */
+				&:has([data-pzm-dragging])::before,
+				&:focus-visible::before,
+				&:focus-within::before {
 					animation: pzm-glass-breathe 3s ease-in-out infinite alternate;
 				}
 

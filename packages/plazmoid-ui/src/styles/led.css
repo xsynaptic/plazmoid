@@ -56,6 +56,8 @@
 	}
 
 	/* Before the lit rule, which a latched button's LED also matches */
+
+	/* fallow-ignore-next-line css-selector-complexity -- an LED reads idle from its own state or from an armed or busy enabled button around it */
 	.pzm-led:is(
 		[data-pzm-lit='idle'],
 		:where(:is([armed], [busy]) > .pzm-button:not(:disabled, [aria-disabled='true'])) *
@@ -73,6 +75,7 @@
 		}
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- an LED reads lit from its own state, a latched button or option, a toggle position, or sitting beside a control at its origin */
 	.pzm-led:is(
 		[data-pzm-lit]:where(:not([data-pzm-lit='idle'])),
 		:where(
@@ -122,7 +125,9 @@
 		}
 	}
 
-	:is(.pzm-button:is(:disabled, [aria-disabled='true']), .pzm-segmented-option:disabled) .pzm-led {
+	.pzm-button:disabled .pzm-led,
+	.pzm-button[aria-disabled='true'] .pzm-led,
+	.pzm-segmented-option:disabled .pzm-led {
 		--_pzm-lit: inherit;
 	}
 }

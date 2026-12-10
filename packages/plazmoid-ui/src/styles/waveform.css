@@ -300,6 +300,7 @@
 		--_pzm-waveform-length: var(--pzm-waveform-length, 20rem);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-waveform):not([hidden]) {
 		display: contents;
 	}
@@ -396,6 +397,7 @@
 		box-shadow: var(--_pzm-focus-shadow);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- before the definition loads no script has run, so the host is known only by its tag and the consumer's markup */
 	[fill] > .pzm-waveform,
 	pzm-waveform[fill]:not(:defined, [hidden]) {
 		block-size: 100%;
@@ -406,7 +408,8 @@
 	}
 
 	/* States change only the defaults, so a consumer's token applies in every state */
-	:is([dimmed], :disabled) > .pzm-waveform {
+	[dimmed] > .pzm-waveform,
+	:disabled > .pzm-waveform {
 		--_pzm-waveform-peaks-default: var(--_pzm-waveform-lit);
 		--_pzm-waveform-tint-off: 1;
 	}

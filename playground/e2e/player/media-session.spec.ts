@@ -1,4 +1,4 @@
-import { expect, expectAdvancing, test } from '#e2e/test.ts';
+import { expect, expectAdvancing, test } from './test.ts';
 
 declare global {
 	interface Window {

@@ -1,16 +1,19 @@
 import type { Page } from '@playwright/test';
 
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 import { readFileSync } from 'node:fs';
 
-import { expect, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { expect, test } from './test.ts';
 
 interface PathStep {
 	seen: { isPaused: boolean; status: string };
 	step: string;
 }
 
-const witnessPath = new URL('../models/playback/witness.tla', import.meta.url);
+const witnessPath = new URL(
+	'../../../packages/plazmoid-player/verify/models/playback/witness.tla',
+	import.meta.url,
+);
 
 const pathStepPattern =
 	/\[step \|-> "(\w+)", seen \|-> \[status \|-> "(\w+)", isPaused \|-> (TRUE|FALSE)\]\]/g;

@@ -18,6 +18,7 @@
 		--_pzm-number-aspect-ratio: var(--pzm-number-aspect-ratio, 3);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-number):not([hidden]) {
 		display: contents;
 	}
@@ -56,8 +57,14 @@
 	}
 
 	:disabled > .pzm-number {
+		--_pzm-number-arrow-cursor: default;
+
 		color: var(--_pzm-ink-disabled);
 		cursor: default;
+
+		@media (forced-colors: active) {
+			--_pzm-number-forced-ink: GrayText;
+		}
 	}
 
 	:is(.pzm-number-value, .pzm-number-entry) {
@@ -93,17 +100,20 @@
 			'decrement value increment' minmax(0, 1fr)
 			/ var(--_pzm-number-arrow-size) minmax(0, 1fr) var(--_pzm-number-arrow-size);
 
-		> :is(.pzm-number-value, .pzm-number-entry) {
+		> .pzm-number-value,
+		> .pzm-number-entry {
 			grid-area: value;
 		}
 
-		> :is(.pzm-number-decrement, .pzm-number-increment) {
-			--_pzm-number-arrow-ink: color-mix(in oklab, currentcolor 55%, transparent);
+		> .pzm-number-decrement,
+		> .pzm-number-increment {
+			--_pzm-number-arrow-rest: color-mix(in oklab, currentcolor 55%, transparent);
+			--_pzm-number-arrow-ink: var(--_pzm-number-arrow-hover, var(--_pzm-number-arrow-rest));
 
 			display: grid;
 			place-items: center;
 			place-self: stretch;
-			cursor: pointer;
+			cursor: var(--_pzm-number-arrow-cursor, pointer);
 			-webkit-touch-callout: none;
 
 			&::before {
@@ -116,7 +126,25 @@
 			}
 
 			&[data-pzm-pressed] {
-				--_pzm-number-arrow-ink: var(--_pzm-lit);
+				--_pzm-number-arrow-rest: var(--_pzm-lit);
+			}
+
+			@media (hover: hover) {
+				&:hover {
+					--_pzm-number-arrow-hover: var(--_pzm-number-hover-ink);
+				}
+			}
+
+			@media (forced-colors: active) {
+				--_pzm-number-arrow-rest: var(--_pzm-number-forced-ink, ButtonText);
+
+				&::before {
+					forced-color-adjust: none;
+				}
+
+				&[data-pzm-pressed] {
+					--_pzm-number-arrow-rest: var(--_pzm-number-forced-ink, Highlight);
+				}
 			}
 		}
 
@@ -133,42 +161,14 @@
 		}
 	}
 
-	@media (hover: hover) {
-		[arrows]:not(:disabled)
-			> .pzm-number
-			> :is(.pzm-number-decrement, .pzm-number-increment):hover {
-			--_pzm-number-arrow-ink: currentcolor;
-		}
-	}
-
-	:disabled > .pzm-number > :is(.pzm-number-decrement, .pzm-number-increment) {
-		cursor: default;
+	:enabled > .pzm-number {
+		--_pzm-number-hover-ink: currentcolor;
 	}
 
 	@media (forced-colors: active) {
 		.pzm-number-value {
-			color: CanvasText;
+			color: var(--_pzm-number-forced-ink, CanvasText);
 			forced-color-adjust: none;
-		}
-
-		:disabled > .pzm-number > .pzm-number-value {
-			color: GrayText;
-		}
-
-		[arrows] > .pzm-number > :is(.pzm-number-decrement, .pzm-number-increment) {
-			--_pzm-number-arrow-ink: ButtonText;
-
-			&::before {
-				forced-color-adjust: none;
-			}
-
-			&[data-pzm-pressed] {
-				--_pzm-number-arrow-ink: Highlight;
-			}
-		}
-
-		[arrows]:disabled > .pzm-number > :is(.pzm-number-decrement, .pzm-number-increment) {
-			--_pzm-number-arrow-ink: GrayText;
 		}
 	}
 }

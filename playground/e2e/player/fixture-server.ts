@@ -6,8 +6,8 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 
-import { fixturePort, fixtureSeconds } from '#e2e/constants.ts';
-import { writeFixtureWavedata } from '#e2e/fixture-wavedata.ts';
+import { fixturePort, fixtureSeconds } from './constants.ts';
+import { writeFixtureWavedata } from './fixture-wavedata.ts';
 
 interface LoggedRequest {
 	path: string;
@@ -182,4 +182,11 @@ const server = createServer((request, response) => {
 	});
 });
 
-server.listen(fixturePort);
+const port = Number(process.argv[2] ?? fixturePort);
+
+server.on('error', (error) => {
+	throw new Error(`The fixture server could not listen on port ${String(port)}`, { cause: error });
+});
+// Fires only when a parent spawned this with an IPC channel, and also when that parent is killed outright
+process.on('disconnect', () => process.exit());
+server.listen(port);

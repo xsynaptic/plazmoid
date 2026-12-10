@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
 
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 import { readFileSync } from 'node:fs';
 
-import { expect, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { expect, test } from './test.ts';
 
 interface Observed {
 	dialogOpen: boolean;
@@ -15,7 +15,10 @@ interface PathStep {
 	step: string;
 }
 
-const witnessPath = new URL('../models/overlay/witness.tla', import.meta.url);
+const witnessPath = new URL(
+	'../../../packages/plazmoid-player/verify/models/overlay/witness.tla',
+	import.meta.url,
+);
 
 const pathStepPattern =
 	/\[step \|-> "(\w+)", seen \|-> \[dialogOpen \|-> (TRUE|FALSE), viewOpen \|-> (TRUE|FALSE)\]\]/g;

@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { expect, test } from './test.ts';
 
 interface FrameSample {
 	currentTop: number;

@@ -5,17 +5,19 @@
 }
 
 @layer pzm.material {
-	:is(.pzm-dial, .pzm-number, .pzm-slider, .pzm-waveform, .pzm-wavestrip) {
+	.pzm-dial,
+	.pzm-number,
+	.pzm-slider,
+	.pzm-waveform,
+	.pzm-wavestrip {
 		--_pzm-detent-zone: var(--pzm-detent-zone, 8px);
 	}
 
-	:is(
-		.pzm-dial-entry,
-		.pzm-number-entry,
-		.pzm-slider-entry,
-		.pzm-waveform-entry,
-		.pzm-wavestrip-entry
-	) {
+	.pzm-dial-entry,
+	.pzm-number-entry,
+	.pzm-slider-entry,
+	.pzm-waveform-entry,
+	.pzm-wavestrip-entry {
 		inline-size: 6ch;
 		padding: 0;
 		font: inherit;

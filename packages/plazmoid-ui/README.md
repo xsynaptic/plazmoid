@@ -10,7 +10,7 @@ The controls the Plazmoid player is built from. Until 1.0 any release may break 
 
 ## Setup
 
-Depend on it with `workspace:^`.
+Install `@xsynaptic/plazmoid-ui`. The player, `@xsynaptic/plazmoid-player`, takes it as a peer, so a site with both installs it once, beside the player.
 
 ```js
 import '@xsynaptic/plazmoid-ui/define';

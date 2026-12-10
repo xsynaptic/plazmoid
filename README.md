@@ -10,9 +10,9 @@ Plazmoid is made for a handful of specific sites so expect breaking changes befo
 - [`@xsynaptic/plazmoid-player`](packages/plazmoid-player): the player interface
 - [`@xsynaptic/plazmoid-wavedata`](packages/plazmoid-wavedata): the waveform file format, with tools to write and read it
 - [`@xsynaptic/plazmoid-stats`](packages/plazmoid-stats): measures how much of each track was actually heard
-- [`@xsynaptic/plazmoid-ui`](packages/plazmoid-ui): the custom elements the player is built from (dials, buttons, sliders, waveforms and more), themed with CSS custom properties; private until its first release
+- [`@xsynaptic/plazmoid-ui`](packages/plazmoid-ui): the custom elements the player is built from (dials, buttons, sliders, waveforms and more), themed with CSS custom properties
 
-[`playground/`](playground) is an Astro site with a specimen page for every plazmoid-ui control, plus demos; `pnpm playground` runs it, and `pnpm test-e2e` runs its Playwright suite.
+[`playground/`](playground) is an Astro site with a specimen page for every plazmoid-ui control, demos, and the player at `/player/`; `pnpm playground` runs it, `pnpm test-e2e` runs the controls' Playwright suite and `pnpm test-e2e-player` the player's.
 
 Encoding audio and extracting waveforms is left to each site.
 
@@ -30,7 +30,7 @@ The player's end-to-end tests run in Chromium, Firefox and WebKit. No audio is c
 PZM_FIXTURE_SOURCE=/path/to/track.mp4 pnpm test-e2e-player
 ```
 
-`pnpm player-page` builds, then opens that test page with its fixture audio. After a change, run `pnpm build` and reload.
+`pnpm playground` serves the page those tests drive at `/player/`, playing the fixtures once a test run has cut them. After a change to a package, run `pnpm build` and reload.
 
 ## Releases
 

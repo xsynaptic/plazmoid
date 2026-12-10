@@ -23,6 +23,7 @@
 		--_pzm-dial-size: var(--pzm-dial-size, 2.5rem);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-dial):not([hidden]) {
 		display: contents;
 	}
@@ -91,15 +92,11 @@
 		--_pzm-cap: var(--_pzm-cap-hover);
 	}
 
-	[endless] > .pzm-dial {
-		--_pzm-dial-sweep: 1turn;
-		--_pzm-dial-notch-ends: 0;
-	}
-
 	[notched] > .pzm-dial {
 		--_pzm-dial-notch-band: calc(var(--_pzm-dial-size) * var(--_pzm-dial-notch-ratio));
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- gates on the consumer's value labels, which may sit on either side of the drawn control */
 	.pzm-dial:is([data-pzm-value] ~ *, :has(~ [data-pzm-value])) {
 		--_pzm-dial-scale-band: calc(var(--_pzm-dial-size) * var(--_pzm-dial-scale-ratio));
 	}
@@ -107,12 +104,6 @@
 	/* Set on `--_pzm-dial-lit`, since `--_pzm-lit` cannot reference itself */
 	[dimmed] > .pzm-dial {
 		--_pzm-dial-lit: var(--_pzm-lit-off);
-	}
-
-	:disabled > .pzm-dial {
-		--_pzm-dial-lit: var(--_pzm-lit-disabled);
-
-		cursor: default;
 	}
 
 	.pzm-dial-notches {
@@ -210,14 +201,19 @@
 			);
 	}
 
-	[endless] > .pzm-dial > .pzm-dial-ring {
-		background:
-			var(--_pzm-arc-shade),
-			conic-gradient(
-				from calc(var(--_pzm-dial-start) + var(--_pzm-dial-angle) - var(--_pzm-dial-dot) / 2),
-				var(--_pzm-dial-lit) var(--_pzm-dial-dot),
-				var(--_pzm-unlit) 0
-			);
+	[endless] > .pzm-dial {
+		--_pzm-dial-sweep: 1turn;
+		--_pzm-dial-notch-ends: 0;
+
+		& > .pzm-dial-ring {
+			background:
+				var(--_pzm-arc-shade),
+				conic-gradient(
+					from calc(var(--_pzm-dial-start) + var(--_pzm-dial-angle) - var(--_pzm-dial-dot) / 2),
+					var(--_pzm-dial-lit) var(--_pzm-dial-dot),
+					var(--_pzm-unlit) 0
+				);
+		}
 	}
 
 	.pzm-dial-modulation {
@@ -235,9 +231,16 @@
 		);
 	}
 
-	:not([notched]) > .pzm-dial > .pzm-dial-notches,
-	:not([modulation]) > .pzm-dial > .pzm-dial-modulation {
-		display: none;
+	:not([notched]) > .pzm-dial {
+		& > .pzm-dial-notches {
+			display: none;
+		}
+	}
+
+	:not([modulation]) > .pzm-dial {
+		& > .pzm-dial-modulation {
+			display: none;
+		}
 	}
 
 	.pzm-dial[data-pzm-modulated] > .pzm-dial-modulation {
@@ -400,12 +403,23 @@
 		}
 	}
 
-	:disabled > .pzm-dial > .pzm-dial-indicator::before {
-		background: var(--_pzm-ink-disabled);
+	:disabled > .pzm-dial {
+		--_pzm-dial-lit: var(--_pzm-lit-disabled);
+
+		cursor: default;
+
+		& > .pzm-dial-indicator {
+			&::before {
+				background: var(--_pzm-ink-disabled);
+			}
+		}
 	}
 
 	@media (forced-colors: active) {
-		:is(.pzm-dial-notches, .pzm-dial-ring, .pzm-dial-modulation, .pzm-dial-indicator) {
+		.pzm-dial-notches,
+		.pzm-dial-ring,
+		.pzm-dial-modulation,
+		.pzm-dial-indicator {
 			forced-color-adjust: none;
 		}
 

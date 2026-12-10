@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
 
-import { columnsViewport, openOverlay, openTray, phoneViewport, regions } from '#e2e/surfaces.ts';
-import { expect, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { columnsViewport, openOverlay, openTray, phoneViewport, regions } from './surfaces.ts';
+import { expect, test } from './test.ts';
 
 function tabKey(browserName: string): string {
 	return browserName === 'webkit' ? 'Alt+Tab' : 'Tab';

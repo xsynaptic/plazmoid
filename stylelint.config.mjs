@@ -98,4 +98,15 @@ export default {
 	reportInvalidScopeDisables: true,
 	reportNeedlessDisables: true,
 	reportUnscopedDisables: true,
+	rules: {
+		// A fallow suppression sits directly under the comment explaining its rule, as stylelint's own commands may
+		'comment-empty-line-before': [
+			'always',
+			{
+				except: ['first-nested'],
+				ignore: ['stylelint-commands'],
+				ignoreComments: ['/^fallow-ignore/'],
+			},
+		],
+	},
 };

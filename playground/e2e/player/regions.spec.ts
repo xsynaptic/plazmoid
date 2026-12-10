@@ -1,8 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { columnsViewport, openOverlay, openTray, phoneViewport, regions } from '#e2e/surfaces.ts';
-import { expect, expectAdvancing, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { columnsViewport, openOverlay, openTray, phoneViewport, regions } from './surfaces.ts';
+import { expect, expectAdvancing, test } from './test.ts';
 
 // Wide enough for the queue actions to sit in the tab header, too narrow for the columns layout
 const headerActionsViewport = { height: 844, width: 480 };

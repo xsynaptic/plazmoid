@@ -308,9 +308,6 @@ importers:
       '@fast-check/vitest':
         specifier: ^0.6.1
         version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
-      '@playwright/test':
-        specifier: ^1.65.2
-        version: 1.65.2
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -392,9 +389,18 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
+      '@xsynaptic/plazmoid-core':
+        specifier: workspace:*
+        version: link:../packages/plazmoid-core
+      '@xsynaptic/plazmoid-player':
+        specifier: workspace:*
+        version: link:../packages/plazmoid-player
       '@xsynaptic/plazmoid-ui':
         specifier: workspace:*
         version: link:../packages/plazmoid-ui
+      '@xsynaptic/plazmoid-wavedata':
+        specifier: workspace:*
+        version: link:../packages/plazmoid-wavedata
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)

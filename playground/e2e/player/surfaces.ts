@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 
-import { expect } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { expect } from './test.ts';
 
 export const columnsViewport = { height: 800, width: 1280 };
 export const phoneViewport = { height: 844, width: 390 };

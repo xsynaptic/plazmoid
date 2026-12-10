@@ -1,13 +1,11 @@
 @layer pzm.material {
-	:is(
-		.pzm-dial-readout,
-		.pzm-envelope-readout,
-		.pzm-screen,
-		.pzm-slider-readout,
-		.pzm-waveform-readout,
-		.pzm-wavestrip-readout,
-		.pzm-xy-readout
-	) {
+	.pzm-dial-readout,
+	.pzm-envelope-readout,
+	.pzm-screen,
+	.pzm-slider-readout,
+	.pzm-waveform-readout,
+	.pzm-wavestrip-readout,
+	.pzm-xy-readout {
 		--_pzm-glass-slab: color-mix(in oklab, var(--_pzm-unlit-solid) 45%, #000);
 		--_pzm-glass-base: var(
 			--pzm-glass,

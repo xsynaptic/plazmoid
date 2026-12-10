@@ -37,11 +37,13 @@
 }
 
 @layer pzm.control {
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-ticker):not([hidden]) {
 		display: contents;
 	}
 
-	:is(pzm-ticker:not(:defined, [hidden]), .pzm-ticker) {
+	pzm-ticker:not(:defined, [hidden]),
+	.pzm-ticker {
 		display: block;
 		min-inline-size: 0;
 		max-inline-size: 100%;
@@ -59,22 +61,25 @@
 		user-select: none;
 	}
 
-	.pzm-ticker[data-pzm-overflowing]:not([disabled] > *) {
-		text-overflow: clip;
-		touch-action: var(--pzm-touch-action, pan-y);
-		mask: linear-gradient(
-			to right,
-			transparent,
-			#000 var(--_pzm-ticker-fade-start),
-			#000 calc(100% - var(--_pzm-ticker-fade-end)),
-			transparent
-		);
+	:not([disabled]) > .pzm-ticker {
+		&[data-pzm-overflowing] {
+			text-overflow: clip;
+			touch-action: var(--pzm-touch-action, pan-y);
+			mask: linear-gradient(
+				to right,
+				transparent,
+				#000 var(--_pzm-ticker-fade-start),
+				#000 calc(100% - var(--_pzm-ticker-fade-end)),
+				transparent
+			);
 
-		& > .pzm-ticker-tape {
-			display: inline-block;
+			& > .pzm-ticker-tape {
+				display: inline-block;
+			}
 		}
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- gates on the consumer's link around the ticker as well as the host's disabled state */
 	.pzm-ticker[data-pzm-overflowing]:not(:any-link *, [disabled] > *) {
 		cursor: grab;
 	}
@@ -85,12 +90,14 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.pzm-ticker[data-pzm-overflowing]:not([data-pzm-clipped~='start'], [data-pzm-dragging]) {
-			text-overflow: ellipsis;
-			mask: none;
+		.pzm-ticker[data-pzm-overflowing] {
+			&:not([data-pzm-clipped~='start'], [data-pzm-dragging]) {
+				text-overflow: ellipsis;
+				mask: none;
 
-			& > .pzm-ticker-tape {
-				display: inline;
+				& > .pzm-ticker-tape {
+					display: inline;
+				}
 			}
 		}
 	}

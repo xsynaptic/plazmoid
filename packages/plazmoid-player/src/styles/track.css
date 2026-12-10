@@ -90,11 +90,20 @@ pzm-scrub-readout[data-held] > .pzm-scrub-readout {
 	opacity: 1;
 }
 
-pzm-scrub-readout:not([data-cue]) :is(.pzm-scrub-readout-title, .pzm-scrub-readout-meta) {
-	visibility: hidden;
+.pzm-track:has([data-held]) {
+	--_pzm-held-time-visibility: hidden;
+}
+
+.pzm-track:has([data-held][data-cue]) {
+	--_pzm-held-cue-visibility: hidden;
+}
+
+pzm-scrub-readout:not([data-cue]) {
+	--_pzm-readout-label-visibility: hidden;
 }
 
 .pzm-scrub-readout-title {
+	visibility: var(--_pzm-readout-label-visibility);
 	font-size: var(--pzm-font-size);
 	font-weight: var(--pzm-font-weight-strong);
 	line-height: var(--pzm-line-height);
@@ -102,6 +111,7 @@ pzm-scrub-readout:not([data-cue]) :is(.pzm-scrub-readout-title, .pzm-scrub-reado
 }
 
 .pzm-scrub-readout-meta {
+	visibility: var(--_pzm-readout-label-visibility);
 	margin-inline-end: var(--pzm-clock-width);
 	font-size: var(--pzm-font-size-small);
 	line-height: var(--pzm-line-height-small);

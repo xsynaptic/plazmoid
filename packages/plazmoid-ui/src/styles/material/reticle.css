@@ -20,7 +20,7 @@
 
 		border: var(--_pzm-reticle-edge) solid color-mix(in oklab, currentcolor 45%, transparent);
 		border-radius: 50%;
-		opacity: 0;
+		opacity: calc(var(--_pzm-reticle-held, 0) * (1 - var(--_pzm-relief)));
 		mask: conic-gradient(
 			from 10deg,
 			#000 0 70deg,
@@ -28,15 +28,14 @@
 			#000 0 250deg,
 			transparent 0
 		);
-		scale: 0.6;
+		scale: calc(0.6 + 0.4 * var(--_pzm-reticle-held, 0));
 		transition:
 			opacity var(--_pzm-fade-duration) ease-out,
 			scale var(--_pzm-fade-duration) ease-out;
 	}
 
 	[data-pzm-dragging] > .pzm-xy-reticle,
-	[data-pzm-dragging] > .pzm-envelope-reticle::before {
-		opacity: calc(1 - var(--_pzm-relief));
-		scale: 1;
+	[data-pzm-dragging] > .pzm-envelope-reticle {
+		--_pzm-reticle-held: 1;
 	}
 }

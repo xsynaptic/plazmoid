@@ -1,0 +1,65 @@
+---
+import Document from '#components/document.astro';
+---
+
+<Document title="Plazmoid player">
+	<main>
+		<div data-pzm-track-id="long">
+			<button data-pzm-play-track="long" type="button">
+				Play long
+			</button>
+			<button data-pzm-queue-track="long" type="button">
+				Queue long
+			</button>
+		</div>
+		<div data-pzm-track-id="short">
+			<button data-pzm-play-track="short" type="button">
+				Play short
+			</button>
+			<button data-pzm-queue-track="short" type="button">
+				Queue short
+			</button>
+		</div>
+		<button data-pzm-queue-tracks="long short" type="button">
+			Queue both
+		</button>
+		<button data-pzm-play-from="short" data-pzm-play-tracks="long short" type="button">
+			Play both from short
+		</button>
+	</main>
+	<div data-pzm-host={true} style="position: fixed; inset: auto 0 0"></div>
+	<script>
+		import '#scripts/player/host.ts';
+	</script>
+</Document>
+
+<style is:global>
+	:root {
+		font-family: system-ui, sans-serif;
+		color-scheme: dark;
+		background-color: #171717;
+	}
+
+	body {
+		margin: 0;
+	}
+
+	main {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding: 1rem;
+	}
+
+	main button {
+		font: inherit;
+	}
+
+	[data-waveform-theme='ember'] {
+		--pzm-waveform-tint-palette: #7f1d1d, #fca5a5;
+	}
+
+	[data-waveform-theme='frost'] {
+		--pzm-waveform-tint-palette: #1e3a8a, #93c5fd;
+	}
+</style>

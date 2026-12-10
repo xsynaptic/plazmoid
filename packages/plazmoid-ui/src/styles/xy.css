@@ -30,6 +30,7 @@
 		--_pzm-xy-aspect-ratio: var(--pzm-xy-aspect-ratio, 1);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-xy):not([hidden]) {
 		display: contents;
 	}
@@ -189,11 +190,16 @@
 	}
 
 	@media (hover: hover) {
-		:not(:disabled) > .pzm-xy:where(:not([data-pzm-dragging])) > .pzm-xy-puck:hover {
-			--_pzm-xy-puck-fill: var(--_pzm-xy-puck-lift);
+		:not(:disabled) > .pzm-xy {
+			&:where(:not([data-pzm-dragging])) {
+				& > .pzm-xy-puck:hover {
+					--_pzm-xy-puck-fill: var(--_pzm-xy-puck-lift);
+				}
+			}
 		}
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the puck lights while one of its axis parts has keyboard focus, which only `:has()` sees */
 	.pzm-xy-puck:has(> :focus-visible:not([data-pzm-pointer-focus])) {
 		--_pzm-xy-puck-fill: var(--_pzm-xy-puck-lift);
 		--_pzm-xy-puck-ring: var(--_pzm-focus);

@@ -11,32 +11,30 @@
 }
 
 @layer pzm.material {
-	:is(
-		.pzm-dial,
-		.pzm-dial-readout,
-		.pzm-envelope,
-		.pzm-envelope-readout,
-		.pzm-button,
-		.pzm-keyboard,
-		.pzm-led,
-		.pzm-switch,
-		.pzm-toggle,
-		.pzm-meter,
-		.pzm-number,
-		.pzm-plate,
-		.pzm-ring,
-		.pzm-screen,
-		.pzm-segmented,
-		.pzm-slider,
-		.pzm-slider-readout,
-		.pzm-spectrum,
-		.pzm-waveform,
-		.pzm-waveform-readout,
-		.pzm-wavestrip,
-		.pzm-wavestrip-readout,
-		.pzm-xy,
-		.pzm-xy-readout
-	) {
+	.pzm-dial,
+	.pzm-dial-readout,
+	.pzm-envelope,
+	.pzm-envelope-readout,
+	.pzm-button,
+	.pzm-keyboard,
+	.pzm-led,
+	.pzm-switch,
+	.pzm-toggle,
+	.pzm-meter,
+	.pzm-number,
+	.pzm-plate,
+	.pzm-ring,
+	.pzm-screen,
+	.pzm-segmented,
+	.pzm-slider,
+	.pzm-slider-readout,
+	.pzm-spectrum,
+	.pzm-waveform,
+	.pzm-waveform-readout,
+	.pzm-wavestrip,
+	.pzm-wavestrip-readout,
+	.pzm-xy,
+	.pzm-xy-readout {
 		--_pzm-relief: var(--pzm-relief, 0);
 		--_pzm-unlit-solid: var(--pzm-unlit, oklch(27.4% 0.005 286deg));
 		--_pzm-unlit: var(
@@ -89,9 +87,63 @@
 		}
 	}
 
-	:is(
+	.pzm-dial,
+	.pzm-envelope,
+	.pzm-button,
+	.pzm-keyboard,
+	.pzm-led,
+	.pzm-meter,
+	.pzm-number,
+	.pzm-ring,
+	.pzm-segmented-option,
+	.pzm-slider,
+	.pzm-spectrum,
+	.pzm-toggle,
+	.pzm-waveform,
+	.pzm-wavestrip,
+	.pzm-xy {
+		--_pzm-lit: var(--pzm-lit, oklch(76.9% 0.165 70deg));
+	}
+
+	.pzm-keyboard,
+	.pzm-led,
+	.pzm-meter,
+	.pzm-spectrum,
+	.pzm-toggle {
+		--_pzm-lit-ok: var(--pzm-lit-ok, oklch(79% 0.2 150deg));
+		--_pzm-lit-warning: var(--pzm-lit-warning, oklch(70.5% 0.187 48deg));
+		--_pzm-lit-danger: var(--pzm-lit-danger, oklch(63.7% 0.208 25deg));
+	}
+
+	.pzm-dial,
+	.pzm-envelope,
+	.pzm-number,
+	.pzm-slider,
+	.pzm-waveform,
+	.pzm-wavestrip,
+	.pzm-xy {
+		--_pzm-reveal-delay: var(--pzm-reveal-delay, 250ms);
+	}
+
+	/* Logical insets would mirror under a right-to-left page while translates and pointer maths stay physical */
+	.pzm-dial,
+	.pzm-envelope,
+	.pzm-keyboard,
+	.pzm-meter,
+	.pzm-number,
+	.pzm-segmented,
+	.pzm-slider,
+	.pzm-spectrum,
+	.pzm-switch,
+	.pzm-toggle,
+	.pzm-waveform,
+	.pzm-wavestrip,
+	.pzm-xy {
+		direction: ltr;
+	}
+
+	@media (forced-colors: active) {
 		.pzm-dial,
-		.pzm-envelope,
 		.pzm-button,
 		.pzm-keyboard,
 		.pzm-led,
@@ -100,57 +152,7 @@
 		.pzm-ring,
 		.pzm-segmented-option,
 		.pzm-slider,
-		.pzm-spectrum,
-		.pzm-toggle,
-		.pzm-waveform,
-		.pzm-wavestrip,
-		.pzm-xy
-	) {
-		--_pzm-lit: var(--pzm-lit, oklch(76.9% 0.165 70deg));
-	}
-
-	:is(.pzm-keyboard, .pzm-led, .pzm-meter, .pzm-spectrum, .pzm-toggle) {
-		--_pzm-lit-ok: var(--pzm-lit-ok, oklch(79% 0.2 150deg));
-		--_pzm-lit-warning: var(--pzm-lit-warning, oklch(70.5% 0.187 48deg));
-		--_pzm-lit-danger: var(--pzm-lit-danger, oklch(63.7% 0.208 25deg));
-	}
-
-	:is(.pzm-dial, .pzm-envelope, .pzm-number, .pzm-slider, .pzm-waveform, .pzm-wavestrip, .pzm-xy) {
-		--_pzm-reveal-delay: var(--pzm-reveal-delay, 250ms);
-	}
-
-	/* Logical insets would mirror under a right-to-left page while translates and pointer maths stay physical */
-	:is(
-		.pzm-dial,
-		.pzm-envelope,
-		.pzm-keyboard,
-		.pzm-meter,
-		.pzm-number,
-		.pzm-segmented,
-		.pzm-slider,
-		.pzm-spectrum,
-		.pzm-switch,
-		.pzm-toggle,
-		.pzm-waveform,
-		.pzm-wavestrip,
-		.pzm-xy
-	) {
-		direction: ltr;
-	}
-
-	@media (forced-colors: active) {
-		:is(
-			.pzm-dial,
-			.pzm-button,
-			.pzm-keyboard,
-			.pzm-led,
-			.pzm-meter,
-			.pzm-number,
-			.pzm-ring,
-			.pzm-segmented-option,
-			.pzm-slider,
-			.pzm-toggle
-		) {
+		.pzm-toggle {
 			--_pzm-lit: Highlight;
 			--_pzm-unlit: GrayText;
 		}

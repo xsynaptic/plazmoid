@@ -2,10 +2,10 @@ import type { Page } from '@playwright/test';
 import type { PlaybackDiagnostic } from '@xsynaptic/plazmoid-core';
 
 import { test as base, expect } from '@playwright/test';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 import { randomUUID } from 'node:crypto';
 
-import { fixtureOrigin, seekSeconds } from '#e2e/constants.ts';
-import { defaultLabels } from '#labels.ts';
+import { fixtureOrigin, pagePath, seekSeconds } from './constants.ts';
 
 export { expect } from '@playwright/test';
 
@@ -259,7 +259,7 @@ export const test = base.extend<{ consoleGuard: ConsoleGuard; harness: Harness }
 
 				for (const [name, value] of Object.entries(query)) search.set(name, String(value));
 
-				await page.goto(`/?${search.toString()}`);
+				await page.goto(`${pagePath}?${search.toString()}`);
 
 				if (isBound) await waitForBind(page);
 			},

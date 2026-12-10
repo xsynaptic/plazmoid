@@ -1,7 +1,6 @@
 {
 	"name": "@xsynaptic/plazmoid-ui",
-	"private": true,
-	"version": "0.40.0",
+	"version": "0.41.0",
 	"description": "Native custom elements for audio interfaces, themed with CSS custom properties",
 	"keywords": [
 		"custom-elements",

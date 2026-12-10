@@ -51,6 +51,7 @@ export default getConfig(
 				'packages/plazmoid-player/verify/**/*.ts',
 				'playground/test/**/*.ts',
 				'playground/e2e/**/*',
+				'playground/src/scripts/player/**/*.ts',
 			],
 			rules: {
 				'unicorn/consistent-boolean-name': 'off',
@@ -104,13 +105,7 @@ export default getConfig(
 		getBrowserConfig(['packages/*/src/**/*', 'playground/src/**/*']),
 		{
 			// Specs and the capture script run in Node and hand functions to `page.evaluate`, which run in the page
-			files: [
-				'packages/plazmoid-player/verify/e2e/**/*',
-				'packages/plazmoid-player/playwright.config.ts',
-				'playground/e2e/**/*',
-				'playground/scripts/**/*',
-				'playground/playwright.config.ts',
-			],
+			files: ['playground/e2e/**/*', 'playground/scripts/**/*', 'playground/playwright.config.ts'],
 			languageOptions: {
 				globals: { ...globals.node, ...globals.browser },
 			},

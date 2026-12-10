@@ -1,5 +1,6 @@
-import { expect, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { expect, test } from './test.ts';
 
 test.skip(({ isMobile }) => isMobile, 'The mini layout has no waveform to drag');
 

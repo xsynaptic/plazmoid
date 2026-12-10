@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
 
-import { seekSeconds } from '#e2e/constants.ts';
-import { expect, expectAdvancing, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
+
+import { seekSeconds } from './constants.ts';
+import { expect, expectAdvancing, test } from './test.ts';
 
 async function openQueue(page: Page, isMobile: boolean): Promise<void> {
 	if (!isMobile) {

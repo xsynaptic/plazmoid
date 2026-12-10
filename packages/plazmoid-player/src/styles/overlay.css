@@ -50,6 +50,10 @@
 	background-color: var(--pzm-artwork-well);
 }
 
+.pzm-overlay-art::before {
+	content: none;
+}
+
 .pzm-overlay-art:not(:has(.pzm-artwork)) {
 	display: none;
 }
@@ -97,6 +101,7 @@
 	--pzm-icon-px: var(--pzm-icon-px-close-large);
 }
 
+/* fallow-ignore-next-line css-selector-complexity -- the head's Close shares its class with the sheet's and differs only by its parent */
 .pzm-overlay-head > .pzm-overlay-close > .pzm-button {
 	position: absolute;
 	inset-block-start: calc((var(--pzm-line-height-large) - var(--pzm-button-size)) / 2);
@@ -104,34 +109,35 @@
 	z-index: var(--pzm-z-raised);
 }
 
-.pzm-overlay-track :is(.pzm-track-title, .pzm-track-empty) {
-	padding-inline-end: calc(var(--pzm-button-size) + var(--pzm-gap-tight));
+.pzm-overlay-track .pzm-track-title,
+.pzm-overlay-track .pzm-track-empty {
+	padding-inline-end: var(
+		--_pzm-overlay-title-room,
+		calc(var(--pzm-button-size) + var(--pzm-gap-tight))
+	);
 }
 
 /* Close leaves its corner for a row beside the track block, so the two buttons never cover the title */
-.pzm-overlay-head:has(> pzm-track-menu-button) {
+.pzm-overlay-head:has(pzm-track-menu-button) {
+	--_pzm-overlay-title-room: 0px;
+
 	display: flex;
 	gap: var(--pzm-control-gap);
 	align-items: start;
 }
 
-.pzm-overlay-head:has(> pzm-track-menu-button) > .pzm-overlay-track {
+.pzm-overlay-head > .pzm-overlay-track {
 	flex: 1 1 0%;
 	min-inline-size: 0;
 }
 
+/* fallow-ignore-next-line css-selector-complexity -- beside a menu, the head's Close and the menu's drawn button sit two hosts down */
 .pzm-overlay-head:has(> pzm-track-menu-button) > .pzm-overlay-close > .pzm-button,
 .pzm-overlay-head > pzm-track-menu-button > .pzm-track-menu > .pzm-button {
 	position: relative;
 	inset: auto;
 	margin-block-start: calc((var(--pzm-line-height-large) - var(--pzm-button-size)) / 2);
 	margin-inline: var(--_pzm-icon-margin);
-}
-
-.pzm-overlay-head:has(> pzm-track-menu-button)
-	.pzm-overlay-track
-	:is(.pzm-track-title, .pzm-track-empty) {
-	padding-inline-end: 0;
 }
 
 .pzm-overlay-head .pzm-track-menu {
@@ -152,7 +158,8 @@
 	line-height: var(--pzm-line-height);
 }
 
-.pzm-overlay-track :is(.pzm-time, .pzm-scrub-readout-clock) {
+.pzm-overlay-track .pzm-time,
+.pzm-overlay-track .pzm-scrub-readout-clock {
 	line-height: var(--pzm-line-height);
 }
 
@@ -238,9 +245,12 @@
 	border-bottom-color: var(--pzm-control-active);
 }
 
-.pzm-overlay-tabs > pzm-queue-actions > .pzm-queue-actions {
-	justify-content: flex-end;
-	padding: var(--pzm-gap-tight) var(--_pzm-row-inset);
+.pzm-overlay-tabs > pzm-queue-actions {
+	--_pzm-queue-actions-padding: var(--pzm-gap-tight) var(--_pzm-row-inset);
+}
+
+.pzm-queue-actions {
+	padding: var(--_pzm-queue-actions-padding, 0);
 }
 
 .pzm-overlay-list {
@@ -276,7 +286,7 @@
 	text-align: left;
 }
 
-.pzm-overlay-cue:has(> .pzm-row-metadata) {
+.pzm-overlay-cue:has(.pzm-row-metadata) {
 	grid-template:
 		'time title metadata' auto
 		'time artist metadata' auto / var(--pzm-clock-width) minmax(0, 1fr) fit-content(40%);

@@ -1,6 +1,6 @@
 {
 	"name": "@xsynaptic/plazmoid-player",
-	"version": "0.20.1",
+	"version": "0.21.0",
 	"description": "The interface for the Plazmoid audio player",
 	"keywords": [
 		"audio-player",
@@ -64,7 +64,6 @@
 		"./theme.css": "./dist/theme.css"
 	},
 	"imports": {
-		"#e2e/*": "./verify/e2e/*",
 		"#*": "./src/*"
 	},
 	"files": [
@@ -77,10 +76,7 @@
 	"scripts": {
 		"build": "tsdown",
 		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json && tsc --noEmit -p type-fixtures/registered && tsc --noEmit -p type-fixtures/non-json",
-		"cut-fixtures": "node verify/e2e/cut-fixtures.ts",
-		"check-models": "node verify/models/check-models.ts",
-		"player-page": "node verify/e2e/player-page.ts",
-		"test-e2e": "pnpm cut-fixtures && playwright test"
+		"check-models": "node verify/models/check-models.ts"
 	},
 	"dependencies": {
 		"@xsynaptic/plazmoid-wavedata": "workspace:^",
@@ -92,7 +88,6 @@
 	},
 	"devDependencies": {
 		"@fast-check/vitest": "^0.6.1",
-		"@playwright/test": "^1.65.2",
 		"@testing-library/dom": "^10.4.2",
 		"@xsynaptic/plazmoid-core": "workspace:^",
 		"@xsynaptic/plazmoid-ui": "workspace:^",

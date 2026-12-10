@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import type { StreamResolution } from '@xsynaptic/plazmoid-core';
 
 import { stallAfterMs } from '@xsynaptic/plazmoid-core/constants';
+import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 
-import { expect, expectAdvancing, test } from '#e2e/test.ts';
-import { defaultLabels } from '#labels.ts';
+import { expect, expectAdvancing, test } from './test.ts';
 
 interface HeldStream {
 	answer?: (resolution: StreamResolution) => void;

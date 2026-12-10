@@ -34,20 +34,22 @@
 	.pzm-theme-swatch::before,
 	.pzm-track-title::before {
 		position: absolute;
-		inset-block: calc((var(--pzm-hit-target) - 100%) / -2);
+		inset-block: var(--_pzm-hit-reach-start, calc((var(--pzm-hit-target) - 100%) / -2))
+			var(--_pzm-hit-reach-end, calc((var(--pzm-hit-target) - 100%) / -2));
 		inset-inline: 0;
 		content: '';
 	}
 
 	@container (width >= 26rem) {
-		.pzm-bar-grid .pzm-track-title::before {
-			inset-block: calc(var(--pzm-gap-tight) / -2);
+		.pzm-bar-grid .pzm-track-title {
+			--_pzm-hit-reach-start: calc(var(--pzm-gap-tight) / -2);
+			--_pzm-hit-reach-end: calc(var(--pzm-gap-tight) / -2);
 		}
 	}
 
 	@container (width < 26rem) {
-		.pzm-bar-grid .pzm-track-title::before {
-			inset-block-start: calc((var(--pzm-hit-target) - var(--pzm-button-size-primary)) / -2);
+		.pzm-bar-grid .pzm-track-title {
+			--_pzm-hit-reach-start: calc((var(--pzm-hit-target) - var(--pzm-button-size-primary)) / -2);
 		}
 	}
 }

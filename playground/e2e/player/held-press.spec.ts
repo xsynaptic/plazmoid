@@ -1,6 +1,6 @@
 import { heldPressAttribute } from '@xsynaptic/plazmoid-core/constants';
 
-import { expect, expectAdvancing, test } from '#e2e/test.ts';
+import { expect, expectAdvancing, test } from './test.ts';
 
 // Chromium and Firefox let any later `play()` through once the page has been clicked, so only WebKit can refuse a late replay
 test.skip(({ browserName }) => browserName !== 'webkit', 'Only WebKit expires the gesture');

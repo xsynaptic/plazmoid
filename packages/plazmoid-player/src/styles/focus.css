@@ -1,13 +1,11 @@
-:is(
-	.pzm-overlay-cue,
-	.pzm-overlay-tab,
-	.pzm-scope-toggle,
-	.pzm-theme-swatch,
-	.pzm-time,
-	.pzm-track-title,
-	.pzm-tray-handle,
-	.pzm-tray-pick
-):focus-visible {
+.pzm-overlay-cue:focus-visible,
+.pzm-overlay-tab:focus-visible,
+.pzm-scope-toggle:focus-visible,
+.pzm-theme-swatch:focus-visible,
+.pzm-time:focus-visible,
+.pzm-track-title:focus-visible,
+.pzm-tray-handle:focus-visible,
+.pzm-tray-pick:focus-visible {
 	outline: var(--pzm-focus-width) solid var(--pzm-focus-ring);
 	outline-offset: var(--pzm-focus-offset);
 }

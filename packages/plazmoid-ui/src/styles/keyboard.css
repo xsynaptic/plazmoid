@@ -21,6 +21,7 @@
 		);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-keyboard):not([hidden]) {
 		display: contents;
 	}
@@ -339,9 +340,11 @@
 			opacity: var(--pzm-disabled-opacity, 0.5);
 		}
 
-		.pzm-keyboard-key:focus-visible:not([data-pzm-pointer-focus]) > .pzm-keyboard-cap {
-			outline: var(--pzm-focus-outline, 2px solid transparent);
-			outline-offset: var(--pzm-focus-outline-offset, -2px);
+		.pzm-keyboard-key:focus-visible:not([data-pzm-pointer-focus]) {
+			& > .pzm-keyboard-cap {
+				outline: var(--pzm-focus-outline, 2px solid transparent);
+				outline-offset: var(--pzm-focus-outline-offset, -2px);
+			}
 		}
 	}
 

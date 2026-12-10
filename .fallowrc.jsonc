@@ -25,9 +25,32 @@
 		"css-token-drift": "error",
 		"css-duplicate-block": "error",
 		"css-broken-reference": "error",
+		"css-dead-surface": "error",
+		"css-selector-complexity": "error",
 		"stale-suppressions": "error",
 		"require-suppression-reason": "error",
 	},
+	"overrides": [
+		{
+			// These sheets register `@property` values that only script reads, through `getComputedStyle`, which css-dead-surface cannot see
+			"files": [
+				"packages/plazmoid-ui/src/styles/dial.css",
+				"packages/plazmoid-ui/src/styles/material/core.css",
+				"packages/plazmoid-ui/src/styles/material/value.css",
+				"packages/plazmoid-ui/src/styles/number.css",
+				"packages/plazmoid-ui/src/styles/spectrum.css",
+				"packages/plazmoid-ui/src/styles/ticker.css",
+				"packages/plazmoid-ui/src/styles/waveform.css",
+				"packages/plazmoid-ui/src/styles/wavestrip.css",
+			],
+			"rules": { "css-dead-surface": "off" },
+		},
+		{
+			// Tailwind fills the `theme` and `utilities` layers this sheet declares, which css-dead-surface cannot see
+			"files": ["playground/src/styles/playground.css"],
+			"rules": { "css-dead-surface": "off" },
+		},
+	],
 	"health": {
 		// ESLint scores neither cognitive complexity nor a template, so this is the one ceiling on either
 		"maxCognitive": 10,
@@ -62,8 +85,8 @@
 			{ "from": "stats", "allow": ["stats"] },
 			// The library ships alone, so it reaches nothing outside itself
 			{ "from": "ui", "allow": ["ui"] },
-			// The playground reaches the library through its package name, which resolves into the built `dist`
-			{ "from": "playground", "allow": ["playground", "ui"] },
+			// The playground reaches each package through its package name, which resolves into the built `dist`
+			{ "from": "playground", "allow": ["playground", "ui", "player", "core", "wavedata"] },
 		],
 	},
 }

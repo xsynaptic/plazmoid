@@ -18,6 +18,7 @@
 		--_pzm-envelope-aspect-ratio: var(--pzm-envelope-aspect-ratio, 3);
 	}
 
+	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
 	:has(> .pzm-envelope):not([hidden]) {
 		display: contents;
 	}
@@ -166,13 +167,15 @@
 	}
 
 	@media (hover: hover) {
-		:is(.pzm-envelope-curve, .pzm-envelope-handle):not([data-pzm-disabled]):hover {
+		.pzm-envelope-curve:not([data-pzm-disabled]):hover,
+		.pzm-envelope-handle:not([data-pzm-disabled]):hover {
 			--_pzm-point-ring: var(--_pzm-point-lift);
 			--_pzm-point-core: var(--_pzm-point-lift);
 		}
 	}
 
-	:is(.pzm-envelope-curve, .pzm-envelope-handle):not([data-pzm-disabled]):active {
+	.pzm-envelope-curve:not([data-pzm-disabled]):active,
+	.pzm-envelope-handle:not([data-pzm-disabled]):active {
 		--_pzm-point-ring: var(--_pzm-lit);
 		--_pzm-point-core: var(--_pzm-point-ring);
 		--_pzm-point-halo: color-mix(
@@ -206,7 +209,8 @@
 
 		/* Spelt as the rules above are, to outrank them */
 		:is(.pzm-envelope-curve, .pzm-envelope-handle)[data-pzm-disabled],
-		:is(.pzm-envelope-curve, .pzm-envelope-handle):not([data-pzm-disabled]):active {
+		.pzm-envelope-curve:not([data-pzm-disabled]):active,
+		.pzm-envelope-handle:not([data-pzm-disabled]):active {
 			--_pzm-point-core: Canvas;
 		}
 

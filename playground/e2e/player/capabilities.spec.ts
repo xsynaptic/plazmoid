@@ -1,7 +1,8 @@
-import { test } from '#e2e/test.ts';
+import { pagePath } from './constants.ts';
+import { test } from './test.ts';
 
 test('capabilities', async ({ page }, testInfo) => {
-	await page.goto('/');
+	await page.goto(pagePath);
 
 	const capabilities = await page.evaluate(() => {
 		const probe = document.createElement('audio');
