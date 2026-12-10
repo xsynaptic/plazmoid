@@ -1,12 +1,3 @@
-import { defineProject } from 'vitest/config';
+import { sourceProject } from '../../vitest.project.ts';
 
-export default defineProject({
-	test: {
-		environment: 'happy-dom',
-		environmentOptions: { happyDOM: { settings: { enableCSSFileLoading: true } } },
-		include: ['src/**/*.test.ts'],
-		name: 'stats',
-		restoreMocks: true,
-		unstubGlobals: true,
-	},
-});
+export default sourceProject('stats', import.meta.dirname);

@@ -1,6 +1,6 @@
 import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
-import { template } from '@xsynaptic/plazmoid-ui/element';
+import { splitCommaList, template } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 import type { WaveformTheme } from '#types.ts';
@@ -77,7 +77,7 @@ function paintSwatch(swatch: HTMLElement): void {
 	const palette = getComputedStyle(swatch).getPropertyValue('--pzm-waveform-tint-palette').trim();
 	if (palette === '') return;
 
-	const stops = topLevelCount(palette) === 1 ? `${palette}, ${palette}` : palette;
+	const stops = splitCommaList(palette).length === 1 ? `${palette}, ${palette}` : palette;
 
 	swatch.style.backgroundImage = `linear-gradient(90deg, ${stops})`;
 }
@@ -195,17 +195,4 @@ function renderThemeSwatch({ label, name }: WaveformTheme, current: string | und
 	swatch.tabIndex = isCurrent ? 0 : -1;
 
 	return swatch;
-}
-
-function topLevelCount(list: string): number {
-	let count = 1;
-	let depth = 0;
-
-	for (const character of list) {
-		if (character === '(') depth += 1;
-		else if (character === ')') depth -= 1;
-		else if (character === ',' && depth === 0) count += 1;
-	}
-
-	return count;
 }

@@ -1,4 +1,5 @@
 import { requireChild } from '#element/render.ts';
+import { writeText } from '#element/write-text.ts';
 
 interface ReadoutView {
 	anchor: HTMLElement;
@@ -41,9 +42,7 @@ export class Readout {
 		}
 
 		this.#text.hidden = text === undefined;
-		if (isOpen && text !== undefined && this.#text.textContent !== text) {
-			this.#text.textContent = text;
-		}
+		if (isOpen && text !== undefined) writeText(this.#text, text);
 		this.#toggle(isOpen);
 	}
 

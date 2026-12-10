@@ -1,4 +1,5 @@
 import { requireChild, template } from '#element/render.ts';
+import { writeText } from '#element/write-text.ts';
 import { PzmValueElement } from '#elements/value-element.ts';
 
 declare global {
@@ -71,7 +72,7 @@ export class PzmNumber extends PzmValueElement {
 	}
 
 	protected draw(): void {
-		this.#digits.textContent = this.valueText;
+		writeText(this.#digits, this.valueText);
 	}
 
 	protected override tapTarget(): number | undefined {

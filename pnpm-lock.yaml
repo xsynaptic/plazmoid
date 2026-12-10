@@ -216,6 +216,9 @@ importers:
       '@xsynaptic/stylelint-config':
         specifier: ^2.0.0
         version: 2.0.0(postcss@8.5.34)(stylelint@18.2.0)
+      autoprefixer:
+        specifier: ^10.7.1
+        version: 10.7.1(postcss@8.5.34)
       eslint:
         specifier: ^10.16.0
         version: 10.16.0(jiti@2.7.0)
@@ -240,6 +243,12 @@ importers:
       lefthook:
         specifier: ^2.3.1
         version: 2.3.1
+      postcss:
+        specifier: ^8.5.34
+        version: 8.5.34
+      postcss-nesting:
+        specifier: ^14.0.3
+        version: 14.0.3(postcss@8.5.34)
       prettier:
         specifier: ^3.10.2
         version: 3.10.2
@@ -347,15 +356,6 @@ importers:
 
   packages/plazmoid-ui:
     devDependencies:
-      autoprefixer:
-        specifier: ^10.7.1
-        version: 10.7.1(postcss@8.5.34)
-      postcss:
-        specifier: ^8.5.34
-        version: 8.5.34
-      postcss-nesting:
-        specifier: ^14.0.3
-        version: 14.0.3(postcss@8.5.34)
       publint:
         specifier: ^0.3.25
         version: 0.3.25

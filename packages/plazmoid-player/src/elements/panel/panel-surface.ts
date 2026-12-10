@@ -8,6 +8,7 @@ import { defineOnce, requireChild, template } from '@xsynaptic/plazmoid-ui/eleme
 
 import type { PlayerContext } from '#elements/player-context.ts';
 
+import { bindSeek } from '#elements/bind-seek.ts';
 import { PlayerPanelControls } from '#elements/panel/panel-controls.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
 import { panelZoomMax, panelZoomMin } from '#view/zoom-levels.ts';
@@ -70,13 +71,6 @@ export function connectPanelSurface(
 	waveform.zoomMax = panelZoomMax;
 	waveform.zoomMin = panelZoomMin;
 	waveform.addEventListener(
-		'change',
-		() => {
-			store.getState().seek(waveform.value);
-		},
-		{ signal },
-	);
-	waveform.addEventListener(
 		'pzm-zoom',
 		() => {
 			view.getState().setPanelZoom(waveform.zoom);
@@ -101,6 +95,7 @@ export function connectPanelSurface(
 	);
 	bindLoadedWaveform(waveform, store, signal, { showsPending: true });
 	bindAdjacentWaves(waveform, store, signal);
+	bindSeek(waveform, store, signal);
 	bindPlayback(waveform, context, signal);
 }
 
@@ -109,14 +104,6 @@ function bindPlayback(
 	{ store, view }: PlayerContext,
 	signal: AbortSignal,
 ): void {
-	bind(
-		store,
-		(state) => state.currentTimeSeconds,
-		(seconds) => {
-			waveform.value = seconds;
-		},
-		signal,
-	);
 	bind(
 		store,
 		(state) => state.status === 'playing',

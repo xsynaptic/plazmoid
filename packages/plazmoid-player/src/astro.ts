@@ -17,6 +17,7 @@ import type { WaveformTheme } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
 
 import { bindAstroRouter, loadPersistedStylesheet } from '#lib/astro-router.ts';
+import { requestIdle } from '#lib/request-idle.ts';
 import { loadPreferences } from '#preferences/load-preferences.ts';
 import { localPreferences } from '#preferences/local-preferences.ts';
 import {
@@ -70,8 +71,6 @@ type HookOption =
 const hostSelector = '[data-pzm-host]';
 
 const parserKeys = ['parseCueMetadata', 'parseTrackMetadata'];
-
-const idleFallbackMs = 200;
 
 const started = new WeakSet<Element>();
 
@@ -210,13 +209,6 @@ async function loadHooks(load: AstroPlayerConfig['load']): Promise<AstroPlayerHo
 
 function whenIdle(): Promise<void> {
 	return new Promise((resolve) => {
-		if (typeof requestIdleCallback === 'function') {
-			requestIdleCallback(() => {
-				resolve();
-			});
-			return;
-		}
-
-		setTimeout(resolve, idleFallbackMs);
+		requestIdle(resolve);
 	});
 }

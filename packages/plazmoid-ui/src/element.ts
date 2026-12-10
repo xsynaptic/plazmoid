@@ -1,5 +1,6 @@
 export { appendOnce } from '#element/append-once.ts';
 export { PzmBaseElement } from '#element/base-element.ts';
+export { splitCommaList } from '#element/comma-list.ts';
 export { defineOnce } from '#element/define-once.ts';
 export type { KeyedChildren } from '#element/keyed-children.ts';
 export { keyedChildren } from '#element/keyed-children.ts';

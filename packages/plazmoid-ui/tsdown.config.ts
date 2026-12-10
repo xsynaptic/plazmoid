@@ -2,22 +2,19 @@ import type { UserConfig } from 'tsdown';
 
 import { defineConfig } from 'tsdown';
 
+import { tsdownBase } from '../../tsdown.base.ts';
+
 const shared = {
-	clean: ['dist'],
+	...tsdownBase,
 	entry: ['src/index.ts', 'src/define.ts', 'src/define/*.ts', 'src/element.ts'],
-	format: 'esm',
-	minify: false,
-	platform: 'browser',
-	report: false,
-	unbundle: true,
 } satisfies UserConfig;
 
 export default defineConfig([
 	{
 		...shared,
 		define: { __DEV__: 'true' },
-		dts: true,
 		outDir: 'dist/dev',
+		publint: false,
 		sourcemap: true,
 	},
 	{
@@ -30,6 +27,5 @@ export default defineConfig([
 		define: { __DEV__: 'false' },
 		dts: false,
 		outDir: 'dist/default',
-		publint: true,
 	},
 ]);

@@ -6,6 +6,7 @@ import { appendOnce, PzmBaseElement, requireChild, template } from '@xsynaptic/p
 
 import { bindBuffered } from '#elements/bind-buffered.ts';
 import { bindScrubPreview } from '#elements/bind-scrub-preview.ts';
+import { bindSeek } from '#elements/bind-seek.ts';
 import { playerContext } from '#elements/player-context.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
 
@@ -36,14 +37,6 @@ export class PlayerProgress extends PzmBaseElement {
 		const slider = requireChild(this.#strip, 'pzm-slider', PzmSlider);
 
 		slider.setAttribute('aria-label', labels.seek);
-		slider.addEventListener(
-			'change',
-			() => {
-				store.getState().seek(slider.value);
-			},
-			{ signal },
-		);
-
 		bind(
 			store,
 			selectDuration,
@@ -59,14 +52,7 @@ export class PlayerProgress extends PzmBaseElement {
 			},
 			signal,
 		);
-		bind(
-			store,
-			(state) => state.currentTimeSeconds,
-			(seconds) => {
-				slider.value = seconds;
-			},
-			signal,
-		);
+		bindSeek(slider, store, signal);
 		bindBuffered(slider, store, signal);
 		bindScrubPreview(slider, view.getState().setScrubPreview, signal);
 	}

@@ -1,7 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 
-import { splitCommaList } from '#lib/comma-list.ts';
+import { splitCommaList } from '#element/comma-list.ts';
 
 const space = fc.stringMatching(/^[\t\n ]{0,3}$/);
 const word = fc.stringMatching(/^[\d#%.a-z-]{1,8}$/);

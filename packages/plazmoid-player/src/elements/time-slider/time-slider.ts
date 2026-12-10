@@ -23,6 +23,7 @@ import type { PlayerLabels } from '#types.ts';
 
 import { bindBuffered } from '#elements/bind-buffered.ts';
 import { bindScrubPreview } from '#elements/bind-scrub-preview.ts';
+import { bindSeek } from '#elements/bind-seek.ts';
 import { playerContext } from '#elements/player-context.ts';
 import { labelPlacement } from '#elements/time-slider/label-placement.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
@@ -109,14 +110,6 @@ export class PlayerTimeSlider extends PzmBaseElement {
 		const { strip } = parts;
 
 		strip.setAttribute('aria-label', labels.seek);
-		strip.addEventListener(
-			'change',
-			() => {
-				store.getState().seek(strip.value);
-			},
-			{ signal },
-		);
-
 		bind(
 			store,
 			selectStrip,
@@ -134,14 +127,7 @@ export class PlayerTimeSlider extends PzmBaseElement {
 			},
 			signal,
 		);
-		bind(
-			store,
-			(state) => state.currentTimeSeconds,
-			(seconds) => {
-				strip.value = seconds;
-			},
-			signal,
-		);
+		bindSeek(strip, store, signal);
 		bindBuffered(strip, store, signal);
 		bindReadout(
 			parts,
