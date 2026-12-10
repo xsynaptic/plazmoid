@@ -118,8 +118,8 @@
 		}
 
 		&:focus-visible {
-			outline: var(--pzm-focus-outline, 2px solid transparent);
-			outline-offset: var(--pzm-focus-outline-offset, -2px);
+			outline: var(--_pzm-focus-outline);
+			outline-offset: var(--_pzm-focus-offset);
 		}
 
 		&:has([data-pzm-momentary]) {

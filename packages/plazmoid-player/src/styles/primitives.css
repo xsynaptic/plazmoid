@@ -23,15 +23,15 @@
 	block-size: var(--pzm-readout-size);
 	padding: 0 0.375rem;
 	line-height: calc(var(--pzm-readout-size) - 2px);
-	background-color: var(--pzm-popover);
-	border: 1px solid var(--pzm-border);
-	border-radius: var(--pzm-radius);
+	background-color: var(--pzm-glass);
+	border: 1px solid var(--pzm-glass-edge);
+	border-radius: calc(var(--pzm-readout-size) * var(--pzm-readout-radius-ratio));
 }
 
 .pzm-popover {
 	background-color: var(--pzm-popover);
 	border: 1px solid var(--pzm-border);
-	border-radius: var(--pzm-radius-large);
+	border-radius: var(--pzm-surface-radius-large);
 	box-shadow: var(--pzm-shadow-popover);
 	animation-name: pzm-popover-in;
 	animation-duration: var(--pzm-duration-slow);
@@ -52,53 +52,17 @@
 	}
 }
 
-/* Registered, so the cap's fill can fade; the library swaps it on hover with no transition */
-@property --_pzm-pill-cap {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: transparent;
-}
-
 .pzm-button-pill {
-	--_pzm-pill-fill: var(--pzm-pill);
-	--_pzm-pill-speed: 150ms;
-	--_pzm-pill-cap: var(--_pzm-pill-fill);
-	--_pzm-pill-edge: var(--_pzm-pill-fill);
 	--pzm-button-bevel-ratio: 0;
 	--pzm-button-face-radius-ratio: 0.5;
 	--pzm-button-radius-ratio: 0.5;
-	--pzm-cap: var(--_pzm-pill-cap);
-	--pzm-cap-edge: var(--_pzm-pill-edge);
-	--pzm-cap-hover: var(--_pzm-pill-cap);
-	--pzm-fade-duration: var(--_pzm-pill-speed);
+	--pzm-cap: var(--pzm-pill);
+	--pzm-cap-disabled: var(--pzm-pill-inert);
+	--pzm-cap-hover: var(--pzm-pill-hover);
+	--pzm-cap-lit: var(--pzm-pill-active);
+	--pzm-cap-lit-hover: var(--pzm-pill-active-hover);
 	--pzm-ink: var(--pzm-pill-text);
 	--pzm-ink-hover: var(--pzm-meta-hover);
-
-	transition: --_pzm-pill-cap var(--_pzm-pill-speed) var(--pzm-ease);
-}
-
-@media (hover: hover) {
-	.pzm-button-pill:has(.pzm-button:hover) {
-		--_pzm-pill-fill: var(--pzm-pill-hover);
-		--_pzm-pill-speed: var(--_pzm-pill-hover-speed, 50ms);
-	}
-}
-
-.pzm-button-pill:has(.pzm-button:focus-visible) {
-	--_pzm-pill-fill: var(--pzm-pill-hover);
-	--_pzm-pill-speed: 50ms;
-}
-
-.pzm-button-pill:has(.pzm-button[aria-pressed='true']) {
-	--pzm-pill: var(--pzm-pill-active);
-	--pzm-pill-hover: var(--pzm-pill-active-hover);
-}
-
-.pzm-button-pill:has(.pzm-button[aria-disabled='true']) {
-	--_pzm-pill-hover-speed: 150ms;
-	--_pzm-pill-cap: var(--pzm-pill-inert);
-	--_pzm-pill-edge: var(--pzm-pill);
-	--pzm-ink-disabled: var(--pzm-control-inert);
 }
 
 .pzm-header {

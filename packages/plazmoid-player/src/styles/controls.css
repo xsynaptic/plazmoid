@@ -1,50 +1,43 @@
-/* One surface for every boxed readout: the typed entries and the dial's */
 pzm-root {
 	--pzm-entry-selection: var(--pzm-control-active);
 	--pzm-glass: var(--pzm-popover);
 	--pzm-glass-edge: var(--pzm-border);
 	--pzm-glass-font: var(--pzm-font-mono);
 	--pzm-glass-text: var(--pzm-clock);
+	--pzm-ink-disabled: var(--pzm-control-inert);
+	--pzm-ink-hover: var(--pzm-control-hover);
+	--pzm-lit: var(--pzm-control-active);
+	--pzm-lit-hover: var(--pzm-control-active-hover);
 	--pzm-readout-depth: 0;
 }
 
-/* Mapped here rather than on `pzm-root`, so the generic dial tokens reach the volume alone */
 .pzm-volume {
-	--pzm-cap: var(--pzm-volume-cap);
-	--pzm-cap-hover: var(--pzm-volume-cap-hover);
-	--pzm-dial-size: var(--_pzm-volume-size);
-	--pzm-dimmed: var(--pzm-volume-dimmed);
-	--pzm-focus: var(--_pzm-volume-focus);
-	--pzm-ink: var(--pzm-volume-ink);
-	--pzm-light-tilt: var(--pzm-volume-light-tilt);
-	--pzm-lit: var(--_pzm-volume-lit);
-	--pzm-relief: var(--pzm-volume-relief);
-	--pzm-unlit: var(--pzm-volume-unlit);
-
 	display: flex;
 	flex-shrink: 0;
 	gap: var(--pzm-gap);
 	align-items: center;
 }
 
-/* On the button itself, so the dial's tokens on `.pzm-volume` never reach the mute button beside it */
+/* On the dial rather than `.pzm-volume`, so the generic dial tokens never reach the mute button beside it */
+.pzm-volume > pzm-dial {
+	--pzm-cap: var(--pzm-volume-cap);
+	--pzm-cap-hover: var(--pzm-volume-cap-hover);
+	--pzm-dial-size: var(--_pzm-volume-size);
+	--pzm-dimmed: var(--pzm-volume-dimmed);
+	--pzm-ink: var(--pzm-volume-ink);
+	--pzm-light-tilt: var(--pzm-volume-light-tilt);
+	--pzm-lit: var(--_pzm-volume-lit);
+	--pzm-relief: var(--pzm-volume-relief);
+	--pzm-unlit: var(--pzm-volume-unlit);
+}
+
+/* A size token's `var()` resolves where it is declared, so these sit on each button to read its own `--pzm-button-px` */
 pzm-root pzm-button {
 	--pzm-button-icon-ratio: calc(var(--pzm-icon-px) / var(--pzm-button-px));
 	--pzm-button-size: calc(var(--pzm-button-px) / 16 * 1rem);
-	--pzm-cap: initial;
-	--pzm-cap-hover: initial;
 
 	/* plazmoid-ui fades a disabled cap by default; the inert ink already marks it here */
 	--pzm-disabled-opacity: 1;
-	--pzm-focus-glow: 0;
-	--pzm-focus-outline: var(--pzm-focus-width) solid var(--pzm-focus-ring);
-	--pzm-focus-outline-offset: var(--pzm-focus-offset);
-	--pzm-ink: initial;
-	--pzm-ink-disabled: var(--pzm-control-inert);
-	--pzm-ink-hover: var(--pzm-control-hover);
-	--pzm-lit: var(--pzm-control-active);
-	--pzm-lit-hover: var(--pzm-control-active-hover);
-	--pzm-relief: 0;
 
 	color: var(--pzm-control);
 }
@@ -115,42 +108,41 @@ pzm-seek-button + pzm-step-button > .pzm-step-button > .pzm-button {
 	margin-inline-start: var(--_pzm-icon-margin);
 }
 
-:is(.pzm-waveform-frame, .pzm-panel) {
-	--pzm-focus: var(--pzm-focus-ring);
-	--pzm-scrub: var(--pzm-waveform-scrub);
+:is(.pzm-progress-strip, .pzm-panel) {
+	--pzm-scrub: var(--pzm-progress-scrub);
 }
 
-.pzm-waveform-frame {
-	--pzm-buffered: var(--pzm-waveform-buffered);
-	--pzm-focus-radius: var(--pzm-radius);
-	--pzm-lit: var(--pzm-waveform-played);
+.pzm-progress-strip {
+	--pzm-buffered: var(--pzm-progress-buffered);
+	--pzm-focus-radius: var(--pzm-surface-radius);
+	--pzm-lit: var(--pzm-progress-played);
 	--pzm-marker: var(--pzm-cue-dot);
 	--pzm-reveal-delay: 150ms;
-	--pzm-unplayed: var(--pzm-waveform-unplayed);
+	--pzm-unplayed: var(--pzm-progress-unplayed);
 	--pzm-wavestrip-groove-size: 0.25rem;
 	--pzm-wavestrip-length: 100%;
 	--pzm-wavestrip-marker-edge-width: 1px;
 	--pzm-wavestrip-marker-size: var(--pzm-cue-size);
 
 	position: relative;
-	block-size: var(--pzm-waveform-height);
+	block-size: var(--pzm-progress-strip-height);
 }
 
-.pzm-waveform-frame > :not([disabled]) {
+.pzm-progress-strip > :not([disabled]) {
 	--pzm-touch-action: none;
 }
 
 .pzm-scope {
 	--pzm-focus-offset: calc(-1 * var(--pzm-focus-width));
-	--pzm-lit: var(--pzm-waveform-played);
+	--pzm-lit: var(--pzm-progress-played);
 	--pzm-screen-radius-ratio: 0.25;
 	--pzm-screen-size: 2rem;
-	--pzm-waveform-base: var(--pzm-waveform-played);
+	--pzm-waveform-base: var(--pzm-progress-played);
 	--pzm-waveform-ends: transparent;
-	--pzm-waveform-grid: var(--pzm-waveform-played);
+	--pzm-waveform-grid: var(--pzm-progress-played);
 	--pzm-waveform-length: 100%;
 	--pzm-waveform-peaks: var(--pzm-scope-peaks);
-	--pzm-waveform-playhead: color-mix(in oklab, var(--pzm-waveform-played) 20%, transparent);
+	--pzm-waveform-playhead: color-mix(in oklab, var(--pzm-progress-played) 20%, transparent);
 	--pzm-waveform-playhead-width: 1px;
 	--pzm-waveform-size: var(--pzm-screen-size);
 
@@ -167,7 +159,7 @@ pzm-seek-button + pzm-step-button > .pzm-step-button > .pzm-button {
 	inline-size: 100%;
 	block-size: 100%;
 	opacity: var(--_pzm-scope-trace-opacity, 1);
-	filter: drop-shadow(0 0 2px color-mix(in oklab, var(--pzm-waveform-played) 50%, transparent));
+	filter: drop-shadow(0 0 2px color-mix(in oklab, var(--pzm-progress-played) 50%, transparent));
 	mask-image: linear-gradient(to right, rgb(0 0 0 / 55%), #000 15% 85%, rgb(0 0 0 / 55%));
 	mask-repeat: no-repeat;
 	transition: opacity var(--_pzm-transition-slow);

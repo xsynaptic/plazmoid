@@ -136,7 +136,9 @@
 		border: 0;
 		border-radius: var(--_pzm-button-corner);
 		box-shadow: var(--_pzm-well);
-		transition: color var(--_pzm-fade-duration) ease-out var(--_pzm-button-busy-delay, 0s);
+		transition:
+			color var(--_pzm-fade-duration) ease-out var(--_pzm-button-busy-delay, 0s),
+			--_pzm-cap var(--_pzm-fade-duration) ease-out;
 	}
 
 	/* An `auto` width stretches in a column flex or grid parent */

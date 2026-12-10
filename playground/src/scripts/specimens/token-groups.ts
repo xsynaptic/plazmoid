@@ -60,6 +60,9 @@ export const tokenGroups: Array<TokenGroup> = [
 			colour('unlit', '--pzm-unlit'),
 			colour('cap', '--pzm-cap'),
 			colour('cap hover', '--pzm-cap-hover'),
+			colour('cap lit', '--pzm-cap-lit', { resolved: '--_pzm-cap-rest' }),
+			colour('cap lit hover', '--pzm-cap-lit-hover', { resolved: '--_pzm-cap-hover' }),
+			colour('cap disabled', '--pzm-cap-disabled', { resolved: '--_pzm-cap-rest' }),
 			colour('ink', '--pzm-ink', { resolved: '--_pzm-ink' }),
 			colour('ink disabled', '--pzm-ink-disabled', { resolved: '--_pzm-ink-disabled' }),
 			colour('focus', '--pzm-focus'),
@@ -67,6 +70,18 @@ export const tokenGroups: Array<TokenGroup> = [
 				...range('focus glow', '--pzm-focus-glow', [0, 1, 0.05]),
 				resolved: '--_pzm-focus-strength',
 			},
+			{
+				kind: 'choice',
+				label: 'focus width',
+				options: [
+					{ label: 'none', value: '' },
+					{ label: '1px', value: '1px' },
+					{ label: '2px', value: '2px' },
+					{ label: '3px', value: '3px' },
+				],
+				token: '--pzm-focus-width',
+			},
+			range('focus offset', '--pzm-focus-offset', [-4, 4, 1, 'px']),
 			range('disabled opacity', '--pzm-disabled-opacity', [0.2, 1, 0.05]),
 			colour('dimmed', '--pzm-dimmed', { resolved: '--_pzm-lit-off' }),
 			colour('modulation', '--pzm-modulation', {

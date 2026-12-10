@@ -41,11 +41,10 @@
 }
 
 .pzm-progress {
-	--pzm-buffered: var(--pzm-waveform-buffered);
-	--pzm-focus: var(--pzm-bar-border);
-	--pzm-lit: var(--_pzm-progress-played);
+	--pzm-buffered: var(--pzm-progress-buffered);
+	--pzm-lit: var(--pzm-progress-played);
 	--pzm-reveal-delay: 150ms;
-	--pzm-scrub: var(--pzm-waveform-scrub);
+	--pzm-scrub: var(--pzm-progress-scrub);
 	--pzm-slider-cap-ratio: 0;
 	--pzm-slider-groove-anchor: 1;
 	--pzm-slider-groove-hover-delay: 100ms;
@@ -55,7 +54,7 @@
 	--pzm-slider-indicator-ratio: 0;
 	--pzm-slider-length: 100%;
 	--pzm-slider-size: calc(var(--pzm-progress-height) * 3);
-	--pzm-unlit: var(--pzm-waveform-unplayed);
+	--pzm-unlit: var(--pzm-progress-unplayed);
 
 	display: none;
 }
@@ -74,7 +73,7 @@
 .pzm-bar-grid {
 	--_pzm-layout: 'transport info panel volume queue expand' auto 'seek seek seek seek seek seek'
 		minmax(0, 1fr) / auto minmax(0, 1fr) auto auto auto auto;
-	--pzm-waveform-height: var(--pzm-waveform-height-bar);
+	--pzm-progress-strip-height: var(--pzm-progress-strip-height-bar);
 
 	display: grid;
 	grid-template: var(--_pzm-layout);
@@ -155,9 +154,9 @@
 	grid-area: info;
 }
 
-.pzm-bar-grid .pzm-waveform-frame {
+.pzm-bar-grid .pzm-progress-strip {
 	grid-area: seek;
-	min-block-size: var(--pzm-waveform-height);
+	min-block-size: var(--pzm-progress-strip-height);
 }
 
 .pzm-panel-toggle > .pzm-button {
@@ -279,7 +278,7 @@
 
 	.pzm-bar > pzm-panel,
 	.pzm-bar-grid .pzm-artwork,
-	.pzm-bar-grid .pzm-waveform-frame,
+	.pzm-bar-grid .pzm-progress-strip,
 	.pzm-bar-grid .pzm-panel-toggle,
 	.pzm-bar-grid .pzm-step-button,
 	.pzm-bar-grid .pzm-volume {

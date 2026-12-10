@@ -78,7 +78,7 @@ const noCuePoints: ReadonlyArray<CuePoint> = [];
 
 const renderFrame = template(
 	/* HTML */ `
-		<div class="pzm-waveform-frame">
+		<div class="pzm-progress-strip">
 			<pzm-wavestrip
 				cancellable
 				double-press="none"

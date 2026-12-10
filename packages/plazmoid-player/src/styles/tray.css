@@ -84,7 +84,7 @@
 	color: var(--pzm-drag-handle);
 	touch-action: none;
 	cursor: grab;
-	border-radius: var(--pzm-radius);
+	border-radius: var(--pzm-surface-radius);
 	transition: color var(--_pzm-transition);
 }
 

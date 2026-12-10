@@ -60,16 +60,25 @@ test('a latched button and a chosen option rest at the latched scale and dip to 
 	});
 });
 
-test('keyboard focus draws the focus outline, and no glow at strength 0', async ({
+test('keyboard focus draws a transparent outline until a focus width is set, then one in the focus colour, and no glow at strength 0', async ({
 	isMobile,
 	page,
 }) => {
 	test.skip(isMobile, mouseOnly);
 
+	const option = page.locator('#mode .pzm-segmented-option[tabindex="0"]');
+
+	await setTokens(page, { '--pzm-focus': 'rgb(1, 2, 3)' });
+	await option.focus();
+	await expect(option.locator(':scope > .pzm-segmented-cap')).toHaveCSS(
+		'outline-color',
+		'rgba(0, 0, 0, 0)',
+	);
+
 	await setTokens(page, {
 		'--pzm-focus-glow': '0',
-		'--pzm-focus-outline': '3px solid rgb(1, 2, 3)',
-		'--pzm-focus-outline-offset': '4px',
+		'--pzm-focus-offset': '4px',
+		'--pzm-focus-width': '3px',
 	});
 
 	for (const [selector, ringed] of [
@@ -141,6 +150,49 @@ test('the focus radius rounds the focus of a box with no corner, a toggle positi
 	await expect(position).toHaveCSS('border-top-left-radius', well);
 });
 
+test('a lit cap takes the lit colours, a disabled one the disabled colour over them, and the fill fades between states', async ({
+	isMobile,
+	page,
+}) => {
+	test.skip(isMobile, mouseOnly);
+
+	const capOf = (selector: string): Promise<string> =>
+		page
+			.locator(selector)
+			.evaluate((element) => getComputedStyle(element).getPropertyValue('--_pzm-cap').trim());
+	const button = '#mute .pzm-button';
+	const chosen = '#mode .pzm-segmented-option[aria-checked="true"]';
+
+	await setTokens(page, {
+		'--pzm-cap': 'rgb(1, 1, 1)',
+		'--pzm-cap-disabled': 'rgb(5, 5, 5)',
+		'--pzm-cap-hover': 'rgb(2, 2, 2)',
+		'--pzm-cap-lit': 'rgb(3, 3, 3)',
+		'--pzm-cap-lit-hover': 'rgb(4, 4, 4)',
+		'--pzm-fade-duration': '0s',
+	});
+
+	await page.locator(button).click();
+	await expect.poll(() => capOf(button)).toBe('rgb(4, 4, 4)');
+	await page.locator(chosen).hover();
+	await expect.poll(() => capOf(chosen)).toBe('rgb(4, 4, 4)');
+	await expect.poll(() => capOf(button)).toBe('rgb(3, 3, 3)');
+
+	await page.evaluate(() => {
+		for (const id of ['mute', 'mode'])
+			document.querySelector(`#${id}`)?.setAttribute('disabled', '');
+	});
+	await page.locator(button).hover({ force: true });
+	await expect.poll(() => capOf(button)).toBe('rgb(5, 5, 5)');
+	await expect.poll(() => capOf(chosen)).toBe('rgb(5, 5, 5)');
+
+	await setTokens(page, {
+		'--pzm-cap-disabled': 'rgb(255, 255, 255)',
+		'--pzm-fade-duration': '10s',
+	});
+	await expect.poll(() => capOf(button)).toMatch(/^rgb\((?!5, 5, 5\))(?!255, 255, 255\))/);
+});
+
 async function disable(page: Page): Promise<void> {
 	await setTokens(page, { '--pzm-disabled-opacity': '0.4' });
 	for (const id of ['#next', '#send', '#route', '#talk', '#mode']) {
@@ -159,7 +211,7 @@ test('a press focuses a slider without the focus outline, and a disabled control
 	await test.step('a press focuses a slider without the focus outline', async () => {
 		const slider = page.locator('#send .pzm-slider');
 
-		await setTokens(page, { '--pzm-focus-outline': '3px solid rgb(1, 2, 3)' });
+		await setTokens(page, { '--pzm-focus': 'rgb(1, 2, 3)', '--pzm-focus-width': '3px' });
 		await holdOn(page, slider);
 		await expect(slider).toBeFocused();
 		await expect(slider).not.toHaveCSS('outline-color', 'rgb(1, 2, 3)');

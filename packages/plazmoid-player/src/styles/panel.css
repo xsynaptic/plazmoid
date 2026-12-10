@@ -91,7 +91,7 @@
 	block-size: calc(var(--pzm-swatch-px-block) / 16 * 1rem);
 	cursor: pointer;
 	background-color: var(--pzm-pill);
-	border-radius: var(--pzm-radius);
+	border-radius: var(--pzm-surface-radius);
 }
 
 .pzm-theme-swatch[aria-checked='true'] {

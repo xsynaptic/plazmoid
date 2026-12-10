@@ -13,11 +13,9 @@ pzm-root {
 	);
 	--_pzm-current-icon: var(--pzm-current-icon, var(--pzm-current));
 	--_pzm-current-meta: var(--pzm-current-meta, var(--pzm-meta));
-	--_pzm-volume-focus: var(--pzm-volume-focus, var(--pzm-focus-ring));
 	--_pzm-volume-lit: var(--pzm-volume-lit, var(--pzm-control-active));
 	--_pzm-volume-size: var(--pzm-volume-size, var(--pzm-button-size));
-	--_pzm-progress-played: var(--pzm-progress-played, var(--pzm-waveform-played));
 	--_pzm-row-inset: var(--pzm-gap-tight);
-	--_pzm-transition: var(--pzm-transition, var(--pzm-duration) var(--pzm-ease));
+	--_pzm-transition: var(--pzm-transition, var(--pzm-fade-duration) var(--pzm-ease));
 	--_pzm-transition-slow: var(--pzm-transition-slow, var(--pzm-duration-slow) var(--pzm-ease));
 }

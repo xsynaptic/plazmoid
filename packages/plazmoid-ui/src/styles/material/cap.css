@@ -1,3 +1,9 @@
+@property --_pzm-cap {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
 @property --_pzm-rim-width {
 	syntax: '<length>';
 	inherits: true;
@@ -21,6 +27,9 @@
 		--_pzm-cap-hover: var(--pzm-cap-hover, transparent);
 		--_pzm-focus: var(--pzm-focus, oklch(90% 0.23 128deg));
 		--_pzm-focus-strength: var(--pzm-focus-glow, 1);
+		--_pzm-focus-offset: var(--pzm-focus-offset, -2px);
+		--_pzm-focus-outline-set: var(--pzm-focus-width) solid var(--_pzm-focus);
+		--_pzm-focus-outline: var(--_pzm-focus-outline-set, 2px solid transparent);
 		--_pzm-disabled-opacity: var(--pzm-disabled-opacity, 0.5);
 		--_pzm-gloss: var(--pzm-gloss, 1);
 		--_pzm-ink: var(--pzm-ink, currentcolor);
@@ -159,15 +168,25 @@
 
 		.pzm-button:hover,
 		.pzm-segmented-option:hover {
-			--_pzm-cap: var(--_pzm-cap-hover-shown, var(--_pzm-cap-hover));
+			--_pzm-cap: var(--_pzm-cap-hover);
 		}
+	}
+
+	.pzm-button:is([aria-pressed='true'], [aria-expanded='true']),
+	.pzm-segmented-option[aria-checked='true'] {
+		--_pzm-cap-rest: var(--pzm-cap-lit, var(--pzm-cap, transparent));
+		--_pzm-cap-hover: var(
+			--pzm-cap-lit-hover,
+			var(--pzm-cap-lit, var(--pzm-cap-hover, transparent))
+		);
 	}
 
 	.pzm-button:disabled,
 	.pzm-button[aria-disabled='true'],
 	.pzm-segmented-option:disabled,
 	.pzm-segmented-option[aria-disabled='true'] {
-		--_pzm-cap-hover-shown: var(--_pzm-cap-rest);
+		--_pzm-cap-rest: var(--pzm-cap-disabled, var(--pzm-cap, transparent));
+		--_pzm-cap-hover: var(--_pzm-cap-rest);
 	}
 
 	.pzm-dial:focus-visible,
@@ -180,12 +199,12 @@
 	.pzm-wavestrip-canvas:focus-visible,
 	.pzm-xy-axis:focus-visible {
 		outline: 2px solid transparent;
-		outline-offset: var(--pzm-focus-outline-offset, -2px);
+		outline-offset: var(--_pzm-focus-offset);
 
 		&:not([data-pzm-pointer-focus]) {
 			--_pzm-cap: var(--_pzm-cap-hover);
 			--_pzm-focus-shadow: var(--_pzm-focus-glow);
-			--_pzm-cap-focus-outline: var(--pzm-focus-outline, 2px solid transparent);
+			--_pzm-cap-focus-outline: var(--_pzm-focus-outline);
 		}
 	}
 
@@ -195,7 +214,7 @@
 	.pzm-waveform:focus-visible:not([data-pzm-pointer-focus]),
 	.pzm-wavestrip-canvas:focus-visible:not([data-pzm-pointer-focus]),
 	.pzm-xy-axis:focus-visible:not([data-pzm-pointer-focus]) {
-		outline: var(--pzm-focus-outline, 2px solid transparent);
+		outline: var(--_pzm-focus-outline);
 	}
 
 	@media not (forced-colors: active) {
@@ -203,7 +222,7 @@
 		.pzm-button > .pzm-button-cap,
 		.pzm-segmented-option > .pzm-segmented-cap {
 			outline: var(--_pzm-cap-focus-outline, none);
-			outline-offset: var(--pzm-focus-outline-offset, -2px);
+			outline-offset: var(--_pzm-focus-offset);
 		}
 	}
 

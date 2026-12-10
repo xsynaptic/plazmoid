@@ -6,6 +6,6 @@
 .pzm-track-title:focus-visible,
 .pzm-tray-handle:focus-visible,
 .pzm-tray-pick:focus-visible {
-	outline: var(--pzm-focus-width) solid var(--pzm-focus-ring);
+	outline: var(--pzm-focus-width) solid var(--pzm-focus);
 	outline-offset: var(--pzm-focus-offset);
 }

@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- Peers on `@xsynaptic/plazmoid-ui`. The panel's waveform takes the library's `--pzm-waveform-*` tokens, the stock tokens sit on `pzm-root`, the volume dial's are `--pzm-volume-*`, and the play button's loading ring is the library's busy spinner. Its sheets ship with nesting flattened and masks prefixed, so the overlay's layouts hold on Chrome 111 and Safari 16.4.
+- Peers on `@xsynaptic/plazmoid-ui`. The panel's waveform takes the library's `--pzm-waveform-*` tokens, the stock tokens sit on `pzm-root`, the volume dial's are `--pzm-volume-*`, and the play button's loading ring is the library's busy spinner. Its sheets ship with nesting flattened and masks prefixed, so the overlay's layouts hold on Chrome 111 and Safari 16.4. Focus, progress, radius and fade tokens are renamed to sit beside the library's.
 
 ### Patch Changes
 

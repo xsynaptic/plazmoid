@@ -109,6 +109,17 @@ test('a hovered or latched cap keeps to system colours, and a disabled latched c
 	];
 	const button = page.locator('#mute .pzm-button');
 
+	await page.evaluate(() => {
+		const loud = {
+			'--pzm-cap': 'rgb(255, 0, 0)',
+			'--pzm-cap-disabled': 'rgb(0, 255, 0)',
+			'--pzm-cap-hover': 'rgb(255, 0, 255)',
+			'--pzm-cap-lit': 'rgb(0, 0, 255)',
+			'--pzm-cap-lit-hover': 'rgb(255, 255, 0)',
+		};
+
+		for (const [name, value] of Object.entries(loud)) document.body.style.setProperty(name, value);
+	});
 	await page.locator('#level .pzm-dial').hover();
 	const dial = await paintOf(page, '#level .pzm-dial-cap');
 
@@ -142,6 +153,13 @@ test('a hovered or latched cap keeps to system colours, and a disabled latched c
 	);
 
 	expect(inks).toEqual([buttonFace, buttonFace]);
+
+	const grayText = await systemColour(page, 'GrayText');
+
+	const disabledButton = await paintOf(page, '#mute .pzm-button-cap');
+	const disabledOption = await paintOf(page, '#mode [aria-checked="true"] .pzm-segmented-cap');
+
+	expect([disabledButton.colour, disabledOption.colour]).toEqual([grayText, grayText]);
 });
 
 test('a bare blank cap is edged by its rim alone', async ({ page }) => {

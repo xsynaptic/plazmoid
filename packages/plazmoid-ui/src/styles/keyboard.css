@@ -328,7 +328,7 @@
 
 	.pzm-keyboard-key:focus-visible {
 		outline: 2px solid transparent;
-		outline-offset: var(--pzm-focus-outline-offset, -2px);
+		outline-offset: var(--_pzm-focus-offset);
 
 		&:not([data-pzm-pointer-focus]) {
 			--_pzm-focus-shadow: var(--_pzm-focus-glow);
@@ -342,8 +342,8 @@
 
 		.pzm-keyboard-key:focus-visible:not([data-pzm-pointer-focus]) {
 			& > .pzm-keyboard-cap {
-				outline: var(--pzm-focus-outline, 2px solid transparent);
-				outline-offset: var(--pzm-focus-outline-offset, -2px);
+				outline: var(--_pzm-focus-outline);
+				outline-offset: var(--_pzm-focus-offset);
 			}
 		}
 	}

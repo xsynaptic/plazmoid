@@ -50,14 +50,14 @@
 			inset-block-start: calc(-1 * var(--pzm-gap));
 		}
 
-		&:has(.pzm-waveform-frame) {
+		&:has(.pzm-progress-strip) {
 			grid-template-rows:
 				auto
 				minmax(
-					var(--pzm-waveform-height),
+					var(--pzm-progress-strip-height),
 					min(
 						var(--pzm-panel-height),
-						var(--_pzm-overlay-deck-size) / var(--pzm-waveform-aspect-ratio)
+						var(--_pzm-overlay-deck-size) / var(--pzm-progress-strip-aspect-ratio)
 					)
 				);
 		}
@@ -134,14 +134,14 @@
 	}
 
 	.pzm-overlay-scrub {
-		&:has(.pzm-waveform-frame) {
+		&:has(.pzm-progress-strip) {
 			display: grid;
 			grid-template-rows: minmax(0, 1fr);
-			contain-intrinsic-block-size: var(--pzm-waveform-height);
+			contain-intrinsic-block-size: var(--pzm-progress-strip-height);
 			contain: size;
 		}
 
-		.pzm-waveform-frame {
+		.pzm-progress-strip {
 			block-size: auto;
 		}
 	}
