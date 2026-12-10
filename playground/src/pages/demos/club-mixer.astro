@@ -1,0 +1,56 @@
+---
+import Crossfader from '#components/club-mixer/crossfader.astro';
+import FilterSection from '#components/club-mixer/filter-section.astro';
+import MasterPanel from '#components/club-mixer/master-panel.astro';
+import MicChannel from '#components/club-mixer/mic-channel.astro';
+import MusicChannel from '#components/club-mixer/music-channel.astro';
+import Layout from '#components/layout.astro';
+import PageHeader from '#components/page-header.astro';
+
+const channels = [
+	{ channel: 1, fader: 0, filter: 'off', level: 0 },
+	{ channel: 2, fader: -4, filter: 'off', level: -2 },
+	{ channel: 3, fader: -9, filter: 'off', level: 3 },
+	{ channel: 4, fader: -8, filter: '1', level: 0 },
+] as const;
+---
+
+<Layout
+	description="A four-channel club mixer built from plazmoid-ui dials, sliders, switches and meters."
+	title="Club mixer, plazmoid-ui"
+>
+	<PageHeader title="Club mixer">
+		<Fragment slot="lead">
+			Four music channels, two mic channels and two filters. Press Start to play a house loop, one
+			stem to a channel, through the EQ, the filters, the faders and the crossfader.
+		</Fragment>
+	</PageHeader>
+	<div class="-mx-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
+		<div
+			class="inline-flex min-w-max items-stretch surface p-4 [--pzm-meter-clip-from:-4] [--pzm-meter-hot-from:-10]"
+			data-club-mixer={true}
+		>
+			<div class="pzm-plate flex p-1 pb-3 [--pzm-plate-depth:0px]">
+				<MicChannel channel={1} fader={-6} />
+				<MicChannel channel={2} fader={-60} />
+			</div>
+			<FilterSection filter={1} />
+			<div class="flex flex-col">
+				<div class="flex flex-1">
+					{channels.map((strip) => (
+						<MusicChannel {...strip} />
+					))}
+				</div>
+				<Crossfader />
+			</div>
+			<FilterSection filter={2} />
+			<MasterPanel />
+		</div>
+	</div>
+	<Fragment slot="scripts">
+		<script>
+			import '#scripts/club-mixer/club-mixer.ts';
+			import '#scripts/two-colour.ts';
+		</script>
+	</Fragment>
+</Layout>

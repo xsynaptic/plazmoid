@@ -1,0 +1,50 @@
+---
+import Repeat from '@lucide/astro/icons/repeat';
+
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+---
+
+<Section title="Rings">
+	<SpecimenGrid>
+		<Cell id="ring-loop" label="Loop">
+			<span class="pzm-ring [--pzm-ring-size:calc(2rem/0.75)]" data-ring-loop={true}>
+				<pzm-button aria-labelledby="ring-loop" latching={true} pressed={true}>
+					<Repeat aria-hidden="true" />
+				</pzm-button>
+			</span>
+		</Cell>
+		<Cell id="ring-progress" label="Progress">
+			<span
+				aria-labelledby="ring-progress"
+				aria-valuenow="65"
+				class="pzm-ring"
+				role="progressbar"
+				style={{ '--pzm-ring-to': '0.65' }}
+			></span>
+		</Cell>
+		<Cell id="ring-dial" label="Send">
+			<span
+				class="pzm-ring [--pzm-lit:#22c55e] [--pzm-ring-size:calc(2.5rem/0.75)] [--pzm-ring-start:210deg] [--pzm-ring-sweep:300deg]"
+				style={{ '--pzm-ring-to': '0.45' }}
+			>
+				<pzm-dial aria-labelledby="ring-dial" class="[--pzm-lit:initial]" value="70"></pzm-dial>
+			</span>
+		</Cell>
+		<Cell id="ring-from-to" label="Range">
+			<span
+				class="pzm-ring [--pzm-ring-size:calc(2rem/0.75)]"
+				style={{ '--pzm-ring-from': '0.25', '--pzm-ring-to': '0.6' }}
+			>
+				<pzm-button aria-labelledby="ring-from-to" latching={true}>
+					<span class="pzm-led"></span>
+				</pzm-button>
+			</span>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+
+<script>
+	import '#scripts/specimens/motion.ts';
+</script>

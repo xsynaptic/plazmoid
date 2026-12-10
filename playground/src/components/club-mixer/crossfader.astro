@@ -1,0 +1,24 @@
+---
+const channels = [1, 2, 3, 4];
+---
+
+<div aria-label="Crossfader" class="flex flex-col items-center gap-2 pt-4" role="group">
+	<div class="flex gap-3">
+		{channels.map(() => (
+			<span class="pzm-led [--pzm-led-size:0.375rem]" data-pzm-lit=""></span>
+		))}
+	</div>
+	<div class="flex items-center gap-3 font-mono text-sm font-bold text-text">
+		<span aria-hidden="true">X</span>
+		<pzm-slider
+			aria-label="Crossfader"
+			class="[--pzm-slider-length:9rem]"
+			data-crossfader={true}
+			default="50"
+			double-press="reset"
+			groove-press="none"
+			value="50"
+		></pzm-slider>
+		<span aria-hidden="true">Y</span>
+	</div>
+</div>

@@ -1,0 +1,92 @@
+---
+import Label from '#components/replica/label.astro';
+import PanelButton from '#components/replica/panel-button.astro';
+import PanelDial from '#components/replica/panel-dial.astro';
+import EchoHead from '#components/tape-echo/echo-head.astro';
+import Panel from '#components/tape-echo/panel.astro';
+import { echoModes } from '#scripts/stop-names.ts';
+
+const feels = [
+	{ data: { 'data-echo-groove': '' }, ends: ['Short', 'Long'], id: 'echo-groove', label: 'Groove' },
+	{ data: { 'data-echo-feel': '' }, ends: ['Early', 'Late'], id: 'echo-feel', label: 'Feel' },
+] as const;
+---
+
+<Panel id="echo-time-title" title="Time">
+	<div class="flex items-end justify-center gap-6">
+		<PanelButton
+			data={{ 'data-echo-tap': '' }}
+			id="echo-tap"
+			isMomentary={true}
+			label="Tap"
+			size="large"
+		/>
+		<div class="grid content-end justify-items-center gap-1">
+			<div class="pzm-screen w-fit [font-family:var(--pzm-glass-font,var(--font-mono))] [--pzm-screen-inset-ratio:0] [--pzm-screen-size:1.75rem]">
+				<pzm-number
+					aria-labelledby="echo-bpm"
+					class="[--pzm-number-size:1.75rem]"
+					data-echo-bpm={true}
+					data-format="bpm"
+					default="120"
+					max="250"
+					min="40"
+					step="0.1"
+					value="120"
+				></pzm-number>
+			</div>
+			<Label id="echo-bpm" text="Tempo" />
+		</div>
+	</div>
+	<div class="flex items-end justify-center gap-6">
+		<EchoHead division="dot" head={1} ticks={36} />
+		<EchoHead division="note" head={2} ticks={48} />
+	</div>
+	<div class="flex items-end justify-center gap-4 [--pzm-dial-scale-font-ratio:0.14]">
+		<PanelDial
+			data={feels[0].data}
+			detent={0}
+			ends={[feels[0].ends[0], feels[0].ends[1]]}
+			format="signed-percent"
+			id={feels[0].id}
+			label={feels[0].label}
+			max={50}
+			min={-50}
+			origin={0}
+			size="large"
+			value={0}
+		/>
+		<div class="grid justify-items-center gap-1">
+			<pzm-dial
+				aria-labelledby="echo-mode"
+				class="[--pzm-dial-notch-ratio:0.05] [--pzm-dial-scale-font-ratio:0.094] [--pzm-dial-scale-ratio:0.16] [--pzm-dial-size:5.5rem]"
+				data-echo-mode={true}
+				data-format="echo-mode"
+				max="3"
+				notched={true}
+				readout={true}
+				value="1"
+			>
+				{echoModes.labels.map((mode, index) => (
+					<span class="font-mono uppercase" data-pzm-value={index}>
+						{mode}
+					</span>
+				))}
+			</pzm-dial>
+			<Label id="echo-mode" text="Mode" />
+		</div>
+		<PanelDial
+			data={feels[1].data}
+			detent={0}
+			ends={[feels[1].ends[0], feels[1].ends[1]]}
+			format="signed-percent"
+			id={feels[1].id}
+			label={feels[1].label}
+			max={50}
+			min={-50}
+			origin={0}
+			size="large"
+			value={0}
+		/>
+	</div>
+</Panel>

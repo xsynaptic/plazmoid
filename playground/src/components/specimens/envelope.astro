@@ -1,0 +1,107 @@
+---
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+type Control = 'pzm-dial' | 'pzm-slider';
+
+type Stage = 'attack' | 'decay' | 'delay' | 'hold' | 'release' | 'sustain';
+
+interface Rig {
+	control: Control;
+	hasCurves: boolean;
+	id: string;
+	label: string;
+	stages: Array<Stage>;
+	title: string;
+}
+
+const adsr: Array<Stage> = ['attack', 'decay', 'sustain', 'release'];
+const curved = ['attack', 'decay', 'release'] as const;
+const values = { attack: 40, decay: 300, delay: 60, hold: 120, release: 700, sustain: 60 };
+const curveValues = { attack: -3, decay: 3, release: 3 };
+
+const time = { 'data-format': 'milliseconds', max: 2000, midpoint: 200 };
+const level = { 'data-format': 'percent' };
+const curveAttributes = { default: 0, max: 8, min: -8, origin: 0, step: 0.1 };
+
+function dial(id: string, label: string, attributes: Record<string, number | string>) {
+	return { attributes: { ...attributes, 'aria-labelledby': `${id}-label`, id }, label };
+}
+
+function build(rig: Rig) {
+	const curves = rig.hasCurves ? curved : [];
+	const across = rig.control === 'pzm-slider' ? { orientation: 'vertical' } : {};
+
+	return {
+		bindings: Object.fromEntries([
+			...rig.stages.map((stage) => [stage, `${rig.id}-${stage}`]),
+			...curves.map((stage) => [`${stage}-curve`, `${rig.id}-${stage}-curve`]),
+		]),
+		dials: [
+			...rig.stages.map((stage) => ({
+				...dial(`${rig.id}-${stage}`, stage, {
+					...(stage === 'sustain' ? level : time),
+					...across,
+					value: values[stage],
+				}),
+				Tag: rig.control,
+			})),
+			...curves.map((stage) => ({
+				...dial(`${rig.id}-${stage}-curve`, `${stage} curve`, {
+					...curveAttributes,
+					value: curveValues[stage],
+				}),
+				Tag: 'pzm-dial' as const,
+			})),
+		],
+		id: rig.id,
+		label: rig.label,
+		title: rig.title,
+	};
+}
+
+const rigs: Array<Rig> = [
+	{
+		control: 'pzm-dial',
+		hasCurves: true,
+		id: 'envelope-curved',
+		label: 'Amp',
+		stages: adsr,
+		title: 'Curves',
+	},
+	{
+		control: 'pzm-dial',
+		hasCurves: false,
+		id: 'envelope-dahdsr',
+		label: 'Filter',
+		stages: ['delay', 'attack', 'hold', 'decay', 'sustain', 'release'],
+		title: 'Stages',
+	},
+	{
+		control: 'pzm-slider',
+		hasCurves: false,
+		id: 'envelope-sliders',
+		label: 'Pitch',
+		stages: adsr,
+		title: 'Sliders',
+	},
+];
+
+const panels = rigs.map((rig) => build(rig));
+---
+
+{panels.map((panel) => (
+	<Section title={panel.title}>
+		<SpecimenGrid>
+			<Cell id={`${panel.id}-label`} label={panel.label} span="full">
+				<pzm-envelope {...panel.bindings} aria-labelledby={`${panel.id}-label`} readout={true} />
+			</Cell>
+			{panel.dials.map(({ attributes, label, Tag }) => (
+				<Cell id={`${attributes.id}-label`} label={label}>
+					<Tag {...attributes} readout={true} />
+				</Cell>
+			))}
+		</SpecimenGrid>
+	</Section>
+))}

@@ -1,0 +1,118 @@
+---
+import { meterSegments } from '#components/club-mixer/meter-segments.ts';
+import Label from '#components/replica/label.astro';
+import PanelButton from '#components/replica/panel-button.astro';
+import PanelDial from '#components/replica/panel-dial.astro';
+
+const mixes = [
+	{ data: { 'data-master-mix': '' }, id: 'mix-1', label: 'Mix 1', value: 7 },
+	{ data: {}, id: 'mix-2', label: 'Mix 2', value: 5 },
+];
+const sources = [
+	{ id: 'post-eq', label: 'Post EQ' },
+	{ id: 'split', label: 'Split' },
+	{ id: 'aux-1', label: 'Aux 1' },
+	{ id: 'aux-2', label: 'Aux 2' },
+];
+const sides = ['left', 'right'];
+const panelClass = 'pzm-plate flex flex-col items-center gap-3 p-3 [--pzm-plate-depth:0px]';
+const titleClass =
+	'pzm-plate-title self-stretch font-mono text-[0.625rem] font-bold tracking-widest text-text uppercase';
+---
+
+<div class="flex flex-col items-center gap-4 border-s border-line ps-3">
+	<div aria-label="Tempo" class="flex items-end gap-3" role="group">
+		<PanelDial
+			data={{ 'data-tempo': '' }}
+			detent={125}
+			doublePress="reset"
+			format="bpm"
+			id="master-tempo"
+			label="Tempo"
+			max={160}
+			min={90}
+			origin={125}
+			size="medium"
+			step={0.5}
+			value={125}
+		/>
+		<PanelButton
+			data={{ 'data-start': '' }}
+			id="master-start"
+			isRound={true}
+			label="Start"
+			size="large"
+		/>
+	</div>
+	<div class={panelClass}>
+		<div aria-label="Master" class="flex flex-col items-center gap-3" role="group">
+			<div class="flex gap-1">
+				{sides.map(() => (
+					<pzm-meter data-master-meter={true} segments={meterSegments}></pzm-meter>
+				))}
+			</div>
+			<span class={titleClass}>Master</span>
+			{mixes.map((mix) => (
+				<PanelDial
+					data={mix.data}
+					doublePress="reset"
+					id={`master-${mix.id}`}
+					isNumbered={true}
+					label={mix.label}
+					max={10}
+					min={0}
+					size="large"
+					step={0.5}
+					value={mix.value}
+				/>
+			))}
+		</div>
+		<div aria-label="Booth" class="flex flex-col items-center gap-3" role="group">
+			<span class={titleClass}>Booth</span>
+			<PanelButton hasLed={false} id="booth-mono" label="Mono" />
+			<PanelDial
+				id="booth-level"
+				isNumbered={true}
+				label="Level"
+				max={10}
+				min={0}
+				size="large"
+				step={0.5}
+				value={4}
+			/>
+			<PanelButton id="booth-mute" label="Mute" />
+		</div>
+		<div aria-label="Monitor" class="flex flex-col items-center gap-3" role="group">
+			<span class={titleClass}>Monitor</span>
+			<div class="grid justify-items-center gap-1">
+				<span class="pzm-led [--pzm-led-size:0.875rem]" data-cue-active={true}></span>
+				<Label id="monitor-cue-active" text="Cue on" />
+			</div>
+			<div class="grid grid-cols-2 gap-x-2 gap-y-2.5">
+				{sources.map((source) => (
+					<PanelButton id={`monitor-${source.id}`} label={source.label} />
+				))}
+			</div>
+			<PanelDial
+				ends={['Cue', 'Mix']}
+				format="signed-percent"
+				id="monitor-blend"
+				label="Cue mix"
+				max={100}
+				min={-100}
+				origin={0}
+				value={0}
+			/>
+			<PanelDial
+				id="monitor-level"
+				isNumbered={true}
+				label="Phones"
+				max={10}
+				min={0}
+				size="large"
+				step={0.5}
+				value={5}
+			/>
+		</div>
+	</div>
+</div>

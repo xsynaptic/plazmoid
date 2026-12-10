@@ -1,0 +1,46 @@
+---
+import type { Division } from '#scripts/tape-echo/divisions.ts';
+
+import Label from '#components/replica/label.astro';
+import { divisionOrder, divisions } from '#scripts/tape-echo/divisions.ts';
+
+interface Props {
+	division: Exclude<Division, 'time'>;
+	head: 1 | 2;
+	ticks: number;
+}
+
+const { division, head, ticks } = Astro.props;
+
+const id = `echo-head-${String(head)}`;
+---
+
+<div
+	aria-labelledby={id}
+	class="grid justify-items-center gap-2 [--pzm-dial-size:3.5rem]"
+	data-echo-head={head}
+	role="group"
+>
+	<pzm-dial
+		aria-labelledby={id}
+		data-echo-dial={true}
+		data-format="note"
+		notched={true}
+		positions={divisions[division].join(' ')}
+		readout={true}
+		value={ticks}
+	></pzm-dial>
+	<pzm-segmented
+		aria-label={`Echo ${String(head)} division`}
+		class="font-mono [--pzm-segmented-size:1.25rem]"
+		data-echo-division={true}
+		value={division}
+	>
+		{divisionOrder.map((entry) => (
+			<span class="text-[0.5rem] uppercase" data-pzm-value={entry.value}>
+				{entry.label}
+			</span>
+		))}
+	</pzm-segmented>
+	<Label id={id} text={`Echo ${String(head)}`} />
+</div>

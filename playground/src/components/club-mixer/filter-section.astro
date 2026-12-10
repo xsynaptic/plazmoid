@@ -1,0 +1,148 @@
+---
+import Label from '#components/replica/label.astro';
+import PanelButton from '#components/replica/panel-button.astro';
+import PanelDial from '#components/replica/panel-dial.astro';
+import { channelCurves } from '#scripts/stop-names.ts';
+
+interface Props {
+	filter: 1 | 2;
+}
+
+const { filter } = Astro.props;
+
+const section = `filter-${String(filter)}`;
+const curveGlyphs = ['M2 14 L14 2', 'M2 14 Q4 4 14 2', 'M2 14 Q2 2 14 2'];
+const passes = [
+	{ id: 'high-pass', label: 'HPF' },
+	{ id: 'band-pass', label: 'BPF' },
+	{ id: 'low-pass', label: 'LPF' },
+];
+---
+
+<div
+	aria-labelledby={`${section}-title`}
+	class="flex flex-col items-center gap-3 border-s border-line px-3"
+	data-filter={filter}
+	role="group"
+>
+	<PanelDial
+		data={{ 'data-lfo-depth': '' }}
+		doublePress="reset"
+		ends={['Min', 'Max']}
+		format="percent"
+		id={`${section}-lfo-depth`}
+		label="LFO"
+		max={100}
+		min={0}
+		size="medium"
+		value={40}
+	/>
+	<PanelButton
+		data={{ 'data-lfo-on': '' }}
+		id={`${section}-lfo-on`}
+		isPressed={filter === 1}
+		label="LFO on"
+	/>
+	<PanelButton data={{ 'data-double': '' }} id={`${section}-double`} label="×2" />
+	<PanelButton
+		data={{ 'data-tap': '' }}
+		id={`${section}-tap`}
+		isMomentary={true}
+		isRound={true}
+		label="Tap"
+		size="large"
+	/>
+	<PanelDial
+		data={{ 'data-resonance': '' }}
+		doublePress="reset"
+		ends={['Mild', 'Wild']}
+		format="percent"
+		id={`${section}-resonance`}
+		label="Res"
+		max={100}
+		min={0}
+		size="medium"
+		value={30}
+	/>
+	<span
+		class="font-mono text-xs font-bold tracking-widest text-text-strong uppercase"
+		id={`${section}-title`}
+	>
+		Filter {filter}
+	</span>
+	{filter === 2 ? <PanelButton id={`${section}-link`} label="Link" /> : undefined}
+	<PanelButton id={`${section}-crossfade`} label="To xfade" />
+	{passes.map((pass, index) => (
+		<PanelButton
+			data={{ 'data-pass': pass.id }}
+			id={`${section}-${pass.id}`}
+			isPressed={index === 2}
+			isRound={true}
+			label={pass.label}
+			size="large"
+		/>
+	))}
+	<PanelDial
+		data={{ 'data-frequency': '' }}
+		doublePress="reset"
+		ends={['20', '20k']}
+		format="hertz"
+		id={`${section}-frequency`}
+		label="Freq"
+		max={20_000}
+		min={20}
+		size="large"
+		taper="log"
+		ticks={[100, 1000, 10_000]}
+		value={2000}
+	/>
+	<div class="mt-auto flex items-end gap-3 pt-2">
+		<PanelButton
+			data={{ 'data-filter-on': '' }}
+			id={`${section}-on`}
+			isPressed={filter === 1}
+			isRound={true}
+			label="On"
+			size="large"
+		/>
+		{filter === 1 ? (
+			<PanelDial
+				data={{ 'data-crossfade-curve': '' }}
+				doublePress="reset"
+				format="percent"
+				id={`${section}-curve`}
+				label="X curve"
+				max={100}
+				min={0}
+				value={0}
+			/>
+		) : (
+			<div class="grid justify-items-center gap-1 text-text-muted">
+				<pzm-dial
+					aria-labelledby={`${section}-curve`}
+					class="[--pzm-dial-scale-ratio:0.24] [--pzm-dial-size:3rem] [--pzm-dial-sweep:180deg]"
+					data-format="channel-curve"
+					max={channelCurves.labels.length - 1}
+					notched={true}
+					readout={true}
+					value="1"
+				>
+					{curveGlyphs.map((path, index) => (
+						<span data-pzm-value={index}>
+							<svg
+								fill="none"
+								stroke="currentColor"
+								stroke-linecap="round"
+								stroke-width="2"
+								viewBox="0 0 16 16"
+							>
+								<path d={path} />
+							</svg>
+						</span>
+					))}
+				</pzm-dial>
+				<Label id={`${section}-curve`} text="Ch curve" />
+			</div>
+		)}
+	</div>
+</div>

@@ -1,0 +1,45 @@
+---
+import Document from '#components/document.astro';
+import '#styles/playground.css';
+
+// Imported by path because the preview resolves the default tree, which has no warning for the spec to read
+---
+
+<Document
+	bodyClass="bg-ground text-text"
+	scheme="dark"
+	skin="amber"
+	title="plazmoid-ui fixtures, the wave tint imported late"
+>
+	<main class="flex flex-col gap-16 p-16">
+		<h1 class="sr-only">The wave tint imported late</h1>
+		<div class="w-72">
+			<pzm-waveform
+				aria-label="Position"
+				class="[--pzm-waveform-length:100%]"
+				max="300"
+				step="0"
+				value="150"
+			></pzm-waveform>
+		</div>
+		<div class="w-72">
+			<pzm-wavestrip
+				aria-label="Seek"
+				class="[--pzm-wavestrip-length:100%]"
+				max="300"
+				step="0"
+			></pzm-wavestrip>
+		</div>
+		<button class="self-start" id="import-tint" type="button">
+			Import the tint
+		</button>
+	</main>
+	<script>
+		import '../../../../packages/plazmoid-ui/dist/dev/define/waveform.js';
+		import '../../../../packages/plazmoid-ui/dist/dev/define/wavestrip.js';
+
+		document.querySelector('#import-tint')?.addEventListener('click', () => {
+			void import('../../../../packages/plazmoid-ui/dist/dev/define/wave-tint.js');
+		});
+	</script>
+</Document>

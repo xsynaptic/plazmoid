@@ -1,0 +1,301 @@
+---
+import Repeat from '@lucide/astro/icons/repeat';
+
+import type { Slug } from '#scripts/controls.ts';
+
+import Cell from '#components/specimens/cell.astro';
+import FilterModes from '#components/specimens/filter-modes.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+import { categories, controls } from '#scripts/controls.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function tile(slug: Slug) {
+	const control = controls.find((entry) => entry.slug === slug);
+	if (!control) throw new Error(`No control ${slug}`);
+
+	return { href: `${base}/${slug}/`, id: `tile-${slug}`, label: control.name };
+}
+
+const masterStops = Array.from({ length: 11 }, (_stop, index) => index);
+const faderMarks = [
+	[10, '+10'],
+	[0, '0'],
+	[-10, '−10'],
+	[-30, '−30'],
+	[-60, '∞'],
+] as const;
+const hotCues = ['oklch(76.9% 0.165 70deg)', '#22c55e', '#38bdf8', '#e879f9'];
+const stages = [
+	{ format: 'milliseconds', label: 'Attack', stage: 'attack', value: 40 },
+	{ format: 'milliseconds', label: 'Decay', stage: 'decay', value: 300 },
+	{ format: 'percent', label: 'Sustain', stage: 'sustain', value: 60 },
+	{ format: 'milliseconds', label: 'Release', stage: 'release', value: 700 },
+];
+const shares = [
+	{ label: 'A', value: 50 },
+	{ label: 'B', value: 30 },
+	{ label: 'C', value: 20 },
+];
+---
+
+<Section title={categories[0].label}>
+	<SpecimenGrid>
+		<Cell {...tile('dial')} span="wide">
+			<pzm-dial
+				aria-labelledby="tile-dial"
+				class="[--pzm-dial-size:4rem] [--pzm-dial-scale-font-ratio:0.16]"
+				default="7"
+				max="10"
+				readout={true}
+				step="0.5"
+				value="7"
+			>
+				{masterStops.map((stop) => (
+					<span data-pzm-value={stop}>{stop}</span>
+				))}
+			</pzm-dial>
+		</Cell>
+		<Cell {...tile('slider')}>
+			<pzm-slider
+				aria-labelledby="tile-slider"
+				class="[--pzm-slider-length:8rem] [--pzm-slider-size:3.25rem]"
+				data-format="db-kill"
+				default="0"
+				max="10"
+				midpoint="-12"
+				min="-60"
+				orientation="vertical"
+				readout={true}
+				step="0.5"
+				value="0"
+			>
+				{faderMarks.map(([value, text]) => (
+					<span data-pzm-value={value}>{text}</span>
+				))}
+			</pzm-slider>
+		</Cell>
+		<Cell {...tile('button')} span="wide">
+			{hotCues.map((colour, index) => (
+				<pzm-button
+					aria-label={`Hot cue ${String(index + 1)}`}
+					armed={true}
+					class="font-mono"
+					latching={true}
+					pressed={index === 1 || undefined}
+					style={{ '--pzm-lit': colour }}
+				>
+					<span aria-hidden="true">{index + 1}</span>
+				</pzm-button>
+			))}
+		</Cell>
+		<Cell {...tile('switch')}>
+			<pzm-switch
+				aria-labelledby="tile-switch"
+				class="font-mono text-text uppercase"
+				orientation="horizontal"
+				value="off"
+			>
+				<span data-pzm-value="1">1</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-value="2">2</span>
+			</pzm-switch>
+		</Cell>
+		<Cell {...tile('toggle')}>
+			<pzm-toggle aria-labelledby="tile-toggle" class="font-mono uppercase" value="a">
+				<span data-pzm-lit="" data-pzm-value="a">
+					A
+				</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-lit="ok" data-pzm-value="b">
+					B
+				</span>
+			</pzm-toggle>
+		</Cell>
+		<Cell {...tile('segmented')} span="wide">
+			<pzm-segmented aria-labelledby="tile-segmented" class="font-mono" value="lp">
+				<FilterModes hasNotch={true} />
+			</pzm-segmented>
+		</Cell>
+		<Cell {...tile('number')}>
+			<div class="pzm-screen w-fit [font-family:var(--pzm-glass-font,var(--font-mono))] [--pzm-screen-inset-ratio:0] [--pzm-screen-size:1.75rem]">
+				<pzm-number
+					aria-labelledby="tile-number"
+					data-format="bpm"
+					default="120"
+					max="300"
+					min="20"
+					step="0.1"
+					value="120"
+				></pzm-number>
+			</div>
+		</Cell>
+		<Cell {...tile('xy')} span="wide">
+			<div class="pzm-screen">
+				<pzm-xy aria-labelledby="tile-xy" readout={true} x="30" y="60"></pzm-xy>
+			</div>
+		</Cell>
+		<Cell {...tile('envelope')} isStacked={true} span="full">
+			<pzm-envelope
+				aria-labelledby="tile-envelope"
+				attack="tile-envelope-attack"
+				decay="tile-envelope-decay"
+				readout={true}
+				release="tile-envelope-release"
+				sustain="tile-envelope-sustain"
+			></pzm-envelope>
+			<Cell id="tile-envelope-stages" label="Stages" span="wide">
+				{stages.map((stage) => (
+					<pzm-dial
+						aria-label={stage.label}
+						data-format={stage.format}
+						id={`tile-envelope-${stage.stage}`}
+						max={stage.format === 'percent' ? undefined : 2000}
+						midpoint={stage.format === 'percent' ? undefined : 200}
+						readout={true}
+						value={stage.value}
+					></pzm-dial>
+				))}
+			</Cell>
+		</Cell>
+		<Cell {...tile('keyboard')} span="wide">
+			<pzm-keyboard
+				accented="60"
+				aria-labelledby="tile-keyboard"
+				highlighted="64 67"
+				octaves="1"
+			></pzm-keyboard>
+		</Cell>
+		<Cell {...tile('split')} span="wide">
+			<pzm-split aria-labelledby="tile-split" class="contents">
+				{shares.map((share) => (
+					<pzm-slider
+						aria-label={`Share ${share.label}`}
+						class="[--pzm-slider-length:7rem]"
+						orientation="vertical"
+						readout={true}
+						value={share.value}
+					></pzm-slider>
+				))}
+			</pzm-split>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title={categories[1].label}>
+	<SpecimenGrid>
+		<Cell {...tile('led')}>
+			<pzm-button
+				aria-labelledby="tile-led"
+				class="font-mono [--pzm-button-font-ratio:0.25]"
+				data-two-colour={true}
+				latching={true}
+			>
+				<span class="pzm-led" data-pzm-lit="ok"></span>
+				<span aria-hidden="true">PH</span>
+			</pzm-button>
+		</Cell>
+		<Cell {...tile('meter')}>
+			<div aria-labelledby="tile-meter" class="flex gap-1" role="group">
+				<pzm-meter></pzm-meter>
+				<pzm-meter></pzm-meter>
+			</div>
+		</Cell>
+		<Cell {...tile('screen')} span="wide">
+			<div aria-labelledby="tile-screen" class="pzm-screen min-w-30 font-mono text-sm" role="group">
+				440 Hz
+			</div>
+		</Cell>
+	</SpecimenGrid>
+	<SpecimenGrid size="wide">
+		<Cell {...tile('ticker')}>
+			<div class="pzm-screen w-64 max-w-full font-mono text-sm">
+				<pzm-ticker data-ticker={true}>
+					A long title that runs well past the end of the box it sits in
+				</pzm-ticker>
+			</div>
+		</Cell>
+		<Cell {...tile('wavestrip')}>
+			<pzm-wavestrip
+				aria-labelledby="tile-wavestrip"
+				cancellable={true}
+				class="[--pzm-marker-hot:oklch(78%_0.15_85deg)] [--pzm-wavestrip-length:20rem] [--pzm-wavestrip-marker-ratio:0.28]"
+				data-format="clock"
+				data-marker-shapes={true}
+				data-markers="30:hot=A 60..95:intro 96:hot=B 150:hot=C 156:hot=D 215:hot=E 260:hot=F~"
+				data-peaks="14"
+				key-step="5"
+				max="300"
+				readout={true}
+				value="120"
+			></pzm-wavestrip>
+		</Cell>
+		<Cell {...tile('waveform')}>
+			<pzm-waveform
+				aria-labelledby="tile-waveform"
+				class="[--pzm-waveform-length:20rem]"
+				data-bands="3"
+				data-format="clock-tenths"
+				data-markers="146=Intro 151.5=Second_track 158=Outro~"
+				data-samples="22"
+				key-step="1"
+				max="300"
+				playing={true}
+				readout={true}
+				step="0"
+				style={{
+					'--pzm-waveform-tint-hue': 'spectral',
+					'--pzm-waveform-tint-palette':
+						'oklch(66% 0.2 28deg), oklch(80% 0.17 85deg), oklch(74% 0.13 210deg)',
+				}}
+				value="150"
+			></pzm-waveform>
+		</Cell>
+		<Cell {...tile('spectrum')}>
+			<div aria-labelledby="tile-spectrum" class="pzm-screen" role="group">
+				<pzm-spectrum class="[--pzm-spectrum-length:20rem]" data-spectrum-shape="2"></pzm-spectrum>
+			</div>
+		</Cell>
+		<Cell {...tile('plate')}>
+			<section aria-labelledby="tile-plate-title" class="pzm-plate grid w-full gap-3 p-4">
+				<h3
+					class="pzm-plate-title font-mono text-[0.625rem] tracking-[0.14em] uppercase"
+					id="tile-plate-title"
+				>
+					Filter
+				</h3>
+				<div class="flex items-center justify-center gap-4">
+					<pzm-dial aria-label="Filter level" value="60"></pzm-dial>
+					<pzm-button aria-label="Filter on" latching={true}>
+						<span class="pzm-led"></span>
+					</pzm-button>
+				</div>
+				<hr class="pzm-plate-rule" />
+				<div class="flex justify-center">
+					<pzm-switch aria-label="Filter sync"></pzm-switch>
+				</div>
+			</section>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title={categories[2].label}>
+	<SpecimenGrid>
+		<Cell {...tile('ring')}>
+			<span class="pzm-ring [--pzm-ring-size:calc(2rem/0.75)]" data-ring-loop={true}>
+				<pzm-button aria-labelledby="tile-ring" latching={true} pressed={true}>
+					<Repeat aria-hidden="true" />
+				</pzm-button>
+			</span>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+
+<script>
+	import '#scripts/markers.ts';
+	import '#scripts/peaks.ts';
+	import '#scripts/samples.ts';
+	import '#scripts/specimens/motion.ts';
+	import '#scripts/specimens/ticker.ts';
+	import '#scripts/spectrum-frames.ts';
+	import '#scripts/two-colour.ts';
+</script>

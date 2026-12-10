@@ -1,0 +1,51 @@
+@layer theme, base, pzm, components, utilities;
+
+@import 'tailwindcss';
+@import '@xsynaptic/plazmoid-ui/controls.css';
+@import '@xsynaptic/plazmoid-ui/skins/amber.css';
+@import '@xsynaptic/plazmoid-ui/skins/slate.css';
+@import '@xsynaptic/plazmoid-ui/skins/lime.css';
+@import '@xsynaptic/plazmoid-ui/skins/ivory.css';
+@import '@xsynaptic/plazmoid-ui/skins/flat.css';
+
+@theme inline {
+	--font-sans: var(--font-plex-sans);
+	--font-mono: var(--font-plex-mono);
+}
+
+@theme {
+	--color-ground: light-dark(var(--color-zinc-100), var(--color-zinc-950));
+	--color-surface: light-dark(var(--color-white), var(--color-zinc-900));
+	--color-line: light-dark(var(--color-zinc-300), var(--color-zinc-800));
+	--color-line-strong: light-dark(var(--color-zinc-500), var(--color-zinc-600));
+	--color-text: light-dark(var(--color-zinc-700), var(--color-zinc-300));
+	--color-text-muted: light-dark(var(--color-zinc-600), var(--color-zinc-400));
+	--color-text-strong: light-dark(var(--color-zinc-950), var(--color-zinc-100));
+	--color-danger: light-dark(var(--color-red-700), var(--color-red-300));
+}
+
+@layer base {
+	:root {
+		color-scheme: light dark;
+	}
+
+	:root[data-scheme='light'] {
+		color-scheme: light;
+	}
+
+	:root[data-scheme='dark'] {
+		color-scheme: dark;
+	}
+}
+
+@utility surface {
+	background: var(--color-surface);
+	border: 1px solid var(--color-line);
+	border-radius: var(--radius-lg);
+}
+
+@layer components {
+	:root {
+		--pzm-scale: color-mix(in oklab, currentcolor 30%, transparent);
+	}
+}

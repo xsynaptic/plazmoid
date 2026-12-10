@@ -1,0 +1,164 @@
+---
+import AudioWaveform from '@lucide/astro/icons/audio-waveform';
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import RotateCw from '@lucide/astro/icons/rotate-cw';
+import SkipBack from '@lucide/astro/icons/skip-back';
+import SkipForward from '@lucide/astro/icons/skip-forward';
+import Volume2 from '@lucide/astro/icons/volume-2';
+import VolumeX from '@lucide/astro/icons/volume-x';
+import ZoomIn from '@lucide/astro/icons/zoom-in';
+import ZoomOut from '@lucide/astro/icons/zoom-out';
+
+import Layout from '#components/layout.astro';
+import PageHeader from '#components/page-header.astro';
+---
+
+<Layout
+	description="A docked player bar on a simulated stream, built from plazmoid-ui controls."
+	title="Web player, plazmoid-ui"
+>
+	<PageHeader title="Web player">
+		<Fragment slot="lead">
+			A docked player bar on a simulated stream. Press Play and the waveform fills in as its peaks
+			arrive; scrub past the loaded range to see it buffer.
+		</Fragment>
+	</PageHeader>
+	<div class="surface p-3">
+		<section
+			aria-label="Player"
+			class="pzm-plate @container relative [--pzm-marker-intro:oklch(72%_0.13_200deg)] [--pzm-dial-size:2rem] [--pzm-button-size:2rem]"
+			data-web-player={true}
+		>
+			<div class="relative border-b border-line p-2" data-panel={true}>
+				<pzm-waveform
+					aria-label="Waveform"
+					class="[--pzm-waveform-length:100%] [--pzm-waveform-size:7.5rem]"
+					data-detail={true}
+					disabled={true}
+					key-step="1"
+					max="1"
+					readout={true}
+					step="0"
+				></pzm-waveform>
+				<div class="absolute top-4 right-4 flex gap-1 [--pzm-button-size:1.5rem]">
+					<pzm-button aria-label="Zoom out" data-zoom="-1">
+						<ZoomOut aria-hidden="true" />
+					</pzm-button>
+					<pzm-button aria-label="Zoom in" data-zoom="1">
+						<ZoomIn aria-hidden="true" />
+					</pzm-button>
+				</div>
+			</div>
+			<div class="px-4 pt-3">
+				<pzm-slider
+					aria-label="Seek"
+					class="[--pzm-slider-cap-ratio:0] [--pzm-slider-groove-ratio:0.35] [--pzm-slider-length:100%] [--pzm-slider-size:1rem]"
+					data-seek={true}
+					disabled={true}
+					key-step="5"
+					max="1"
+					readout={true}
+					step="0"
+				></pzm-slider>
+			</div>
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
+				<div class="flex items-center gap-1">
+					<pzm-button aria-label="Previous" data-previous={true} soft-disabled={true}>
+						<SkipBack aria-hidden="true" />
+					</pzm-button>
+					<pzm-button aria-label="Back 10 seconds" data-seek-by="-10" disabled={true}>
+						<RotateCcw aria-hidden="true" />
+					</pzm-button>
+					<pzm-button
+						aria-label="Play"
+						class="[--pzm-button-face-radius-ratio:0.5] [--pzm-button-radius-ratio:0.5] [--pzm-button-size:2.5rem]"
+						data-play={true}
+						latching={true}
+					>
+						<Play aria-hidden="true" data-pzm-when="released" />
+						<Pause aria-hidden="true" data-pzm-when="pressed" />
+					</pzm-button>
+					<pzm-button aria-label="Forward 10 seconds" data-seek-by="10" disabled={true}>
+						<RotateCw aria-hidden="true" />
+					</pzm-button>
+					<pzm-button aria-label="Next" data-next={true} soft-disabled={true}>
+						<SkipForward aria-hidden="true" />
+					</pzm-button>
+				</div>
+				<div class="flex min-w-40 flex-1 items-center gap-3">
+					<div class="grid min-w-0 flex-1 leading-tight">
+						<p class="min-w-0 text-sm text-text-strong">
+							<pzm-ticker cancellable={true} data-title={true}></pzm-ticker>
+						</p>
+						<p class="min-w-0 text-xs text-text-muted">
+							<pzm-ticker cancellable={true} data-artist={true}></pzm-ticker>
+						</p>
+					</div>
+					<button
+						aria-label="Remaining time"
+						aria-pressed="false"
+						class="pzm-screen cursor-pointer select-none font-mono text-xs tabular-nums min-w-18 [--pzm-screen-size:1.5rem] [text-shadow:0_0_0.4em_currentColor] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:cursor-default disabled:opacity-60"
+						data-time={true}
+						disabled={true}
+						type="button"
+					>
+						--:--
+					</button>
+				</div>
+				<pzm-segmented
+					aria-label="Playback rate"
+					class="font-mono text-xs"
+					data-rate={true}
+					value="1"
+				>
+					<span data-pzm-value="1">1×</span>
+					<span data-pzm-value="1.5">1.5×</span>
+					<span data-pzm-value="2">2×</span>
+				</pzm-segmented>
+				<pzm-button
+					aria-label="Show waveform"
+					data-panel-button={true}
+					disabled={true}
+					latching={true}
+					pressed={true}
+				>
+					<AudioWaveform aria-hidden="true" />
+				</pzm-button>
+				<div class="flex items-center gap-2">
+					<pzm-button aria-label="Mute" data-mute={true} latching={true}>
+						<Volume2 aria-hidden="true" data-pzm-when="released" />
+						<VolumeX aria-hidden="true" data-pzm-when="pressed" />
+					</pzm-button>
+					<pzm-dial
+						aria-label="Volume"
+						data-volume={true}
+						max="1"
+						readout={true}
+						step="0.01"
+						value="0.8"
+					></pzm-dial>
+				</div>
+				<div class="basis-full">
+					<pzm-wavestrip
+						aria-label="Wavestrip"
+						cancellable={true}
+						class="[--pzm-wavestrip-length:100%]"
+						data-wave={true}
+						disabled={true}
+						key-step="5"
+						max="1"
+						readout={true}
+						step="0"
+					></pzm-wavestrip>
+				</div>
+			</div>
+		</section>
+	</div>
+	<Fragment slot="scripts">
+		<script>
+			import '#scripts/web-player/web-player.ts';
+		</script>
+	</Fragment>
+</Layout>

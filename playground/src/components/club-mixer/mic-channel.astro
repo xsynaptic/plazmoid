@@ -1,0 +1,73 @@
+---
+import ChannelFader from '#components/club-mixer/channel-fader.astro';
+import StripInput from '#components/club-mixer/strip-input.astro';
+import Label from '#components/replica/label.astro';
+import PanelButton from '#components/replica/panel-button.astro';
+import PanelDial from '#components/replica/panel-dial.astro';
+import PanelSwitch from '#components/replica/panel-switch.astro';
+
+interface Props {
+	channel: number;
+	fader: number;
+}
+
+const { channel, fader } = Astro.props;
+
+const strip = `mic-${String(channel)}`;
+const talk = [
+	{ isMomentary: true, text: 'Duck', value: 'duck' },
+	{ text: 'Off', value: 'off' },
+	{ text: 'On', value: 'on' },
+];
+const bands = [
+	{ id: 'high', label: 'High' },
+	{ id: 'mid-high', label: 'Mid hi' },
+	{ id: 'mid-low', label: 'Mid lo' },
+	{ id: 'low', label: 'Low' },
+];
+---
+
+<div
+	aria-label={`Mic ${String(channel)}`}
+	class="flex flex-col items-center gap-2.5 px-1.5"
+	data-mic={channel}
+	role="group"
+>
+	<StripInput input="Return" level={0} strip={strip} />
+	{bands.map((band) => (
+		<PanelDial
+			detent={0}
+			doublePress="reset"
+			ends={['−15', '+15']}
+			format="db"
+			id={`${strip}-${band.id}`}
+			label={band.label}
+			max={15}
+			min={-15}
+			origin={0}
+			value={0}
+		/>
+	))}
+	<PanelButton
+		data={{ 'data-cue': '' }}
+		id={`${strip}-cue`}
+		isRound={true}
+		label="Cue"
+		size="medium"
+	/>
+	<PanelSwitch
+		data={{ 'data-mic-switch': '' }}
+		id={`${strip}-switch`}
+		label="Mic"
+		positions={talk}
+		value="on"
+	/>
+	<div class="grid justify-items-center gap-1">
+		<span class="pzm-led" data-mic-led={true}></span>
+		<Label id={`${strip}-on`} text="On" />
+	</div>
+	<span aria-hidden="true" class="font-mono text-base font-bold text-text">
+		{channel}
+	</span>
+	<ChannelFader hasMeter={false} value={fader} />
+</div>

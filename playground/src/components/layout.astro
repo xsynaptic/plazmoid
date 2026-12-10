@@ -1,0 +1,109 @@
+---
+import Monitor from '@lucide/astro/icons/monitor';
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+
+import Document from '#components/document.astro';
+import Wordmark from '#components/wordmark.astro';
+import { controls } from '#scripts/controls.ts';
+import '#styles/playground.css';
+
+interface Props {
+	description: string;
+	title: string;
+}
+
+const { description, title } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const controlPaths = new Set(controls.map((control) => `${base}/${control.slug}/`));
+const pages = [
+	{ href: `${base}/demos/club-mixer/`, label: 'Club mixer' },
+	{ href: `${base}/demos/tape-echo/`, label: 'Tape echo' },
+	{ href: `${base}/demos/web-player/`, label: 'Web player' },
+	{ href: `${base}/demos/synth/`, label: 'Synth' },
+	{ href: `${base}/${controls[0]?.slug ?? ''}/`, label: 'Controls', paths: controlPaths },
+	{ href: `${base}/tokens/`, label: 'Tokens' },
+];
+const skins = ['default', 'flat', 'amber', 'slate', 'lime', 'ivory'];
+const schemes = [
+	{ Icon: Monitor, label: 'System', value: 'system' },
+	{ Icon: Sun, label: 'Light', value: 'light' },
+	{ Icon: Moon, label: 'Dark', value: 'dark' },
+];
+const linkClass =
+	'inline-flex min-h-6 items-center text-text-muted underline-offset-4 hover:text-text-strong';
+---
+
+<Document bodyClass="bg-ground text-text antialiased" description={description} title={title}>
+	<script is:inline slot="head">
+		try {
+			const skin = localStorage.getItem('pzm-playground-skin');
+			const scheme = localStorage.getItem('pzm-playground-scheme');
+
+			if (skin && skin !== 'default') document.documentElement.classList.add(`pzm-skin-${skin}`);
+			if (scheme === 'light' || scheme === 'dark') document.documentElement.dataset.scheme = scheme;
+		} catch {
+			// Private windows can refuse storage
+		}
+	</script>
+	<script>
+		import '@xsynaptic/plazmoid-ui/define';
+	</script>
+	<script>
+		import '#scripts/skin.ts';
+		import '#scripts/formats.ts';
+	</script>
+	<nav class="top-0 sm:sticky z-10 border-b border-line bg-ground/90 backdrop-blur">
+		<div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:px-8">
+			<span class="text-lg text-text-strong">
+				<Wordmark href={`${base}/`} />
+			</span>
+			<ul aria-label="Pages" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+				{pages.map((page) => (
+					<li>
+						<a
+							aria-current={
+								Astro.url.pathname === page.href || page.paths?.has(Astro.url.pathname) === true
+									? 'page'
+									: undefined
+							}
+							class:list={[
+								linkClass,
+								'aria-[current=page]:text-text-strong aria-[current=page]:underline',
+							]}
+							href={page.href}
+						>
+							{page.label}
+						</a>
+					</li>
+				))}
+				<li>
+					<a
+						class={linkClass}
+						href="https://github.com/xsynaptic/plazmoid/tree/main/packages/plazmoid-ui"
+					>
+						GitHub
+					</a>
+				</li>
+			</ul>
+			<div class="ms-auto flex flex-wrap items-center gap-x-3 gap-y-2 font-mono [--pzm-button-size:1.75rem] [--pzm-segmented-size:1.75rem]">
+				<slot name="controls" />
+				<pzm-segmented aria-label="Skin" data-skin-choice={true} value="default">
+					{skins.map((skin) => (
+						<span data-pzm-value={skin}>{skin}</span>
+					))}
+				</pzm-segmented>
+				<pzm-segmented aria-label="Colour scheme" data-scheme-choice={true} value="system">
+					{schemes.map(({ Icon, label, value }) => (
+						<Icon aria-label={label} data-pzm-value={value} role="img" />
+					))}
+				</pzm-segmented>
+			</div>
+		</div>
+	</nav>
+	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-8" id="top">
+		<slot />
+	</main>
+	<slot name="scripts" />
+</Document>

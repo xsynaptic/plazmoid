@@ -1,0 +1,65 @@
+---
+// The ring is open at the bottom, so its ink stops at 0.9344 of its box; sized so that ink spans the i's dot to the s's foot
+// The gap is an o's right bearing, the o-s kerning and the tracking, so the dial sits where an o would
+// The letters named above belong to the library's former name, so these numbers still need re-tuning for the current one
+
+interface Props {
+	href?: string;
+}
+
+const { href } = Astro.props;
+
+const Name = href ? 'a' : 'span';
+---
+
+<span class="wordmark">
+	<span class="wordmark-dial">
+		<pzm-dial aria-label="Wordmark dial" default="64" value="64"></pzm-dial>
+	</span>
+	<Name class="wordmark-name" href={href}>
+		plazmoid<span class="wordmark-hyphen">-</span>ui
+	</Name>
+</span>
+
+<style>
+	.wordmark {
+		/* The mark is the default dial under every skin, so each token a skin sets falls back here */
+		--pzm-cap: initial;
+		--pzm-cap-edge: initial;
+		--pzm-cap-hover: initial;
+		--pzm-dial-gap-ratio: initial;
+		--pzm-dial-ring-ratio: initial;
+		--pzm-dial-size: 0.8123em;
+		--pzm-focus: oklch(76.9% 0.165 70deg);
+		--pzm-ink: initial;
+		--pzm-lit: initial;
+		--pzm-relief: initial;
+		--pzm-unlit: initial;
+		--pzm-well: initial;
+
+		display: inline-flex;
+		align-items: baseline;
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.wordmark-name {
+		font-family: var(--font-plex-sans), sans-serif;
+		font-style: italic;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.wordmark-dial {
+		display: grid;
+		flex: none;
+		inline-size: 0.8123em;
+		block-size: 0.8123em;
+		margin-inline-end: 0.011em;
+		translate: 0 0.0653em;
+	}
+
+	.wordmark-hyphen {
+		color: oklch(76.9% 0.165 70deg);
+	}
+</style>

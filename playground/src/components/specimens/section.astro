@@ -1,0 +1,15 @@
+---
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+const id = title.toLowerCase().replaceAll(' ', '-');
+---
+
+<section class="mb-14 scroll-mt-24 border-t border-line pt-8" id={id}>
+	<h2 class="mb-4 font-mono text-xs font-bold tracking-[0.12em] text-text-strong uppercase">
+		{title}
+	</h2>
+	<slot />
+</section>

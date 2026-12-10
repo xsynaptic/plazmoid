@@ -1,0 +1,90 @@
+---
+import Document from '#components/document.astro';
+import '#styles/playground.css';
+---
+
+<Document
+	bodyClass="bg-ground text-text"
+	scheme="dark"
+	skin="amber"
+	title="plazmoid-ui fixtures, form"
+>
+	<main class="p-16">
+		<h1 class="sr-only">Form</h1>
+		<form class="flex flex-wrap items-center gap-16" id="patch">
+			<label for="cutoff">Cutoff</label>
+			<pzm-dial id="cutoff" name="cutoff" step="5" value="40"></pzm-dial>
+			<label class="grid justify-items-center gap-2">
+				<span>Send</span>
+				<pzm-slider id="send" name="send" value="30"></pzm-slider>
+			</label>
+			<label for="tempo">Tempo</label>
+			<pzm-number id="tempo" max="300" name="tempo" step="0.5" value="120"></pzm-number>
+			<label class="grid justify-items-center gap-2">
+				<span>Mute</span>
+				<pzm-button id="mute" latching={true} name="mute">
+					<span aria-hidden="true">M</span>
+				</pzm-button>
+			</label>
+			<pzm-button
+				aria-label="Solo"
+				id="solo"
+				latching={true}
+				name="solo"
+				pressed={true}
+				value="yes"
+			>
+				S
+			</pzm-button>
+			<pzm-button aria-label="Kick" id="kick" momentary={true} name="kick"></pzm-button>
+			<label for="mode">Mode</label>
+			<pzm-segmented id="mode" name="mode" value="lp">
+				<span data-pzm-value="lp">LP</span>
+				<span data-pzm-value="hp">HP</span>
+			</pzm-segmented>
+			<label for="sync">Sync</label>
+			<pzm-switch id="sync" name="sync"></pzm-switch>
+			<pzm-switch aria-label="Assign" id="assign" name="assign" value="x">
+				<span data-pzm-value="x">X</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-value="y">Y</span>
+			</pzm-switch>
+			<label for="link">Link</label>
+			<pzm-toggle id="link" name="link"></pzm-toggle>
+			<pzm-toggle aria-label="Route" id="route" name="route" value="in">
+				<span data-pzm-value="in">In</span>
+				<span data-pzm-value="thru">Thru</span>
+				<span data-pzm-value="out">Out</span>
+			</pzm-toggle>
+			<pzm-dial aria-label="Held" disabled={true} id="held" value="50"></pzm-dial>
+			<pzm-dial id="late" name="late" value="10"></pzm-dial>
+			<fieldset disabled={true} id="rack">
+				<legend>Rack</legend>
+				<pzm-dial aria-label="Drive" id="drive" name="drive" value="50"></pzm-dial>
+			</fieldset>
+			<label for="touch">Touch</label>
+			<pzm-xy id="touch" name="touch" x="40" x-step="5" y="60"></pzm-xy>
+			<pzm-wavestrip
+				aria-label="Position"
+				id="position"
+				max="300"
+				name="position"
+				step="5"
+				value="150"
+			>
+				<pzm-region aria-label="Loop" end="90" id="loop" name="loop" start="60"></pzm-region>
+			</pzm-wavestrip>
+			<pzm-waveform
+				aria-label="Detail"
+				id="detail"
+				max="300"
+				name="detail"
+				step="2"
+				value="90"
+			></pzm-waveform>
+		</form>
+	</main>
+	<script>
+		import '@xsynaptic/plazmoid-ui/define';
+	</script>
+</Document>

@@ -1,0 +1,54 @@
+---
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+const lamps = [
+	{ id: 'led-off', label: 'Off' },
+	{ id: 'led-on', label: 'Lit', lit: '' },
+	{ id: 'led-idle', label: 'Idle', lit: 'idle' },
+	{ id: 'led-ok', label: 'Ok', lit: 'ok' },
+	{ id: 'led-warning', label: 'Warning', lit: 'warning' },
+	{ id: 'led-danger', label: 'Danger', lit: 'danger' },
+];
+---
+
+<Section title="Lit colours">
+	<SpecimenGrid>
+		{lamps.map((lamp) => (
+			<Cell id={lamp.id} label={lamp.label}>
+				<span class="pzm-led" data-pzm-lit={lamp.lit}></span>
+			</Cell>
+		))}
+	</SpecimenGrid>
+</Section>
+<Section title="On buttons">
+	<SpecimenGrid>
+		<Cell id="led-input" label="Phono or line">
+			<pzm-button
+				aria-labelledby="led-input"
+				class="font-mono [--pzm-button-font-ratio:0.25]"
+				data-two-colour={true}
+				latching={true}
+			>
+				<span class="pzm-led" data-pzm-lit="ok"></span>
+				<span aria-hidden="true">PH</span>
+			</pzm-button>
+		</Cell>
+		<Cell id="led-power" label="Power">
+			<pzm-button aria-labelledby="led-power" latching={true} pressed={true}>
+				<span class="pzm-led"></span>
+			</pzm-button>
+		</Cell>
+		<Cell id="led-sync" label="Sync">
+			<pzm-button aria-labelledby="led-sync" class="font-mono text-[0.5rem]" latching={true}>
+				<span class="pzm-led"></span>
+				<span aria-hidden="true">SYNC</span>
+			</pzm-button>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+
+<script>
+	import '#scripts/two-colour.ts';
+</script>

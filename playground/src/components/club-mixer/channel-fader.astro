@@ -1,0 +1,30 @@
+---
+import { meterSegments } from '#components/club-mixer/meter-segments.ts';
+
+interface Props {
+	hasMeter: boolean;
+	value: number;
+}
+
+const { hasMeter, value } = Astro.props;
+---
+
+<div class="mt-auto flex items-end gap-2 pt-2">
+	{hasMeter ? (
+		<pzm-meter ballistics="ppm-2" data-channel-meter={true} segments={meterSegments}></pzm-meter>
+	) : undefined}
+	<pzm-slider
+		aria-label="Fader"
+		data-channel-fader={true}
+		data-format="db-kill"
+		default="0"
+		double-press="reset"
+		max="0"
+		midpoint="-12"
+		min="-60"
+		orientation="vertical"
+		readout={true}
+		step="0.5"
+		value={value}
+	></pzm-slider>
+</div>

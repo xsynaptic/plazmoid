@@ -1,0 +1,305 @@
+---
+import X from '@lucide/astro/icons/x';
+import ZoomIn from '@lucide/astro/icons/zoom-in';
+import ZoomOut from '@lucide/astro/icons/zoom-out';
+
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+const markers = '30 60..95:intro 140 150 215 260~';
+
+interface Strip {
+	bands?: number;
+	dynamics?: 'energy';
+	hasGlass?: boolean;
+	hasShapes?: boolean;
+	hue?: 'spectral';
+	id: string;
+	isDimmed?: boolean;
+	isDisabled?: boolean;
+	label: string;
+	markers?: string;
+	max?: number;
+	seed?: number;
+	style?: string;
+	tokens?: string;
+}
+
+function tintedStyle({ dynamics, hue, style }: Strip): string | undefined {
+	const declarations = [
+		style,
+		hue && `--pzm-wavestrip-tint-hue: ${hue}`,
+		dynamics && `--pzm-wavestrip-tint-dynamics: ${dynamics}`,
+	].filter(Boolean);
+
+	return declarations.length > 0 ? declarations.join('; ') : undefined;
+}
+
+function palette(...stops: Array<string>): string {
+	return `--pzm-wavestrip-tint-palette: ${stops.join(', ')}`;
+}
+
+const spectrum = palette('oklch(0.66 0.2 28)', 'oklch(0.8 0.17 85)', 'oklch(0.74 0.13 210)');
+const amber = palette('oklch(0.46 0.14 48)', 'oklch(0.72 0.17 58)', 'oklch(0.93 0.06 70)');
+
+const tracks: Array<Strip> = [
+	{ id: 'wavestrip-default', label: 'Track', seed: 1 },
+	{
+		id: 'wavestrip-stacked',
+		label: 'Mix',
+		markers: '30 32 34 36 60..95:intro 140 142 215 216 217 260~',
+		seed: 6,
+	},
+	{
+		hasShapes: true,
+		id: 'wavestrip-shapes',
+		label: 'Hot cues',
+		markers: '30:hot=A 60..95:intro 96:hot=B 150:hot=C 156:hot=D 215:hot=E 260:hot=F~',
+		seed: 14,
+		tokens: '[--pzm-marker-hot:oklch(78%_0.15_85deg)] [--pzm-wavestrip-marker-ratio:0.28]',
+	},
+	{ hasGlass: true, id: 'wavestrip-glass', label: 'Deck', seed: 10 },
+	{ id: 'wavestrip-episode', label: 'Episode', seed: 40, style: '--pzm-wavestrip-ticks: both' },
+	{
+		id: 'wavestrip-live-set',
+		label: 'Live set',
+		markers: '',
+		max: 4200,
+		seed: 41,
+		style: [
+			'--pzm-wavestrip-ticks: both',
+			'--pzm-wavestrip-tick-minor-interval: 60s',
+			'--pzm-wavestrip-tick-major-interval: 300s',
+		].join('; '),
+	},
+];
+
+const tints: Array<Strip> = [
+	{
+		bands: 3,
+		hue: 'spectral',
+		id: 'wavestrip-spectral',
+		label: 'Timbre',
+		seed: 2,
+		style: spectrum,
+	},
+	{ dynamics: 'energy', id: 'wavestrip-energy', label: 'Drops', seed: 5, style: amber },
+	{
+		bands: 3,
+		hue: 'spectral',
+		id: 'wavestrip-deck',
+		label: 'Deck colours',
+		seed: 7,
+		style: [
+			spectrum,
+			'--pzm-lit: oklch(0.32 0.01 260)',
+			'--pzm-wavestrip-played-tint-amount: 0.3',
+		].join('; '),
+	},
+];
+
+const states: Array<Strip> = [
+	{ id: 'wavestrip-empty', label: 'Empty' },
+	{
+		bands: 3,
+		hue: 'spectral',
+		id: 'wavestrip-dimmed',
+		isDimmed: true,
+		label: 'Dimmed',
+		seed: 3,
+		style: spectrum,
+	},
+	{
+		bands: 3,
+		hue: 'spectral',
+		id: 'wavestrip-disabled',
+		isDisabled: true,
+		label: 'Disabled',
+		seed: 4,
+		style: spectrum,
+	},
+];
+
+interface RegionCell {
+	id: string;
+	label: string;
+	regions: Array<{ end: number; kind?: string; label: string; start: number }>;
+	seed: number;
+	tokens?: string;
+}
+
+const regionCells: Array<RegionCell> = [
+	{
+		id: 'region-plain',
+		label: 'Loop',
+		regions: [{ end: 150, label: 'Loop', start: 90 }],
+		seed: 21,
+	},
+	{
+		id: 'region-overlap',
+		label: 'Cue regions',
+		regions: [
+			{ end: 160, kind: 'cue', label: 'Earlier', start: 60 },
+			{ end: 220, kind: 'hot', label: 'Later', start: 120 },
+		],
+		seed: 25,
+		tokens: '[--pzm-marker-cue:oklch(78%_0.15_85deg)] [--pzm-marker-hot:oklch(70%_0.17_25deg)]',
+	},
+];
+---
+
+{[['Tracks', tracks] as const, ['Tint', tints] as const].map(([title, list]) => (
+	<Section title={title}>
+		<SpecimenGrid size="wide">
+			{list.map((strip) => (
+				<Cell id={strip.id} label={strip.label}>
+					<div class:list={[strip.hasGlass && 'pzm-screen']}>
+						<pzm-wavestrip
+							aria-labelledby={strip.id}
+							cancellable={true}
+							class:list={['[--pzm-wavestrip-length:20rem]', strip.tokens]}
+							data-bands={strip.bands}
+							data-buffered="0 150 190 230"
+							data-format="clock"
+							data-marker-shapes={strip.hasShapes}
+							data-markers={strip.markers ?? markers}
+							data-peaks={strip.seed}
+							key-step="5"
+							max={strip.max ?? 300}
+							readout={true}
+							style={tintedStyle(strip)}
+							value="120"
+						></pzm-wavestrip>
+					</div>
+				</Cell>
+			))}
+		</SpecimenGrid>
+	</Section>
+))}
+<Section title="Regions">
+	<SpecimenGrid size="wide">
+		{regionCells.map((cell) => (
+			<Cell id={cell.id} label={cell.label}>
+				<pzm-wavestrip
+					aria-labelledby={cell.id}
+					cancellable={true}
+					class:list={['[--pzm-wavestrip-length:20rem]', cell.tokens]}
+					data-format="clock"
+					data-peaks={cell.seed}
+					key-step="5"
+					max="300"
+					readout={true}
+					value="30"
+				>
+					{cell.regions.map((region) => (
+						<pzm-region
+							aria-label={region.label}
+							end={region.end}
+							kind={region.kind}
+							start={region.start}
+						/>
+					))}
+				</pzm-wavestrip>
+			</Cell>
+		))}
+		<Cell id="region-window" isStacked={true} label="Window" span="full">
+			<div class="contents" data-bracket-specimen={true} data-zoom-specimen={true}>
+				<pzm-waveform
+					aria-label="Detail"
+					class="[--pzm-waveform-length:min(48rem,80vw)]"
+					data-format="clock-tenths"
+					data-samples="8"
+					key-step="1"
+					max="300"
+					readout={true}
+					step="0"
+					value="120"
+				></pzm-waveform>
+				<Cell id="region-window-zoom" label="Zoom">
+					<pzm-button aria-label="Zoom in" data-zoom="1">
+						<ZoomIn aria-hidden="true" />
+					</pzm-button>
+					<pzm-button aria-label="Zoom out" data-zoom="-1">
+						<ZoomOut aria-hidden="true" />
+					</pzm-button>
+				</Cell>
+				<pzm-wavestrip
+					aria-label="Overview"
+					cancellable={true}
+					class="[--pzm-wavestrip-length:min(48rem,80vw)]"
+					data-format="clock"
+					data-peaks="8"
+					key-step="5"
+					max="300"
+					readout={true}
+					step="0"
+					value="120"
+				>
+					<pzm-region aria-label="Stretch shown above"></pzm-region>
+				</pzm-wavestrip>
+			</div>
+		</Cell>
+		<Cell id="region-preview" isStacked={true} label="Preview">
+			<div class="contents" data-preview-specimen={true}>
+				<pzm-wavestrip
+					aria-labelledby="region-preview"
+					class="[--pzm-wavestrip-length:20rem]"
+					data-format="clock"
+					data-peaks="32"
+					key-step="5"
+					max="300"
+					readout={true}
+					value="60"
+				/>
+				<Cell id="region-preview-time" label="Preview time">
+					<pzm-slider
+						aria-labelledby="region-preview-time"
+						class="[--pzm-slider-length:16rem] [--pzm-slider-size:1rem]"
+						data-format="clock"
+						max="300"
+						readout={true}
+						step="0"
+						value="200"
+					/>
+					<pzm-button aria-label="Clear the preview">
+						<X aria-hidden="true" />
+					</pzm-button>
+				</Cell>
+			</div>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="States">
+	<SpecimenGrid size="wide">
+		{states.map((strip) => (
+			<Cell id={strip.id} label={strip.label}>
+				<pzm-wavestrip
+					aria-labelledby={strip.id}
+					class="[--pzm-wavestrip-length:20rem]"
+					data-bands={strip.bands}
+					data-format="clock"
+					data-markers={markers}
+					data-peaks={strip.seed}
+					dimmed={strip.isDimmed}
+					disabled={strip.isDisabled}
+					key-step="5"
+					max="300"
+					readout={true}
+					style={tintedStyle(strip)}
+					value="120"
+				></pzm-wavestrip>
+			</Cell>
+		))}
+	</SpecimenGrid>
+</Section>
+
+<script>
+	import '#scripts/buffered.ts';
+	import '#scripts/markers.ts';
+	import '#scripts/peaks.ts';
+	import '#scripts/samples.ts';
+	import '#scripts/specimens/bracket.ts';
+	import '#scripts/specimens/preview.ts';
+	import '#scripts/specimens/zoom.ts';
+</script>

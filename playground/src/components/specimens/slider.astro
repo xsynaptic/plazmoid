@@ -1,0 +1,146 @@
+---
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+const faderMarks = [
+	[10, '+10'],
+	[5, ''],
+	[0, '0'],
+	[-5, ''],
+	[-10, '−10'],
+	[-20, '−20'],
+	[-30, '−30'],
+	[-40, ''],
+	[-60, '∞'],
+] as const;
+---
+
+<Section title="Values">
+	<SpecimenGrid>
+		<Cell id="slider-send" label="Send" span="wide">
+			<pzm-slider
+				aria-labelledby="slider-send"
+				data-format="percent"
+				readout={true}
+				value="40"
+			></pzm-slider>
+		</Cell>
+		<Cell id="slider-crossfader" label="Crossfader" span="wide">
+			<pzm-slider
+				aria-labelledby="slider-crossfader"
+				default="0"
+				double-press="reset"
+				groove-press="none"
+				max="50"
+				min="-50"
+				origin="0"
+				value="-30"
+			></pzm-slider>
+		</Cell>
+		<Cell id="slider-depth" label="Depth" span="wide">
+			<pzm-slider
+				aria-labelledby="slider-depth"
+				data-format="percent"
+				data-lfo={true}
+				modulation="35"
+				readout={true}
+				value="40"
+			></pzm-slider>
+		</Cell>
+		<Cell id="slider-seek" label="Seek" span="wide">
+			<pzm-slider
+				aria-labelledby="slider-seek"
+				class="[--pzm-slider-cap-ratio:0] [--pzm-slider-groove-hover-ratio:0.5] [--pzm-slider-groove-ratio:0.25] [--pzm-slider-size:1rem]"
+				data-buffered="0 150 190 230"
+				data-format="clock"
+				key-step="5"
+				max="300"
+				readout={true}
+				scrub={true}
+				step="0"
+				value="120"
+			></pzm-slider>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="Faders">
+	<SpecimenGrid>
+		<Cell id="slider-fader" label="Fader">
+			<pzm-slider
+				aria-labelledby="slider-fader"
+				class="[--pzm-slider-length:10rem] [--pzm-slider-size:3.25rem]"
+				data-format="db-kill"
+				default="0"
+				max="10"
+				midpoint="-12"
+				min="-60"
+				orientation="vertical"
+				readout={true}
+				step="0.5"
+				value="0"
+			>
+				{faderMarks.map(([value, text]) => (
+					<span data-pzm-value={value}>{text}</span>
+				))}
+			</pzm-slider>
+		</Cell>
+		<Cell id="slider-steps" label="Steps">
+			<pzm-slider
+				aria-labelledby="slider-steps"
+				max="10"
+				notched={true}
+				orientation="vertical"
+				readout={true}
+				value="7"
+			></pzm-slider>
+		</Cell>
+		<Cell id="slider-bend" label="Bend">
+			<pzm-slider
+				aria-labelledby="slider-bend"
+				data-format="signed-percent"
+				max="100"
+				min="-100"
+				orientation="vertical"
+				origin="0"
+				readout={true}
+				spring={true}
+				value="0"
+			></pzm-slider>
+		</Cell>
+		<Cell id="slider-pitch" label="Pitch">
+			<pzm-slider
+				aria-labelledby="slider-pitch"
+				data-format="signed-percent"
+				default="0"
+				detent="0"
+				max="8"
+				min="-8"
+				orientation="vertical"
+				origin="0"
+				readout={true}
+				step="0.05"
+				value="1.5"
+			>
+				<span class="pzm-led"></span>
+			</pzm-slider>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="States">
+	<SpecimenGrid>
+		<Cell id="slider-disabled" label="Disabled">
+			<pzm-slider
+				aria-labelledby="slider-disabled"
+				disabled={true}
+				orientation="vertical"
+				value="60"
+			></pzm-slider>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+
+<script>
+	import '#scripts/buffered.ts';
+	import '#scripts/specimens/motion.ts';
+</script>

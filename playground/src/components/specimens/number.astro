@@ -1,0 +1,77 @@
+---
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+const screen =
+	'pzm-screen w-fit [font-family:var(--pzm-glass-font,var(--font-mono))] [--pzm-screen-inset-ratio:0] [--pzm-screen-size:1.75rem]';
+---
+
+<Section title="Values">
+	<SpecimenGrid>
+		<Cell id="number-tempo" label="Tempo">
+			<div class={screen}>
+				<pzm-number
+					aria-labelledby="number-tempo"
+					arrows={true}
+					class="[--pzm-number-aspect-ratio:4]"
+					data-format="bpm"
+					default="120"
+					max="200"
+					min="60"
+					step="0.5"
+					value="120"
+				></pzm-number>
+			</div>
+		</Cell>
+		<Cell id="number-frequency" label="Frequency">
+			<div class={screen}>
+				<pzm-number
+					aria-labelledby="number-frequency"
+					data-format="hertz"
+					max="20000"
+					min="20"
+					taper="log"
+					value="440"
+				></pzm-number>
+			</div>
+		</Cell>
+		<Cell id="number-transpose" label="Transpose">
+			<div class={screen}>
+				<pzm-number
+					aria-labelledby="number-transpose"
+					data-format="semitones"
+					default="0"
+					double-press="reset"
+					max="24"
+					min="-24"
+					value="-5"
+				></pzm-number>
+			</div>
+		</Cell>
+		<Cell id="number-loop" label="Loop">
+			<div class={screen}>
+				<pzm-number
+					aria-labelledby="number-loop"
+					data-format="beats"
+					positions="0.03125 0.0625 0.125 0.25 0.5 1 2 4 8 16 32"
+					value="4"
+				></pzm-number>
+			</div>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="States">
+	<SpecimenGrid>
+		<Cell id="number-disabled" label="Disabled">
+			<div class={screen}>
+				<pzm-number
+					aria-labelledby="number-disabled"
+					data-format="percent"
+					disabled={true}
+					value="60"
+				></pzm-number>
+			</div>
+		</Cell>
+	</SpecimenGrid>
+</Section>

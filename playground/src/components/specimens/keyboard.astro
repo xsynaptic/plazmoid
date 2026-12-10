@@ -1,0 +1,39 @@
+---
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+---
+
+<Section title="Ranges">
+	<SpecimenGrid size="wide">
+		<Cell id="keyboard-chords" label="Chords" span="full">
+			<pzm-keyboard
+				accented="60"
+				aria-labelledby="keyboard-chords"
+				class="[--pzm-keyboard-size:10rem]"
+				highlighted="64 67 71"
+			></pzm-keyboard>
+		</Cell>
+		<Cell id="keyboard-bass" label="Bass" span="wide">
+			<pzm-keyboard
+				aria-labelledby="keyboard-bass"
+				class="[--pzm-keyboard-size:8rem]"
+				octave="2"
+				octaves="1"
+			></pzm-keyboard>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="States">
+	<SpecimenGrid size="wide">
+		<Cell id="keyboard-disabled" label="Disabled" span="wide">
+			<pzm-keyboard
+				aria-labelledby="keyboard-disabled"
+				class="[--pzm-keyboard-size:8rem]"
+				disabled={true}
+				highlighted="62"
+				octaves="1"
+			></pzm-keyboard>
+		</Cell>
+	</SpecimenGrid>
+</Section>

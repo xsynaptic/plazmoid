@@ -1,0 +1,49 @@
+---
+import Document from '#components/document.astro';
+import '#styles/playground.css';
+
+const long = 'Night drive through the valley, extended mix, recorded live at the reservoir';
+---
+
+<Document
+	bodyClass="bg-ground text-text"
+	scheme="dark"
+	skin="amber"
+	title="plazmoid-ui fixtures, ticker"
+>
+	<main class="flex flex-col items-center gap-8 p-8 text-sm [--pzm-ticker-hold:400ms] [--pzm-ticker-rate:200px]">
+		<h1 class="sr-only">Ticker</h1>
+		<div class="w-48">
+			<pzm-ticker id="fits">Night drive</pzm-ticker>
+		</div>
+		<div class="w-48">
+			<pzm-ticker id="long">{long}</pzm-ticker>
+		</div>
+		<div class="w-48" id="resized">
+			<pzm-ticker id="steady">{long}</pzm-ticker>
+		</div>
+		<div class="w-48">
+			<pzm-ticker id="link-first">
+				<a class="underline" href="#inside">
+					The label's page
+				</a>
+				keeps the whole catalogue in one place
+			</pzm-ticker>
+		</div>
+		<div class="w-48">
+			<pzm-ticker id="link-last">
+				The whole catalogue is kept, in full, on{' '}
+				<a class="underline" href="#last">
+					the label's page
+				</a>
+			</pzm-ticker>
+		</div>
+		<a class="block w-48" href="#wrapped" id="wrapper">
+			<pzm-ticker id="wrapped">{long}</pzm-ticker>
+		</a>
+		<div class="h-[200vh]"></div>
+	</main>
+	<script>
+		import '@xsynaptic/plazmoid-ui/define/ticker';
+	</script>
+</Document>

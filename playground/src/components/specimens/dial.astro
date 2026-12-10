@@ -1,0 +1,150 @@
+---
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+import { echoModes } from '#scripts/stop-names.ts';
+
+const masterStops = Array.from({ length: 11 }, (_stop, index) => index);
+---
+
+<Section title="Values">
+	<SpecimenGrid>
+		<Cell id="dial-volume" label="Volume">
+			<pzm-dial
+				aria-labelledby="dial-volume"
+				data-format="percent"
+				default="70"
+				readout={true}
+				value="70"
+			></pzm-dial>
+		</Cell>
+		<Cell id="dial-pan" label="Pan">
+			<pzm-dial
+				aria-labelledby="dial-pan"
+				data-format="pan"
+				default="0"
+				max="50"
+				min="-50"
+				origin="0"
+				readout={true}
+				value="-20"
+			></pzm-dial>
+		</Cell>
+		<Cell id="dial-cutoff" label="Cutoff">
+			<pzm-dial
+				aria-labelledby="dial-cutoff"
+				data-format="hertz"
+				max="20000"
+				min="20"
+				readout={true}
+				taper="log"
+				value="1000"
+			></pzm-dial>
+		</Cell>
+		<Cell id="dial-low" label="Low">
+			<pzm-dial
+				aria-labelledby="dial-low"
+				data-format="db"
+				default="0"
+				detent="0"
+				max="6"
+				min="-30"
+				origin="0"
+				readout={true}
+				step="0.5"
+				value="-9"
+			></pzm-dial>
+		</Cell>
+		<Cell id="dial-phase" label="Phase">
+			<pzm-dial
+				aria-labelledby="dial-phase"
+				data-format="degrees"
+				endless={true}
+				max="360"
+				readout={true}
+				value="90"
+			></pzm-dial>
+		</Cell>
+		<Cell id="dial-depth" label="Depth">
+			<pzm-dial
+				aria-labelledby="dial-depth"
+				data-lfo={true}
+				modulation="35"
+				readout={true}
+				value="40"
+			></pzm-dial>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="Positions">
+	<SpecimenGrid>
+		<Cell id="dial-filter" label="Filter type">
+			<pzm-dial
+				aria-labelledby="dial-filter"
+				data-format="filter"
+				max="3"
+				notched={true}
+				readout={true}
+				value="1"
+			></pzm-dial>
+		</Cell>
+		<Cell id="dial-loop" label="Loop">
+			<pzm-dial
+				aria-labelledby="dial-loop"
+				data-format="beats"
+				notched={true}
+				positions="0.03125 0.0625 0.125 0.25 0.5 1 2 4 8 16 32"
+				readout={true}
+				value="4"
+			></pzm-dial>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="Scales">
+	<SpecimenGrid>
+		<Cell id="dial-master" label="Master" span="wide">
+			<pzm-dial
+				aria-labelledby="dial-master"
+				class="[--pzm-dial-size:4rem] [--pzm-dial-scale-font-ratio:0.16]"
+				default="7"
+				max="10"
+				readout={true}
+				step="0.5"
+				value="7"
+			>
+				{masterStops.map((stop) => (
+					<span data-pzm-value={stop}>{stop}</span>
+				))}
+			</pzm-dial>
+		</Cell>
+		<Cell id="dial-mode" label="Mode" span="wide">
+			<pzm-dial
+				aria-labelledby="dial-mode"
+				class="[--pzm-dial-notch-ratio:0.05] [--pzm-dial-scale-font-ratio:0.085] [--pzm-dial-scale-ratio:0.34] [--pzm-dial-size:6rem] [--pzm-dial-sweep:180deg]"
+				data-format="echo-mode"
+				max="3"
+				notched={true}
+				readout={true}
+				value="1"
+			>
+				{echoModes.labels.map((mode, index) => (
+					<span data-pzm-value={index}>{mode}</span>
+				))}
+			</pzm-dial>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="States">
+	<SpecimenGrid>
+		<Cell id="dial-bypassed" label="Bypassed">
+			<pzm-dial aria-labelledby="dial-bypassed" dimmed={true} value="60"></pzm-dial>
+		</Cell>
+		<Cell id="dial-disabled" label="Disabled">
+			<pzm-dial aria-labelledby="dial-disabled" disabled={true} value="60"></pzm-dial>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+
+<script>
+	import '#scripts/specimens/motion.ts';
+</script>

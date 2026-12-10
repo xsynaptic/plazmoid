@@ -1,0 +1,17 @@
+---
+import Document from '#components/document.astro';
+
+import '@xsynaptic/plazmoid-ui/dial.css';
+
+// The preview resolves the default tree, which has no warning, so this imports the development tree by path
+---
+
+<Document title="plazmoid-ui fixtures, no material">
+	<main>
+		<h1>No material</h1>
+		<pzm-dial aria-label="Level" value="50"></pzm-dial>
+	</main>
+	<script>
+		import '../../../../packages/plazmoid-ui/dist/dev/define/dial.js';
+	</script>
+</Document>

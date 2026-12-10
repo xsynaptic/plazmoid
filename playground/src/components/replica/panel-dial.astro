@@ -1,0 +1,112 @@
+---
+import Label from '#components/replica/label.astro';
+
+interface Props {
+	data?: Record<string, string>;
+	detent?: number;
+	doublePress?: 'reset';
+	ends?: [string, string];
+	format?: string;
+	id: string;
+	isNumbered?: boolean;
+	label: string;
+	max: number;
+	midpoint?: number;
+	min: number;
+	origin?: number;
+	size?: 'large' | 'medium' | 'small';
+	step?: number;
+	taper?: 'log';
+	// Even ticks assume a linear taper, so a tapered dial passes its own
+	ticks?: Array<number>;
+	value: number;
+}
+
+const {
+	data = {},
+	detent,
+	doublePress,
+	ends,
+	format,
+	id,
+	isNumbered = false,
+	label,
+	max,
+	midpoint,
+	min,
+	origin,
+	size = 'small',
+	step,
+	taper,
+	ticks,
+	value,
+} = Astro.props;
+
+const evenTicks = 11;
+const isLinear = midpoint === undefined && taper === undefined;
+
+function scaleLabels(): Array<[number, string]> {
+	if (isNumbered) {
+		return Array.from({ length: max - min + 1 }, (_stop, index) => [
+			min + index,
+			String(min + index),
+		]);
+	}
+	if (!ends) return [];
+
+	return [
+		[min, ends[0]],
+		[max, ends[1]],
+	];
+}
+
+function evenTickValues(): Array<number> {
+	if (!isLinear) return [];
+
+	return Array.from(
+		{ length: evenTicks },
+		(_tick, index) => min + ((max - min) * index) / (evenTicks - 1),
+	);
+}
+
+const labels = scaleLabels();
+const tickValues = ticks ?? evenTickValues();
+const scale = [
+	...labels,
+	...tickValues
+		.filter((tick) => labels.every(([labelled]) => labelled !== tick))
+		.map((tick): [number, string] => [tick, '']),
+];
+
+const sizeClass = {
+	large: '[--pzm-dial-size:3.5rem]',
+	medium: '[--pzm-dial-size:2.75rem]',
+	small: '[--pzm-dial-size:2.5rem]',
+}[size];
+---
+
+<div class:list={['grid justify-items-center gap-1 text-text-muted', sizeClass]}>
+	<pzm-dial
+		aria-labelledby={id}
+		data-format={format}
+		default={origin ?? detent ?? value}
+		detent={detent}
+		double-press={doublePress}
+		max={max}
+		midpoint={midpoint}
+		min={min}
+		origin={origin}
+		readout={true}
+		step={step}
+		taper={taper}
+		value={value}
+		{...data}
+	>
+		{scale.map(([mark, text]) => (
+			<span class="font-mono uppercase" data-pzm-value={mark}>
+				{text}
+			</span>
+		))}
+	</pzm-dial>
+	<Label id={id} text={label} />
+</div>

@@ -1,0 +1,100 @@
+---
+import Circle from '@lucide/astro/icons/circle';
+import Play from '@lucide/astro/icons/play';
+import SkipForward from '@lucide/astro/icons/skip-forward';
+import Volume from '@lucide/astro/icons/volume';
+import Volume1 from '@lucide/astro/icons/volume-1';
+import Volume2 from '@lucide/astro/icons/volume-2';
+
+import Cell from '#components/specimens/cell.astro';
+import MuteButton from '#components/specimens/mute-button.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+const hotCues = ['oklch(76.9% 0.165 70deg)', '#22c55e', '#38bdf8', '#e879f9'];
+const pill =
+	'[--pzm-button-face-radius-ratio:0.5] [--pzm-button-font-ratio:0.6] [--pzm-button-padding-ratio:0.5] [--pzm-button-radius-ratio:0.5] [--pzm-button-size:1.25rem]';
+---
+
+<Section title="Legends">
+	<SpecimenGrid>
+		<Cell id="button-play" label="Play">
+			<pzm-button aria-labelledby="button-play">
+				<Play aria-hidden="true" />
+			</pzm-button>
+		</Cell>
+		<Cell id="button-mute" label="Mute">
+			<MuteButton isPressed={true} labelledby="button-mute" />
+		</Cell>
+		<Cell id="button-volume" label="Volume">
+			<pzm-button aria-labelledby="button-volume" data-legends="low medium full" legend="low">
+				<Volume aria-hidden="true" data-pzm-when="low" />
+				<Volume1 aria-hidden="true" data-pzm-when="medium" />
+				<Volume2 aria-hidden="true" data-pzm-when="full" />
+			</pzm-button>
+		</Cell>
+		<Cell id="button-shuffle" label="Shuffle and clear" span="wide">
+			<pzm-button latching={true} pressed={true}>
+				<span>Shuffle</span>
+			</pzm-button>
+			<pzm-button>
+				<span>Clear</span>
+			</pzm-button>
+			<pzm-button class={pill} latching={true}>
+				<span>Shuffle</span>
+			</pzm-button>
+			<pzm-button class={pill}>
+				<span>Clear</span>
+			</pzm-button>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="Lights">
+	<SpecimenGrid>
+		<Cell id="button-cue" label="Cue">
+			<pzm-button aria-labelledby="button-cue" momentary={true} />
+		</Cell>
+		<Cell id="button-record" label="Record">
+			<pzm-button aria-labelledby="button-record" armed={true} latching={true}>
+				<Circle aria-hidden="true" />
+			</pzm-button>
+		</Cell>
+		<Cell id="button-hot-cues" label="Hot cues" span="wide">
+			{hotCues.map((colour, index) => (
+				<pzm-button
+					aria-label={`Hot cue ${String(index + 1)}`}
+					armed={true}
+					class="font-mono"
+					latching={true}
+					pressed={index === 1 || undefined}
+					style={{ '--pzm-lit': colour }}
+				>
+					<span aria-hidden="true">{index + 1}</span>
+				</pzm-button>
+			))}
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="States">
+	<SpecimenGrid>
+		<Cell id="button-loading" label="Loading">
+			<pzm-button aria-labelledby="button-loading" busy={true}>
+				<Play aria-hidden="true" />
+			</pzm-button>
+		</Cell>
+		<Cell id="button-next" label="Soft-disabled">
+			<pzm-button aria-labelledby="button-next" soft-disabled={true}>
+				<SkipForward aria-hidden="true" />
+			</pzm-button>
+		</Cell>
+		<Cell id="button-disabled" label="Disabled">
+			<pzm-button aria-labelledby="button-disabled" disabled={true}>
+				<Play aria-hidden="true" />
+			</pzm-button>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+
+<script>
+	import '#scripts/specimens/legend.ts';
+</script>

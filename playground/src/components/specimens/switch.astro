@@ -1,0 +1,61 @@
+---
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+const legend = 'font-mono text-text uppercase';
+---
+
+<Section title="Positions">
+	<SpecimenGrid>
+		<Cell id="switch-sync" label="Sync">
+			<pzm-switch aria-labelledby="switch-sync"></pzm-switch>
+		</Cell>
+		<Cell id="switch-loop" label="Loop">
+			<pzm-switch aria-labelledby="switch-loop" class={legend} value="pre">
+				<span data-pzm-value="pre">Pre</span>
+				<span data-pzm-value="post">Post</span>
+			</pzm-switch>
+		</Cell>
+		<Cell id="switch-assign" label="Assign">
+			<pzm-switch
+				aria-labelledby="switch-assign"
+				class={legend}
+				orientation="horizontal"
+				value="off"
+			>
+				<span data-pzm-value="1">1</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-value="2">2</span>
+			</pzm-switch>
+		</Cell>
+		<Cell id="switch-duck" label="Duck">
+			<pzm-switch aria-labelledby="switch-duck" class={legend} value="off">
+				<span data-pzm-momentary={true} data-pzm-value="duck">
+					Duck
+				</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-value="on">On</span>
+			</pzm-switch>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="States">
+	<SpecimenGrid>
+		<Cell id="switch-position-disabled" label="One position disabled">
+			<pzm-switch aria-labelledby="switch-position-disabled" class={legend} value="off">
+				<span data-pzm-value="1">1</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-disabled={true} data-pzm-value="2">
+					2
+				</span>
+			</pzm-switch>
+		</Cell>
+		<Cell id="switch-disabled" label="Disabled">
+			<pzm-switch aria-labelledby="switch-disabled" class={legend} disabled={true} value="post">
+				<span data-pzm-value="pre">Pre</span>
+				<span data-pzm-value="post">Post</span>
+			</pzm-switch>
+		</Cell>
+	</SpecimenGrid>
+</Section>

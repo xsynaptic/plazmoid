@@ -1,0 +1,112 @@
+---
+import Volume2 from '@lucide/astro/icons/volume-2';
+import VolumeX from '@lucide/astro/icons/volume-x';
+
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+const legend = 'font-mono uppercase';
+---
+
+<Section title="Positions">
+	<SpecimenGrid>
+		<Cell id="toggle-sync" label="Sync">
+			<pzm-toggle aria-labelledby="toggle-sync"></pzm-toggle>
+		</Cell>
+		<Cell id="toggle-mix" label="Mix">
+			<pzm-toggle aria-labelledby="toggle-mix" class={legend} value="dry">
+				<span data-pzm-value="dry">Dry</span>
+				<span data-pzm-value="wet">Wet</span>
+			</pzm-toggle>
+		</Cell>
+		<Cell id="toggle-assign" label="Assign">
+			<pzm-toggle aria-labelledby="toggle-assign" class={legend} value="off">
+				<span data-pzm-value="1">1</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-value="2">2</span>
+			</pzm-toggle>
+		</Cell>
+		<Cell id="toggle-vertical" label="Pickup">
+			<pzm-toggle
+				aria-labelledby="toggle-vertical"
+				class={legend}
+				orientation="vertical"
+				value="off"
+			>
+				<span data-pzm-value="1">1</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-value="2">2</span>
+			</pzm-toggle>
+		</Cell>
+		<Cell id="toggle-cue" label="Cue">
+			<pzm-toggle aria-labelledby="toggle-cue" class={legend} value="off">
+				<span data-pzm-lit="" data-pzm-momentary={true} data-pzm-value="cue">
+					Cue
+				</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-value="on">On</span>
+			</pzm-toggle>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="Legends">
+	<SpecimenGrid>
+		<Cell id="toggle-monitor" label="Monitor">
+			<pzm-toggle aria-labelledby="toggle-monitor" value="on">
+				<VolumeX aria-label="Muted" data-pzm-value="muted" role="img" />
+				<Volume2 aria-label="On" data-pzm-lit="" data-pzm-value="on" role="img" />
+			</pzm-toggle>
+		</Cell>
+		<Cell id="toggle-outside-loop" label="Loop">
+			<pzm-toggle
+				aria-labelledby="toggle-outside-loop"
+				class={legend}
+				legends="outside"
+				value="pre"
+			>
+				<span data-pzm-value="pre">Pre</span>
+				<span data-pzm-value="post">Post</span>
+			</pzm-toggle>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="Lights">
+	<SpecimenGrid>
+		<Cell id="toggle-bypass" label="Bypass">
+			<pzm-toggle aria-labelledby="toggle-bypass" class={legend} value="a">
+				<span data-pzm-lit="" data-pzm-value="a">
+					A
+				</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-lit="ok" data-pzm-value="b">
+					B
+				</span>
+			</pzm-toggle>
+		</Cell>
+		<Cell id="toggle-power" label="Power">
+			<pzm-toggle aria-labelledby="toggle-power" checked={true}>
+				<span class="pzm-led"></span>
+			</pzm-toggle>
+		</Cell>
+	</SpecimenGrid>
+</Section>
+<Section title="States">
+	<SpecimenGrid>
+		<Cell id="toggle-position-disabled" label="One position disabled" span="wide">
+			<pzm-toggle aria-labelledby="toggle-position-disabled" class={legend} value="off">
+				<span data-pzm-value="1">1</span>
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-disabled={true} data-pzm-value="2">
+					2
+				</span>
+			</pzm-toggle>
+		</Cell>
+		<Cell id="toggle-disabled" label="Disabled">
+			<pzm-toggle aria-labelledby="toggle-disabled" class={legend} disabled={true} value="wet">
+				<span data-pzm-value="dry">Dry</span>
+				<span data-pzm-value="wet">Wet</span>
+			</pzm-toggle>
+		</Cell>
+	</SpecimenGrid>
+</Section>

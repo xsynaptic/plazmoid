@@ -1,0 +1,41 @@
+---
+import Document from '#components/document.astro';
+import { sheetMaterial, solos } from '#scripts/solos.ts';
+
+const styles = import.meta.glob<string>(
+	'../../../../../packages/plazmoid-ui/dist/styles/**/*.css',
+	{
+		eager: true,
+		import: 'default',
+		query: '?raw',
+	},
+);
+
+export function getStaticPaths() {
+	return Object.keys(solos).map((solo) => ({ params: { solo } }));
+}
+
+const { solo } = Astro.params;
+const entry = solos[solo];
+
+if (!entry) throw new Error(`No solo named ${solo}`);
+
+const { markup, sheets } = entry;
+const material = new Set(sheets.flatMap((sheet) => sheetMaterial[sheet] ?? []));
+const css = [...[...material].map((name) => `material/${name}`), ...sheets]
+	.map((sheet) => styles[`../../../../../packages/plazmoid-ui/dist/styles/${sheet}.css`])
+	.join('\n');
+
+// The preview resolves the default tree, which has no warning, so this imports the development tree by path
+---
+
+<Document title={`plazmoid-ui fixtures, ${solo} alone`}>
+	<Fragment set:html={`<style>${css}</style>`} slot="head" />
+	<main>
+		<h1>{solo} alone</h1>
+		<div id="solo" set:html={markup} />
+	</main>
+	<script>
+		import '../../../../../packages/plazmoid-ui/dist/dev/define.js';
+	</script>
+</Document>

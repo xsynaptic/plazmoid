@@ -1,0 +1,68 @@
+---
+import Label from '#components/replica/label.astro';
+
+interface Props {
+	data?: Record<string, string>;
+	hasLed?: boolean;
+	hasTwoColourLed?: boolean;
+	id: string;
+	isMomentary?: boolean;
+	isPressed?: boolean;
+	isRound?: boolean;
+	label: string;
+	labelledby?: string;
+	size?: 'large' | 'medium' | 'small';
+}
+
+const {
+	data = {},
+	hasLed = true,
+	hasTwoColourLed = false,
+	id,
+	isMomentary = false,
+	isPressed = false,
+	isRound = false,
+	label,
+	labelledby = id,
+	size = 'small',
+} = Astro.props;
+
+const sizeClass = {
+	large: '[--pzm-button-size:2.5rem]',
+	medium: '[--pzm-button-size:1.75rem]',
+	small: '[--pzm-button-size:1.25rem]',
+}[size];
+
+// Astro writes `false` as a string, which still sets a boolean attribute
+const mode = isMomentary ? { momentary: '' } : { latching: '' };
+---
+
+<div
+	class:list={[
+		'grid justify-items-center gap-1',
+		sizeClass,
+		{ '[--pzm-button-face-radius-ratio:0.5] [--pzm-button-radius-ratio:0.5]': isRound },
+	]}
+>
+	{hasTwoColourLed ? (
+		<pzm-button
+			aria-labelledby={labelledby}
+			data-two-colour={true}
+			pressed={isPressed ? '' : undefined}
+			{...mode}
+			{...data}
+		>
+			<span class="pzm-led" data-pzm-lit="ok"></span>
+		</pzm-button>
+	) : (
+		<pzm-button
+			aria-labelledby={labelledby}
+			pressed={isPressed ? '' : undefined}
+			{...mode}
+			{...data}
+		>
+			{hasLed ? <span class="pzm-led"></span> : undefined}
+		</pzm-button>
+	)}
+	<Label id={id} text={label} />
+</div>

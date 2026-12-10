@@ -1,0 +1,604 @@
+---
+import Play from '@lucide/astro/icons/play';
+
+import Document from '#components/document.astro';
+import { echoModes } from '#scripts/stop-names.ts';
+import '#styles/playground.css';
+---
+
+<Document bodyClass="bg-ground text-text" scheme="dark" skin="amber" title="plazmoid-ui fixtures">
+	<main class="flex flex-wrap items-center gap-16 p-16">
+		<h1 class="sr-only">Fixtures</h1>
+		<div class="grid justify-items-center gap-2">
+			<pzm-dial
+				aria-labelledby="level-label"
+				default="20"
+				id="level"
+				readout={true}
+				value="50"
+			></pzm-dial>
+			<span id="level-label">Level</span>
+		</div>
+		<div class="grid justify-items-center gap-2">
+			<pzm-dial
+				aria-labelledby="cutoff-label"
+				data-format="hertz"
+				id="cutoff"
+				max="20000"
+				min="20"
+				value="1000"
+			></pzm-dial>
+			<span id="cutoff-label">Cutoff</span>
+		</div>
+		<pzm-dial
+			aria-label="Phase"
+			endless={true}
+			id="phase"
+			max="360"
+			step="5"
+			value="350"
+		></pzm-dial>
+		<pzm-dial
+			aria-label="Low"
+			detent="0"
+			id="eq"
+			max="6"
+			min="-30"
+			origin="0"
+			value="-3"
+		></pzm-dial>
+		<pzm-dial
+			aria-label="Locked"
+			disabled={true}
+			id="locked"
+			modulation="20"
+			notched={true}
+			step="10"
+			value="30"
+		></pzm-dial>
+		<pzm-dial
+			aria-label="Echo mode"
+			class="[--pzm-dial-scale-font-ratio:0.085] [--pzm-dial-scale-ratio:0.34] [--pzm-dial-size:6rem] [--pzm-dial-sweep:180deg]"
+			data-format="echo-mode"
+			id="selector"
+			max="3"
+			notched={true}
+			value="1"
+		>
+			{echoModes.labels.map((mode, index) => (
+				<span data-pzm-value={index}>{mode}</span>
+			))}
+		</pzm-dial>
+		<pzm-slider aria-label="Send" default="50" id="send" value="0"></pzm-slider>
+		<pzm-slider
+			aria-label="Trim"
+			class="[--pzm-slider-size:3.25rem]"
+			id="scaled"
+			max="10"
+			min="-20"
+			orientation="vertical"
+			value="0"
+		>
+			<span data-pzm-value="10">+10</span>
+			<span data-pzm-value="0"></span>
+			<span data-pzm-value="-20">−20</span>
+		</pzm-slider>
+		<pzm-slider
+			aria-label="Crossfade"
+			default="50"
+			double-press="reset"
+			groove-press="none"
+			id="crossfader"
+			value="20"
+		></pzm-slider>
+		<pzm-slider
+			aria-label="Fader"
+			id="fader"
+			modulation="20"
+			orientation="vertical"
+			value="0"
+		></pzm-slider>
+		<pzm-slider
+			aria-label="Bend"
+			id="bend"
+			max="50"
+			min="-50"
+			origin="0"
+			spring={true}
+			value="0"
+		></pzm-slider>
+		<pzm-slider
+			aria-label="Progress"
+			data-buffered="0 40 60 80"
+			id="progress"
+			value="20"
+		></pzm-slider>
+		<div class="w-72" id="strip-box">
+			<pzm-slider
+				aria-label="Seek"
+				class="[--pzm-slider-cap-ratio:0] [--pzm-slider-length:100%] [--pzm-slider-size:1rem]"
+				id="strip"
+				key-step="5"
+				max="300"
+				readout={true}
+				step="0"
+			></pzm-slider>
+		</div>
+		<div class="grid justify-items-center gap-2">
+			<pzm-number
+				aria-labelledby="tempo-label"
+				arrows={true}
+				id="tempo"
+				max="300"
+				min="20"
+				step="0.5"
+				value="120"
+			></pzm-number>
+			<span id="tempo-label">Tempo</span>
+		</div>
+		<pzm-button aria-label="Mute" id="mute" latching={true}>
+			<Play aria-hidden="true" />
+		</pzm-button>
+		<pzm-button aria-label="Kick" id="kick" momentary={true}></pzm-button>
+		<pzm-button aria-label="Play" busy={true} id="loading">
+			<Play aria-hidden="true" />
+		</pzm-button>
+		<pzm-button aria-label="Next" id="next">
+			<Play aria-hidden="true" />
+		</pzm-button>
+		<pzm-button aria-label="Power" id="power" latching={true}>
+			<span class="pzm-led"></span>
+		</pzm-button>
+		<span class="pzm-led" id="led"></span>
+		<span class="pzm-led" data-pzm-lit="" id="led-lit"></span>
+		<span class="pzm-led" data-pzm-lit="ok" id="led-ok"></span>
+		<pzm-segmented aria-label="Mode" id="mode" value="lp">
+			<span data-pzm-value="lp">LP</span>
+			<span data-pzm-value="hp">HP</span>
+		</pzm-segmented>
+		<pzm-switch aria-label="Talk" id="talk" value="off">
+			<span data-pzm-momentary={true} data-pzm-value="duck">
+				Duck
+			</span>
+			<span data-pzm-value="off">Off</span>
+			<span data-pzm-value="on">On</span>
+		</pzm-switch>
+		<pzm-switch aria-label="Sync" id="sync"></pzm-switch>
+		<pzm-toggle aria-label="Route" id="route" value="off">
+			<span data-pzm-lit="" data-pzm-value="dry">
+				Dry
+			</span>
+			<span data-pzm-value="off">Thru</span>
+			<span data-pzm-lit="ok" data-pzm-value="wet">
+				Wet
+			</span>
+		</pzm-toggle>
+		<pzm-toggle aria-label="Link" id="link"></pzm-toggle>
+		<section aria-label="Plate" class="pzm-plate p-4" id="plate">
+			<h2 class="pzm-plate-title">Plate</h2>
+		</section>
+		<pzm-meter id="meter" max="0" min="-60"></pzm-meter>
+		<pzm-meter id="ladder" segments="-24 -12 -6 -3 0"></pzm-meter>
+		<pzm-meter
+			id="correlation"
+			max="1"
+			min="-1"
+			orientation="horizontal"
+			origin="0"
+			value="0"
+		></pzm-meter>
+		<div class="pzm-screen" id="screen">
+			440 Hz
+		</div>
+		<div class="w-72" id="wavestrip-box">
+			<pzm-wavestrip
+				aria-label="Position"
+				cancellable={true}
+				class="[--pzm-wavestrip-length:100%]"
+				data-markers="60 62 150..180:loop 240~"
+				data-peaks="flat"
+				id="wavestrip"
+				max="300"
+				readout={true}
+				step="0"
+				value="150"
+			></pzm-wavestrip>
+		</div>
+		<div class="w-72" id="waveform-box">
+			<pzm-waveform
+				aria-label="Detail"
+				class="[--pzm-waveform-length:100%]"
+				data-markers="148 151~"
+				data-samples="3"
+				id="waveform"
+				max="300"
+				readout={true}
+				step="0"
+				value="150"
+			></pzm-waveform>
+		</div>
+		<div class="w-72" id="waveform-zoomable-box">
+			<pzm-waveform
+				aria-label="Zoomable"
+				class="[--pzm-waveform-length:100%]"
+				data-samples="3"
+				id="waveform-zoomable"
+				max="300"
+				step="0"
+				value="150"
+				zoom="60"
+				zoom-max="160"
+				zoom-min="30"
+				zoomable={true}
+			></pzm-waveform>
+		</div>
+		<div class="flex h-24 w-72" id="wavestrip-fill-box">
+			<pzm-wavestrip
+				aria-label="Filled"
+				class="[--pzm-wavestrip-length:100%] [--pzm-wavestrip-marker-size:4px]"
+				data-markers="60 67.5"
+				fill={true}
+				id="wavestrip-fill"
+				max="300"
+				value="150"
+			></pzm-wavestrip>
+		</div>
+		<div class="w-72" id="wavestrip-region-box">
+			<pzm-wavestrip
+				aria-label="Overview"
+				class="[--pzm-wavestrip-length:100%]"
+				data-peaks="flat"
+				id="wavestrip-region"
+				max="300"
+				step="0"
+				value="30"
+			>
+				<pzm-region aria-label="Shown above" end="180" id="region" start="120"></pzm-region>
+			</pzm-wavestrip>
+		</div>
+		<div class="flex h-24 w-72" id="wavestrip-pinned-box">
+			<pzm-wavestrip
+				aria-label="Pinned"
+				class="[--pzm-readout-edge-width:2px] [--pzm-readout-edge:rgb(1_2_3)] [--pzm-wavestrip-length:100%] [--pzm-wavestrip-marker-edge-width:1px] [--pzm-wavestrip-marker-size:4px] [--pzm-wavestrip-region-edge-width:1px]"
+				data-markers="150..180"
+				fill={true}
+				id="wavestrip-pinned"
+				max="300"
+				readout={true}
+				value="150"
+			></pzm-wavestrip>
+		</div>
+		<div class="w-72" id="waveform-pinned-box">
+			<pzm-waveform
+				aria-label="Scrim"
+				class="[--pzm-waveform-label-inset-block:14px] [--pzm-waveform-length:100%] [--pzm-waveform-scrim:linear-gradient(to_top,rgb(13_14_15),transparent_28px)]"
+				data-markers="100=Intro"
+				id="waveform-pinned"
+				max="300"
+				step="0"
+				value="150"
+			></pzm-waveform>
+		</div>
+		<div class="w-72" id="waveform-tokens-box">
+			<pzm-waveform
+				aria-label="Tokens"
+				class="[--pzm-readout-text:rgb(1_2_3)] [--pzm-touch-action:none] [--pzm-waveform-ghost:rgb(7_8_9)] [--pzm-waveform-label-font-size:14px] [--pzm-waveform-label-font:monospace] [--pzm-waveform-label-inset-inline:16px] [--pzm-waveform-label-line-height:1.5] [--pzm-waveform-label-scrim:rgb(4_5_6)] [--pzm-waveform-label:rgb(240_241_242)] [--pzm-waveform-length:100%] [--pzm-waveform-playhead-width:1px] [--pzm-waveform-playhead:rgb(255_0_0)]"
+				data-markers="100=Intro"
+				id="waveform-tokens"
+				max="300"
+				readout={true}
+				step="0"
+				value="150"
+			></pzm-waveform>
+		</div>
+		<pzm-slider
+			aria-label="Seek"
+			class="[--pzm-slider-cap-ratio:0] [--pzm-slider-groove-hover-ratio:0.5] [--pzm-slider-groove-ratio:0.25] [--pzm-slider-length:18rem]"
+			id="seek"
+			key-step="5"
+			max="300"
+			readout={true}
+			scrub={true}
+			step="0"
+			value="60"
+		></pzm-slider>
+		<div class="w-72">
+			<pzm-slider
+				aria-label="Progress strip"
+				class="[--pzm-slider-cap-ratio:0] [--pzm-slider-groove-anchor:1] [--pzm-slider-groove-hover-ratio:0.5] [--pzm-slider-groove-radius-ratio:0] [--pzm-slider-groove-ratio:0.25] [--pzm-slider-indicator:#0ff] [--pzm-slider-length:100%] [--pzm-slider-size:1.5rem]"
+				data-buffered="60 85"
+				id="edge-strip"
+				max="110"
+				min="10"
+				scrub={true}
+				value="35"
+			></pzm-slider>
+		</div>
+		<pzm-button
+			aria-label="Delayed"
+			busy={true}
+			class="[--pzm-button-busy-delay:400ms]"
+			id="loading-delayed"
+		>
+			<Play aria-hidden="true" />
+		</pzm-button>
+		<div class="flex h-32 w-72" id="spectrum-fill-box">
+			<pzm-spectrum
+				class="[--pzm-spectrum-length:100%]"
+				fill={true}
+				id="spectrum-fill"
+			></pzm-spectrum>
+		</div>
+		<div class="w-72" id="spectrum-box">
+			<pzm-spectrum
+				class="[--pzm-spectrum-length:100%]"
+				data-spectrum-spike="300"
+				id="spectrum"
+				sample-rate="44100"
+			></pzm-spectrum>
+		</div>
+		<pzm-slider
+			aria-label="Pitch"
+			default="0"
+			id="rest"
+			max="8"
+			min="-8"
+			origin="0"
+			step="0.1"
+			value="0"
+		>
+			<span class="pzm-led"></span>
+		</pzm-slider>
+		<pzm-button aria-label="Cue" armed={true} id="armed" latching={true}>
+			<Play aria-hidden="true" />
+		</pzm-button>
+		<pzm-button aria-label="Loop" armed={true} id="armed-led" latching={true}>
+			<span class="pzm-led"></span>
+		</pzm-button>
+		<span class="pzm-led" data-pzm-lit="idle" id="led-idle"></span>
+		<span class="pzm-led" data-pzm-lit="warning" id="led-warning"></span>
+		<span class="pzm-led" data-pzm-lit="danger" id="led-danger"></span>
+		<pzm-dial aria-label="Wobble" id="modulated" max="120" min="20" value="40"></pzm-dial>
+		<pzm-slider aria-label="Sweep" id="modulated-slider" max="120" min="20" value="40"></pzm-slider>
+		<span
+			aria-label="Import"
+			aria-valuenow="40"
+			class="pzm-ring"
+			id="ring"
+			role="progressbar"
+			style="
+
+--pzm-ring-to: 0.4"
+		></span>
+		<span
+			class="pzm-ring"
+			id="ring-button"
+			style="
+
+--pzm-ring-from: 0.25; --pzm-ring-to: 0.5"
+		>
+			<pzm-button aria-label="Loop position" latching={true}>
+				<Play aria-hidden="true" />
+			</pzm-button>
+		</span>
+		<pzm-xy aria-label="Pad" id="xy" x="50" y="50"></pzm-xy>
+		<pzm-xy
+			aria-label="Filter"
+			id="xy-log"
+			readout={true}
+			x="1000"
+			x-label="Cutoff"
+			x-max="20000"
+			x-min="20"
+			x-origin="1000"
+			x-taper="log"
+			y="6"
+			y-label="Resonance"
+			y-max="24"
+			y-min="-24"
+			y-origin="0"
+			y-step="0.5"
+		></pzm-xy>
+		<pzm-xy aria-label="Locked XY pad" disabled={true} id="xy-disabled" x="30" y="70"></pzm-xy>
+		<pzm-envelope
+			attack="env-attack"
+			decay="env-decay"
+			id="envelope"
+			release="env-release"
+			sustain="env-sustain"
+		></pzm-envelope>
+		<pzm-dial
+			aria-label="Envelope attack"
+			id="env-attack"
+			max="2000"
+			min="1"
+			taper="log"
+			value="45"
+		></pzm-dial>
+		<pzm-dial
+			aria-label="Envelope decay"
+			id="env-decay"
+			max="2000"
+			min="1"
+			taper="log"
+			value="45"
+		></pzm-dial>
+		<pzm-dial
+			aria-label="Envelope sustain"
+			id="env-sustain"
+			max="1"
+			step="0.01"
+			value="0.6"
+		></pzm-dial>
+		<pzm-dial
+			aria-label="Envelope release"
+			id="env-release"
+			max="5000"
+			min="1"
+			taper="log"
+			value="71"
+		></pzm-dial>
+		<pzm-envelope
+			attack="env-attack"
+			attack-curve="env-attack-curve"
+			decay="env-decay"
+			decay-curve="env-decay-curve"
+			id="envelope-curves"
+			readout={true}
+			release="env-release"
+			sustain="env-sustain"
+		></pzm-envelope>
+		<pzm-dial
+			aria-label="Envelope attack curve"
+			id="env-attack-curve"
+			max="8"
+			min="-8"
+			step="0.5"
+			value="-3"
+		></pzm-dial>
+		<pzm-dial
+			aria-label="Envelope decay curve"
+			id="env-decay-curve"
+			max="8"
+			min="-8"
+			step="0.5"
+			value="3"
+		></pzm-dial>
+		<pzm-split aria-label="Split" class="grid gap-16" id="split">
+			<pzm-slider aria-label="Split A" id="split-a" step="5" value="50"></pzm-slider>
+			<pzm-slider aria-label="Split B" id="split-b" min="10" step="5" value="30"></pzm-slider>
+			<pzm-slider aria-label="Split C" id="split-c" step="5" value="20"></pzm-slider>
+		</pzm-split>
+		<pzm-split aria-label="Locked split" class="grid gap-16" id="split-locked">
+			<pzm-slider aria-label="Locked A" id="locked-a" value="50"></pzm-slider>
+			<pzm-slider
+				aria-label="Locked B"
+				data-pzm-locked={true}
+				id="locked-b"
+				value="30"
+			></pzm-slider>
+			<pzm-slider aria-label="Locked C" id="locked-c" value="20"></pzm-slider>
+		</pzm-split>
+		<div class="flex h-[150px] gap-2">
+			<pzm-meter class="[--pzm-meter-length:100%]" id="meter-percent"></pzm-meter>
+			<pzm-meter class="[--pzm-meter-length:150px]" id="meter-fixed"></pzm-meter>
+		</div>
+		<div class="h-2 w-[150px]">
+			<pzm-meter
+				class="[--pzm-meter-length:100%]"
+				id="ladder-percent"
+				orientation="horizontal"
+				segments="-24 -12 -6 -3 0"
+			></pzm-meter>
+		</div>
+		<pzm-dial aria-label="Depth" id="scaled-dial" value="50">
+			<span data-pzm-value="0">Min</span>
+			<span data-pzm-value="25"></span>
+			<span data-pzm-value="50"></span>
+			<span data-pzm-value="75"></span>
+			<span data-pzm-value="100">Max</span>
+		</pzm-dial>
+		<pzm-slider
+			aria-label="Blend"
+			class="[--pzm-slider-size:3.25rem]"
+			id="scaled-blend"
+			max="50"
+			min="-50"
+			origin="0"
+			value="-20"
+		>
+			<span data-pzm-value="-50">A</span>
+			<span data-pzm-value="0"></span>
+			<span data-pzm-value="50">B</span>
+		</pzm-slider>
+		<pzm-toggle aria-label="Record" id="record" value="rec">
+			<span class="pzm-led"></span>
+			<span aria-label="Safe" data-pzm-value="safe"></span>
+			<span aria-label="Record" data-pzm-lit="danger" data-pzm-value="rec"></span>
+		</pzm-toggle>
+		<pzm-toggle aria-label="Cue" id="cue" value="idle">
+			<span data-pzm-lit="" data-pzm-momentary={true} data-pzm-value="cue">
+				Cue
+			</span>
+			<span data-pzm-value="idle">Idle</span>
+			<span data-pzm-value="air">Air</span>
+		</pzm-toggle>
+		<pzm-toggle aria-label="Bus" id="bus" value="both">
+			<span data-pzm-value="left">Left</span>
+			<span data-pzm-value="both">Both</span>
+			<span data-pzm-disabled={true} data-pzm-value="right">
+				Right
+			</span>
+		</pzm-toggle>
+		<pzm-segmented aria-label="Band" id="band" value="low">
+			<span data-pzm-value="low">Low</span>
+			<span data-pzm-disabled={true} data-pzm-value="mids">
+				Mids
+			</span>
+			<span data-pzm-value="high">High</span>
+		</pzm-segmented>
+		<div class="w-72">
+			<div class="pzm-screen" id="screen-block">
+				440 Hz
+			</div>
+		</div>
+		<div class="pzm-screen w-20" id="screen-tall">
+			A line of text long enough to wrap past the least height
+		</div>
+		<div class="w-72">
+			<div class="pzm-screen h-20 [--pzm-wavestrip-length:100%]" id="screen-strip">
+				<pzm-wavestrip
+					aria-label="On glass"
+					data-peaks="flat"
+					fill={true}
+					id="wavestrip-screen"
+					max="300"
+					value="150"
+				></pzm-wavestrip>
+			</div>
+		</div>
+		<div class="pzm-skin-ivory">
+			<div class="pzm-screen" id="screen-ivory">
+				<pzm-wavestrip
+					aria-label="On ivory glass"
+					data-markers="60 150..180"
+					data-peaks="flat"
+					id="wavestrip-ivory"
+					max="300"
+					value="150"
+				></pzm-wavestrip>
+			</div>
+		</div>
+		<div class="pzm-screen [--pzm-glass-depth:0]" id="screen-flat">
+			<pzm-button aria-label="On flat glass" id="glass-button">
+				<Play aria-hidden="true" />
+			</pzm-button>
+		</div>
+		<div class="pzm-screen [--pzm-glass-depth:0]">
+			<pzm-dial
+				aria-label="Dial on flat glass"
+				id="glass-dial"
+				readout={true}
+				value="50"
+			></pzm-dial>
+		</div>
+		<pzm-keyboard
+			accented="48"
+			aria-label="Keyboard"
+			highlighted="52 55"
+			id="keyboard"
+			octave="3"
+		></pzm-keyboard>
+	</main>
+	<script>
+		import '@xsynaptic/plazmoid-ui/define';
+	</script>
+	<script>
+		import '#scripts/formats.ts';
+		import '#scripts/buffered.ts';
+		import '#scripts/samples.ts';
+		import '#scripts/markers.ts';
+		import '#scripts/peaks.ts';
+		import '#scripts/spectrum-frames.ts';
+	</script>
+</Document>

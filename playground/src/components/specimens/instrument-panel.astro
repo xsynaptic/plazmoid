@@ -1,0 +1,273 @@
+---
+import Repeat from '@lucide/astro/icons/repeat';
+import Square from '@lucide/astro/icons/square';
+
+import Cell from '#components/specimens/cell.astro';
+import FilterModes from '#components/specimens/filter-modes.astro';
+import MuteButton from '#components/specimens/mute-button.astro';
+import { tonalTint } from '#scripts/specimens/tonal-tint.ts';
+
+const groupClass = 'pzm-plate flex flex-col gap-4 p-4';
+const titleClass =
+	'pzm-plate-title font-mono text-[0.625rem] tracking-[0.16em] text-text-muted uppercase';
+---
+
+<div class="flex flex-wrap gap-3 surface p-3" data-screen-scope={true}>
+	<div class={groupClass}>
+		<p class={titleClass}>Filter</p>
+		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+			<Cell id="panel-mode" label="Mode">
+				<pzm-segmented aria-labelledby="panel-mode" class="font-mono" value="lp">
+					<FilterModes hasNotch={false} />
+				</pzm-segmented>
+			</Cell>
+			<Cell id="panel-cutoff" label="Cutoff">
+				<pzm-dial
+					aria-labelledby="panel-cutoff"
+					data-format="hertz"
+					default="1000"
+					id="panel-cutoff-dial"
+					max="20000"
+					min="20"
+					readout={true}
+					taper="log"
+					value="1200"
+				></pzm-dial>
+			</Cell>
+			<Cell id="panel-resonance" label="Res">
+				<pzm-dial
+					aria-labelledby="panel-resonance"
+					data-format="percent"
+					default="0"
+					id="panel-resonance-dial"
+					readout={true}
+					value="35"
+				></pzm-dial>
+			</Cell>
+			<Cell id="panel-envelope" label="Env">
+				<pzm-dial
+					aria-labelledby="panel-envelope"
+					data-format="signed-percent"
+					default="0"
+					max="100"
+					min="-100"
+					origin="0"
+					readout={true}
+					value="40"
+				></pzm-dial>
+			</Cell>
+			<Cell id="panel-pad" label="Cutoff × Res">
+				<pzm-xy
+					aria-labelledby="panel-pad"
+					class="[--pzm-xy-aspect-ratio:1.5] [--pzm-xy-size:4.5rem]"
+					data-xy-format="hertz percent"
+					data-xy-x="#panel-cutoff-dial"
+					data-xy-y="#panel-resonance-dial"
+					x="1200"
+					x-default="1000"
+					x-label="Cutoff"
+					x-max="20000"
+					x-min="20"
+					x-taper="log"
+					y="35"
+					y-default="0"
+					y-label="Resonance"
+				></pzm-xy>
+			</Cell>
+		</div>
+	</div>
+	<div class={groupClass}>
+		<p class={titleClass}>Envelope</p>
+		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+			<Cell id="panel-shape" label="Shape">
+				<pzm-envelope
+					attack="panel-attack-dial"
+					class="[--pzm-envelope-aspect-ratio:2] [--pzm-envelope-size:4.5rem]"
+					release="panel-release-dial"
+				></pzm-envelope>
+			</Cell>
+			<Cell id="panel-attack" label="Attack">
+				<pzm-dial
+					aria-labelledby="panel-attack"
+					data-format="milliseconds"
+					id="panel-attack-dial"
+					max="2000"
+					midpoint="200"
+					readout={true}
+					value="12"
+				></pzm-dial>
+			</Cell>
+			<Cell id="panel-release" label="Release">
+				<pzm-dial
+					aria-labelledby="panel-release"
+					data-format="milliseconds"
+					id="panel-release-dial"
+					max="5000"
+					midpoint="500"
+					readout={true}
+					value="420"
+				></pzm-dial>
+			</Cell>
+		</div>
+	</div>
+	<div class={groupClass}>
+		<p class={titleClass}>Auto-pan</p>
+		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+			<Cell id="panel-rate" label="Rate">
+				<pzm-dial
+					aria-labelledby="panel-rate"
+					data-format="hertz"
+					id="panel-rate-dial"
+					max="10"
+					midpoint="1"
+					min="0.05"
+					readout={true}
+					step="0.01"
+					value="0.4"
+				></pzm-dial>
+			</Cell>
+			<Cell id="panel-depth" label="Depth">
+				<pzm-dial
+					aria-labelledby="panel-depth"
+					id="panel-depth-dial"
+					max="50"
+					readout={true}
+					value="30"
+				></pzm-dial>
+			</Cell>
+		</div>
+	</div>
+	<div class={groupClass} data-strip={true}>
+		<p class={titleClass}>Channel</p>
+		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+			<Cell id="panel-pan" label="Pan">
+				<pzm-dial
+					aria-labelledby="panel-pan"
+					data-format="pan"
+					data-lfo={true}
+					data-lfo-depth="#panel-depth-dial"
+					data-lfo-rate="#panel-rate-dial"
+					data-strip-pan={true}
+					default="0"
+					max="50"
+					min="-50"
+					origin="0"
+					readout={true}
+					value="0"
+				></pzm-dial>
+			</Cell>
+			<Cell id="panel-mute" label="Mute">
+				<MuteButton isPressed={false} labelledby="panel-mute" />
+			</Cell>
+			<Cell id="panel-level" label="Level">
+				<pzm-slider
+					aria-labelledby="panel-level"
+					data-format="db"
+					data-strip-level={true}
+					default="0"
+					max="6"
+					midpoint="-12"
+					min="-60"
+					orientation="vertical"
+					readout={true}
+					step="0.5"
+					value="0"
+				></pzm-slider>
+				<div class="flex gap-1">
+					<pzm-meter></pzm-meter>
+					<pzm-meter></pzm-meter>
+				</div>
+			</Cell>
+		</div>
+	</div>
+	<div class={groupClass}>
+		<p class={titleClass}>Transport</p>
+		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+			<Cell id="panel-tempo" label="Tempo">
+				<div class="pzm-screen w-fit [font-family:var(--pzm-glass-font,var(--font-mono))] [--pzm-screen-inset-ratio:0] [--pzm-screen-size:1.75rem]">
+					<pzm-number
+						aria-labelledby="panel-tempo"
+						data-format="bpm"
+						data-tempo={true}
+						default="125"
+						max="300"
+						min="40"
+						step="0.1"
+						value="125"
+					></pzm-number>
+				</div>
+			</Cell>
+			<Cell id="panel-loop" label="Loop">
+				<span class="pzm-ring [--pzm-ring-size:calc(2rem/0.75)]" data-ring-loop={true}>
+					<pzm-button aria-labelledby="panel-loop" latching={true} pressed={true}>
+						<span class="pzm-led"></span>
+						<Repeat aria-hidden="true" />
+					</pzm-button>
+				</span>
+			</Cell>
+			<Cell id="panel-stop" label="Stop">
+				<pzm-button
+					aria-labelledby="panel-stop"
+					class="[--pzm-button-face-radius-ratio:0.5] [--pzm-button-radius-ratio:0.5]"
+					data-stop={true}
+				>
+					<Square aria-hidden="true" />
+				</pzm-button>
+			</Cell>
+			<Cell id="panel-sync" label="Sync">
+				<pzm-switch aria-labelledby="panel-sync"></pzm-switch>
+			</Cell>
+			<Cell id="panel-assign" label="Assign">
+				<pzm-toggle aria-labelledby="panel-assign" class="font-mono" value="off">
+					<span data-pzm-value="a">A</span>
+					<span data-pzm-value="off">Off</span>
+					<span data-pzm-value="b">B</span>
+				</pzm-toggle>
+			</Cell>
+			<Cell id="panel-position" label="Position">
+				<pzm-wavestrip
+					aria-labelledby="panel-position"
+					class="[--pzm-wavestrip-length:12rem]"
+					data-markers="40 95 180"
+					data-peaks="6"
+					max="240"
+					readout={true}
+					value="70"
+				></pzm-wavestrip>
+			</Cell>
+			<Cell id="panel-detail" label="Waveform">
+				<pzm-waveform
+					aria-labelledby="panel-detail"
+					class="[--pzm-waveform-length:12rem] [--pzm-waveform-size:4rem]"
+					data-bands="3"
+					data-markers="40 95 180"
+					data-rms={true}
+					data-samples="6"
+					max="240"
+					readout={true}
+					step="0"
+					style={`${tonalTint}; --pzm-waveform-tint-hue: spectral`}
+					value="70"
+				></pzm-waveform>
+			</Cell>
+			<Cell id="panel-screen" label="Screen">
+				<div class="pzm-screen min-w-30 font-mono text-xs" data-screen-follow={true}>
+					plazmoid-ui
+				</div>
+			</Cell>
+		</div>
+	</div>
+	<div class={groupClass}>
+		<p class={titleClass}>Keyboard</p>
+		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+			<Cell id="panel-chord" label="Chord">
+				<pzm-keyboard
+					accented="60"
+					aria-labelledby="panel-chord"
+					held="60 64 67"
+					highlighted="64 67"
+				></pzm-keyboard>
+			</Cell>
+		</div>
+	</div>
+</div>

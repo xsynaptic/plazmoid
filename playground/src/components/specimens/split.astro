@@ -1,0 +1,80 @@
+---
+import Lock from '@lucide/astro/icons/lock';
+
+import Cell from '#components/specimens/cell.astro';
+import Section from '#components/specimens/section.astro';
+import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+
+const sliders = [
+	{ id: 'split-a', label: 'A', value: 50 },
+	{ id: 'split-b', label: 'B', value: 30 },
+	{ id: 'split-c', label: 'C', value: 20 },
+];
+const modes = [
+	['proportional', 'Share'],
+	['equal', 'Equal'],
+	['cascade', 'Next'],
+] as const;
+---
+
+<Section title="Shares">
+	<SpecimenGrid>
+		<div class="contents" data-split-demo={true}>
+			<Cell id="split-mode" label="Mode" span="full">
+				<pzm-segmented
+					aria-labelledby="split-mode"
+					class="font-mono"
+					data-split-mode={true}
+					value="proportional"
+				>
+					{modes.map(([value, label]) => (
+						<span data-pzm-value={value}>{label}</span>
+					))}
+				</pzm-segmented>
+			</Cell>
+			<pzm-split aria-label="Three-way split" class="contents">
+				{sliders.map((slider) => (
+					<Cell id={slider.id} isStacked={true} label={slider.label}>
+						<pzm-slider
+							aria-labelledby={slider.id}
+							class="[--pzm-slider-length:9rem]"
+							orientation="vertical"
+							value={slider.value}
+						></pzm-slider>
+						<span
+							aria-hidden="true"
+							class="pzm-screen min-w-10 font-mono text-xs tabular-nums [--pzm-screen-size:1.25rem]"
+							data-split-readout={true}
+						>
+							{slider.value}
+						</span>
+						<pzm-button aria-label={`Lock ${slider.label}`} data-split-lock={true} latching={true}>
+							<Lock aria-hidden="true" />
+						</pzm-button>
+					</Cell>
+				))}
+			</pzm-split>
+		</div>
+	</SpecimenGrid>
+</Section>
+<Section title="Members">
+	<SpecimenGrid>
+		<pzm-split aria-label="Mixed members" class="contents" total="150">
+			<Cell id="split-dial" label="Low">
+				<pzm-dial aria-labelledby="split-dial" readout={true} value="60"></pzm-dial>
+			</Cell>
+			<Cell id="split-slider" label="Mid" span="wide">
+				<pzm-slider aria-labelledby="split-slider" readout={true} value="50"></pzm-slider>
+			</Cell>
+			<Cell id="split-number" label="High">
+				<div class="pzm-screen w-fit [font-family:var(--pzm-glass-font,var(--font-mono))] [--pzm-screen-inset-ratio:0] [--pzm-screen-size:1.75rem]">
+					<pzm-number aria-labelledby="split-number" value="40"></pzm-number>
+				</div>
+			</Cell>
+		</pzm-split>
+	</SpecimenGrid>
+</Section>
+
+<script>
+	import '#scripts/specimens/split.ts';
+</script>

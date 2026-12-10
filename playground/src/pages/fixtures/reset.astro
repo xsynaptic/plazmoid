@@ -1,0 +1,88 @@
+---
+import Document from '#components/document.astro';
+
+const styles = import.meta.glob<string>(
+	'../../../../packages/plazmoid-ui/dist/{styles,styles/material,skins}/*.css',
+	{ eager: true, import: 'default', query: '?raw' },
+);
+
+// The two import lists hold no rules, and an `@import` inside a style block would be fetched
+const sheets = Object.entries(styles)
+	.filter(([file]) => !/\/(?:controls|material)\.css$/.test(file))
+	.map(([, sheet]) => sheet)
+	.join('\n');
+
+// The universal reset, a preflight's zeroed borders and bare buttons, and a media reset; none of it layered
+const reset = `
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+button, input { font: inherit; color: inherit; background: transparent; }
+img, svg, canvas { display: block; max-width: 100%; }
+`;
+
+// `?reset=layered` puts the reset in a layer ahead of `pzm`, and `?reset=none` takes it away
+// The script is an element of its own; Vite's dependency scan parses a script tag written inside a string
+
+const icon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg>';
+
+// The preview resolves the default tree, which has no warning, so this imports the development tree by path
+---
+
+<Document skin="amber" title="plazmoid-ui fixtures, a host's reset">
+	<Fragment set:html={`<style id="reset">${reset}</style><style>${sheets}</style>`} slot="head" />
+	<script is:inline slot="head">
+		const reset = document.querySelector('#reset');
+		const mode = new URLSearchParams(location.search).get('reset');
+		if (mode === 'layered') reset.textContent = '@layer reset {' + reset.textContent + '}';
+		else if (mode === 'none') reset.remove();
+	</script>
+	<main>
+		<h1>A host's reset</h1>
+		<div
+			id="controls"
+			style="display: flex; flex-wrap: wrap; gap: 24px; align-items: start; width: 800px"
+		>
+			<pzm-button aria-label="Tap" id="label-button">
+				<span>Tap</span>
+			</pzm-button>
+			<pzm-button aria-label="Play" id="icon-button" latching={true} set:html={icon} />
+			<pzm-segmented aria-label="Mode" id="segmented" value="lp">
+				<span data-pzm-value="lp">LP</span>
+				<span data-pzm-value="hp">HP</span>
+			</pzm-segmented>
+			<pzm-toggle aria-label="Route" id="toggle" value="a">
+				<span data-pzm-value="a">A</span>
+				<span data-pzm-value="b">B</span>
+			</pzm-toggle>
+			<pzm-switch aria-label="Talk" id="switch" value="off">
+				<span data-pzm-value="off">Off</span>
+				<span data-pzm-value="on">On</span>
+			</pzm-switch>
+			<pzm-number
+				aria-label="Tempo"
+				id="number"
+				max="300"
+				min="20"
+				step="0.5"
+				value="120"
+			></pzm-number>
+			<pzm-dial aria-label="Level" id="dial" readout={true} value="50"></pzm-dial>
+			<pzm-slider aria-label="Send" id="slider" readout={true} step="5" value="35"></pzm-slider>
+			<pzm-xy aria-label="Pad" id="xy" readout={true} x="30" y="70"></pzm-xy>
+			<pzm-envelope aria-label="Shape" id="envelope"></pzm-envelope>
+			<pzm-meter id="meter" max="0" min="-60"></pzm-meter>
+			<pzm-spectrum id="spectrum"></pzm-spectrum>
+			<pzm-wavestrip aria-label="Position" id="wavestrip" max="300" value="150"></pzm-wavestrip>
+			<pzm-waveform aria-label="Detail" id="waveform" max="300" value="150"></pzm-waveform>
+			<div class="pzm-screen" id="screen">
+				440 Hz
+			</div>
+			<span class="pzm-led" data-pzm-lit="" id="led"></span>
+			<section aria-label="Plate" class="pzm-plate" id="plate">
+				<h2 class="pzm-plate-title">Plate</h2>
+			</section>
+		</div>
+	</main>
+	<script>
+		import '../../../../packages/plazmoid-ui/dist/dev/define.js';
+	</script>
+</Document>
