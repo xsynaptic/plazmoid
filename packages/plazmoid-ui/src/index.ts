@@ -27,6 +27,7 @@ export type { SplitMode } from '#lib/distribute.ts';
 export { envelopeCurve } from '#lib/envelope-curve.ts';
 export type { FieldAxis } from '#lib/field.ts';
 export { formatPercent, parsePercent } from '#lib/percent.ts';
+export { spokenDuration } from '#lib/spoken-duration.ts';
 export type { TimeRegions } from '#lib/time-regions.ts';
 export type { TintDynamics, TintHue } from '#lib/wave-tint.ts';
 export type { WaveformPeaks } from '#lib/waveform-buckets.ts';

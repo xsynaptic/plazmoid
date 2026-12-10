@@ -20,9 +20,15 @@ declare const __DEV__: boolean;
 
 declare global {
 	interface HTMLElementEventMap {
+		'pzm-readout': Event;
 		'pzm-reveal': Event;
 		'pzm-value-hover': Event;
 	}
+}
+
+export interface ReadoutShown {
+	isOpen: boolean;
+	value: number | undefined;
 }
 
 interface HoverBinding {
@@ -262,6 +268,13 @@ export abstract class PzmValueElement extends PzmFormElement {
 		this.reflect('readout', isShown);
 	}
 
+	/** What a readout shows now, whether or not the control draws one: no value while it is closed or holds the entry */
+	get readoutShown(): ReadoutShown {
+		const { isOpen, value } = this.#shown();
+
+		return { isOpen, value: isOpen ? value : undefined };
+	}
+
 	get revealed(): boolean {
 		return this.hasState('revealed');
 	}
@@ -341,6 +354,8 @@ export abstract class PzmValueElement extends PzmFormElement {
 	#parseValue: ((text: string) => number) | undefined;
 
 	#readout: undefined | { anchor: HTMLElement; bubble: Readout };
+
+	#readoutAnnounced: ReadoutShown = { isOpen: false, value: undefined };
 
 	#said:
 		| undefined
@@ -438,6 +453,8 @@ export abstract class PzmValueElement extends PzmFormElement {
 				tapTarget: () => this.tapTarget(),
 				toggleState: (state, isOn) => {
 					this.toggleState(state, isOn);
+					// A mouse press under a hover keeps the readout up even when no value moves
+					if (state === 'dragging') this.renderReadout();
 				},
 			},
 			control,
@@ -465,6 +482,7 @@ export abstract class PzmValueElement extends PzmFormElement {
 				changed: () => {
 					changed?.();
 					this.dispatchEvent(new Event('pzm-value-hover', { bubbles: true }));
+					this.#announceReadout();
 				},
 				dismiss: () => {
 					this.render();
@@ -533,13 +551,16 @@ export abstract class PzmValueElement extends PzmFormElement {
 	}
 
 	protected renderReadout(): void {
+		this.#announceReadout();
+
 		const readout = this.#readout;
 		if (!readout) return;
 
 		const { isOpen, value } = this.#shown();
+		const isDrawn = isOpen && (this.readout || this.#isEditing());
 		const text = value === undefined ? undefined : this.#textFor(value);
 
-		readout.bubble.show({ anchor: readout.anchor, isOpen: isOpen && text !== '', text });
+		readout.bubble.show({ anchor: readout.anchor, isOpen: isDrawn && text !== '', text });
 	}
 
 	protected restoreState(state: string): void {
@@ -585,6 +606,15 @@ export abstract class PzmValueElement extends PzmFormElement {
 		};
 	}
 
+	#announceReadout(): void {
+		const shown = this.readoutShown;
+		const announced = this.#readoutAnnounced;
+		if (shown.isOpen === announced.isOpen && shown.value === announced.value) return;
+
+		this.#readoutAnnounced = shown;
+		this.dispatchEvent(new Event('pzm-readout', { bubbles: true }));
+	}
+
 	#entryText(): string {
 		const value = this.#model.value;
 
@@ -614,6 +644,13 @@ export abstract class PzmValueElement extends PzmFormElement {
 
 	#isRevealed(): boolean {
 		return this.#gestures?.isRevealed() === true;
+	}
+
+	// A press shows nothing new until reveal, so a double press never flashes it; one under a hover keeps it up
+	#isShownHeld(): boolean {
+		if (this.#isRevealed()) return true;
+
+		return this.#gestures?.isMouseHeld() === true && this.#hover?.pressedWhileShown() === true;
 	}
 
 	#renderAria(control: HTMLElement, orientation?: 'horizontal' | 'vertical'): void {
@@ -666,14 +703,14 @@ export abstract class PzmValueElement extends PzmFormElement {
 		this.scrubChanged();
 	}
 
-	#shown(): { isOpen: boolean; value: number | undefined } {
+	#shown(): ReadoutShown {
 		if (this.#isEditing()) return { isOpen: true, value: undefined };
 
-		const isRevealed = this.#isRevealed();
-		const preview = isRevealed ? undefined : this.#hover?.value();
+		const isHeld = this.#isShownHeld();
+		const preview = isHeld ? undefined : this.#hover?.value();
 
 		return {
-			isOpen: (isRevealed || preview !== undefined) && this.readout,
+			isOpen: isHeld || preview !== undefined,
 			value: preview ?? this.#model.value,
 		};
 	}

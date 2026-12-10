@@ -94,7 +94,7 @@ test(
 );
 
 test(
-	'a stacked legend centers on the icon at its own font ratio and leaves the button as wide as the icon makes it',
+	'a stacked legend centers its ink on the icon at its own font ratio and leaves the button as wide as the icon makes it',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		const host = page.locator('#next');
@@ -116,8 +116,12 @@ test(
 
 		const icon = await boxOf(host.locator('.pzm-button-cap > svg'));
 		const number = await boxOf(stacked);
+		const isTrimmed = await stacked.evaluate(() =>
+			CSS.supports('text-box', 'trim-both cap alphabetic'),
+		);
 
-		expect(number.height).toBe(12);
+		await expect(stacked).toHaveCSS('font-size', '12px');
+		expect(number.height < 12).toBe(isTrimmed);
 		expect(number.x + number.width / 2).toBeCloseTo(icon.x + icon.width / 2, 0);
 		expect(number.y + number.height / 2).toBeCloseTo(icon.y + icon.height / 2, 0);
 		expect(await boxOf(host.locator('.pzm-button'))).toMatchObject({ height: 40, width: 40 });

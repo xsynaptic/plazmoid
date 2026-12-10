@@ -283,6 +283,11 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 		super.connectedCallback();
 	}
 
+	/** The drawn part of the marker at this index of the list last written to `markers`; none outside `min` to `max` */
+	markerPart(index: number): HTMLElement | undefined {
+		return this.#markerBand.part(this.markerList(), this.markerListIndex(index));
+	}
+
 	valueFromPoint(clientX: number, _clientY: number): Seconds {
 		const { startPx, travelPx } = this.#axis();
 		const mapping = this.mapping();

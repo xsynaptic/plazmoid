@@ -40,18 +40,18 @@ Import each sheet into one of your layers. The stock tokens go at the bottom, so
 @import '@xsynaptic/plazmoid-player/player.css' layer(components.pzm);
 ```
 
-- `player.css` reads the `--pzm-*` tokens without fallbacks, and `theme.css` sets all of them. Anything named `--_pzm-*` is internal.
+- `player.css` reads the `--pzm-*` tokens without fallbacks, and `theme.css` sets all of them on `pzm-root`. Override them on `pzm-root` too, since the stock value there shadows one set on `:root`. Anything named `--_pzm-*` is internal.
 - `icons.css` spaces `defaultIcons`, so leave it out if you bring your own icons.
-- Optional, each following its base token until set: `--pzm-waveform-adjacent-base`, `--pzm-waveform-adjacent-peaks`, `--pzm-waveform-adjacent-tint-palette`, `--pzm-current-icon`, `--pzm-current-meta`, `--pzm-dial-focus`, `--pzm-dial-lit`, `--pzm-dial-size`, `--pzm-progress-played`, `--pzm-transition` and `--pzm-transition-slow`.
+- Optional, each following its base token until set: `--pzm-waveform-adjacent-base`, `--pzm-waveform-adjacent-peaks`, `--pzm-waveform-adjacent-tint-palette`, `--pzm-current-icon`, `--pzm-current-meta`, `--pzm-volume-focus`, `--pzm-volume-lit`, `--pzm-volume-size`, `--pzm-progress-played`, `--pzm-transition` and `--pzm-transition-slow`.
 - Sizes are unitless px that scale as rem: `--pzm-button-px`, `--pzm-icon-px` and a `--pzm-icon-px-<role>` per icon role.
 - Buttons sit `--pzm-control-gap` apart, measured between their ink. `--pzm-icon-inset` is how much of the viewBox an icon set leaves empty on each side, and a glyph that differs sets its own on its button. `--pzm-icon-shift`, also a share of the viewBox, nudges a glyph whose ink sits off center to the right, taking any count with it. `icons.css` shows both.
 - `<pzm-root>` reflects state as `data-*` attributes, such as `data-status` and `data-paused`.
-- A running loading ring carries `data-pzm-essential-motion`, so a reduced-motion reset can exempt it.
+- The play button's loading spinner is plazmoid-ui's busy spinner, so a reduced-motion reset exempts it with `[busy] .pzm-button-cap::after`.
 - The panel's waveform takes plazmoid-ui's own `--pzm-waveform-*` tokens, set beside the player's; the scope sets its own colours over them. `--pzm-waveform-tint-palette` takes any number of colours, bass end first.
 - A waveform theme is a set of token overrides the listener can switch to. `view.getState().setWaveformTheme('magma')` sets `data-waveform-theme="magma"` on `<pzm-root>` and remembers it. Declare each theme on `[data-waveform-theme='…']` with a `--pzm-waveform-tint-palette`. With a `waveformThemes` list, the first is the default and the panel gets a switcher.
 
 ```css
-:root,
+pzm-root,
 [data-waveform-theme='spectral'] {
 	--pzm-waveform-tint-palette: #047857, #6ee7b7;
 }

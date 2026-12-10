@@ -9,27 +9,26 @@ afterEach(() => {
 });
 
 describe('<pzm-play-button>', () => {
-	test('follows intent and marks the cap alone while a load heads for playback', () => {
+	test('follows intent and is busy only while a load heads for playback', () => {
 		const { fake, part, store } = mount('pzm-play-button');
 
 		store.getState().playQueue([sampleTrack('a')], 'a');
 
-		const marked = () => [...part.querySelectorAll('[data-pzm-essential-motion]')];
+		const button = () => part.querySelector('pzm-button');
 
 		expect(getByRole(part, 'button', { name: defaultLabels.pause }).hasAttribute('disabled')).toBe(
 			false,
 		);
-		expect(marked()).toHaveLength(1);
-		expect(marked()[0]?.matches('pzm-button > .pzm-button > .pzm-button-cap')).toBe(true);
+		expect(button()?.busy).toBe(true);
 
 		store.getState().pause();
 
 		expect(getByRole(part, 'button', { name: defaultLabels.play })).toBeDefined();
-		expect(marked()).toStrictEqual([]);
+		expect(button()?.busy).toBe(false);
 
 		fake.callbacks.current?.onStatus('loading');
 
-		expect(marked()).toStrictEqual([]);
+		expect(button()?.busy).toBe(false);
 	});
 
 	test('reports play and pause, resuming only an entry that has played since it loaded', () => {

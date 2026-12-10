@@ -62,7 +62,10 @@ export function connectPanelSurface(
 	waveform.setAttribute('aria-label', labels.waveformSeek);
 	// A `max` of 0 is a length nobody knows yet
 	waveform.formatSpokenValue = (seconds) =>
-		formatSpokenPosition(labels.seekPosition, seconds, waveform.max || undefined);
+		formatSpokenPosition(labels.seekPosition, waveform, {
+			currentSeconds: seconds,
+			durationSeconds: waveform.max || undefined,
+		});
 	waveform.renderLabel = renderLabel;
 	waveform.zoomMax = panelZoomMax;
 	waveform.zoomMin = panelZoomMin;

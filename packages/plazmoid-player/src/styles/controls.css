@@ -8,18 +8,18 @@ pzm-root {
 	--pzm-readout-depth: 0;
 }
 
-/* Mapped here, not on `:root`, so a host overriding the player tokens also restyles the dial */
+/* Mapped here rather than on `pzm-root`, so the generic dial tokens reach the volume alone */
 .pzm-volume {
-	--pzm-cap: var(--pzm-dial-cap);
-	--pzm-cap-hover: var(--pzm-dial-cap-hover);
-	--pzm-dial-size: var(--_pzm-volume-dial-size);
-	--pzm-dimmed: var(--pzm-dial-dimmed);
-	--pzm-focus: var(--_pzm-dial-focus);
-	--pzm-ink: var(--pzm-dial-ink);
-	--pzm-light-tilt: var(--pzm-dial-light-tilt);
-	--pzm-lit: var(--_pzm-volume-dial-lit);
-	--pzm-relief: var(--pzm-dial-relief);
-	--pzm-unlit: var(--pzm-dial-unlit);
+	--pzm-cap: var(--pzm-volume-cap);
+	--pzm-cap-hover: var(--pzm-volume-cap-hover);
+	--pzm-dial-size: var(--_pzm-volume-size);
+	--pzm-dimmed: var(--pzm-volume-dimmed);
+	--pzm-focus: var(--_pzm-volume-focus);
+	--pzm-ink: var(--pzm-volume-ink);
+	--pzm-light-tilt: var(--pzm-volume-light-tilt);
+	--pzm-lit: var(--_pzm-volume-lit);
+	--pzm-relief: var(--pzm-volume-relief);
+	--pzm-unlit: var(--pzm-volume-unlit);
 
 	display: flex;
 	flex-shrink: 0;
@@ -67,8 +67,11 @@ pzm-root :is(pzm-button, .pzm-tray-handle) [data-pzm-icon] {
 
 .pzm-button-primary {
 	--pzm-button-px: var(--pzm-button-px-primary);
+	--pzm-button-busy-delay: 400ms;
 	--pzm-button-face-radius-ratio: 0.5;
 	--pzm-button-radius-ratio: 0.5;
+	--pzm-button-spinner: var(--pzm-loader);
+	--pzm-button-spinner-unlit: var(--pzm-loader-track);
 	--pzm-cap: var(--pzm-play-fill);
 	--pzm-cap-edge: transparent;
 	--pzm-cap-hover: var(--pzm-play-fill-hover);
@@ -76,50 +79,6 @@ pzm-root :is(pzm-button, .pzm-tray-handle) [data-pzm-icon] {
 	--pzm-ink: var(--pzm-play-glyph);
 	--pzm-ink-disabled: var(--pzm-play-glyph);
 	--pzm-ink-hover: var(--pzm-play-glyph-hover);
-}
-
-/* On the cap, since the library keeps the button's own `::after` for its touch target */
-.pzm-button-primary [data-pzm-essential-motion]::after {
-	position: absolute;
-	inset: 0;
-	pointer-events: none;
-	content: '';
-	border: 2px solid var(--pzm-loader-track);
-	border-top-color: var(--pzm-loader);
-	border-radius: inherit;
-	animation:
-		pzm-loader-appear 150ms 400ms both,
-		pzm-loader-spin 900ms linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.pzm-button-primary [data-pzm-essential-motion]::after {
-		animation:
-			pzm-loader-appear 150ms 400ms both,
-			pzm-loader-fade 1.6s ease-in-out 400ms infinite alternate;
-	}
-}
-
-@keyframes pzm-loader-appear {
-	from {
-		opacity: 0;
-	}
-}
-
-@keyframes pzm-loader-spin {
-	to {
-		rotate: 1turn;
-	}
-}
-
-@keyframes pzm-loader-fade {
-	from {
-		border-top-color: var(--pzm-loader-track);
-	}
-
-	to {
-		border-top-color: var(--pzm-loader);
-	}
 }
 
 .pzm-transport {
@@ -137,10 +96,9 @@ pzm-root :is(pzm-button, .pzm-tray-handle) [data-pzm-icon] {
 	--pzm-ink: color-mix(in oklab, var(--pzm-control) 80%, var(--pzm-surface));
 }
 
-/* Trimmed to the digits' height, so the offset measures from their ink rather than the font's line box */
+/* plazmoid-ui trims the count to its digits, so the offset measures from their ink rather than the font's line box */
 .pzm-seek-button [data-pzm-button-stacked] {
 	font-weight: var(--pzm-seek-count-weight);
-	text-box: trim-both cap alphabetic;
 	translate: var(--_pzm-icon-shift)
 		calc(var(--pzm-seek-count-offset) * var(--pzm-icon-px) / 16 * 1rem);
 }

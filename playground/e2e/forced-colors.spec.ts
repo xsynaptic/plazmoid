@@ -338,6 +338,19 @@ test('each part at rest paints in its system colours', async ({ page }) => {
 		expect.soft(button).toBe('auto');
 	});
 
+	await test.step('a busy spinner turns in Highlight over GrayText', async () => {
+		const spinner = await page.locator('#loading-spinner .pzm-button-cap').evaluate((cap) => {
+			const style = getComputedStyle(cap, '::after');
+
+			return { lit: style.borderTopColor, unlit: style.borderBottomColor };
+		});
+
+		expect.soft(spinner).toStrictEqual({
+			lit: await systemColour(page, 'color-mix(in oklab, rgb(1, 2, 3) 0%, Highlight)'),
+			unlit: await systemColour(page, 'color-mix(in oklab, rgb(1, 2, 3) 0%, GrayText)'),
+		});
+	});
+
 	await test.step('a switch draws its bat in CanvasText and a plate keeps its edge', async () => {
 		const ball = await page
 			.locator('#talk .pzm-switch-bat')

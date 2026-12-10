@@ -161,7 +161,7 @@
 }
 
 .pzm-bar-grid .pzm-volume {
-	--pzm-dial-travel: var(--pzm-dial-travel-bar);
+	--pzm-dial-travel: var(--pzm-volume-travel-bar);
 
 	grid-area: volume;
 	gap: var(--pzm-control-gap);

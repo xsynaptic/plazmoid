@@ -143,6 +143,14 @@ import '#styles/playground.css';
 		<pzm-button aria-label="Play" busy={true} id="loading">
 			<Play aria-hidden="true" />
 		</pzm-button>
+		<pzm-button
+			aria-label="Load"
+			busy={true}
+			class="[--pzm-button-busy-delay:400ms] [--pzm-button-spinner:rgb(1,2,3)] [--pzm-button-spinner-unlit:rgb(4,5,6)]"
+			id="loading-spinner"
+		>
+			<Play aria-hidden="true" />
+		</pzm-button>
 		<pzm-button aria-label="Next" id="next">
 			<Play aria-hidden="true" />
 		</pzm-button>

@@ -14,6 +14,8 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 const hotCues = ['oklch(76.9% 0.165 70deg)', '#22c55e', '#38bdf8', '#e879f9'];
 const pill =
 	'[--pzm-button-face-radius-ratio:0.5] [--pzm-button-font-ratio:0.6] [--pzm-button-padding-ratio:0.5] [--pzm-button-radius-ratio:0.5] [--pzm-button-size:1.25rem]';
+const spinner =
+	'[--pzm-button-face-radius-ratio:0.5] [--pzm-button-radius-ratio:0.5] [--pzm-button-spinner:currentcolor] [--pzm-button-spinner-unlit:color-mix(in_oklab,currentcolor_25%,transparent)]';
 ---
 
 <Section title="Legends">
@@ -79,6 +81,11 @@ const pill =
 	<SpecimenGrid>
 		<Cell id="button-loading" label="Loading">
 			<pzm-button aria-labelledby="button-loading" busy={true}>
+				<Play aria-hidden="true" />
+			</pzm-button>
+		</Cell>
+		<Cell id="button-spinner" label="Spinner">
+			<pzm-button aria-labelledby="button-spinner" busy={true} class={spinner}>
 				<Play aria-hidden="true" />
 			</pzm-button>
 		</Cell>

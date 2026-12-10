@@ -1,17 +1,10 @@
-/* Zero for every icon set, so it lives here rather than in icons.css */
-:root {
-	--pzm-icon-shift: 0;
-}
-
-/* On `pzm-root` too, so a host that maps its tokens there reaches these sizes as well */
-:root,
 pzm-root {
 	--pzm-button-size: calc(var(--pzm-button-px) / 16 * 1rem);
 	--pzm-button-size-small: calc(var(--pzm-button-px-small) / 16 * 1rem);
 	--pzm-button-size-primary: calc(var(--pzm-button-px-primary) / 16 * 1rem);
-}
 
-pzm-root {
+	/* Zero for every icon set, so it lives here rather than in icons.css */
+	--pzm-icon-shift: 0;
 	--_pzm-adjacent-base: var(--pzm-waveform-adjacent-base, var(--pzm-panel-wave));
 	--_pzm-adjacent-peaks: var(--pzm-waveform-adjacent-peaks, var(--pzm-waveform-peaks));
 	--_pzm-adjacent-tint-palette: var(
@@ -20,9 +13,9 @@ pzm-root {
 	);
 	--_pzm-current-icon: var(--pzm-current-icon, var(--pzm-current));
 	--_pzm-current-meta: var(--pzm-current-meta, var(--pzm-meta));
-	--_pzm-dial-focus: var(--pzm-dial-focus, var(--pzm-focus-ring));
-	--_pzm-volume-dial-lit: var(--pzm-dial-lit, var(--pzm-control-active));
-	--_pzm-volume-dial-size: var(--pzm-dial-size, var(--pzm-button-size));
+	--_pzm-volume-focus: var(--pzm-volume-focus, var(--pzm-focus-ring));
+	--_pzm-volume-lit: var(--pzm-volume-lit, var(--pzm-control-active));
+	--_pzm-volume-size: var(--pzm-volume-size, var(--pzm-button-size));
 	--_pzm-progress-played: var(--pzm-progress-played, var(--pzm-waveform-played));
 	--_pzm-row-inset: var(--pzm-gap-tight);
 	--_pzm-transition: var(--pzm-transition, var(--pzm-duration) var(--pzm-ease));

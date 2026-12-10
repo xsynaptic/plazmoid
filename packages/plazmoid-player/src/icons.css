@@ -1,5 +1,5 @@
 /* Lucide leaves 2 of its 24 units empty beside the ink on each side */
-:where(:root) {
+:where(pzm-root) {
 	--pzm-icon-inset: calc(2 / 24);
 }
 

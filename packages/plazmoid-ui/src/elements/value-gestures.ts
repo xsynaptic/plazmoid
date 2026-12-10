@@ -254,6 +254,12 @@ export class ValueGestures {
 		);
 	}
 
+	isMouseHeld(): boolean {
+		const drag = this.#dragging();
+
+		return drag !== undefined && !drag.isOutside && this.#pointerType === 'mouse';
+	}
+
 	isRevealed(): boolean {
 		return this.#claim.isRevealed;
 	}

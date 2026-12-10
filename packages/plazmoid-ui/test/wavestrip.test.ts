@@ -314,6 +314,37 @@ test('the band holds one part per marker in the order `markers` reads back', asy
 	]);
 });
 
+test('a marker part is found by its index in the list as written, and none is found outside the bounds', async () => {
+	installCanvasFakes();
+
+	const { wavestrip } = mountWavestrip('min="30" max="330" step="0" value="50"');
+
+	wavestrip.markers = [
+		{ start: 200 },
+		{ start: NaN },
+		{ start: 10 },
+		{ end: 150, start: 100 },
+		{ start: 50 },
+	];
+	await nextTask();
+
+	const fromOf = (index: number): number | undefined => {
+		const part = wavestrip.markerPart(index);
+
+		return part && Number(part.style.getPropertyValue('--_pzm-marker-from')) * 300 + 30;
+	};
+
+	expect([0, 1, 2, 3, 4, 5].map((index) => fromOf(index))).toEqual([
+		200,
+		undefined,
+		undefined,
+		100,
+		50,
+		undefined,
+	]);
+	expect(wavestrip.markerPart(3)?.className).toBe('pzm-wavestrip-region');
+});
+
 test('a value write leaves the marker parts as they were built', async () => {
 	installCanvasFakes();
 

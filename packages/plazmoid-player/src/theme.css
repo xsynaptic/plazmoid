@@ -1,4 +1,4 @@
-:root {
+pzm-root {
 	--pzm-surface: #0a0a0a;
 	--pzm-panel-surface: #171717;
 	--pzm-panel-well: #000;
@@ -74,24 +74,24 @@
 	--pzm-cue-title: #a3a3a3;
 	--pzm-cue-size: 4px;
 	--pzm-cue-label-max: 20rem;
-	--pzm-dial-cap: #525252;
-	--pzm-dial-cap-hover: #737373;
-	--pzm-dial-ink: #d4d4d4;
-	--pzm-dial-unlit: #262626;
-	--pzm-dial-dimmed: #047857;
-	--pzm-dial-light-tilt: 17deg;
+	--pzm-volume-cap: #525252;
+	--pzm-volume-cap-hover: #737373;
+	--pzm-volume-ink: #d4d4d4;
+	--pzm-volume-unlit: #262626;
+	--pzm-volume-dimmed: #047857;
+	--pzm-volume-light-tilt: 17deg;
+	--pzm-volume-relief: 1;
 	--pzm-dial-ring-ratio: 0.075;
 	--pzm-dial-gap-ratio: 0.05;
 	--pzm-dial-indicator-ratio: 0.08;
 	--pzm-dial-indicator-taper: 0.3;
 	--pzm-dial-face-drift: 0.1;
 	--pzm-dial-ridge-pitch: 4px;
-	--pzm-dial-relief: 1;
 	--pzm-dial-sweep: 300deg;
 
 	/* The dial parses both as px, so another unit reads as its bare number */
 	--pzm-dial-travel: 160px;
-	--pzm-dial-travel-bar: 90px;
+	--pzm-volume-travel-bar: 90px;
 	--pzm-gap-wide: 3rem;
 	--pzm-gap: 0.75rem;
 	--pzm-gap-tight: 0.5rem;
@@ -152,8 +152,6 @@
 	--pzm-duration-slow: 200ms;
 	--pzm-z-raised: 1;
 	--pzm-shadow-popover: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
-}
 
-pzm-root {
 	color-scheme: dark;
 }

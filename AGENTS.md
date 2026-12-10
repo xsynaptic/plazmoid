@@ -35,5 +35,5 @@ When a person needs to judge how something looks, show it to them live (the play
 ## Releases
 
 - Pre-1.0: break APIs freely, with no compatibility shims or migration notes
-- Every package change takes a minimal changeset
+- We publish only for our own sites, so keep release work light: one changeset per package, a sentence or two, edited in place by later changes rather than joined by new files. A host's rename list goes in a plan, not the changelog
 - The operator commits the version bump and publishes, through `pnpm release`

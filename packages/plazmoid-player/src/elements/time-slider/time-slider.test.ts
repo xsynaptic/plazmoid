@@ -36,22 +36,13 @@ function mountSlider(options: {
 	};
 }
 
-const gestureStates = ['cancelling', 'dragging', 'revealed'] as const;
-
-function hold(
-	strip: PzmWavestrip,
-	held: { pointerType: string; states: Array<(typeof gestureStates)[number]> },
-): void {
-	vi.spyOn(strip, 'pointerType', 'get').mockReturnValue(held.pointerType);
-
-	for (const state of gestureStates) {
-		vi.spyOn(strip, state, 'get').mockReturnValue(held.states.includes(state));
-	}
-}
-
-function hover(strip: PzmWavestrip, seconds: number | undefined): void {
-	vi.spyOn(strip, 'hoverValue', 'get').mockReturnValue(seconds);
-	strip.dispatchEvent(new Event('pzm-value-hover'));
+function show(strip: PzmWavestrip, seconds: number | undefined, pointerType?: string): void {
+	vi.spyOn(strip, 'pointerType', 'get').mockReturnValue(pointerType);
+	vi.spyOn(strip, 'readoutShown', 'get').mockReturnValue({
+		isOpen: seconds !== undefined,
+		value: seconds,
+	});
+	strip.dispatchEvent(new Event('pzm-readout'));
 }
 
 function readout(part: HTMLElement): string | undefined {
@@ -143,74 +134,67 @@ describe('<pzm-time-slider>', () => {
 		expect(strip.formatSpokenValue?.(65)).toBe('1 minute, 5 seconds of 50 minutes');
 	});
 
-	test('reads out the time under the pointer and the cue point covering it', () => {
+	test('reads out the time it shows and the cue point covering it', () => {
 		const { part, strip } = mountSlider({
 			cuePoints: [cue(30), cue(90)],
 			currentTimeSeconds: 0,
 			durationSeconds: 200,
 		});
 
-		hold(strip, { pointerType: 'mouse', states: [] });
 		expect(readout(part)).toBeUndefined();
 
-		hover(strip, 45);
+		show(strip, 45, 'mouse');
 		expect(readout(part)).toBe('0:45|Forest Signal|30');
+		expect(part.querySelector('.pzm-cue-label')?.hasAttribute('data-above')).toBe(false);
 
-		hover(strip, 12);
+		show(strip, 12);
 		expect(readout(part)).toBe('0:12||');
 
-		hover(strip, undefined);
+		show(strip, undefined);
 		expect(readout(part)).toBeUndefined();
 	});
 
-	test('reads out the held value rather than the pointer through a mouse drag, and nothing past the cancel zone', () => {
+	test('sets the readout on the row of the cue point covering the time, or the first before any', () => {
 		const { part, strip } = mountSlider({
 			cuePoints: [cue(30), cue(90)],
 			currentTimeSeconds: 0,
 			durationSeconds: 200,
 		});
+		const rowOf = (): string | undefined =>
+			part.querySelector<HTMLElement>('.pzm-cue-label')?.style.getPropertyValue('--_pzm-cue-y');
 
-		hold(strip, { pointerType: 'mouse', states: ['dragging'] });
-		strip.value = 100;
-		strip.dispatchEvent(new Event('input'));
-		expect(readout(part)).toBe('1:40|Forest Signal|90');
+		vi.spyOn(strip, 'markerPart').mockImplementation((index) => {
+			const dot = document.createElement('div');
 
-		hold(strip, { pointerType: 'mouse', states: ['dragging', 'cancelling'] });
-		strip.dispatchEvent(new Event('input'));
-		expect(readout(part)).toBeUndefined();
+			vi.spyOn(dot, 'offsetTop', 'get').mockReturnValue(20 * index);
+			vi.spyOn(dot, 'offsetHeight', 'get').mockReturnValue(6);
+
+			return dot;
+		});
+
+		show(strip, 100);
+		expect(rowOf()).toBe('23px');
+
+		show(strip, 12);
+		expect(rowOf()).toBe('3px');
 	});
 
-	test('previews the position under a held finger, and lets go when the hold ends', () => {
+	test('previews and reads out above a held finger, and lets go when the hold ends', () => {
 		const { part, strip, view } = mountSlider({ currentTimeSeconds: 0, durationSeconds: 200 });
 
-		hold(strip, { pointerType: 'touch', states: ['dragging'] });
-		strip.value = 100.6;
-		strip.dispatchEvent(new Event('input'));
-		expect(view.getState().scrubPreviewSeconds).toBeUndefined();
-		expect(readout(part)).toBeUndefined();
-
-		hold(strip, { pointerType: 'touch', states: ['dragging', 'revealed'] });
-		strip.dispatchEvent(new Event('pzm-reveal'));
+		show(strip, 100.6, 'touch');
 		expect(view.getState().scrubPreviewSeconds).toBe(100.6);
 		expect(part.querySelector('.pzm-cue-label')?.hasAttribute('data-above')).toBe(true);
 
-		hold(strip, { pointerType: 'touch', states: [] });
-		strip.dispatchEvent(new Event('pzm-reveal'));
+		show(strip, undefined, 'touch');
 		expect(view.getState().scrubPreviewSeconds).toBeUndefined();
 	});
 
-	test('previews a revealed hold from a finger, and never from a mouse', () => {
+	test('never previews what a mouse shows', () => {
 		const { strip, view } = mountSlider({ currentTimeSeconds: 0, durationSeconds: 200 });
 
-		strip.value = 100;
-
-		hold(strip, { pointerType: 'mouse', states: ['dragging', 'revealed'] });
-		strip.dispatchEvent(new Event('pzm-reveal'));
+		show(strip, 100, 'mouse');
 		expect(view.getState().scrubPreviewSeconds).toBeUndefined();
-
-		hold(strip, { pointerType: 'touch', states: ['dragging', 'revealed'] });
-		strip.dispatchEvent(new Event('pzm-reveal'));
-		expect(view.getState().scrubPreviewSeconds).toBe(100);
 	});
 
 	test('is inert before a track loads, naming a cue point only at its start and with no clock', () => {
@@ -225,11 +209,10 @@ describe('<pzm-time-slider>', () => {
 		expect(strip.getAttribute('aria-hidden')).toBe('true');
 		expect(strip.max).toBe(200);
 
-		hold(strip, { pointerType: 'mouse', states: [] });
-		hover(strip, 80);
+		show(strip, 80, 'mouse');
 		expect(readout(part)).toBeUndefined();
 
-		hover(strip, 50);
+		show(strip, 50, 'mouse');
 		expect(readout(part)).toBe('|Forest Signal|50');
 	});
 

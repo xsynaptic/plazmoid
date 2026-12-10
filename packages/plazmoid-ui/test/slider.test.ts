@@ -479,3 +479,33 @@ test('with scrub, a mouse over the groove previews the value under it and a touc
 	pointerAt(control, 'pointerleave');
 	expect(readoutAt()).toBe('0.16666666666666666');
 });
+
+test('a mouse press keeps a hover readout up until release, shows none it did not hover, and a touch shows none unrevealed', () => {
+	const { control, slider } = mountSlider(
+		'scrub double-press="none" min="0" max="100" step="1" value="40"',
+	);
+	const announced: Array<PzmSlider['readoutShown']> = [];
+	const closed = { isOpen: false, value: undefined };
+
+	document.body.addEventListener('pzm-readout', () => {
+		announced.push(slider.readoutShown);
+	});
+	layOut(control, new DOMRect(0, 0, 320, 32), new DOMRect(120, 0, 20, 32));
+
+	pointerAt(control, 'pointerdown', { clientX: 130, pointerType: 'mouse' });
+	expect(slider.readoutShown).toEqual(closed);
+	pointerAt(control, 'pointerup', { clientX: 400, pointerType: 'mouse' });
+
+	pointerAt(control, 'pointermove', { buttons: 0, clientX: 130, pointerType: 'mouse' });
+	pointerAt(control, 'pointerdown', { clientX: 130, pointerType: 'mouse' });
+	expect(slider.readoutShown).toEqual({ isOpen: true, value: 40 });
+
+	announced.length = 0;
+	pointerAt(control, 'pointerup', { clientX: 400, pointerType: 'mouse' });
+	expect(announced.at(-1)).toEqual(closed);
+
+	pointerAt(control, 'pointerdown', { clientX: 130, pointerId: 2, pointerType: 'touch' });
+	expect(slider.readoutShown).toEqual(closed);
+	pointerAt(control, 'pointerup', { clientX: 130, pointerId: 2, pointerType: 'touch' });
+	expect(slider.value).toBe(40);
+});

@@ -20,6 +20,7 @@ interface MarkerBand<Marker extends MarkerLook> {
 		proportions: ReadonlyArray<[number, number]>,
 		draw?: (marker: Marker, part: HTMLElement) => void,
 	) => LayoutPass;
+	part: (markers: ReadonlyArray<Marker>, index: number) => HTMLElement | undefined;
 }
 
 // Interpolated into a style, so anything else falls back to the default colour
@@ -138,6 +139,7 @@ export function createMarkerBand<Marker extends MarkerLook>(band: HTMLElement): 
 				},
 			};
 		},
+		part: (markers, index) => (built?.markers === markers ? built.parts[index] : undefined),
 	};
 }
 

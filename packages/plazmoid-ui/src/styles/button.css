@@ -12,6 +12,28 @@
 	}
 }
 
+@keyframes pzm-button-spinner-appear {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes pzm-button-spinner-spin {
+	to {
+		rotate: 1turn;
+	}
+}
+
+@keyframes pzm-button-spinner-fade {
+	from {
+		border-top-color: var(--_pzm-button-spinner-unlit, transparent);
+	}
+
+	to {
+		border-top-color: var(--_pzm-button-spinner, transparent);
+	}
+}
+
 @layer pzm.control {
 	:is(pzm-button, .pzm-button) {
 		--_pzm-button-size: var(--pzm-button-size, 2rem);
@@ -79,6 +101,14 @@
 		--_pzm-button-gap: calc(var(--_pzm-button-size) * var(--_pzm-button-gap-ratio));
 		--_pzm-keycap-depth: calc(var(--_pzm-button-size) * var(--_pzm-button-depth-ratio));
 
+		/* Both stay invalid while `--pzm-button-spinner` is unset, which is what leaves a busy button to pulse */
+		--_pzm-button-spinner: var(--pzm-button-spinner);
+		--_pzm-button-spinner-unlit: color-mix(
+			in oklab,
+			var(--pzm-button-spinner) 0%,
+			var(--pzm-button-spinner-unlit, transparent)
+		);
+
 		position: relative;
 		flex-shrink: 0;
 		inline-size: calc(var(--_pzm-button-size) * var(--_pzm-button-aspect-ratio));
@@ -122,7 +152,12 @@
 
 	/* Before the latched rule too; a button with an LED blinks the LED and keeps its legend */
 	:where([busy]) > .pzm-button:not(:disabled, [aria-disabled='true'], :has(.pzm-led)) {
-		color: color-mix(in oklab, var(--_pzm-lit) 55%, var(--_pzm-ink));
+		--_pzm-button-spinner-ink: color-mix(in oklab, var(--_pzm-button-spinner) 0%, var(--_pzm-ink));
+
+		color: var(
+			--_pzm-button-spinner-ink,
+			color-mix(in oklab, var(--_pzm-lit) 55%, var(--_pzm-ink))
+		);
 		transition-delay: var(--pzm-button-busy-delay, 0s);
 	}
 
@@ -282,6 +317,7 @@
 			margin: auto;
 			font-size: calc(var(--_pzm-button-size) * var(--_pzm-button-stacked-font-ratio));
 			line-height: 1;
+			text-box: trim-both cap alphabetic;
 			white-space: nowrap;
 		}
 
@@ -323,15 +359,42 @@
 		display: none;
 	}
 
+	/* A colour is no keyframes name, so with the spinner set this declaration fails and nothing pulses */
 	[busy]
 		> .pzm-button:not(:disabled, [aria-disabled='true'])
 		> .pzm-button-cap
 		> :where(:not(.pzm-led, .pzm-led ~ *, :has(~ .pzm-led))),
 	[busy] > .pzm-button:not(:disabled, [aria-disabled='true']) .pzm-led::after {
-		animation: pzm-button-busy 500ms ease-in-out var(--pzm-button-busy-delay, 0s) infinite alternate;
+		animation: var(--_pzm-button-spinner, pzm-button-busy) 500ms ease-in-out
+			var(--pzm-button-busy-delay, 0s) infinite alternate;
 
 		@media (prefers-reduced-motion: reduce) {
 			animation: none;
+		}
+	}
+
+	/* On the cap, since the button's own `::after` is its target */
+	[busy] > .pzm-button:not(:disabled, [aria-disabled='true']) > .pzm-button-cap::after {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		content: '';
+		border: calc(2 * var(--_pzm-unit)) solid var(--_pzm-button-spinner-unlit, transparent);
+		border-top-color: var(--_pzm-button-spinner, transparent);
+		border-radius: inherit;
+		animation:
+			pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) both,
+			pzm-button-spinner-spin 900ms linear infinite;
+
+		@media (prefers-reduced-motion: reduce) {
+			animation:
+				pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) both,
+				pzm-button-spinner-fade 1.6s ease-in-out var(--pzm-button-busy-delay, 0s) infinite alternate;
+		}
+
+		@media (forced-colors: active) {
+			--_pzm-button-spinner: color-mix(in oklab, var(--pzm-button-spinner) 0%, Highlight);
+			--_pzm-button-spinner-unlit: color-mix(in oklab, var(--pzm-button-spinner) 0%, GrayText);
 		}
 	}
 

@@ -10,6 +10,7 @@ interface HoverOptions {
 export interface HoverPreview {
 	clear: () => void;
 	lift: (event: PointerEvent) => void;
+	pressedWhileShown: () => boolean;
 	restore: () => void;
 	value: () => number | undefined;
 }
@@ -22,6 +23,7 @@ export function bindHoverPreview(
 	let hover: number | undefined;
 	let isDismissed = false;
 	let isKeyed = false;
+	let isPressedWhileShown = false;
 	let under: number | undefined;
 	let escapeWatch: AbortController | undefined;
 
@@ -89,6 +91,7 @@ export function bindHoverPreview(
 		target.addEventListener(
 			type,
 			() => {
+				if (type === 'pointerdown') isPressedWhileShown = hover !== undefined;
 				hoverAt(undefined);
 			},
 			{ signal },
@@ -116,6 +119,7 @@ export function bindHoverPreview(
 
 			if (isOver) at(event);
 		},
+		pressedWhileShown: () => isPressedWhileShown,
 		restore: () => {
 			if (under !== undefined) hoverAt(under);
 		},

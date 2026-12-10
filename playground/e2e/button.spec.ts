@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { systemColour } from './colour.ts';
 import { boxOf, centerOf, mouseOnly } from './pointer.ts';
 import { readState, stillTransitions } from './state.ts';
 
@@ -14,7 +15,7 @@ function readInk(page: Page, id: string): Promise<string> {
 }
 
 test(
-	'a button inks apart when armed, latched, expanded or disabled, and a busy one pulses its legend after its delay',
+	'a button inks apart when armed, latched, expanded or disabled, and a busy one pulses its legend or spins its spinner after its delay',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		await stillTransitions(page);
@@ -72,6 +73,44 @@ test(
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await expect(legend).toHaveCSS('animation-name', 'none');
 			await expect(legend).toHaveCSS('opacity', '1');
+			await page.emulateMedia({ reducedMotion: 'no-preference' });
+		});
+
+		await test.step('a busy button with a spinner spins it after its delay, keeps its legend still and inked, and fades it under reduced motion', async () => {
+			const host = page.locator('#loading-spinner');
+			const spinner = (): Promise<Record<string, string>> =>
+				host.locator('.pzm-button-cap').evaluate((cap) => {
+					const style = getComputedStyle(cap, '::after');
+
+					return {
+						delay: style.animationDelay,
+						lit: style.borderTopColor,
+						name: style.animationName,
+						unlit: style.borderBottomColor,
+					};
+				});
+
+			expect(await spinner()).toStrictEqual({
+				delay: '0.4s, 0s',
+				lit: 'rgb(1, 2, 3)',
+				name: 'pzm-button-spinner-appear, pzm-button-spinner-spin',
+				unlit: await systemColour(page, 'color-mix(in oklab, rgb(1, 2, 3) 0%, rgb(4, 5, 6))'),
+			});
+			await expect(host.locator('.pzm-button-cap > svg')).toHaveCSS('animation-name', 'none');
+			const busyInk = await readInk(page, 'loading-spinner');
+
+			await host.evaluate((element) => {
+				element.removeAttribute('busy');
+			});
+			expect(busyInk).toBe(await readInk(page, 'loading-spinner'));
+			await host.evaluate((element) => {
+				element.setAttribute('busy', '');
+			});
+
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			const reduced = await spinner();
+
+			expect(reduced.name).toBe('pzm-button-spinner-appear, pzm-button-spinner-fade');
 			await page.emulateMedia({ reducedMotion: 'no-preference' });
 		});
 

@@ -8,13 +8,10 @@ export function bindScrubPreview(
 	signal: AbortSignal,
 ): void {
 	const showPreview = (): void => {
-		const isShown = control.pointerType === 'touch' && control.revealed;
-
-		preview(isShown ? control.value : undefined);
+		preview(control.pointerType === 'touch' ? control.readoutShown.value : undefined);
 	};
 
-	control.addEventListener('input', showPreview, { signal });
-	control.addEventListener('pzm-reveal', showPreview, { signal });
+	control.addEventListener('pzm-readout', showPreview, { signal });
 	signal.addEventListener(
 		'abort',
 		() => {

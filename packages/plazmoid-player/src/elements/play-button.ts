@@ -15,12 +15,10 @@ interface PlayButtonView {
 
 export const PlayerPlayButton = buttonPart((element) => ({
 	apply: (button: PzmButton, view: PlayButtonView, labels) => {
+		button.busy = view.isWaiting;
 		button.disabled = view.isDisabled;
 		button.legend = view.isPaused ? 'play' : 'pause';
 		button.setAttribute('aria-label', view.isPaused ? labels.play : labels.pause);
-		button
-			.querySelector('.pzm-button-cap')
-			?.toggleAttribute('data-pzm-essential-motion', view.isWaiting);
 	},
 	press: (state: PlayerStore, { report }) => {
 		const press = togglePress(state, controlOrigin(element));

@@ -41,7 +41,7 @@ interface Readout {
 // Frame-relative, so the frame moving without resizing leaves them true
 interface StripGeometry {
 	frameWidth: number;
-	markerRows: ReadonlyArray<number>;
+	markerRow: (index: number) => number;
 	stripStart: number;
 }
 
@@ -170,33 +170,24 @@ function bindReadout(
 			return;
 		}
 
-		const { frameWidth, markerRows, stripStart } = readGeometry();
+		const { frameWidth, markerRow, stripStart } = readGeometry();
 		const { strip } = parts;
 		const x = stripStart + strip.clientXOf(readout.seconds) - strip.clientXOf(strip.min);
-		const y = readout.isAbove ? 0 : (markerRows[Math.max(0, readout.index)] ?? 0);
+		const y = readout.isAbove ? 0 : markerRow(Math.max(0, readout.index));
 
 		parts.label.hidden = false;
 		writeReadout(parts, readout, { ...labelPlacement(x, frameWidth), x, y });
 	};
 
-	for (const type of ['input', 'pzm-value-hover', 'pzm-reveal']) {
-		parts.strip.addEventListener(type, show, { signal });
-	}
+	parts.strip.addEventListener('pzm-readout', show, { signal });
 }
 
 function isTimed(view: StripView): boolean {
 	return view.isLoaded && view.durationSeconds !== undefined;
 }
 
-function isHeld(strip: PzmWavestrip): boolean {
-	if (strip.revealed) return true;
-
-	return strip.pointerType === 'mouse' && strip.dragging && !strip.cancelling;
-}
-
 function readoutFor(strip: PzmWavestrip, view: StripView): Readout | undefined {
-	const isHolding = isHeld(strip);
-	const seconds = isHolding ? strip.value : strip.hoverValue;
+	const { value: seconds } = strip.readoutShown;
 	if (seconds === undefined) return undefined;
 
 	const cuePoints = view.cuePoints ?? noCuePoints;
@@ -211,18 +202,28 @@ function readoutFor(strip: PzmWavestrip, view: StripView): Readout | undefined {
 		cuePoint,
 		hasClock,
 		index,
-		isAbove: isHolding && strip.pointerType === 'touch',
+		isAbove: strip.pointerType === 'touch',
 		seconds,
 	};
 }
 
 function measureStrip({ frame, strip }: StripParts): StripGeometry {
 	const box = frame.getBoundingClientRect();
-	const dots = strip.querySelectorAll<HTMLElement>('.pzm-wavestrip-marker');
+	const rows = new Map<number, number>();
 
 	return {
 		frameWidth: box.width,
-		markerRows: Array.from(dots, (dot) => dot.offsetTop + dot.offsetHeight / 2),
+		markerRow: (index) => {
+			const known = rows.get(index);
+			if (known !== undefined) return known;
+
+			const dot = strip.markerPart(index);
+			const row = dot ? dot.offsetTop + dot.offsetHeight / 2 : 0;
+
+			rows.set(index, row);
+
+			return row;
+		},
 		stripStart: strip.clientXOf(strip.min) - box.left,
 	};
 }
@@ -259,7 +260,10 @@ function showStrip(strip: PzmWavestrip, view: StripView, labels: PlayerLabels): 
 	strip.peaks = view.overview === undefined ? undefined : decodeOverview(view.overview);
 	strip.markers = toStripMarkers(view.cuePoints ?? noCuePoints);
 	strip.formatSpokenValue = (seconds) =>
-		formatSpokenPosition(labels.seekPosition, seconds, view.durationSeconds);
+		formatSpokenPosition(labels.seekPosition, strip, {
+			currentSeconds: seconds,
+			durationSeconds: view.durationSeconds,
+		});
 }
 
 function writeReadout(

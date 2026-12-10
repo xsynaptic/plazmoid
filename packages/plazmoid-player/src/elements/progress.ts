@@ -52,7 +52,10 @@ export class PlayerProgress extends PzmBaseElement {
 				slider.disabled = durationSeconds === undefined;
 				slider.max = durationSeconds ?? 0;
 				slider.formatSpokenValue = (seconds) =>
-					formatSpokenPosition(labels.seekPosition, seconds, durationSeconds);
+					formatSpokenPosition(labels.seekPosition, slider, {
+						currentSeconds: seconds,
+						durationSeconds,
+					});
 			},
 			signal,
 		);
