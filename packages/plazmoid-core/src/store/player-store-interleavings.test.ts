@@ -127,7 +127,7 @@ function failDeck(deck: DeckDouble, stage: FailureStage): void {
 	queue(deck, { kind: 'error', stage });
 }
 
-// The idle deck reports only a failure, which belongs to the preload; the engine empties it first
+// The idle deck reports only a failure, which belongs to the preload
 function deliverIdle(session: Session): void {
 	const { decks, store, tally } = session;
 	const event = decks.idle.events.shift();
@@ -138,7 +138,6 @@ function deliverIdle(session: Session): void {
 
 	if (track) session.latched.add(track);
 	tally.prepareFailures += 1;
-	sourceDeck(session, decks.idle, undefined);
 	session.emit().onPrepareError({ ...snapshotMedia(audio), kind: 'media-error', message: '' });
 }
 

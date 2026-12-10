@@ -352,7 +352,6 @@ function listenToDeck(deck: Deck, { callbacks, decks, watchdog }: EngineParts): 
 		const diagnostic = mediaErrorDiagnostic(audio);
 
 		if (deck !== decks.active) {
-			emptyDeck(deck);
 			callbacks.onPrepareError(diagnostic);
 			return;
 		}

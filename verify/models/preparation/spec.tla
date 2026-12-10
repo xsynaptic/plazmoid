@@ -4,9 +4,10 @@
  packages/plazmoid-core/src/store/next-preparation.ts,
  packages/plazmoid-core/src/store/selectors.ts (nextTrack), and the idle deck in
  packages/plazmoid-core/src/engine/audio-engine.ts and
- packages/plazmoid-core/src/engine/decks.ts, checked against the commit that adds this
- file. TheStoreMoves, TheControllerForgets and TheCrossingTakesIt come mostly from
- packages/plazmoid-core/src/store/playback-controller.ts, which ../playback models.
+ packages/plazmoid-core/src/engine/decks.ts, checked against the commit that makes
+ the preparation the idle deck's only writer. TheStoreMoves, TheControllerForgets and
+ TheCrossingTakesIt come mostly from packages/plazmoid-core/src/store/playback-controller.ts,
+ which ../playback models.
 
  Where an action's name differs from the code:
    TheStoreMoves         any store write that changes the shown track or the order, and
@@ -58,9 +59,10 @@ EmptyIdle(e) == ElReset
 
 -----------------------------------------------------------------------------
 
-GiveUp ==
+GiveUp(e) ==
   /\ failedPrep' = failedPrep \cup {prep.track}
   /\ prep' = NoPrep
+  /\ idl' = EmptyIdle(e)
 
 FreePrepAttempts ==
   {a \in 1..PrepAttempts : a /= prep.att /\ \A r \in prepInflight : r.att /= a}
@@ -111,8 +113,7 @@ ThePrepareAnswers(request, answer) ==
   /\ UNCHANGED <<shown, order, reasked>>
   /\ IF ~PrepIsCurrent(request.att) THEN UNCHANGED <<idl, prep, failedPrep>>
      ELSE IF answer \in {"capped", "fail"}
-          THEN /\ GiveUp
-               /\ UNCHANGED idl
+          THEN GiveUp(I)
           ELSE LET declined == answer = "declined"
                IN /\ idl' = ElLoad([track |-> request.track, isTypeDeclined |-> declined])
                   /\ prep' = [prep EXCEPT !.source = "picked", !.isTypeDeclined = declined]
@@ -132,12 +133,11 @@ TheIdleFails(stage) ==
   /\ idl' = Queue([I EXCEPT !.failed = stage, !.ready = FALSE], stage)
   /\ UNCHANGED <<shown, order, prep, prepInflight, failedPrep, reasked>>
 
-\* The engine empties the deck before the preparation hears of it; the preparation's
-\* `attempt === undefined` guard is left out, and IdleIsPrepared shows it never fires
+\* The preparation's `attempt === undefined` guard is left out, and IdleIsPrepared shows it
+\* never fires
 TheIdleReports ==
   /\ I.events /= <<>>
-  /\ idl' = ElReset
-  /\ GiveUp
+  /\ GiveUp([I EXCEPT !.events = Tail(@)])
   /\ UNCHANGED <<shown, order, prepInflight, reasked>>
 
 Settled == I.events = <<>> /\ prepInflight = {}

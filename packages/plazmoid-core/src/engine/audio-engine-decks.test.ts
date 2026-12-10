@@ -148,7 +148,7 @@ describe('two decks', () => {
 		expect(crossed(engine)).toEqual({ durationSeconds: undefined, isReady: true });
 	});
 
-	test('the idle deck failing goes to the preload, empties it, and never to the playing track', async () => {
+	test('the idle deck failing goes to the preload and never to the playing track', async () => {
 		const callbacks = createCallbacks();
 		const { idle } = await preparedEngine(callbacks);
 
@@ -158,7 +158,6 @@ describe('two decks', () => {
 			expect.objectContaining({ kind: 'media-error' }),
 		);
 		expect(callbacks.onError).not.toHaveBeenCalled();
-		expect(idle.hasAttribute('src')).toBe(false);
 	});
 
 	// Its task was queued before the crossing, so the error now belongs to the shown track, which re-resolves as a load's error does
