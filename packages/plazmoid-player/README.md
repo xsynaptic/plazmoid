@@ -1,10 +1,10 @@
 # @xsynaptic/plazmoid-player
 
-The interface for the Plazmoid audio player: a bar with a queue tray, a waveform panel, a scope and a full-screen view on phones, built from custom elements on [sonic-ui](https://www.npmjs.com/package/@xsynaptic/sonic-ui). Playback is [`@xsynaptic/plazmoid-core`](https://www.npmjs.com/package/@xsynaptic/plazmoid-core).
+The interface for the Plazmoid audio player: a bar with a queue tray, a waveform panel, a scope and a full-screen view on phones, built from custom elements in [`@xsynaptic/plazmoid-ui`](../plazmoid-ui). Playback is [`@xsynaptic/plazmoid-core`](https://www.npmjs.com/package/@xsynaptic/plazmoid-core).
 
 ## Usage
 
-Install with its peers, `@xsynaptic/plazmoid-core` and `@xsynaptic/sonic-ui`.
+Install with its peers, `@xsynaptic/plazmoid-core` and `@xsynaptic/plazmoid-ui`.
 
 ```ts
 import { createPlayerStore } from '@xsynaptic/plazmoid-core';
@@ -87,7 +87,7 @@ Pass `onTrackMenu` and the player draws a "more" button in the bar, the overlay'
 | --- | --- |
 | `trackId` | The track the button acts on |
 | `origin` | `bar`, `overlay` or `tray` (every queue row) |
-| `anchor` | The `sonic-button` pressed: position against it, set `popup` and `expanded` on it, and focus it again when your menu closes |
+| `anchor` | The `pzm-button` pressed: position against it, set `popup` and `expanded` on it, and focus it again when your menu closes |
 | `container` | Append your menu here, a `popover` for preference; anywhere else it is inert under the overlay or closes the queue |
 | `signal` | Aborts when your menu has nowhere left to live, or when a `bar` or `overlay` button moves on to another track; close it then |
 

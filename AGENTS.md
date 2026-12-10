@@ -4,20 +4,33 @@ Add to this file only what an agent can't infer from the code and config.
 
 ## Context
 
-- `.claude/glossary.md` defines track, release and cue point; read it before naming anything
+- `.claude/glossary.md` holds the vocabulary for the player and the controls; read it before naming anything. Pick the most accurate name for a new thing even when the glossary already has the word: give the new sense its own entry, and ask when both senses could be meant in one place
 - `.claude/` is gitignored and holds plans and notes; only a plan with `status: ready` is open work
 - Everything tracked is public: name no person and none of our other projects in code, comments, fixtures, docs, changesets or commit messages
 
 ## Packages
 
-- Every public name carries the `pzm` prefix: tags, classes, custom properties, storage keys and page attributes
+- Every public name carries the `pzm` prefix: tags, classes, custom properties, data attributes, the CSS layer, storage keys and page attributes
+- A control holds what is true for any host: its gestures, keys, ARIA and drawing. The player holds its wiring, words, layout between controls and its own decoration. A workaround in the player for a control's behaviour is a bug in the control
+- `packages/plazmoid-ui/AGENTS.md` holds the rules for the controls and the root `playground/`; read it before working in either
+- Shipped code runs from Chrome 111, Safari 16.4 and Firefox 128. CSS is written for that floor: where an older function, unit or property does the same job, use it; a newer one with no equal goes on `aboveFloor` in `stylelint.config.mjs`, with what an older browser loses
 - Each package's `tsconfig.shipped.json` type-checks shipped source without the newer globals the tests get; a failure there means shipped code uses something the build target lacks
 
 ## Checks
 
 - Lefthook is the gate and there is no CI: `pnpm check` reports, `pnpm fix` autofixes then rechecks. The gate is green, so anything it reports is yours
 - Some files have a formal model in `packages/plazmoid-player/verify/models/`. Before changing a file, grep that folder for its path; if a model names it, keep the model in step and run `pnpm -F @xsynaptic/plazmoid-player check-models` (needs Docker)
-- The player's Playwright suite runs on demand, after a build: `pnpm -F @xsynaptic/plazmoid-player test-e2e`, with `PZM_FIXTURE_SOURCE` naming a local track. Run it after changing core's `engine/`, `store/` or `page-controls.ts`, or anything the player renders
+- The player's Playwright suite runs on demand: `pnpm test-e2e-player` builds, then runs it, with `PZM_FIXTURE_SOURCE` naming a local track. Run it after changing core's `engine/`, `store/` or `page-controls.ts`, or anything the player renders; `pnpm player-page` opens its test page
+
+## Tests
+
+- A test earns its place by failing on a plausible bug. One that reads back template markup, or restates a constant as a table, fails only when someone edits that line
+- Unit tests run in happy-dom, which has no layout, computed styles, canvas, popover or `ElementInternals`: test geometry as pure functions and mock `getBoundingClientRect` for pointer maths
+- E2E covers only what needs a real engine: trusted input, computed CSS, focus, forced colours, forms
+
+## Visual checks
+
+When a person needs to judge how something looks, show it to them live (the playground, or the player's test page) and give them the URL. To check your own work, take one look at the running page in a single browser; when the right appearance can be stated as a fact (a size, a colour, an edge), assert it in an e2e test instead.
 
 ## Releases
 

@@ -1,6 +1,6 @@
 # Plazmoid
 
-An opinionated audio player for the web. It includes a queue, waveform views, and listening stats, all built from custom elements on [sonic-ui](https://github.com/xsynaptic/sonic-ui).
+An opinionated audio player for the web. It includes a queue, waveform views, and listening stats, all built from custom elements in [`@xsynaptic/plazmoid-ui`](packages/plazmoid-ui).
 
 Plazmoid is made for a handful of specific sites so expect breaking changes before 1.0.
 
@@ -10,6 +10,9 @@ Plazmoid is made for a handful of specific sites so expect breaking changes befo
 - [`@xsynaptic/plazmoid-player`](packages/plazmoid-player): the player interface
 - [`@xsynaptic/plazmoid-wavedata`](packages/plazmoid-wavedata): the waveform file format, with tools to write and read it
 - [`@xsynaptic/plazmoid-stats`](packages/plazmoid-stats): measures how much of each track was actually heard
+- [`@xsynaptic/plazmoid-ui`](packages/plazmoid-ui): the custom elements the player is built from (dials, buttons, sliders, waveforms and more), skinned with CSS custom properties; private until its first release
+
+[`playground/`](playground) is an Astro site with a specimen page for every plazmoid-ui control, plus demos; `pnpm playground` runs it, and `pnpm test-e2e` runs its Playwright suite.
 
 Encoding audio and extracting waveforms is left to each site.
 
@@ -24,14 +27,14 @@ pnpm fix    # autofix what it can, then check again
 The player's end-to-end tests run in Chromium, Firefox and WebKit. No audio is committed, so the tests cut their fixtures with ffmpeg from a track you supply. Use real music at least eleven minutes long:
 
 ```sh
-PZM_FIXTURE_SOURCE=/path/to/track.mp4 pnpm -F @xsynaptic/plazmoid-player test-e2e
+PZM_FIXTURE_SOURCE=/path/to/track.mp4 pnpm test-e2e-player
 ```
 
-`pnpm playground` builds, then opens that test page with its fixture audio. After a change, run `pnpm build` and reload.
+`pnpm player-page` builds, then opens that test page with its fixture audio. After a change, run `pnpm build` and reload.
 
 ## Releases
 
-Add a changeset with `pnpm changeset` whenever a package changes. All four packages share one version.
+Add a changeset with `pnpm changeset` whenever a package changes. Each package keeps its own version.
 
 ```sh
 pnpm version-packages  # apply changesets and write changelogs, then commit
