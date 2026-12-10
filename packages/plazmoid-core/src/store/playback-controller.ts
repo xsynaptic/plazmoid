@@ -138,11 +138,7 @@ export function createPlaybackController(
 		const activeEngine = ensureEngine();
 		const options = { isRetry, resumeAtSeconds, shouldAutoplay };
 
-		if (
-			didCross({ api, crossings, engine: activeEngine, held, index, options, preparation, track })
-		) {
-			return;
-		}
+		if (didCross({ api, crossings, held, index, options, preparation, track })) return;
 
 		crossings.loaded('cold');
 
@@ -189,7 +185,6 @@ export function createPlaybackController(
 function didCross({
 	api,
 	crossings,
-	engine,
 	held,
 	index,
 	options,
@@ -198,7 +193,6 @@ function didCross({
 }: {
 	api: StoreApi<PlayerStore>;
 	crossings: CrossingWatch;
-	engine: AudioEngine;
 	held: Held;
 	index: number;
 	options: Required<LoadOptions> & { shouldAutoplay: boolean };
@@ -207,13 +201,11 @@ function didCross({
 }): boolean {
 	if (!options.shouldAutoplay || options.isRetry || options.resumeAtSeconds > 0) return false;
 
-	const source = preparation.sourceFor(track);
-	if (source === undefined) return false;
+	const crossing = preparation.cross(track);
+	if (crossing === undefined) return false;
 
-	const crossed = engine.cross();
-	if (crossed === undefined) return false;
+	const { crossed, source } = crossing;
 
-	preparation.handOver();
 	crossings.loaded(crossed.isReady ? 'ready' : 'buffering');
 	held.loadedQueueId = track.queueId;
 	held.loading = { isRetry: false, source };

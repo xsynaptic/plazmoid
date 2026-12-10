@@ -10,7 +10,7 @@ services:
 
         FROM gcr.io/distroless/java21-debian13@sha256:e5ddc8b22604bf842e43e0e3cc6694da4c3440714749121f024e2ee1d1808539
         COPY --from=fetch /tla2tools.jar /opt/tla2tools.jar
-        ENTRYPOINT ["java", "-XX:+UseParallelGC", "-cp", "/opt/tla2tools.jar", "tlc2.TLC"]
+        ENTRYPOINT ["java", "-XX:+UseParallelGC", "-DTLA-Library=/models", "-cp", "/opt/tla2tools.jar", "tlc2.TLC"]
     working_dir: /models
     volumes:
       - .:/models:ro

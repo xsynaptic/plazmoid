@@ -24,6 +24,7 @@ export interface AudioEngine {
 	pause(): void;
 	play(): Promise<void>;
 	prepare(src: string | undefined): void;
+	// The idle deck is the preparation's, which empties it through `prepare(undefined)`
 	reset(): void;
 	seek(seconds: number): void;
 	// iOS makes `volume` read-only and honours `muted` alone
@@ -136,7 +137,7 @@ export function createAudioEngine(callbacks: AudioEngineCallbacks): AudioEngine 
 		reset: () => {
 			decks.pendingResumeAtSeconds = undefined;
 			watchdog.clear();
-			for (const deck of decks.both) emptyDeck(deck);
+			emptyDeck(decks.active);
 		},
 		// A seek during the load wins over the offset the load was given
 		seek: (seconds) => {

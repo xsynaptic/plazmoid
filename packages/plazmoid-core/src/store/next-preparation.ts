@@ -84,14 +84,21 @@ export function createNextPreparation({
 	});
 
 	return {
-		forget: () => {
+		// Plays the preload once the idle deck holds this very track; the controller's crossing write clears `preparedQueueId`, so the store changes once
+		cross: (track: QueuedTrack) => {
+			const activeEngine = engine();
+			const attempt = preparing;
+
+			if (!activeEngine || attempt?.track !== track || attempt.source.kind !== 'picked') return;
+
+			const crossed = activeEngine.cross();
+			if (crossed === undefined) return;
+
 			preparing = undefined;
-			if (get().preparedQueueId !== undefined) set({ preparedQueueId: undefined });
+
+			return { crossed, source: attempt.source };
 		},
-		// The crossing took the preload; its own write clears `preparedQueueId`
-		handOver: () => {
-			preparing = undefined;
-		},
+		forget: drop,
 		// A preload's failure belongs to the track it was preloading, never to the one playing
 		onError: (diagnostic: EngineDiagnostic) => {
 			const attempt = preparing;
@@ -116,11 +123,6 @@ export function createNextPreparation({
 			set({ preparedQueueId: track.queueId });
 			void resolveInto(attempt, { activeEngine, urls });
 		},
-		// The preload's pick once it holds `track`, so a crossing knows the deck has that very track
-		sourceFor: (track: QueuedTrack) =>
-			preparing?.track === track && preparing.source.kind === 'picked'
-				? preparing.source
-				: undefined,
 	};
 }
 

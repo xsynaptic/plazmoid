@@ -75,8 +75,7 @@
 	},
 	"scripts": {
 		"build": "tsdown && node ../../scripts/compile-sheets.ts dist",
-		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json && tsc --noEmit -p type-fixtures/registered && tsc --noEmit -p type-fixtures/non-json",
-		"check-models": "node verify/models/check-models.ts"
+		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json && tsc --noEmit -p type-fixtures/registered && tsc --noEmit -p type-fixtures/non-json"
 	},
 	"dependencies": {
 		"@xsynaptic/plazmoid-wavedata": "workspace:^",

@@ -1,4 +1,6 @@
 export interface ModelClaims {
+	// An invariant that prints `<<"reached", member>>` the first time each member of a contract is reached, beside an ASSUME that prints `<<"contract", size>>`
+	contract?: string;
 	findings: Array<{ isTemporal?: boolean; rule: string }>;
 	holds: Array<string>;
 	mutants: Array<{ mutant: string; replace: string; rule: string }>;
@@ -25,9 +27,7 @@ export const claims = {
 		findings: [],
 		holds: [
 			'ActiveOnShownTrack',
-			'IdleHoldsNextOrNothing',
-			'IdleNeverPlays',
-			'OnePreparePerTrack',
+			'IdleLeftEmpty',
 			'TerminalHoldsNothing',
 			'OneReResolveBeforeFailing',
 			'SettledBarMatchesElement',
@@ -36,14 +36,9 @@ export const claims = {
 		mutants: [
 			{ mutant: 'EveryAnswerIsCurrent', replace: 'IsCurrent', rule: 'ActiveOnShownTrack' },
 			{ mutant: 'NeverASwitch', replace: 'IsSwitch', rule: 'ActiveOnShownTrack' },
-			{
-				mutant: 'EveryPrepareAnswerIsCurrent',
-				replace: 'PrepIsCurrent',
-				rule: 'IdleHoldsNextOrNothing',
-			},
-			{ mutant: 'CrossingKeepsOutgoing', replace: 'EmptyOutgoing', rule: 'IdleNeverPlays' },
-			{ mutant: 'NothingIsLatched', replace: 'IsLatched', rule: 'OnePreparePerTrack' },
+			{ mutant: 'CrossingKeepsOutgoing', replace: 'EmptyOutgoing', rule: 'IdleLeftEmpty' },
 			{ mutant: 'EndAttemptKeepsSource', replace: 'EndAttempt', rule: 'TerminalHoldsNothing' },
+			{ mutant: 'ResetKeepsPrepared', replace: 'ForgetPrepared', rule: 'TerminalHoldsNothing' },
 			{ mutant: 'EveryFailureRetries', replace: 'CanRetry', rule: 'OneReResolveBeforeFailing' },
 			{ mutant: 'ChainNeverCloses', replace: 'ClosedChain', rule: 'OneReResolveBeforeFailing' },
 			{
@@ -52,6 +47,29 @@ export const claims = {
 				rule: 'SettledBarMatchesElement',
 			},
 			{ mutant: 'UnloadKeepsElement', replace: 'UnloadElement', rule: 'GuardsNeverNeeded' },
+		],
+		properties: [],
+	},
+	preparation: {
+		contract: 'ContractIsExact',
+		findings: [],
+		holds: [
+			'IdleHoldsNextOrNothing',
+			'PreparesOnlyNext',
+			'OnePreparePerTrack',
+			'IdleIsPrepared',
+			'CrossingMeetsContract',
+		],
+		mutants: [
+			{
+				mutant: 'EveryPrepareAnswerIsCurrent',
+				replace: 'PrepIsCurrent',
+				rule: 'IdleHoldsNextOrNothing',
+			},
+			{ mutant: 'KeepsEveryPreload', replace: 'Kept', rule: 'PreparesOnlyNext' },
+			{ mutant: 'NothingIsLatched', replace: 'IsLatched', rule: 'OnePreparePerTrack' },
+			{ mutant: 'DropKeepsIdle', replace: 'EmptyIdle', rule: 'IdleIsPrepared' },
+			{ mutant: 'QuietShapes', replace: 'CrossableShapes', rule: 'CrossingMeetsContract' },
 		],
 		properties: [],
 	},

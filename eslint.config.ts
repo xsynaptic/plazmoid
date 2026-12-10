@@ -48,7 +48,7 @@ export default getConfig(
 				'**/*.test.ts',
 				'packages/*/src/test/**/*.ts',
 				'packages/*/test/**/*.ts',
-				'packages/plazmoid-player/verify/**/*.ts',
+				'verify/**/*.ts',
 				'playground/test/**/*.ts',
 				'playground/e2e/**/*',
 				'playground/src/scripts/player/**/*.ts',

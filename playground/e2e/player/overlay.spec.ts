@@ -15,10 +15,7 @@ interface PathStep {
 	step: string;
 }
 
-const witnessPath = new URL(
-	'../../../packages/plazmoid-player/verify/models/overlay/witness.tla',
-	import.meta.url,
-);
+const witnessPath = new URL('../../../verify/models/overlay/witness.tla', import.meta.url);
 
 const pathStepPattern =
 	/\[step \|-> "(\w+)", seen \|-> \[dialogOpen \|-> (TRUE|FALSE), viewOpen \|-> (TRUE|FALSE)\]\]/g;

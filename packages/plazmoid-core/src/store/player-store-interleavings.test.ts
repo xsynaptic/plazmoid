@@ -459,7 +459,6 @@ function createEngineDouble(session: () => Session) {
 			const { decks } = session();
 
 			sourceDeck(session(), decks.active, undefined);
-			sourceDeck(session(), decks.idle, undefined);
 		},
 		seek: vi.fn(),
 		setMuted: vi.fn(),

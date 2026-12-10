@@ -45,6 +45,9 @@ const expressionRowPattern =
 const coverageHeader = 'The coverage statistics at';
 // Progress lines repeat this phrase with thousands separators; only the final summary starts a line
 const finalCountPattern = /^\d+ states generated, (\d+) distinct states found/m;
+// TLC pretty-prints a long value across lines, with a space inside the brackets
+const contractSizePattern = /<<\s*"contract",\s*(\d+)\s*>>/;
+const reachedPattern = /<<\s*"reached",/g;
 
 function runTlc(runDirectory: string, { cfg, flags = [], label, model, module }: TlcRun) {
 	const configFile = `${model}-${label}.cfg`;
@@ -191,13 +194,47 @@ function getCoverageFailure(model: string, output: string): CheckResult | undefi
 	return;
 }
 
-function checkHolds(runDirectory: string, model: string, modelClaims: ModelClaims): CheckResult {
-	const { holds, properties } = modelClaims;
+// The invariant only prints, so a contract with a member no state reaches still passes TLC; the count catches it
+function getContractFailure(
+	model: string,
+	contract: string | undefined,
+	output: string,
+): CheckResult | undefined {
+	if (contract === undefined) return;
+
+	const size = contractSizePattern.exec(output)?.[1];
+	const reached = output.match(reachedPattern)?.length ?? 0;
+
+	if (size === undefined) {
+		return { isPassed: false, line: `${model}: ${contract} printed no contract size`, output };
+	}
+
+	if (reached !== Number(size)) {
+		return {
+			isPassed: false,
+			line: `${model}: ${String(reached)} of the contract's ${size} members reached`,
+		};
+	}
+
+	return;
+}
+
+function getHoldsLine(model: string, { contract, holds, properties }: ModelClaims, output: string) {
 	const rules = [...holds, ...properties];
+	const states = finalCountPattern.exec(output)?.[1] ?? '?';
+	const holding = rules.length > 0 ? `${rules.join(', ')} hold` : 'no rule holds yet';
+	const exact = contract === undefined ? '' : ', every member of the contract reached';
+
+	return `${model}: ${holding} over ${states} states, every action enabled${exact}`;
+}
+
+function checkHolds(runDirectory: string, model: string, modelClaims: ModelClaims): CheckResult {
+	const { contract, holds, properties } = modelClaims;
+	const invariants = contract === undefined ? holds : [...holds, contract];
 	const run = runTlc(runDirectory, {
 		cfg: [
 			'SPECIFICATION Spec',
-			...getRuleLines('INVARIANT', holds),
+			...getRuleLines('INVARIANT', invariants),
 			...getRuleLines('PROPERTY', properties),
 		],
 		flags: ['-coverage', '1'],
@@ -215,17 +252,12 @@ function checkHolds(runDirectory: string, model: string, modelClaims: ModelClaim
 		};
 	}
 
-	const coverageFailure = getCoverageFailure(model, run.output);
+	const failure =
+		getCoverageFailure(model, run.output) ?? getContractFailure(model, contract, run.output);
 
-	if (coverageFailure) return coverageFailure;
+	if (failure) return failure;
 
-	const states = finalCountPattern.exec(run.output)?.[1] ?? '?';
-	const holding = rules.length > 0 ? `${rules.join(', ')} hold` : 'no rule holds yet';
-
-	return {
-		isPassed: true,
-		line: `${model}: ${holding} over ${states} states, every action enabled`,
-	};
+	return { isPassed: true, line: getHoldsLine(model, modelClaims, run.output) };
 }
 
 function checkMutant(

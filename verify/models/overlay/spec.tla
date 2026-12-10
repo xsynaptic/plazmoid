@@ -1,8 +1,8 @@
 ---------------------------------- MODULE spec ----------------------------------
 (*
- Overlay lifecycle: packages/plazmoid-player/src/elements/overlay/overlay.ts and
- packages/plazmoid-player/src/lib/dialog-phase.ts, checked against the commit that
- adds this file.
+ Overlay lifecycle: packages/plazmoid-player/src/elements/overlay/overlay.ts,
+ packages/plazmoid-player/src/lib/dialog-phase.ts and
+ packages/plazmoid-player/src/elements/bind-player.ts, checked against commit 60214c7.
 
  Where a name differs from the code:
    Present            the view or queue changing, and `bind` in bindPlayer calling the

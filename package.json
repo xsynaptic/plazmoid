@@ -17,6 +17,7 @@
 	"scripts": {
 		"prepare": "pnpm --filter './packages/*' build",
 		"build": "pnpm --filter './packages/*' build",
+		"check-models": "node verify/models/check-models.ts",
 		"check-types": "tsc --noEmit && pnpm --recursive check-types",
 		"test": "pnpm build && vitest run",
 		"test-e2e": "pnpm build && pnpm -F @playground/plazmoid-ui test-e2e",

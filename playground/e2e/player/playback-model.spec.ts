@@ -10,10 +10,7 @@ interface PathStep {
 	step: string;
 }
 
-const witnessPath = new URL(
-	'../../../packages/plazmoid-player/verify/models/playback/witness.tla',
-	import.meta.url,
-);
+const witnessPath = new URL('../../../verify/models/playback/witness.tla', import.meta.url);
 
 const pathStepPattern =
 	/\[step \|-> "(\w+)", seen \|-> \[status \|-> "(\w+)", isPaused \|-> (TRUE|FALSE)\]\]/g;
