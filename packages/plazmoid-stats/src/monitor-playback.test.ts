@@ -17,7 +17,6 @@ let monitoring: AbortController | undefined;
 afterEach(() => {
 	monitoring?.abort();
 	monitoring = undefined;
-	vi.restoreAllMocks();
 });
 
 function createMedia(): EventTarget & MediaFields {

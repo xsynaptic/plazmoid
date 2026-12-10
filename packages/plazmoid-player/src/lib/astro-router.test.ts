@@ -9,7 +9,6 @@ const stylesheet = 'data:text/css,';
 
 afterEach(() => {
 	document.head.replaceChildren();
-	vi.restoreAllMocks();
 });
 
 describe('bindAstroRouter', () => {

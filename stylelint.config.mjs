@@ -83,10 +83,10 @@ export default {
 			},
 		},
 		{
-			// A skin, the player's theme and its icons set public tokens and nothing else
+			// The controls' themes, the player's theme and its icons set public tokens and nothing else
 			files: [
 				'packages/plazmoid-player/src/{icons,theme}.css',
-				'packages/plazmoid-ui/src/skins/**/*.css',
+				'packages/plazmoid-ui/src/themes/**/*.css',
 			],
 			rules: {
 				'custom-property-pattern': '^pzm-[a-z0-9]+(-[a-z0-9]+)*$',

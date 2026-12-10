@@ -1,11 +1,7 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { createStore } from 'zustand/vanilla';
 
 import { bind } from '#lib/bind.ts';
-
-afterEach(() => {
-	vi.unstubAllGlobals();
-});
 
 test('a write that throws is reported and leaves later subscribers their update', () => {
 	const failure = new Error('showModal refused');

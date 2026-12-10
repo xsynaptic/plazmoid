@@ -49,10 +49,6 @@ beforeEach(() => {
 	media = spyOnMedia();
 });
 
-afterEach(() => {
-	vi.restoreAllMocks();
-});
-
 describe('audio engine', () => {
 	// The browser rejects the pending promise itself when a pause lands on it
 	test('a pause during the element play leaves it paused and reports no failure', async () => {

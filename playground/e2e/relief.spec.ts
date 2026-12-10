@@ -30,7 +30,7 @@ function readFace(page: Page, selector: string, pseudo: string): Promise<Face> {
 	}, pseudo);
 }
 
-test("the flat skin leaves no shading on the face of a button or a dial, and inks a button's icon evenly where the default fades it along the light", async ({
+test("the flat theme leaves no shading on the face of a button or a dial, and inks a button's icon evenly where the default fades it along the light", async ({
 	page,
 }) => {
 	const messages = collectConsole(page);
@@ -54,7 +54,7 @@ test("the flat skin leaves no shading on the face of a button or a dial, and ink
 	expect(await readMask()).toContain('rgba(0, 0, 0, 0.6)');
 
 	await page.evaluate(() => {
-		document.documentElement.classList.add('pzm-skin-flat');
+		document.documentElement.classList.add('pzm-theme-flat');
 	});
 
 	const flat = await readFaces();

@@ -11,7 +11,6 @@
 		"build": "astro build",
 		"preview": "astro preview",
 		"check-types": "astro check",
-		"capture": "astro build && node scripts/capture.ts",
 		"test-e2e": "astro build && playwright test --project chromium --project stripped",
 		"test-e2e-full": "astro build && playwright test"
 	},

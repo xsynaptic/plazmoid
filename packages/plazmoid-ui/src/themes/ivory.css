@@ -1,5 +1,5 @@
 @layer pzm {
-	.pzm-skin-ivory {
+	.pzm-theme-ivory {
 		--pzm-relief: 1;
 		--pzm-cap: oklch(85.5% 0.024 85deg);
 		--pzm-cap-hover: oklch(90.5% 0.02 85deg);

@@ -5,20 +5,20 @@ import Document from '#components/document.astro';
 import '#styles/playground.css';
 
 const groups = [
-	{ id: 'bare', skinClass: undefined },
-	{ id: 'amber', skinClass: 'pzm-skin-amber' },
-	{ id: 'flat', skinClass: 'pzm-skin-flat' },
+	{ id: 'bare', themeClass: undefined },
+	{ id: 'amber', themeClass: 'pzm-theme-amber' },
+	{ id: 'flat', themeClass: 'pzm-theme-flat' },
 ];
 const stages = ['attack', 'decay', 'sustain', 'release'];
 ---
 
-<Document bodyClass="bg-ground" title="plazmoid-ui fixtures, no skin">
+<Document bodyClass="bg-ground" title="plazmoid-ui fixtures, no theme">
 	<main class="grid gap-16 p-16 [--pzm-led-size:20px]">
-		<h1 class="sr-only">No skin</h1>
-		{groups.map(({ id, skinClass }) => (
+		<h1 class="sr-only">No theme</h1>
+		{groups.map(({ id, themeClass }) => (
 			<section
 				aria-label={id}
-				class:list={['flex flex-wrap items-center gap-16 text-[rgb(40_90_160)]', skinClass]}
+				class:list={['flex flex-wrap items-center gap-16 text-[rgb(40_90_160)]', themeClass]}
 				id={id}
 			>
 				<pzm-button aria-label="Blank" id={`${id}-blank`} latching={true}></pzm-button>

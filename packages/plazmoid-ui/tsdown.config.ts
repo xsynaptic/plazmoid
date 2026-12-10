@@ -25,7 +25,7 @@ export default defineConfig([
 		copy: [
 			{ from: 'src/styles/*.css', to: 'dist/styles' },
 			{ from: 'src/styles/material/*.css', to: 'dist/styles/material' },
-			{ from: 'src/skins/*.css', to: 'dist/skins' },
+			{ from: 'src/themes/*.css', to: 'dist/themes' },
 		],
 		define: { __DEV__: 'false' },
 		dts: false,

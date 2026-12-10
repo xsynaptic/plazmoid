@@ -5,16 +5,11 @@ interface Props {
 	bodyClass?: string;
 	description?: string;
 	scheme?: 'dark' | 'light';
-	skin?: string;
+	theme?: string;
 	title: string;
 }
 
-const { bodyClass, description, scheme, skin, title } = Astro.props;
-
-// `og:image` must be absolute; only the Pages build passes a site
-const preview = Astro.site
-	? new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og.png`, Astro.site).href
-	: undefined;
+const { bodyClass, description, scheme, theme, title } = Astro.props;
 
 // The wordmark's dial, with heavier strokes so it reads at 16px
 const favicon = `data:image/svg+xml,${encodeURIComponent(
@@ -23,7 +18,7 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(
 ---
 
 <!doctype html>
-<html class={skin ? `pzm-skin-${skin}` : undefined} data-scheme={scheme} lang="en">
+<html class={theme ? `pzm-theme-${theme}` : undefined} data-scheme={scheme} lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta content="width=device-width, initial-scale=1" name="viewport" />
@@ -34,15 +29,6 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(
 		<Font cssVariable="--font-plex-sans" preload={[{ subset: 'latin', weight: 400 }]} />
 		<Font cssVariable="--font-plex-mono" />
 		<title>{title}</title>
-		{preview ? (
-			<>
-				<meta content={title} property="og:title" />
-				{description ? <meta content={description} property="og:description" /> : undefined}
-				<meta content="website" property="og:type" />
-				<meta content={preview} property="og:image" />
-				<meta content="summary_large_image" name="twitter:card" />
-			</>
-		) : undefined}
 		<slot name="head" />
 	</head>
 	<body class={bodyClass}>

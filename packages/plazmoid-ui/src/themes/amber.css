@@ -1,5 +1,5 @@
 @layer pzm {
-	.pzm-skin-amber {
+	.pzm-theme-amber {
 		--pzm-relief: 1;
 		--pzm-cap: oklch(37% 0.012 286deg);
 		--pzm-cap-hover: oklch(44.2% 0.015 286deg);

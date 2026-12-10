@@ -331,7 +331,7 @@ export class PzmMeter extends PzmElement {
 		style.setProperty('--_pzm-meter-clipped', '0');
 	}
 
-	// A `calc()` over the zone tokens rather than a share, so a skin's token stays live
+	// A `calc()` over the zone tokens rather than a share, so a theme's token stays live
 	#renderZones(): void {
 		if (!this.isBound()) return;
 

@@ -37,7 +37,7 @@
 		white-space: nowrap;
 	}
 
-	pzm-button:not(:defined, [hidden]):has(> :not(svg, .pzm-led, [data-pzm-button-overlay])) {
+	pzm-button:not(:defined, [hidden]):has(> :not(svg, .pzm-led, [data-pzm-button-stacked])) {
 		padding-inline: calc(var(--_pzm-button-size) * var(--pzm-button-padding-ratio, 0.25));
 	}
 
@@ -48,7 +48,7 @@
 		aspect-ratio: auto 1;
 	}
 
-	:where(pzm-button:not(:defined)) > [data-pzm-button-overlay] {
+	:where(pzm-button:not(:defined)) > [data-pzm-button-stacked] {
 		display: none;
 	}
 
@@ -65,7 +65,7 @@
 		--_pzm-button-led-icon-ratio: var(--pzm-button-led-icon-ratio, 0.35);
 		--_pzm-button-font-ratio: var(--pzm-button-font-ratio, 0.34);
 		--_pzm-button-font-own: calc(var(--_pzm-button-size) * var(--pzm-button-font-ratio));
-		--_pzm-button-overlay-font-ratio: var(--pzm-button-overlay-font-ratio, 0.15);
+		--_pzm-button-stacked-font-ratio: var(--pzm-button-stacked-font-ratio, 0.15);
 		--_pzm-button-padding-ratio: var(--pzm-button-padding-ratio, 0.25);
 		--_pzm-button-depth-ratio: var(--pzm-button-depth-ratio, calc(0.03 * var(--_pzm-relief)));
 		--_pzm-button-press-scale: var(--pzm-button-press-scale, 0.985);
@@ -264,7 +264,7 @@
 			filter: var(--_pzm-engraving) var(--_pzm-button-legend-glow,);
 		}
 
-		& > :not(svg, .pzm-led, [data-pzm-button-overlay]) {
+		& > :not(svg, .pzm-led, [data-pzm-button-stacked]) {
 			padding-inline: calc(var(--_pzm-button-size) * var(--_pzm-button-padding-ratio));
 			font-size: var(
 				--_pzm-button-font-own,
@@ -274,13 +274,13 @@
 			white-space: nowrap;
 		}
 
-		& > [data-pzm-button-overlay] {
+		& > [data-pzm-button-stacked] {
 			position: absolute;
 			inset: 0;
 			inline-size: max-content;
 			block-size: max-content;
 			margin: auto;
-			font-size: calc(var(--_pzm-button-size) * var(--_pzm-button-overlay-font-ratio));
+			font-size: calc(var(--_pzm-button-size) * var(--_pzm-button-stacked-font-ratio));
 			line-height: 1;
 			white-space: nowrap;
 		}

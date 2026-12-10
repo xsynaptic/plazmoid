@@ -103,7 +103,7 @@ function bindTokens(root: HTMLElement, reader: Reader): void {
 			render(rows);
 		});
 	}
-	document.addEventListener('playground-skin', refresh);
+	document.addEventListener('playground-theme', refresh);
 	matchMedia('(forced-colors: active)').addEventListener('change', refresh);
 	refresh();
 }

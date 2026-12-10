@@ -320,7 +320,7 @@
 		);
 		--_pzm-waveform-lit: var(--_pzm-lit);
 
-		/* Mixed into the solid unlit, because without a skin the unlit is translucent */
+		/* Mixed into the solid unlit, because without a theme the unlit is translucent */
 		--_pzm-waveform-peaks-default: color-mix(
 			in oklab,
 			var(--_pzm-waveform-lit) 50%,

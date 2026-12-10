@@ -1,5 +1,5 @@
 @layer pzm {
-	.pzm-skin-lime {
+	.pzm-theme-lime {
 		--pzm-relief: 1;
 		--pzm-lit: oklch(83.8% 0.205 118deg);
 		--pzm-unlit: oklch(28.6% 0.0203 237deg);

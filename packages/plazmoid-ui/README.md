@@ -1,6 +1,6 @@
 # @xsynaptic/plazmoid-ui
 
-Native custom elements for audio interfaces. Each control renders in the light DOM, skinned with `--pzm-*` tokens (CSS custom properties). No framework, no runtime dependencies.
+Native custom elements for audio interfaces. Each control renders in the light DOM, themed with `--pzm-*` tokens (CSS custom properties). No framework, no runtime dependencies.
 
 The controls the Plazmoid player is built from. Until 1.0 any release may break the API, and the changelog describes what each one changed. This README holds setup and the contracts every control shares; for the rest, read the package:
 
@@ -21,17 +21,17 @@ import '@xsynaptic/plazmoid-ui/define';
 
 @import 'reset.css' layer(base);
 @import '@xsynaptic/plazmoid-ui/controls.css';
-@import '@xsynaptic/plazmoid-ui/skins/slate.css';
+@import '@xsynaptic/plazmoid-ui/themes/slate.css';
 ```
 
 ```html
-<body class="pzm-skin-slate">
+<body class="pzm-theme-slate">
 	<pzm-dial aria-label="Cutoff" value="40"></pzm-dial>
 </body>
 ```
 
 - Every sheet sits in the `pzm` layer. A rule outside any layer beats every layered one, so an unlayered reset strips padding, borders and type from the controls: import a reset into a layer declared before `pzm`, and keep your own rules in one declared after.
-- A skin sheet does nothing until its class, `pzm-skin-<name>`, is on an ancestor. The skins are `slate`, `amber`, `ivory`, `lime` and `flat`. With no skin a control is bare, drawn in the text colour around it.
+- A theme sheet does nothing until its class, `pzm-theme-<name>`, is on an ancestor. The themes are `slate`, `amber`, `ivory`, `lime` and `flat`. With no theme a control is bare, drawn in the text colour around it.
 - `./define` registers every control and `./define/<control>` registers one. A waveform or wave strip registered on its own draws without its tint until you also import `./define/wave-tint`. `.` exports the classes and registers nothing.
 - Under a bundler that sets the `development` condition, as Vite's dev server does, the controls warn in the console about a missing sheet, a reset, a box property on a host and a child they do not use. Read the console before debugging.
 - jsdom is unsupported: it has no `slot.assign()` (checked on 31.0.1), so most controls throw as they connect. Test in happy-dom or a real browser.
@@ -54,9 +54,9 @@ import '@xsynaptic/plazmoid-ui/define';
 - A state a control sets itself is an attribute on its drawn part, `data-pzm-<state>`, selected as `.pzm-slider[data-pzm-dragging]`.
 - The LED, the plate, the ring and the screen have no behaviour, so they are classes on your own elements (`pzm-led`, `pzm-plate`, `pzm-ring`, `pzm-screen`). A control draws no glass of its own: wrap one in a screen for the encased look.
 
-## Skinning
+## Theming
 
-A skin is one rule that sets tokens on a class; copy `dist/skins/flat.css` to start one. Tokens, hook classes (`.pzm-dial`), `data-pzm-*` attributes and states are the public surface. Anything starting `--_pzm-` is private and changes without notice.
+A theme is one rule that sets tokens on a class; copy `dist/themes/flat.css` to start one. Tokens, hook classes (`.pzm-dial`), `data-pzm-*` attributes and states are the public surface. Anything starting `--_pzm-` is private and changes without notice.
 
 - Set tokens, not rules on hook classes. If a look needs a hook-class rule, a token is missing.
 - A token ending in `-ratio` is a unitless share of the control's size, so one size token scales the whole control. A length token takes any CSS length except a percentage.

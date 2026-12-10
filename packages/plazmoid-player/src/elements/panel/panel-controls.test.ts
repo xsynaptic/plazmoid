@@ -77,8 +77,6 @@ afterEach(() => {
 	Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
 	document.head.replaceChildren();
 	document.body.replaceChildren();
-	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
 });
 
 describe('the panel controls', () => {

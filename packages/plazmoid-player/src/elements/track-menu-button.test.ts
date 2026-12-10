@@ -24,8 +24,6 @@ function mountButton(onTrackMenu: OnTrackMenu = vi.fn()) {
 
 afterEach(() => {
 	document.body.replaceChildren();
-	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
 });
 
 describe('<pzm-track-menu-button>', () => {

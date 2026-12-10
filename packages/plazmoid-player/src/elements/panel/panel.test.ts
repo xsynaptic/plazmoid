@@ -44,9 +44,7 @@ function nextLabel(waveform: PzmWaveform): string | undefined {
 
 afterEach(() => {
 	vi.useRealTimers();
-	vi.unstubAllGlobals();
 	document.body.replaceChildren();
-	vi.restoreAllMocks();
 });
 
 describe('<pzm-panel>', () => {

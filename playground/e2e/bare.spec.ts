@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { clear } from './colour.ts';
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/fixtures/no-skin/');
+	await page.goto('/fixtures/no-theme/');
 });
 
 function readEdge(button: Locator): Promise<{ edge: string; faint: string; text: string }> {
@@ -182,7 +182,7 @@ test('the edge follows a legend added or removed later, and lights at full stren
 });
 
 test(
-	'a bare unlit LED is a tint of the text around it with no bezel, and a skinned one keeps its glass',
+	'a bare unlit LED is a tint of the text around it with no bezel, and a themed one keeps its glass',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		const bare = await readLed(page, '#bare-led');
@@ -199,7 +199,7 @@ test(
 );
 
 test(
-	'a bare meter has a clear bed and tinted unlit segments, bar or ladder, and a skinned one keeps its bezel and lens',
+	'a bare meter has a clear bed and tinted unlit segments, bar or ladder, and a themed one keeps its bezel and lens',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		for (const id of ['#bare-meter', '#bare-ladder']) {
@@ -225,7 +225,7 @@ test(
 );
 
 test(
-	'bare glass has an edge and follows the colour scheme, and skinned glass does neither',
+	'bare glass has an edge and follows the colour scheme, and themed glass does neither',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'light' });
@@ -282,7 +282,7 @@ function probeColour(page: Page, selector: string, colour: string): Promise<stri
 const translucent = /\/ [\d.]+\)$/;
 
 test(
-	'a bare slider groove is the text colour around it at 30%, and a skinned one keeps its grey',
+	'a bare slider groove is the text colour around it at 30%, and a themed one keeps its grey',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		const tint = await probeColour(
@@ -304,7 +304,7 @@ test(
 );
 
 test(
-	'what must hide what is behind it stays solid with no skin: a dark readout’s glass and a disabled puck',
+	'what must hide what is behind it stays solid with no theme: a dark readout’s glass and a disabled puck',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'dark' });

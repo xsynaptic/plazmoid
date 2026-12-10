@@ -25,7 +25,6 @@
 		"stryker-file": "stryker run --mutate",
 		"stryker-confirm": "stryker run --concurrency 2 --mutate",
 		"mutant-diff": "node scripts/mutant-diff.ts",
-		"capture": "pnpm build && pnpm -F @playground/plazmoid-ui capture",
 		"changeset": "changeset",
 		"version-packages": "changeset version && pnpm install --ignore-scripts",
 		"check": "lefthook run check --no-auto-install",

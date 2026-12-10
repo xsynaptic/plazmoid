@@ -6,7 +6,6 @@ import { mount, sampleTrack } from '#test/mount.ts';
 
 afterEach(() => {
 	document.body.replaceChildren();
-	vi.restoreAllMocks();
 });
 
 function ranges(end: number) {

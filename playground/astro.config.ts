@@ -13,8 +13,8 @@ const librarySource = {
 		resolve: {
 			alias: [
 				{
-					find: new RegExp(String.raw`^${library}/skins/(.+\.css)$`),
-					replacement: `${source}/skins/$1`,
+					find: new RegExp(String.raw`^${library}/themes/(.+\.css)$`),
+					replacement: `${source}/themes/$1`,
 				},
 				{
 					find: new RegExp(String.raw`^${library}/(.+\.css)$`),

@@ -20,12 +20,11 @@ const controlPaths = new Set(controls.map((control) => `${base}/${control.slug}/
 const pages = [
 	{ href: `${base}/demos/club-mixer/`, label: 'Club mixer' },
 	{ href: `${base}/demos/tape-echo/`, label: 'Tape echo' },
-	{ href: `${base}/demos/web-player/`, label: 'Web player' },
 	{ href: `${base}/demos/synth/`, label: 'Synth' },
 	{ href: `${base}/${controls[0]?.slug ?? ''}/`, label: 'Controls', paths: controlPaths },
 	{ href: `${base}/tokens/`, label: 'Tokens' },
 ];
-const skins = ['default', 'flat', 'amber', 'slate', 'lime', 'ivory'];
+const themes = ['default', 'flat', 'amber', 'slate', 'lime', 'ivory'];
 const schemes = [
 	{ Icon: Monitor, label: 'System', value: 'system' },
 	{ Icon: Sun, label: 'Light', value: 'light' },
@@ -38,10 +37,11 @@ const linkClass =
 <Document bodyClass="bg-ground text-text antialiased" description={description} title={title}>
 	<script is:inline slot="head">
 		try {
-			const skin = localStorage.getItem('pzm-playground-skin');
+			const theme = localStorage.getItem('pzm-playground-theme');
 			const scheme = localStorage.getItem('pzm-playground-scheme');
 
-			if (skin && skin !== 'default') document.documentElement.classList.add(`pzm-skin-${skin}`);
+			if (theme && theme !== 'default')
+				document.documentElement.classList.add(`pzm-theme-${theme}`);
 			if (scheme === 'light' || scheme === 'dark') document.documentElement.dataset.scheme = scheme;
 		} catch {
 			// Private windows can refuse storage
@@ -51,7 +51,7 @@ const linkClass =
 		import '@xsynaptic/plazmoid-ui/define';
 	</script>
 	<script>
-		import '#scripts/skin.ts';
+		import '#scripts/theme.ts';
 		import '#scripts/formats.ts';
 	</script>
 	<nav class="top-0 sm:sticky z-10 border-b border-line bg-ground/90 backdrop-blur">
@@ -79,19 +79,16 @@ const linkClass =
 					</li>
 				))}
 				<li>
-					<a
-						class={linkClass}
-						href="https://github.com/xsynaptic/plazmoid/tree/main/packages/plazmoid-ui"
-					>
+					<a class={linkClass} href="https://github.com/xsynaptic/plazmoid">
 						GitHub
 					</a>
 				</li>
 			</ul>
 			<div class="ms-auto flex flex-wrap items-center gap-x-3 gap-y-2 font-mono [--pzm-button-size:1.75rem] [--pzm-segmented-size:1.75rem]">
 				<slot name="controls" />
-				<pzm-segmented aria-label="Skin" data-skin-choice={true} value="default">
-					{skins.map((skin) => (
-						<span data-pzm-value={skin}>{skin}</span>
+				<pzm-segmented aria-label="Theme" data-theme-choice={true} value="default">
+					{themes.map((theme) => (
+						<span data-pzm-value={theme}>{theme}</span>
 					))}
 				</pzm-segmented>
 				<pzm-segmented aria-label="Colour scheme" data-scheme-choice={true} value="system">

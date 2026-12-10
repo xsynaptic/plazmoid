@@ -131,14 +131,14 @@ pzm-root :is(pzm-button, .pzm-tray-handle) [data-pzm-icon] {
 
 .pzm-seek-button {
 	--pzm-icon-px: var(--pzm-icon-px-seek);
-	--pzm-button-overlay-font-ratio: calc(
+	--pzm-button-stacked-font-ratio: calc(
 		var(--pzm-seek-count-ratio) * var(--pzm-icon-px) / var(--pzm-button-px)
 	);
 	--pzm-ink: color-mix(in oklab, var(--pzm-control) 80%, var(--pzm-surface));
 }
 
 /* Trimmed to the digits' height, so the offset measures from their ink rather than the font's line box */
-.pzm-seek-button [data-pzm-button-overlay] {
+.pzm-seek-button [data-pzm-button-stacked] {
 	font-weight: var(--pzm-seek-count-weight);
 	text-box: trim-both cap alphabetic;
 	translate: var(--_pzm-icon-shift)

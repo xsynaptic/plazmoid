@@ -94,28 +94,28 @@ test(
 );
 
 test(
-	'an overlay centers on the icon at its own font ratio and leaves the button as wide as the icon makes it',
+	'a stacked legend centers on the icon at its own font ratio and leaves the button as wide as the icon makes it',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		const host = page.locator('#next');
-		const overlay = host.locator('.pzm-button-cap > [data-pzm-button-overlay]');
+		const stacked = host.locator('.pzm-button-cap > [data-pzm-button-stacked]');
 
 		await setIcon(host, '0 0 10 10', {
-			'--pzm-button-overlay-font-ratio': '0.3',
 			'--pzm-button-size': '40px',
+			'--pzm-button-stacked-font-ratio': '0.3',
 		});
 		await host.evaluate((element) => {
 			const count = document.createElement('span');
 
-			count.dataset.pzmButtonOverlay = '';
+			count.dataset.pzmButtonStacked = '';
 			count.textContent = '30';
 			element.append(count);
 		});
-		await expect(overlay).toHaveText('30');
-		await expect(overlay).toHaveCSS('padding-left', '0px');
+		await expect(stacked).toHaveText('30');
+		await expect(stacked).toHaveCSS('padding-left', '0px');
 
 		const icon = await boxOf(host.locator('.pzm-button-cap > svg'));
-		const number = await boxOf(overlay);
+		const number = await boxOf(stacked);
 
 		expect(number.height).toBe(12);
 		expect(number.x + number.width / 2).toBeCloseTo(icon.x + icon.width / 2, 0);

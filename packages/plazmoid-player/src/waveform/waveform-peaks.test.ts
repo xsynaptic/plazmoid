@@ -27,7 +27,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.useRealTimers();
-	vi.unstubAllGlobals();
 });
 
 test('opens without a request, and a chunk in flight is not asked for again', () => {

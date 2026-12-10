@@ -258,7 +258,7 @@ test('a disabled fieldset disables the dial inside it until re-enabled', async (
 	expect(await readFormData(page)).toContainEqual(['drive', '70']);
 });
 
-test('a dial in a disabled fieldset takes the disabled skin, forced colours included', async ({
+test('a dial in a disabled fieldset takes the disabled look, forced colours included', async ({
 	browserName,
 	page,
 }) => {

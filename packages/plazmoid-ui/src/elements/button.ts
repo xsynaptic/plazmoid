@@ -125,7 +125,7 @@ export class PzmButton extends PzmFormElement {
 	protected override readonly boxProbe: BoxProbe = {
 		property: 'padding-inline-start',
 		ratio: '--_pzm-button-padding-ratio',
-		selector: '.pzm-button-cap > :not(svg, .pzm-led, [data-pzm-button-overlay])',
+		selector: '.pzm-button-cap > :not(svg, .pzm-led, [data-pzm-button-stacked])',
 	};
 
 	protected override readonly control = renderButton();

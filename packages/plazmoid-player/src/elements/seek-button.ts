@@ -32,7 +32,7 @@ export const PlayerSeekButton = buttonPart((element) => {
 			});
 			const count = document.createElement('span');
 
-			count.dataset.pzmButtonOverlay = '';
+			count.dataset.pzmButtonStacked = '';
 			count.textContent = String(Math.abs(seconds));
 			button.append(count);
 

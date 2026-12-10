@@ -10,7 +10,7 @@ Plazmoid is made for a handful of specific sites so expect breaking changes befo
 - [`@xsynaptic/plazmoid-player`](packages/plazmoid-player): the player interface
 - [`@xsynaptic/plazmoid-wavedata`](packages/plazmoid-wavedata): the waveform file format, with tools to write and read it
 - [`@xsynaptic/plazmoid-stats`](packages/plazmoid-stats): measures how much of each track was actually heard
-- [`@xsynaptic/plazmoid-ui`](packages/plazmoid-ui): the custom elements the player is built from (dials, buttons, sliders, waveforms and more), skinned with CSS custom properties; private until its first release
+- [`@xsynaptic/plazmoid-ui`](packages/plazmoid-ui): the custom elements the player is built from (dials, buttons, sliders, waveforms and more), themed with CSS custom properties; private until its first release
 
 [`playground/`](playground) is an Astro site with a specimen page for every plazmoid-ui control, plus demos; `pnpm playground` runs it, and `pnpm test-e2e` runs its Playwright suite.
 

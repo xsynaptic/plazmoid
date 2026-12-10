@@ -2,7 +2,7 @@
 	"name": "@xsynaptic/plazmoid-ui",
 	"private": true,
 	"version": "0.40.0",
-	"description": "Native custom elements for audio interfaces, skinned with CSS custom properties",
+	"description": "Native custom elements for audio interfaces, themed with CSS custom properties",
 	"keywords": [
 		"custom-elements",
 		"web-components",
@@ -72,7 +72,7 @@
 		"./waveform.css": "./dist/styles/waveform.css",
 		"./wavestrip.css": "./dist/styles/wavestrip.css",
 		"./xy.css": "./dist/styles/xy.css",
-		"./skins/*.css": "./dist/skins/*.css"
+		"./themes/*.css": "./dist/themes/*.css"
 	},
 	"imports": {
 		"#*": "./src/*"

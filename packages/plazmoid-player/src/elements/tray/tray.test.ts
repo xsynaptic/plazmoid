@@ -138,8 +138,6 @@ async function waitForTray(part: HTMLElement): Promise<HTMLElement> {
 
 afterEach(() => {
 	document.body.replaceChildren();
-	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
 });
 
 describe('<pzm-queue-button> with its tray', () => {

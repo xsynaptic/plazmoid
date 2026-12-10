@@ -1,10 +1,6 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 
 import { defineOnce } from '#elements/define-once.ts';
-
-afterEach(() => {
-	vi.restoreAllMocks();
-});
 
 test('defining the same class twice stays silent', () => {
 	const warn = vi.spyOn(console, 'warn').mockReturnValue();

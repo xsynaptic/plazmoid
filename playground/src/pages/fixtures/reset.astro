@@ -2,7 +2,7 @@
 import Document from '#components/document.astro';
 
 const styles = import.meta.glob<string>(
-	'../../../../packages/plazmoid-ui/dist/{styles,styles/material,skins}/*.css',
+	'../../../../packages/plazmoid-ui/dist/{styles,styles/material,themes}/*.css',
 	{ eager: true, import: 'default', query: '?raw' },
 );
 
@@ -27,7 +27,7 @@ const icon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 
 // The preview resolves the default tree, which has no warning, so this imports the development tree by path
 ---
 
-<Document skin="amber" title="plazmoid-ui fixtures, a host's reset">
+<Document theme="amber" title="plazmoid-ui fixtures, a host's reset">
 	<Fragment set:html={`<style id="reset">${reset}</style><style>${sheets}</style>`} slot="head" />
 	<script is:inline slot="head">
 		const reset = document.querySelector('#reset');

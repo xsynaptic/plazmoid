@@ -146,7 +146,7 @@
 		--_pzm-lit: var(--_pzm-lit-danger);
 	}
 
-	/* `--pzm-well-lit` holds a skin's one lit colour, so a coloured position takes only whether it is set */
+	/* `--pzm-well-lit` holds a theme's one lit colour, so a coloured position takes only whether it is set */
 	[data-pzm-lit]:where(:not([data-pzm-lit=''], [data-pzm-lit='idle']))
 		> .pzm-toggle:has(> [role='switch']),
 	.pzm-toggle:has(

@@ -148,7 +148,7 @@ export const tokenGroups: Array<TokenGroup> = [
 			range('led', '--pzm-button-led-ratio', [0.1, 0.4, 0.01]),
 			range('icon with led', '--pzm-button-led-icon-ratio', [0.15, 0.6, 0.01]),
 			range('font', '--pzm-button-font-ratio', [0.15, 0.6, 0.01]),
-			range('overlay font', '--pzm-button-overlay-font-ratio', [0.1, 0.4, 0.01]),
+			range('stacked font', '--pzm-button-stacked-font-ratio', [0.1, 0.4, 0.01]),
 			range('padding', '--pzm-button-padding-ratio', [0, 0.6, 0.01]),
 			range('depth', '--pzm-button-depth-ratio', [0, 0.1, 0.005]),
 			range('press scale', '--pzm-button-press-scale', [0.85, 1, 0.005]),

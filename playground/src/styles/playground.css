@@ -2,11 +2,11 @@
 
 @import 'tailwindcss';
 @import '@xsynaptic/plazmoid-ui/controls.css';
-@import '@xsynaptic/plazmoid-ui/skins/amber.css';
-@import '@xsynaptic/plazmoid-ui/skins/slate.css';
-@import '@xsynaptic/plazmoid-ui/skins/lime.css';
-@import '@xsynaptic/plazmoid-ui/skins/ivory.css';
-@import '@xsynaptic/plazmoid-ui/skins/flat.css';
+@import '@xsynaptic/plazmoid-ui/themes/amber.css';
+@import '@xsynaptic/plazmoid-ui/themes/slate.css';
+@import '@xsynaptic/plazmoid-ui/themes/lime.css';
+@import '@xsynaptic/plazmoid-ui/themes/ivory.css';
+@import '@xsynaptic/plazmoid-ui/themes/flat.css';
 
 @theme inline {
 	--font-sans: var(--font-plex-sans);

@@ -1,5 +1,5 @@
 @layer pzm {
-	.pzm-skin-slate {
+	.pzm-theme-slate {
 		--pzm-relief: 1;
 		--pzm-lit: oklch(79.7% 0.134 212deg);
 		--pzm-unlit: oklch(27.9% 0.037 260deg);

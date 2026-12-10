@@ -21,7 +21,6 @@ const urls: PlayerUrls = {
 };
 
 afterEach(() => {
-	vi.unstubAllGlobals();
 	pageControls?.unbind();
 	pageControls = undefined;
 	document.body.replaceChildren();

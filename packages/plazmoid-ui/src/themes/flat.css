@@ -1,5 +1,5 @@
 @layer pzm {
-	.pzm-skin-flat {
+	.pzm-theme-flat {
 		--pzm-relief: 0;
 		--pzm-lit: oklch(58% 0.19 255deg);
 		--pzm-unlit: oklch(84% 0.006 255deg);

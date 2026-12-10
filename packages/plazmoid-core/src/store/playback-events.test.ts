@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { PlaybackEvent } from '#store/playback-events.ts';
 
@@ -18,10 +18,6 @@ function collect(store: ReturnType<typeof configured>): Array<PlaybackEvent> {
 }
 
 beforeEach(resetEngine);
-
-afterEach(() => {
-	vi.unstubAllGlobals();
-});
 
 describe('bindPlaybackEvents', () => {
 	test('sends one event per diagnostic, and none for the writes between them', () => {

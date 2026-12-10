@@ -30,8 +30,6 @@ function traced(part: HTMLElement): Promise<PzmWaveform> {
 }
 
 afterEach(() => {
-	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
 	document.body.replaceChildren();
 	Reflect.deleteProperty(HTMLDivElement.prototype, 'clientWidth');
 });
@@ -93,7 +91,7 @@ describe('<pzm-scope>', () => {
 		expect(waveform.bands?.medians).toEqual([180, 140, 100]);
 	});
 
-	test('a press stops the trace at once where the skin runs no fade', async () => {
+	test('a press stops the trace at once where the theme runs no fade', async () => {
 		const { fake, part } = mountPlaying(96);
 
 		fake.callbacks.current?.onStatus('playing');

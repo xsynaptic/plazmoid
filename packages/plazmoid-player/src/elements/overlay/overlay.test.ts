@@ -114,8 +114,6 @@ function stubLayout() {
 
 afterEach(() => {
 	document.body.replaceChildren();
-	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
 });
 
 describe('<pzm-overlay>', () => {

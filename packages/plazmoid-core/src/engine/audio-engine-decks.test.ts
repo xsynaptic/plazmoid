@@ -92,11 +92,6 @@ beforeEach(() => {
 	media = spyOnMedia();
 });
 
-afterEach(() => {
-	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
-});
-
 describe('two decks', () => {
 	// Safari and Android WebView grant playback per element, and the engine is built inside the first press
 	test('the idle deck is loaded once as the engine is built, so a gesture has touched both', () => {

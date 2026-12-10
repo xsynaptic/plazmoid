@@ -71,7 +71,7 @@ export function wavestripTint(
 		return levels.table;
 	};
 
-	// Without a skin a state colour is translucent, so it is read as painted over the solid unlit surface
+	// Without a theme a state colour is translucent, so it is read as painted over the solid unlit surface
 	const stateColour = (
 		strip: CanvasRenderingContext2D,
 		[kind, colours]: [StripStateKind, Computed['colours']],

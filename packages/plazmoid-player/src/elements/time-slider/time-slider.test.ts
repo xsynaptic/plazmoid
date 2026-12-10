@@ -88,7 +88,6 @@ function requireStrip(part: HTMLElement): PzmWavestrip {
 
 afterEach(() => {
 	document.body.replaceChildren();
-	vi.restoreAllMocks();
 });
 
 describe('<pzm-time-slider>', () => {

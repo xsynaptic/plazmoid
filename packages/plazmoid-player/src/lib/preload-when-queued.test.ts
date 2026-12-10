@@ -28,7 +28,6 @@ function stubIdle() {
 }
 
 afterEach(() => {
-	vi.unstubAllGlobals();
 	localStorage.clear();
 });
 

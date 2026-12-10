@@ -100,10 +100,10 @@ test('Tab reaches the keys once, on the lowest C, and leaves', async ({ page }) 
 	await expect(page.locator('#keyboard [data-pzm-note="49"]')).toBeFocused();
 });
 
-test('a press slides the top over the front on a modelled skin, and moves nothing at relief 0', async ({
+test('a press slides the top over the front on a modelled theme, and moves nothing at relief 0', async ({
 	page,
 }) => {
-	await page.goto('/fixtures/no-skin/');
+	await page.goto('/fixtures/no-theme/');
 	await stillTransitions(page);
 
 	for (const [group, isModelled] of [
@@ -131,10 +131,10 @@ test('a press slides the top over the front on a modelled skin, and moves nothin
 	}
 });
 
-test('with no skin a white key is an edge with no fill, and a pressed one fills', async ({
+test('with no theme a white key is an edge with no fill, and a pressed one fills', async ({
 	page,
 }) => {
-	await page.goto('/fixtures/no-skin/');
+	await page.goto('/fixtures/no-theme/');
 	await stillTransitions(page);
 
 	const key = page.locator('#bare-keyboard [data-pzm-note="64"]');

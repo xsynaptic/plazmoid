@@ -12,18 +12,13 @@ const demos = [
 		lead: 'Four music channels, two mics, two filters',
 	},
 	{ href: `${base}/demos/tape-echo/`, label: 'Tape echo', lead: 'A two-head echo on Web Audio' },
-	{
-		href: `${base}/demos/web-player/`,
-		label: 'Web player',
-		lead: 'A docked bar on a simulated stream',
-	},
 	{ href: `${base}/demos/synth/`, label: 'Synth', lead: 'A keyboard that plays and lights chords' },
 	{ href: `${base}/tokens/`, label: 'Tokens', lead: 'See what each token does to a control' },
 ];
 ---
 
 <Layout
-	description="Native custom elements for audio interfaces: dials, sliders, meters, waveforms and more, skinned with tokens."
+	description="The controls Plazmoid's player is built from: dials, sliders, meters, waveforms and more, themed with tokens."
 	title="plazmoid-ui"
 >
 	<RunButton slot="controls" />
@@ -32,11 +27,10 @@ const demos = [
 			<Wordmark />
 		</h1>
 		<p class="max-w-2xl text-lg leading-relaxed text-text-muted">
-			Native custom elements for audio interfaces: dials, sliders, meters, waveforms and more,
-			skinned with tokens. Every tile below is live: drag one, press one, or open its page for the
+			The controls Plazmoid's player is built from: dials, sliders, meters, waveforms and more,
+			themed with tokens. Every tile below is live: drag one, press one, or open its page for the
 			rest.
 		</p>
-		<pre class="rounded bg-surface px-3 py-2 font-mono text-[0.8125rem] text-text">"@xsynaptic/plazmoid-ui": "workspace:^"</pre>
 		<ul aria-label="Demos" class="flex flex-wrap gap-3">
 			{demos.map((demo) => (
 				<li>

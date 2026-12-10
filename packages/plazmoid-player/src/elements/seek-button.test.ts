@@ -26,7 +26,7 @@ describe('<pzm-seek-button>', () => {
 		const back = mount('pzm-seek-button', { attributes: { seconds: '-15' } });
 		const forward = mount('pzm-seek-button', { attributes: { seconds: '45' } });
 		const counts = [back, forward].map(
-			({ part }) => part.querySelector('[data-pzm-button-overlay]')?.textContent,
+			({ part }) => part.querySelector('[data-pzm-button-stacked]')?.textContent,
 		);
 
 		expect(counts).toStrictEqual(['15', '45']);

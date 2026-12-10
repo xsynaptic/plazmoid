@@ -24,7 +24,7 @@ test(
 	async ({ page }) => {
 		await page.goto('/fixtures/');
 
-		await test.step('under a skin with relief a plain control draws no glass: no fill, no edge, no corner and no overlay', async () => {
+		await test.step('under a theme with relief a plain control draws no glass: no fill, no edge, no corner and no overlay', async () => {
 			for (const selector of plain) {
 				const look = await page.locator(selector).evaluate((control) => {
 					const style = getComputedStyle(control);
@@ -48,7 +48,7 @@ test(
 			}
 		});
 
-		await test.step("on a screen a marker takes the glass's text colour and not the skin's ink, and a region is as tall as the strip", async () => {
+		await test.step("on a screen a marker takes the glass's text colour and not the theme's ink, and a region is as tall as the strip", async () => {
 			const glassText = await readColour(page, '#screen-ivory', 'color');
 			const pageText = await readColour(page, 'body', 'color');
 

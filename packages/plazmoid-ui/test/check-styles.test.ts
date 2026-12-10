@@ -37,7 +37,7 @@ test('a box property on the host is named once, since the host has no box', asyn
 	warn.mockRestore();
 });
 
-test('a padding the host zeroed is reported, and one the control zeroed by its own ratio or on an overlay is not', async () => {
+test('a padding the host zeroed is reported, and one the control zeroed by its own ratio or on a stacked legend is not', async () => {
 	const warn = vi.spyOn(console, 'warn').mockReturnValue();
 
 	document.head.innerHTML = `<style>
@@ -47,7 +47,7 @@ test('a padding the host zeroed is reported, and one the control zeroed by its o
 		.pzm-button-cap > span, .pzm-segmented-cap { padding-inline-start: 0px; }
 	</style>`;
 	document.body.innerHTML =
-		'<pzm-button><svg></svg><span data-pzm-button-overlay>30</span></pzm-button>';
+		'<pzm-button><svg></svg><span data-pzm-button-stacked>30</span></pzm-button>';
 	await nextFrame();
 	expect(warn).not.toHaveBeenCalled();
 

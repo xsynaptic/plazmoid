@@ -109,15 +109,15 @@ test('a trusted press flips a toggle with no positions once, and a drag back tur
 	await expect(link).toHaveAttribute('aria-checked', 'false');
 });
 
-test('with no skin or no relief, a held cap shrinks, and a trusted press that wobbles on the cap still flips, shrinking once and growing once', async ({
+test('with no theme or no relief, a held cap shrinks, and a trusted press that wobbles on the cap still flips, shrinking once and growing once', async ({
 	isMobile,
 	page,
 }) => {
 	test.skip(isMobile, mouseOnly);
 
-	await test.step('with no skin, a trusted press that wobbles on the cap still flips, and the cap shrinks once and grows once', async () => {
+	await test.step('with no theme, a trusted press that wobbles on the cap still flips, and the cap shrinks once and grows once', async () => {
 		await page.evaluate(() => {
-			document.documentElement.classList.remove('pzm-skin-amber');
+			document.documentElement.classList.remove('pzm-theme-amber');
 		});
 
 		const link = page.getByRole('switch', { name: 'Link' });
@@ -150,7 +150,7 @@ test('with no skin or no relief, a held cap shrinks, and a trusted press that wo
 		const cap = page.locator('#route .pzm-toggle-cap');
 
 		await page.evaluate(() => {
-			document.documentElement.classList.add('pzm-skin-flat');
+			document.documentElement.classList.add('pzm-theme-flat');
 		});
 
 		const at = await centerOf(cap);
@@ -257,7 +257,7 @@ test(
 		}
 
 		await page.evaluate(() => {
-			document.documentElement.classList.replace('pzm-skin-amber', 'pzm-skin-ivory');
+			document.documentElement.classList.replace('pzm-theme-amber', 'pzm-theme-ivory');
 		});
 
 		for (const { control, legend, name } of litLegends) {
@@ -279,7 +279,7 @@ test(
 	},
 );
 
-test('with no skin an LED on a lit cap has a ring that is not the lens colour, and a skin takes the ring away', async ({
+test('with no theme an LED on a lit cap has a ring that is not the lens colour, and a theme takes the ring away', async ({
 	page,
 }) => {
 	const readRing = (): Promise<{ lens: Colour; ring: Colour; ringAlpha: number }> =>
@@ -319,12 +319,12 @@ test('with no skin an LED on a lit cap has a ring that is not the lens colour, a
 			};
 		});
 
-	const skinned = await readRing();
+	const themed = await readRing();
 
-	expect(skinned.ringAlpha).toBe(0);
+	expect(themed.ringAlpha).toBe(0);
 
 	await page.evaluate(() => {
-		document.documentElement.classList.remove('pzm-skin-amber');
+		document.documentElement.classList.remove('pzm-theme-amber');
 	});
 
 	const bare = await readRing();

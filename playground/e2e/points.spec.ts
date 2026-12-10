@@ -84,7 +84,7 @@ test('a handle and a curve handle brighten on hover and keep their ring while he
 	}
 });
 
-test('a held handle keeps its core, and a relief skin gives it a glow, not a reticle', async ({
+test('a held handle keeps its core, and a relief theme gives it a glow, not a reticle', async ({
 	isMobile,
 	page,
 }) => {
@@ -126,7 +126,7 @@ test('a held handle keeps its core, and a relief skin gives it a glow, not a ret
 	expect(heldFlat.reticle).toBe('1');
 });
 
-test('the puck lifts on hover, and held it keeps its fill under a glow, or a reticle on a flat skin', async ({
+test('the puck lifts on hover, and held it keeps its fill under a glow, or a reticle on a flat theme', async ({
 	isMobile,
 	page,
 }) => {

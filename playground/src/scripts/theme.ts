@@ -1,6 +1,6 @@
 import type { PzmSegmented } from '@xsynaptic/plazmoid-ui';
 
-const skinStorageKey = 'pzm-playground-skin';
+const themeStorageKey = 'pzm-playground-theme';
 const schemeStorageKey = 'pzm-playground-scheme';
 
 function read(key: string, fallback: string): string {
@@ -31,15 +31,15 @@ function applyScheme(scheme: string): void {
 	else document.documentElement.dataset.scheme = scheme;
 }
 
-function applySkin(skin: string): void {
+function applyTheme(theme: string): void {
 	const root = document.documentElement;
 
 	for (const name of root.classList) {
-		if (name.startsWith('pzm-skin-')) root.classList.remove(name);
+		if (name.startsWith('pzm-theme-')) root.classList.remove(name);
 	}
-	if (skin !== 'default') root.classList.add(`pzm-skin-${skin}`);
+	if (theme !== 'default') root.classList.add(`pzm-theme-${theme}`);
 
-	const scheme = homeSchemes[skin];
+	const scheme = homeSchemes[theme];
 	const choice = document.querySelector<PzmSegmented>('[data-scheme-choice]');
 	if (!scheme || !choice) return;
 
@@ -67,15 +67,15 @@ function bindChoice({ apply, fallback, key, selector }: Choice): void {
 	choice.addEventListener('change', () => {
 		apply(choice.value);
 		store(key, choice.value);
-		document.dispatchEvent(new Event('playground-skin'));
+		document.dispatchEvent(new Event('playground-theme'));
 	});
 }
 
 bindChoice({
-	apply: applySkin,
+	apply: applyTheme,
 	fallback: 'default',
-	key: skinStorageKey,
-	selector: '[data-skin-choice]',
+	key: themeStorageKey,
+	selector: '[data-theme-choice]',
 });
 bindChoice({
 	apply: applyScheme,

@@ -131,8 +131,6 @@ afterEach(async () => {
 	document.body.replaceChildren();
 	localStorage.clear();
 	await Promise.resolve();
-	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
 });
 
 describe('startAstroPlayer', () => {

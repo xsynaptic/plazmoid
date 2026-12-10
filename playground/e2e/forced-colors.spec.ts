@@ -145,7 +145,7 @@ test('a hovered or latched cap keeps to system colours, and a disabled latched c
 });
 
 test('a bare blank cap is edged by its rim alone', async ({ page }) => {
-	await page.goto('/fixtures/no-skin/');
+	await page.goto('/fixtures/no-theme/');
 
 	const buttonText = await systemColour(page, 'ButtonText');
 	const [, rim, edge] = await page
