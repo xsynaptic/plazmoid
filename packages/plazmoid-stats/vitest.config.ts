@@ -6,5 +6,7 @@ export default defineProject({
 		environmentOptions: { happyDOM: { settings: { enableCSSFileLoading: true } } },
 		include: ['src/**/*.test.ts'],
 		name: 'stats',
+		restoreMocks: true,
+		unstubGlobals: true,
 	},
 });

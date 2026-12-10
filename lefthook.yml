@@ -26,7 +26,7 @@ check:
           - name: lint
             run: eslint --max-warnings 0 --cache --cache-location node_modules/.cache/eslint/
           - name: css
-            run: stylelint "packages/*/src/**/*.css" --cache --cache-location node_modules/.cache/stylelint/
+            run: stylelint "{packages/*/src,playground/src}/**/*.{css,astro}" --cache --cache-location node_modules/.cache/stylelint/
           # Uncached on purpose; a stale knip cache once reported a live devDependency as unused
           - name: unused
             run: knip
@@ -55,7 +55,7 @@ fix:
         jobs:
           # Stylelint's fixes land before Prettier so they come out formatted
           - name: css
-            run: stylelint "packages/*/src/**/*.css" --fix --cache --cache-location node_modules/.cache/stylelint/
+            run: stylelint "{packages/*/src,playground/src}/**/*.{css,astro}" --fix --cache --cache-location node_modules/.cache/stylelint/
           - name: format
             run: prettier --write . --cache --list-different
           - name: lint

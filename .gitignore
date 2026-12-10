@@ -9,5 +9,7 @@ temp/
 
 # Cut from a local track by `cut-fixtures`; no audio is committed
 packages/plazmoid-player/verify/e2e/.fixtures/
-packages/plazmoid-player/playwright-report/
-packages/plazmoid-player/test-results/
+
+.astro
+playground/src/pages/lab/
+.playwright-mcp/

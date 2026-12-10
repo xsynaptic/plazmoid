@@ -38,8 +38,16 @@
 		"minTokens": 30,
 		// The only setting that fails a dupes run, and zero means no limit; this low, any clone group fails
 		"threshold": 0.001,
-		// Core and the waveform reader each keep a retry backoff, so neither package exports one for the other
-		"ignore": ["packages/plazmoid-player/src/waveform/retry-delay.ts"],
+		"ignore": [
+			// Core and the waveform reader each keep a retry backoff, so neither package exports one for the other
+			"packages/plazmoid-player/src/waveform/retry-delay.ts",
+			// These are the player's copies of plazmoid-ui helpers, which stay duplicated until the two element bases merge
+			"packages/plazmoid-player/src/elements/player-element.ts",
+			"packages/plazmoid-player/src/lib/read-px-property.ts",
+			"packages/plazmoid-player/src/lib/render.ts",
+			// Specimen markup spells out each element's attributes, and a large variant restates its regular one
+			"playground/src/**/*.astro",
+		],
 	},
 	"boundaries": {
 		// First match wins; a zone per package, since each package is a real dependency rule
@@ -48,12 +56,18 @@
 			{ "name": "player", "patterns": ["packages/plazmoid-player/**"] },
 			{ "name": "wavedata", "patterns": ["packages/plazmoid-wavedata/**"] },
 			{ "name": "stats", "patterns": ["packages/plazmoid-stats/**"] },
+			{ "name": "ui", "patterns": ["packages/plazmoid-ui/**"] },
+			{ "name": "playground", "patterns": ["playground/**"] },
 		],
 		"rules": [
-			{ "from": "player", "allow": ["player", "core", "wavedata"] },
+			{ "from": "player", "allow": ["player", "core", "wavedata", "ui"] },
 			{ "from": "core", "allow": ["core", "wavedata"] },
 			{ "from": "wavedata", "allow": ["wavedata"] },
 			{ "from": "stats", "allow": ["stats"] },
+			// The library ships alone, so it reaches nothing outside itself
+			{ "from": "ui", "allow": ["ui"] },
+			// The playground reaches the library through its package name, which resolves into the built `dist`
+			{ "from": "playground", "allow": ["playground", "ui"] },
 		],
 	},
 }
