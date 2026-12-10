@@ -4,19 +4,19 @@
 
 ### Patch Changes
 
-- Buttons take sonic-ui's default press scale.
+- Buttons take the controls' default press scale.
 
 ## 0.20.0
 
 ### Minor Changes
 
-- Needs `@xsynaptic/sonic-ui` 0.40. The panel tints neighbouring tracks, styled by `--pzm-adjacent-*`.
+- The panel tints neighbouring tracks, styled by `--pzm-adjacent-*`.
 
 ## 0.19.0
 
 ### Minor Changes
 
-- Needs `@xsynaptic/sonic-ui` 0.38. The panel draws a chunk of the previous track that lands after the crossing.
+- The panel draws a chunk of the previous track that lands after the crossing.
 
 ## 0.18.1
 
@@ -28,7 +28,7 @@
 
 ### Minor Changes
 
-- The panel draws the previous and next tracks either side of the current one, and marks where each track starts. Needs `@xsynaptic/sonic-ui` 0.37.
+- The panel draws the previous and next tracks either side of the current one, and marks where each track starts.
 - The waveform draws the next track at the track change.
 
 ### Patch Changes
@@ -41,7 +41,7 @@
 
 ### Minor Changes
 
-- `PlayerIcons` requires a `playing` icon, which replaces the animated bars. Requires `@xsynaptic/sonic-ui` 0.36.2.
+- `PlayerIcons` requires a `playing` icon, which replaces the animated bars.
 
 ### Patch Changes
 
@@ -107,7 +107,7 @@
 
 ### Minor Changes
 
-- Adds waveform themes the listener can switch between, and a `panelControls` option for your own controls beside the panel's zoom buttons. Requires sonic-ui 0.36. **Breaking:** `--pzm-tint-1` to `-5` become one `--pzm-tint-palette` list, and `pzm-panel-zoom` and its define entry become `pzm-panel-controls`, with size tokens ending in `-panel`.
+- Adds waveform themes the listener can switch between, and a `panelControls` option for your own controls beside the panel's zoom buttons. **Breaking:** `--pzm-tint-1` to `-5` become one `--pzm-tint-palette` list, and `pzm-panel-zoom` and its define entry become `pzm-panel-controls`, with size tokens ending in `-panel`.
 
 ## 0.12.0
 
@@ -155,17 +155,15 @@
 
 ### Minor Changes
 
-- Requires sonic-ui 0.34. `icons` is required, with the stock set in `./icons` and its spacing in `./icons.css`; the stock look moves to an opt-in `./theme.css`, and icon sizes and spacing are tokens (`--pzm-icon-px-*`, `--pzm-icon-inset`). The player's internal custom properties move to `--_pzm-*`.
+- `icons` is required, with the stock set in `./icons` and its spacing in `./icons.css`; the stock look moves to an opt-in `./theme.css`, and icon sizes and spacing are tokens (`--pzm-icon-px-*`, `--pzm-icon-inset`). The player's internal custom properties move to `--_pzm-*`.
 
 ## 0.6.0
 
 ### Minor Changes
 
-- Requires sonic-ui 0.33.
-
-  - New tokens for the panel's waveform, all off by default: `--pzm-tint-onset-edge`, `--pzm-tint-hardness`, `--pzm-tint-outline-curve` and `--pzm-tint-peaks-spread`.
-  - `--pzm-tint-smoothing` can take two times, one for zoomed out and one for zoomed in.
-  - Right-click a waveform with a mouse to play or pause. The press reports the `waveform` origin. Set `isWaveformTransportEnabled: false` to turn it off.
+- New tokens for the panel's waveform, all off by default: `--pzm-tint-onset-edge`, `--pzm-tint-hardness`, `--pzm-tint-outline-curve` and `--pzm-tint-peaks-spread`.
+- `--pzm-tint-smoothing` can take two times, one for zoomed out and one for zoomed in.
+- Right-click a waveform with a mouse to play or pause. The press reports the `waveform` origin. Set `isWaveformTransportEnabled: false` to turn it off.
 
 ### Patch Changes
 
@@ -221,7 +219,7 @@
 ### Minor Changes
 
 - Add `startAstroPlayer` to `./astro`, which mounts the player into `[data-pzm-host]`; `bindAstroRouter` and `loadPersistedStylesheet` are no longer exported.
-- The panel's waveform zooms with a plain mouse wheel, not only a ctrl or cmd wheel. Needs `@xsynaptic/sonic-ui` 0.32.
+- The panel's waveform zooms with a plain mouse wheel, not only a ctrl or cmd wheel.
 
 ## 0.1.1
 
