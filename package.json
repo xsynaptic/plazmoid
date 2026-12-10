@@ -50,7 +50,7 @@
 		"globals": "^17.15.0",
 		"happy-dom": "^21.0.4",
 		"knip": "^6.53.0",
-		"lefthook": "^2.3.1",
+		"lefthook": "^2.3.2",
 		"postcss": "^8.5.34",
 		"postcss-nesting": "^14.0.3",
 		"prettier": "^3.10.2",
@@ -60,7 +60,7 @@
 		"react-dom": "^19.3.1",
 		"stylelint": "^18.2.0",
 		"stylelint-plugin-use-baseline": "^1.5.0",
-		"tsdown": "^0.23.8",
+		"tsdown": "^0.23.9",
 		"typescript": "^6.0.3",
 		"vitest": "^5.1.2"
 	}

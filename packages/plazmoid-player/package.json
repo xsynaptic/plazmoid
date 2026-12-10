@@ -92,8 +92,8 @@
 		"@xsynaptic/plazmoid-core": "workspace:^",
 		"@xsynaptic/plazmoid-ui": "workspace:^",
 		"publint": "^0.3.25",
-		"tsdown": "^0.23.8",
+		"tsdown": "^0.23.9",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.1"
+		"vite": "^8.4.2"
 	}
 }
