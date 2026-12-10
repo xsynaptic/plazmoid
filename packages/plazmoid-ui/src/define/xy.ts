@@ -1,4 +1,4 @@
-import { defineOnce } from '#elements/define-once.ts';
+import { defineOnce } from '#element/define-once.ts';
 import { PzmXy } from '#elements/xy.ts';
 
 defineOnce('pzm-xy', PzmXy);

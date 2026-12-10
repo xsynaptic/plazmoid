@@ -5,6 +5,8 @@ import type { ScrubState } from '#lib/scrub.ts';
 import type { ValueMapping, ValueSpec } from '#lib/value-mapping.ts';
 import type { ValueModel } from '#lib/value-model.ts';
 
+import { readPxProperty } from '#element/read-px-property.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { isUnanchored, Readout } from '#elements/readout.ts';
 import { PzmValueEvent, valueEvent } from '#elements/value-event.ts';
@@ -12,9 +14,7 @@ import { ValueGestures } from '#elements/value-gestures.ts';
 import { bindHoverPreview } from '#lib/hover-preview.ts';
 import { toNumber, trimFloat } from '#lib/math.ts';
 import { parseNumberList } from '#lib/number-list.ts';
-import { readPxProperty } from '#lib/read-px-property.ts';
 import { createValueModel } from '#lib/value-model.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 declare const __DEV__: boolean;
 

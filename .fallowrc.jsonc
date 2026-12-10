@@ -41,10 +41,6 @@
 		"ignore": [
 			// Core and the waveform reader each keep a retry backoff, so neither package exports one for the other
 			"packages/plazmoid-player/src/waveform/retry-delay.ts",
-			// These are the player's copies of plazmoid-ui helpers, which stay duplicated until the two element bases merge
-			"packages/plazmoid-player/src/elements/player-element.ts",
-			"packages/plazmoid-player/src/lib/read-px-property.ts",
-			"packages/plazmoid-player/src/lib/render.ts",
 			// Specimen markup spells out each element's attributes, and a large variant restates its regular one
 			"playground/src/**/*.astro",
 		],

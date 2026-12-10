@@ -1,11 +1,10 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { bind } from '@xsynaptic/plazmoid-core';
+import { appendOnce, PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { cloneIcon } from '#lib/icons.ts';
-import { template } from '#lib/render.ts';
 
 type ReportedStatus = (typeof reportedStatuses)[number];
 
@@ -26,7 +25,7 @@ const renderRegion = template(
 	HTMLSpanElement,
 );
 
-export class PlayerStatusRegion extends PlayerElement {
+export class PlayerStatusRegion extends PzmBaseElement {
 	#alert: SVGSVGElement | undefined;
 
 	readonly #region = renderRegion();
@@ -41,7 +40,7 @@ export class PlayerStatusRegion extends PlayerElement {
 		const alert = this.#alert;
 		const region = this.#region;
 
-		this.appendOnce(region);
+		appendOnce(this, region);
 		bind(
 			store,
 			selectReported,

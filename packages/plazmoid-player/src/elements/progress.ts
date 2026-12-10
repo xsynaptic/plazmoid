@@ -2,13 +2,12 @@ import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { bind, isLoaded } from '@xsynaptic/plazmoid-core';
 import { PzmSlider } from '@xsynaptic/plazmoid-ui';
+import { appendOnce, PzmBaseElement, requireChild, template } from '@xsynaptic/plazmoid-ui/element';
 
 import { bindBuffered } from '#elements/bind-buffered.ts';
 import { bindScrubPreview } from '#elements/bind-scrub-preview.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
-import { requireChild, template } from '#lib/render.ts';
 
 const renderStrip = template(
 	/* HTML */ `
@@ -26,13 +25,13 @@ const renderStrip = template(
 	HTMLDivElement,
 );
 
-export class PlayerProgress extends PlayerElement {
+export class PlayerProgress extends PzmBaseElement {
 	readonly #strip = renderStrip();
 
 	protected connect(signal: AbortSignal): void {
 		const { labels, store, view } = playerContext(this);
 
-		this.appendOnce(this.#strip);
+		appendOnce(this, this.#strip);
 
 		const slider = requireChild(this.#strip, 'pzm-slider', PzmSlider);
 

@@ -1,4 +1,4 @@
-import { readPxProperty } from '#lib/read-px-property.ts';
+import { readPxProperty } from '#element/read-px-property.ts';
 
 const cancelZonePx = 48;
 

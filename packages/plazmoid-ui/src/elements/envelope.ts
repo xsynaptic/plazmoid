@@ -4,13 +4,13 @@ import type { AdsrCurves, AdsrProportions, AdsrShape } from '#lib/adsr-shape.ts'
 import type { BoxProbe } from '#lib/check-styles.ts';
 import type { FieldAxis, FieldPoint } from '#lib/field.ts';
 
+import { requireChild, template } from '#element/render.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { bindFieldGesture } from '#elements/field-gesture.ts';
 import { PzmElement } from '#elements/pzm-element.ts';
 import { Readout } from '#elements/readout.ts';
 import { linkValue, PzmValueElement } from '#elements/value-element.ts';
 import { adsrPath, adsrShape, adsrStages, timeStages } from '#lib/adsr-shape.ts';
-import { requireChild, template } from '#lib/render.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 declare const __DEV__: boolean;
 

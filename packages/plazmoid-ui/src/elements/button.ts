@@ -1,14 +1,14 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
 import type { Hold } from '#lib/hold.ts';
 
+import { placeChildren, requireChild, template } from '#element/render.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { copyNode } from '#lib/copy-node.ts';
 import { bindHold } from '#lib/hold.ts';
 import { bindKeyPress } from '#lib/key-press.ts';
 import { mirrorChildren } from '#lib/mirror-children.ts';
 import { capturePointer } from '#lib/pointer-drag.ts';
-import { placeChildren, requireChild, template } from '#lib/render.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

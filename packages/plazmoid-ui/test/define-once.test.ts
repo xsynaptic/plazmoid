@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 
-import { defineOnce } from '#elements/define-once.ts';
+import { defineOnce } from '#element/define-once.ts';
 
 test('defining the same class twice stays silent', () => {
 	const warn = vi.spyOn(console, 'warn').mockReturnValue();

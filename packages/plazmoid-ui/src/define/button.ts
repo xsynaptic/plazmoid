@@ -1,5 +1,5 @@
+import { defineOnce } from '#element/define-once.ts';
 import { PzmButton } from '#elements/button.ts';
-import { defineOnce } from '#elements/define-once.ts';
 
 defineOnce('pzm-button', PzmButton);
 

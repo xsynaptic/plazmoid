@@ -1,11 +1,12 @@
 import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 import type { StoreApi } from 'zustand/vanilla';
 
+import { appendOnce, PzmBaseElement } from '@xsynaptic/plazmoid-ui/element';
+
 import type { PlayerContext } from '#elements/player-context.ts';
 import type { PlayerLabels } from '#types.ts';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { bindButton } from '#lib/bind-button.ts';
 
 interface ButtonPart<State, Selected, Button> {
@@ -15,11 +16,10 @@ interface ButtonPart<State, Selected, Button> {
 	press?: (state: State, context: PlayerContext) => void;
 	render: (context: PlayerContext) => Button;
 	select: (state: State) => Selected;
-	// The one store the part selects from and presses on
 	store: (context: PlayerContext) => Pick<StoreApi<State>, 'getState' | 'subscribe'>;
 }
 
-export abstract class PlayerButtonPart extends PlayerElement {}
+export abstract class PlayerButtonPart extends PzmBaseElement {}
 
 // Called at every connect, so a part can read attributes that a constructor cannot see yet
 export function buttonPart<State, Selected, Button extends HTMLButtonElement | PzmButton>(
@@ -38,7 +38,7 @@ export function buttonPart<State, Selected, Button extends HTMLButtonElement | P
 
 			const button = this.#button;
 
-			this.appendOnce(button);
+			appendOnce(this, button);
 			if (part.label !== undefined) button.setAttribute('aria-label', labels[part.label]);
 
 			bindButton(

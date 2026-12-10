@@ -1,10 +1,10 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { bind, displayedDetail, displayedTrack } from '@xsynaptic/plazmoid-core';
+import { requireChild, template } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 
-import { requireChild, template } from '#lib/render.ts';
 import { stepIndex } from '#lib/step-index.ts';
 
 type OverlayList = 'queue' | 'tracklist';

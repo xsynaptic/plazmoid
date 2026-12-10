@@ -1,5 +1,3 @@
-import { template } from '#lib/render.ts';
-
 export type RenderMetadata<Subject extends Array<unknown>> = (
 	...subject: Subject
 ) => Node | string | undefined;
@@ -32,3 +30,4 @@ export function writeMetadataCell(button: HTMLElement, content: Node | string | 
 	cell.append(content);
 	button.append(cell);
 }
+import { template } from '@xsynaptic/plazmoid-ui/element';

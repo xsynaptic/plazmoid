@@ -1,7 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { afterEach, describe, expect, vi } from 'vitest';
 
-import { keyedChildren } from '#lib/keyed-children.ts';
+import { keyedChildren } from '#element/keyed-children.ts';
 
 function renderList() {
 	const list = document.createElement('ul');

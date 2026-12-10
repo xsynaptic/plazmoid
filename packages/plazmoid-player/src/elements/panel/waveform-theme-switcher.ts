@@ -1,12 +1,13 @@
 import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
+import { template } from '@xsynaptic/plazmoid-ui/element';
+
 import type { PlayerContext } from '#elements/player-context.ts';
 import type { WaveformTheme } from '#types.ts';
 
 import { anySignal } from '#lib/any-signal.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { renderPzmButton } from '#lib/pzm-button.ts';
-import { template } from '#lib/render.ts';
 import { stepIndex } from '#lib/step-index.ts';
 
 interface ThemeRow {

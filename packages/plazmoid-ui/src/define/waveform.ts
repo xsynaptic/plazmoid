@@ -1,4 +1,4 @@
-import { defineOnce } from '#elements/define-once.ts';
+import { defineOnce } from '#element/define-once.ts';
 import { PzmWaveform } from '#elements/waveform.ts';
 
 defineOnce('pzm-waveform', PzmWaveform);

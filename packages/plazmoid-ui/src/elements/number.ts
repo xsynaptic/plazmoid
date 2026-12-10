@@ -1,5 +1,5 @@
+import { requireChild, template } from '#element/render.ts';
 import { PzmValueElement } from '#elements/value-element.ts';
-import { requireChild, template } from '#lib/render.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

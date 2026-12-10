@@ -1,13 +1,13 @@
 import type { Position } from '#lib/positions.ts';
 
+import { placeChildren } from '#element/render.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { copyNode } from '#lib/copy-node.ts';
 import { bindKeyPress } from '#lib/key-press.ts';
 import { mirrorChildren } from '#lib/mirror-children.ts';
 import { bindDrag, isInside } from '#lib/pointer-drag.ts';
 import { keyTarget, stepFrom } from '#lib/positions.ts';
-import { placeChildren } from '#lib/render.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 interface Press {
 	boxes: Array<[number, DOMRect]>;

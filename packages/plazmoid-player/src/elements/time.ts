@@ -1,6 +1,7 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { bind } from '@xsynaptic/plazmoid-core';
+import { template, writeText } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerTimeMode } from '#types.ts';
 import type { ViewStore } from '#view/view-store.ts';
@@ -9,8 +10,6 @@ import { bindPlayer } from '#elements/bind-player.ts';
 import { buttonPart } from '#elements/button-part.ts';
 import { viewStore } from '#elements/player-context.ts';
 import { formatModeClock } from '#lib/format.ts';
-import { template } from '#lib/render.ts';
-import { writeText } from '#lib/write-text.ts';
 
 const emptyClock = '--:--';
 

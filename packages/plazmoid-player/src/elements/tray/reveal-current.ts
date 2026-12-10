@@ -1,5 +1,3 @@
-import { observeResize } from '#lib/observe-resize.ts';
-
 // Scrolls before the list is first painted, so it never flashes at the top and then jumps
 export function bindRevealCurrent(tray: HTMLElement, list: HTMLElement, signal: AbortSignal): void {
 	let isShown = false;
@@ -43,3 +41,4 @@ function scrollContainerOf(list: HTMLElement): HTMLElement | undefined {
 
 	return undefined;
 }
+import { observeResize } from '@xsynaptic/plazmoid-ui/element';

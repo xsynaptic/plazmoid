@@ -9,6 +9,14 @@ import {
 	toDurationSeconds,
 } from '@xsynaptic/plazmoid-core';
 import { formatClock, PzmWavestrip } from '@xsynaptic/plazmoid-ui';
+import {
+	appendOnce,
+	observeResize,
+	PzmBaseElement,
+	requireChild,
+	template,
+	writeText,
+} from '@xsynaptic/plazmoid-ui/element';
 
 import type { LabelPlacement } from '#elements/time-slider/label-placement.ts';
 import type { PlayerLabels } from '#types.ts';
@@ -16,12 +24,8 @@ import type { PlayerLabels } from '#types.ts';
 import { bindBuffered } from '#elements/bind-buffered.ts';
 import { bindScrubPreview } from '#elements/bind-scrub-preview.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { labelPlacement } from '#elements/time-slider/label-placement.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
-import { observeResize } from '#lib/observe-resize.ts';
-import { requireChild, template } from '#lib/render.ts';
-import { writeText } from '#lib/write-text.ts';
 import { toStripMarkers } from '#waveform/cue-markers.ts';
 import { knownWaveform } from '#waveform/known-waveform.ts';
 import { decodeOverview } from '#waveform/overview-values.ts';
@@ -91,7 +95,7 @@ const renderFrame = template(
 	HTMLDivElement,
 );
 
-export class PlayerTimeSlider extends PlayerElement {
+export class PlayerTimeSlider extends PzmBaseElement {
 	readonly #frame = renderFrame();
 
 	protected connect(signal: AbortSignal): void {
@@ -99,7 +103,7 @@ export class PlayerTimeSlider extends PlayerElement {
 		let shown: StripView | undefined;
 		let geometry: StripGeometry | undefined;
 
-		this.appendOnce(this.#frame);
+		appendOnce(this, this.#frame);
 
 		const parts = readParts(this.#frame);
 		const { strip } = parts;

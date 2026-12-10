@@ -1,12 +1,12 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
 import type { ToggleTravel } from '#lib/toggle-travel.ts';
 
+import { placeChildren, requireChild, template } from '#element/render.ts';
 import { PzmPositionGroupElement } from '#elements/position-group.ts';
 import { isUnder } from '#elements/radio-group.ts';
 import { dragThresholdPx } from '#lib/drag-step.ts';
 import { bindDrag } from '#lib/pointer-drag.ts';
 import { enabledEnds } from '#lib/positions.ts';
-import { placeChildren, requireChild, template } from '#lib/render.ts';
 import { positionAt, travelFrom } from '#lib/toggle-travel.ts';
 
 declare const __DEV__: boolean;

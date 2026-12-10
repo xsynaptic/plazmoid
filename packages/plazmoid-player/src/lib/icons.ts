@@ -1,6 +1,6 @@
-import type { IconName, PlayerIcons } from '#types.ts';
+import { template } from '@xsynaptic/plazmoid-ui/element';
 
-import { template } from '#lib/render.ts';
+import type { IconName, PlayerIcons } from '#types.ts';
 
 // Keyed by each root's own record, since a page can mount several roots with different icons
 const renderers = new WeakMap<PlayerIcons, Map<IconName, () => SVGSVGElement>>();

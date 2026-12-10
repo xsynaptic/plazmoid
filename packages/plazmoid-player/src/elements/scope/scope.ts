@@ -1,22 +1,27 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
+import {
+	appendOnce,
+	observeResize,
+	PzmBaseElement,
+	requireChild,
+	template,
+} from '@xsynaptic/plazmoid-ui/element';
+
 import type { ScopeSurface } from '#elements/scope/scope-surface.ts';
 import type { ViewStore } from '#view/view-store.ts';
 
 import { bindPlayer } from '#elements/bind-player.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { scopeSurfaceModule } from '#elements/scope/scope-module.ts';
 import { openModule } from '#lib/lazy-module.ts';
-import { observeResize } from '#lib/observe-resize.ts';
-import { requireChild, template } from '#lib/render.ts';
 
 const renderScreen = template(
 	'<div class="pzm-scope pzm-screen"><div class="pzm-scope-trace"></div><button aria-pressed="true" class="pzm-scope-toggle" type="button"></button></div>',
 	HTMLDivElement,
 );
 
-export class PlayerScope extends PlayerElement {
+export class PlayerScope extends PzmBaseElement {
 	#isOn = true;
 
 	readonly #screen = renderScreen();
@@ -64,7 +69,7 @@ export class PlayerScope extends PlayerElement {
 		};
 
 		toggle.setAttribute('aria-label', labels.scope);
-		this.appendOnce(screen);
+		appendOnce(this, screen);
 		toggle.addEventListener(
 			'click',
 			() => {

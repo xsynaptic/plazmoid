@@ -2,20 +2,22 @@ import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { bind, displayedTrack } from '@xsynaptic/plazmoid-core';
+import { writeAttribute } from '@xsynaptic/plazmoid-ui/element';
 
 import { buttonPart } from '#elements/button-part.ts';
 import { controlOrigin, playbackStore } from '#elements/player-context.ts';
 import { formatTemplate } from '#lib/format.ts';
 import { cloneIcon } from '#lib/icons.ts';
-import { renderPzmButton, writeLabel } from '#lib/pzm-button.ts';
+import { renderPzmButton } from '#lib/pzm-button.ts';
 import { supersede } from '#lib/supersede.ts';
 
 export const PlayerTrackMenuButton = buttonPart((element) => ({
 	// Soft rather than `disabled`, which would drop focus to the page as the queue empties
 	apply: (button: PzmButton, title: string | undefined, labels) => {
 		button.softDisabled = title === undefined;
-		writeLabel(
+		writeAttribute(
 			button,
+			'aria-label',
 			title === undefined ? labels.trackMenuEmpty : formatTemplate(labels.trackMenu, { title }),
 		);
 	},

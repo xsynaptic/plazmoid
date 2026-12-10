@@ -13,10 +13,10 @@ import {
 	isDetailPending,
 	togglePress,
 } from '@xsynaptic/plazmoid-core';
+import { PzmBaseElement } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerOptions } from '#elements/create-player.ts';
 
-import { PlayerElement } from '#elements/player-element.ts';
 import { bindTrackMenus } from '#elements/track-menu.ts';
 
 interface RootView {
@@ -46,7 +46,7 @@ const rootAttributes = {
 const waveformSurfaces = 'pzm-waveform, pzm-wavestrip';
 
 // No initializers: a class field would wipe a property a host set before the tag was defined
-export class PlayerRoot extends PlayerElement {
+export class PlayerRoot extends PzmBaseElement {
 	declare icons: PlayerOptions['icons'] | undefined;
 	declare isArtworkEnabled: PlayerOptions['isArtworkEnabled'];
 	declare isOverlayEnabled: PlayerOptions['isOverlayEnabled'];

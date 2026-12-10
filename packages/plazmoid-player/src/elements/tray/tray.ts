@@ -1,17 +1,22 @@
 import type { PlayerPress, PlayerStore, QueuedTrack } from '@xsynaptic/plazmoid-core';
 
 import { bind, canMove, togglePress } from '@xsynaptic/plazmoid-core';
+import {
+	appendOnce,
+	PzmBaseElement,
+	requireChild,
+	requireChildren,
+	template,
+} from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 import type { RowPress } from '#elements/tray/tray-rows.ts';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { bindRevealCurrent } from '#elements/tray/reveal-current.ts';
 import { createRowDrag } from '#elements/tray/row-drag.ts';
 import { rowPressAt, trayRows } from '#elements/tray/tray-rows.ts';
 import { formatTemplate } from '#lib/format.ts';
-import { requireChild, requireChildren, template } from '#lib/render.ts';
 
 interface TrayParts {
 	empty: HTMLElement;
@@ -31,14 +36,14 @@ const renderTray = template(
 	HTMLDivElement,
 );
 
-export class PlayerTray extends PlayerElement {
+export class PlayerTray extends PzmBaseElement {
 	readonly #parts = renderTrayParts();
 
 	protected connect(signal: AbortSignal): void {
 		const context = playerContext(this);
 		const parts = this.#parts;
 
-		this.appendOnce(parts.tray);
+		appendOnce(this, parts.tray);
 		bindList(parts, context, signal);
 		bindReorder(parts, context, signal);
 		bindRevealCurrent(parts.tray, parts.list, signal);

@@ -1,8 +1,8 @@
 import type { SurfaceComputed, SurfaceFrame, SurfaceSize } from '#lib/canvas-surface.ts';
 import type { FrequencyAxis } from '#lib/spectrum-columns.ts';
 
+import { requireChild, template } from '#element/render.ts';
 import { PzmAnalyserElement } from '#elements/analyser-element.ts';
-import { requireChild, template } from '#lib/render.ts';
 import {
 	columnEdges,
 	columnLevels,

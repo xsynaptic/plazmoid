@@ -1,4 +1,5 @@
 import { PzmButton, PzmDial, PzmSlider, PzmTicker, PzmWavestrip } from '@xsynaptic/plazmoid-ui';
+import { defineOnce } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerButtonPart } from '#elements/button-part.ts';
 import type { PlayerTracklist } from '#elements/overlay/tracklist.ts';
@@ -8,7 +9,6 @@ import type { PlayerTray } from '#elements/tray/tray.ts';
 
 import { PlayerArtistLine } from '#elements/artist-line.ts';
 import { PlayerArtwork } from '#elements/artwork.ts';
-import { defineOnce } from '#elements/define-once.ts';
 import { PlayerMuteButton } from '#elements/mute-button.ts';
 import { PlayerOverlayToggle } from '#elements/overlay-toggle.ts';
 import { PlayerOverlayContent } from '#elements/overlay/overlay-content.ts';

@@ -1,9 +1,10 @@
+import { requireChild } from '@xsynaptic/plazmoid-ui/element';
+
 import type { PlayerContext } from '#elements/player-context.ts';
 
 import { holdMenuSurface } from '#elements/track-menu.ts';
 import { bindDialogPhase } from '#lib/dialog-phase.ts';
 import { cloneIcon } from '#lib/icons.ts';
-import { requireChild } from '#lib/render.ts';
 import { supersede } from '#lib/supersede.ts';
 
 interface SheetControls {

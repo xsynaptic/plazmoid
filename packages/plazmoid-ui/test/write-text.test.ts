@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { writeText } from '#lib/write-text.ts';
+import { writeText } from '#element/write-text.ts';
 
 function spanWith(text: string): HTMLSpanElement {
 	const span = document.createElement('span');

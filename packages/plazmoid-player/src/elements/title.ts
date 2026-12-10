@@ -1,10 +1,9 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { bind, displayedTrack, isLoaded } from '@xsynaptic/plazmoid-core';
+import { PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
-import { template } from '#lib/render.ts';
 
 interface TitleView {
 	href: string | undefined;
@@ -20,7 +19,7 @@ const renderEmpty = template('<span class="pzm-track-empty"></span>', HTMLSpanEl
 const renderLink = template('<a class="pzm-track-title"></a>', HTMLAnchorElement);
 const renderText = template('<span class="pzm-track-title"></span>', HTMLSpanElement);
 
-export class PlayerTitle extends PlayerElement {
+export class PlayerTitle extends PzmBaseElement {
 	readonly #empty = renderEmpty();
 	readonly #link = renderLink();
 	readonly #text = renderText();

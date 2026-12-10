@@ -1,11 +1,10 @@
 import type { PlayerStore, TrackArtwork } from '@xsynaptic/plazmoid-core';
 
 import { bind, displayedTrack } from '@xsynaptic/plazmoid-core';
+import { appendOnce, PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
 
 import { barArtworkSize } from '#constants.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
-import { template } from '#lib/render.ts';
 
 const barSize = String(barArtworkSize);
 
@@ -14,7 +13,7 @@ const renderImage = template(
 	HTMLImageElement,
 );
 
-export class PlayerArtwork extends PlayerElement {
+export class PlayerArtwork extends PzmBaseElement {
 	// A queue restored from storage can hold URLs a later deploy removed
 	#failedSrc: string | undefined;
 
@@ -53,7 +52,7 @@ export class PlayerArtwork extends PlayerElement {
 
 		this.#image.srcset = artwork.map(({ src, width }) => `${src} ${String(width)}w`).join(', ');
 		this.#image.src = first.src;
-		this.appendOnce(this.#image);
+		appendOnce(this, this.#image);
 	}
 }
 

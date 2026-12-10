@@ -49,6 +49,11 @@
 			"development": "./dist/dev/define/*.js",
 			"import": "./dist/default/define/*.js"
 		},
+		"./element": {
+			"types": "./dist/dev/element.d.ts",
+			"development": "./dist/dev/element.js",
+			"import": "./dist/default/element.js"
+		},
 		"./controls.css": "./dist/styles/controls.css",
 		"./material.css": "./dist/styles/material.css",
 		"./material/*.css": "./dist/styles/material/*.css",

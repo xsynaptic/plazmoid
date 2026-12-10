@@ -2,15 +2,14 @@ import type { PlayerStore, QueuedTrack, TrackDetail } from '@xsynaptic/plazmoid-
 import type { WaveMarker } from '@xsynaptic/plazmoid-ui';
 
 import { bind, displayedDetail, displayedTrack, isLoaded } from '@xsynaptic/plazmoid-core';
-import '@xsynaptic/plazmoid-ui/define/wave-tint';
 import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
+import '@xsynaptic/plazmoid-ui/define/wave-tint';
+import { defineOnce, requireChild, template } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 
-import { defineOnce } from '#elements/define-once.ts';
 import { PlayerPanelControls } from '#elements/panel/panel-controls.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
-import { requireChild, template } from '#lib/render.ts';
 import { panelZoomMax, panelZoomMin } from '#view/zoom-levels.ts';
 import { bindAdjacentWaves } from '#waveform/bind-adjacent-waves.ts';
 import { bindLoadedWaveform } from '#waveform/bind-loaded-waveform.ts';

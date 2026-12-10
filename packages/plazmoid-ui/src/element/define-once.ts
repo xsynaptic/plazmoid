@@ -8,7 +8,7 @@ export function defineOnce(tag: string, elementClass: CustomElementConstructor):
 	if (registered) {
 		if (__DEV__) {
 			console.warn(
-				`<${tag}> is already registered by another class, so this copy of plazmoid-ui never runs; two copies of the package are probably loaded`,
+				`<${tag}> is already registered by another class, so this copy never runs; two copies of its package are probably loaded`,
 			);
 		}
 		return;

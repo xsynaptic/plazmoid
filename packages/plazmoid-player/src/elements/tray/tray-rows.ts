@@ -1,15 +1,21 @@
 import type { QueuedTrack } from '@xsynaptic/plazmoid-core';
 
+import {
+	keyedChildren,
+	requireChild,
+	requireChildren,
+	template,
+	writeAttribute,
+	writeText,
+} from '@xsynaptic/plazmoid-ui/element';
+
 import type { PlayerContext } from '#elements/player-context.ts';
 import type { PlayerIcons, PlayerLabels } from '#types.ts';
 
 import { formatTemplate } from '#lib/format.ts';
 import { cloneIcon, clonePlayingIcon } from '#lib/icons.ts';
-import { keyedChildren } from '#lib/keyed-children.ts';
 import { writeMetadataCell } from '#lib/metadata-cell.ts';
-import { renderPzmButton, writeLabel } from '#lib/pzm-button.ts';
-import { requireChild, requireChildren, template } from '#lib/render.ts';
-import { writeText } from '#lib/write-text.ts';
+import { renderPzmButton } from '#lib/pzm-button.ts';
 
 interface RowEntry {
 	isCurrent: boolean;
@@ -158,7 +164,12 @@ function createRow(
 
 			writeText(name, entry.track.title);
 			writeText(artist, entry.track.artistLine);
-			if (menu) writeLabel(menu, formatTemplate(labels.trackMenu, { title: entry.track.title }));
+			if (menu)
+				writeAttribute(
+					menu,
+					'aria-label',
+					formatTemplate(labels.trackMenu, { title: entry.track.title }),
+				);
 			if (renderTrackMetadata) writeMetadataCell(pick, renderTrackMetadata(entry.track));
 		},
 	};

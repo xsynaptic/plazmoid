@@ -1,4 +1,4 @@
-import { defineOnce } from '#elements/define-once.ts';
+import { defineOnce } from '#element/define-once.ts';
 import { PzmMeter } from '#elements/meter.ts';
 
 defineOnce('pzm-meter', PzmMeter);

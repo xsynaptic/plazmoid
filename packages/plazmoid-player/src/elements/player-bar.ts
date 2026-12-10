@@ -1,7 +1,7 @@
+import { PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
+
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { shapeParts } from '#elements/shape-parts.ts';
-import { template } from '#lib/render.ts';
 
 const renderBar = template(
 	/* HTML */ `
@@ -30,7 +30,7 @@ const renderBar = template(
 );
 
 // The root's options shape the bar once, as it is first placed, so a host sets them before the bar connects
-export class PlayerBar extends PlayerElement {
+export class PlayerBar extends PzmBaseElement {
 	readonly #bar = renderBar();
 
 	protected connect(): void {

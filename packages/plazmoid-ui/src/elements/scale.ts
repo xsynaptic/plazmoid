@@ -1,9 +1,9 @@
 import type { PzmValueElement } from '#elements/value-element.ts';
 
+import { placeChildren } from '#element/render.ts';
 import { linkValue } from '#elements/value-element.ts';
 import { copyNode } from '#lib/copy-node.ts';
 import { mirrorChildren } from '#lib/mirror-children.ts';
-import { placeChildren } from '#lib/render.ts';
 
 type ScaleMark = HTMLElement | SVGElement;
 

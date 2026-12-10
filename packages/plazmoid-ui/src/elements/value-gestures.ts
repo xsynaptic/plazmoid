@@ -5,6 +5,8 @@ import type { RepeatPress } from '#lib/repeat-press.ts';
 import type { ValueMapping } from '#lib/value-mapping.ts';
 import type { ValueModel } from '#lib/value-model.ts';
 
+import { readPxProperty } from '#element/read-px-property.ts';
+import { requireChild } from '#element/render.ts';
 import { ReadoutClaim, revealDelay } from '#elements/readout-claim.ts';
 import { ValueEntry } from '#elements/value-entry.ts';
 import { dragThresholdPx, startDrag, stepDrag } from '#lib/drag-step.ts';
@@ -12,8 +14,6 @@ import { focusByPointer } from '#lib/focus-by-pointer.ts';
 import { clamp } from '#lib/math.ts';
 import { isMenuPress, isResetPress } from '#lib/modifier-press.ts';
 import { bindDrag } from '#lib/pointer-drag.ts';
-import { readPxProperty } from '#lib/read-px-property.ts';
-import { requireChild } from '#lib/render.ts';
 import { bindRepeatPress } from '#lib/repeat-press.ts';
 import { resetKeys } from '#lib/value-mapping.ts';
 

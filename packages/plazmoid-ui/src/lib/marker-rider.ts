@@ -1,8 +1,8 @@
 import type { LayoutPass } from '#lib/layout-batch.ts';
 
+import { requireChild } from '#element/render.ts';
 import { writeKind } from '#lib/marker-band.ts';
 import { clamp } from '#lib/math.ts';
-import { requireChild } from '#lib/render.ts';
 
 interface RiderWindow {
 	isPaged: boolean;

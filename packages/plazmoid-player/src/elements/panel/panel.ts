@@ -1,17 +1,16 @@
 import { bind } from '@xsynaptic/plazmoid-core';
+import { PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
 
 import type { ViewStore } from '#view/view-store.ts';
 
 import { panelSurfaceModule } from '#elements/panel/panel-module.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { openModule } from '#lib/lazy-module.ts';
-import { template } from '#lib/render.ts';
 import { supersede } from '#lib/supersede.ts';
 
 const renderPanel = template('<div aria-hidden="true" class="pzm-panel"></div>', HTMLDivElement);
 
-export class PlayerPanel extends PlayerElement {
+export class PlayerPanel extends PzmBaseElement {
 	protected connect(signal: AbortSignal): void {
 		const context = playerContext(this);
 		const isShown = this.closest('pzm-overlay-content') === null ? isShownInBar : isPanelOpen;

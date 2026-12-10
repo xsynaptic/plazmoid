@@ -1,8 +1,8 @@
 import type { Milliseconds } from '#lib/units.ts';
 
+import { readMsList } from '#element/read-ms-property.ts';
+import { readPxProperty } from '#element/read-px-property.ts';
 import { splitCommaList } from '#lib/comma-list.ts';
-import { readMsList } from '#lib/read-ms-property.ts';
-import { readPxProperty } from '#lib/read-px-property.ts';
 
 type PrivateProperty = `--_pzm-${string}`;
 

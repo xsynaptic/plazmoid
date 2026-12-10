@@ -2,14 +2,13 @@ import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 import type { PzmTicker } from '@xsynaptic/plazmoid-ui';
 
 import { bind, displayedTrack } from '@xsynaptic/plazmoid-core';
+import { appendOnce, PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
-import { template } from '#lib/render.ts';
 
 const renderLine = template('<span class="pzm-track-artist"></span>', HTMLSpanElement);
 
-export class PlayerArtistLine extends PlayerElement {
+export class PlayerArtistLine extends PzmBaseElement {
 	readonly #ticker = document.createElement('pzm-ticker');
 	readonly #line = lineAround(this.#ticker);
 
@@ -17,7 +16,7 @@ export class PlayerArtistLine extends PlayerElement {
 		const { store } = playerContext(this);
 
 		this.#ticker.cancellable = true;
-		this.appendOnce(this.#line);
+		appendOnce(this, this.#line);
 		bind(
 			store,
 			selectArtistLine,

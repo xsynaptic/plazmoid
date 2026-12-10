@@ -1,4 +1,4 @@
-import { readMsProperty } from '#lib/read-ms-property.ts';
+import { readMsProperty } from '#element/read-ms-property.ts';
 
 const keyRevealMs = 1000;
 

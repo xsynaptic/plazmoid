@@ -1,13 +1,13 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
+import { appendOnce, PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
+
 import type { PlayerContext } from '#elements/player-context.ts';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { bindRegion } from '#elements/region.ts';
 import { bindButton } from '#lib/bind-button.ts';
-import { template } from '#lib/render.ts';
 
 interface StockPair {
 	clear: PzmButton;
@@ -16,14 +16,14 @@ interface StockPair {
 
 const renderActions = template('<div class="pzm-queue-actions"></div>', HTMLDivElement);
 
-export class PlayerQueueActions extends PlayerElement {
+export class PlayerQueueActions extends PzmBaseElement {
 	readonly #actions = renderActions();
 
 	protected connect(signal: AbortSignal): void {
 		const context = playerContext(this);
 		const actions = this.#actions;
 
-		this.appendOnce(actions);
+		appendOnce(this, actions);
 
 		const { queueHeader, root, store } = context;
 

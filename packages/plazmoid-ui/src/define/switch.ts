@@ -1,4 +1,4 @@
-import { defineOnce } from '#elements/define-once.ts';
+import { defineOnce } from '#element/define-once.ts';
 import { PzmSwitch } from '#elements/switch.ts';
 
 defineOnce('pzm-switch', PzmSwitch);

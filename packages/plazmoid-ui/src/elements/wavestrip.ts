@@ -8,6 +8,7 @@ import type { StripRegions } from '#lib/strip-scene.ts';
 import type { TimeRegions } from '#lib/time-regions.ts';
 import type { Seconds } from '#lib/units.ts';
 
+import { requireChild, template } from '#element/render.ts';
 import { RegionLayer } from '#elements/region-layer.ts';
 import { PzmValueEvent } from '#elements/value-event.ts';
 import { PzmWaveElement } from '#elements/wave-element.ts';
@@ -16,7 +17,6 @@ import { outsideCancelZone } from '#lib/cancel-zone.ts';
 import { queueLayout } from '#lib/layout-batch.ts';
 import { createMarkerBand } from '#lib/marker-band.ts';
 import { clamp, clampProportion } from '#lib/math.ts';
-import { requireChild, template } from '#lib/render.ts';
 import { scrubRegions } from '#lib/scrub.ts';
 import { stripBars, stripGroove, stripRegions } from '#lib/strip-scene.ts';
 import { sortedRegions } from '#lib/time-regions.ts';

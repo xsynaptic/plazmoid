@@ -1,5 +1,9 @@
 import type { TickerDeparture, TickerHeading, TickerLeg, TickerTravel } from '#lib/ticker-leg.ts';
 
+import { readMsProperty } from '#element/read-ms-property.ts';
+import { readPxProperty } from '#element/read-px-property.ts';
+import { placeChildren, requireChild, template } from '#element/render.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmElement } from '#elements/pzm-element.ts';
 import { outsideCancelZone } from '#lib/cancel-zone.ts';
 import { copyNode } from '#lib/copy-node.ts';
@@ -7,9 +11,6 @@ import { dragThresholdPx } from '#lib/drag-step.ts';
 import { clamp } from '#lib/math.ts';
 import { mirrorChildren } from '#lib/mirror-children.ts';
 import { bindDrag, capturePointer } from '#lib/pointer-drag.ts';
-import { readMsProperty } from '#lib/read-ms-property.ts';
-import { readPxProperty } from '#lib/read-px-property.ts';
-import { placeChildren, requireChild, template } from '#lib/render.ts';
 import {
 	clippedEnds,
 	fadeWidth,
@@ -18,7 +19,6 @@ import {
 	legPosition,
 	tickerLeg,
 } from '#lib/ticker-leg.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

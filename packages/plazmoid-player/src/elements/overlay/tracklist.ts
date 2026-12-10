@@ -8,15 +8,20 @@ import {
 	isLoaded,
 } from '@xsynaptic/plazmoid-core';
 import { formatClock } from '@xsynaptic/plazmoid-ui';
+import {
+	appendOnce,
+	PzmBaseElement,
+	requireChild,
+	requireChildren,
+	template,
+} from '@xsynaptic/plazmoid-ui/element';
 
 import type { RenderMetadata } from '#lib/metadata-cell.ts';
 import type { PlayerIcons } from '#types.ts';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { clonePlayingIcon } from '#lib/icons.ts';
 import { writeMetadataCell } from '#lib/metadata-cell.ts';
-import { requireChild, requireChildren, template } from '#lib/render.ts';
 
 interface CueRow {
 	button: HTMLButtonElement;
@@ -47,7 +52,7 @@ const renderRow = template(
 	HTMLLIElement,
 );
 
-export class PlayerTracklist extends PlayerElement {
+export class PlayerTracklist extends PzmBaseElement {
 	readonly #list = renderList();
 
 	protected connect(signal: AbortSignal): void {
@@ -55,7 +60,7 @@ export class PlayerTracklist extends PlayerElement {
 		const list = this.#list;
 		let rows: Array<CueRow> = [];
 
-		this.appendOnce(list);
+		appendOnce(this, list);
 		list.addEventListener(
 			'click',
 			(event) => {

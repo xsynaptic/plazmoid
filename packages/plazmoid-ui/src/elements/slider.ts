@@ -2,11 +2,11 @@ import type { ValueAxis } from '#elements/value-gestures.ts';
 import type { BoxProbe } from '#lib/check-styles.ts';
 import type { TimeRegions } from '#lib/time-regions.ts';
 
+import { requireChild, template } from '#element/render.ts';
 import { createModulation } from '#elements/modulation.ts';
 import { bindScale } from '#elements/scale.ts';
 import { PzmValueElement } from '#elements/value-element.ts';
 import { clampProportion } from '#lib/math.ts';
-import { requireChild, template } from '#lib/render.ts';
 import { scrubRegions } from '#lib/scrub.ts';
 import { sortedRegions } from '#lib/time-regions.ts';
 

@@ -1,10 +1,10 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
 
+import { requireChild, template } from '#element/render.ts';
 import { PzmPositionGroupElement } from '#elements/position-group.ts';
 import { isUnder } from '#elements/radio-group.ts';
 import { bindDrag, capturePointer } from '#lib/pointer-drag.ts';
 import { soleStep } from '#lib/positions.ts';
-import { requireChild, template } from '#lib/render.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

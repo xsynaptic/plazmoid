@@ -1,17 +1,16 @@
 import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { bind } from '@xsynaptic/plazmoid-core';
+import { appendOnce, PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 import type { PanelControlsParts, PlayerIcons } from '#types.ts';
 
 import { renderWaveformThemeSwitcher } from '#elements/panel/waveform-theme-switcher.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { bindRegion } from '#elements/region.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { renderPzmButton } from '#lib/pzm-button.ts';
-import { template } from '#lib/render.ts';
 import { stepPanelZoom } from '#view/zoom-levels.ts';
 
 interface ZoomPair {
@@ -21,7 +20,7 @@ interface ZoomPair {
 
 const renderControls = template('<div class="pzm-panel-controls"></div>', HTMLDivElement);
 
-export class PlayerPanelControls extends PlayerElement {
+export class PlayerPanelControls extends PzmBaseElement {
 	readonly #controls = renderControls();
 
 	protected connect(signal: AbortSignal): void {
@@ -30,7 +29,7 @@ export class PlayerPanelControls extends PlayerElement {
 		const panelControls = context.panelControls ?? stockPanelControls;
 		const controls = this.#controls;
 
-		this.appendOnce(controls);
+		appendOnce(this, controls);
 		bindRegion(
 			{
 				draw: ({ container, signal: drawnSignal }) => {

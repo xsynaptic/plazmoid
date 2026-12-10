@@ -1,4 +1,4 @@
-import { requireChild } from '#lib/render.ts';
+import { requireChild } from '#element/render.ts';
 
 interface ReadoutView {
 	anchor: HTMLElement;

@@ -2,9 +2,9 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 import '#define/dial.ts';
 import '#define/envelope.ts';
+import { requireChild } from '#element/render.ts';
 import { PzmDial } from '#elements/dial.ts';
 import { PzmEnvelope } from '#elements/envelope.ts';
-import { requireChild } from '#lib/render.ts';
 
 import { pointerAt } from './helpers.ts';
 

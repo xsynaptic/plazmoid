@@ -1,18 +1,20 @@
+import type { PzmBaseElement } from '@xsynaptic/plazmoid-ui/element';
+
 import { getByRole } from '@testing-library/dom';
 import { createMemoryStorage, createPlayerStore } from '@xsynaptic/plazmoid-core';
 import { describe, expect, test } from 'vitest';
-
-import type { PlayerElement } from '#elements/player-element.ts';
 
 import { defaultIcons } from '#icons.ts';
 import { defaultLabels } from '#labels.ts';
 import { createViewStore } from '#view/view-store.ts';
 
-// plazmoid-ui's controls share the `pzm` prefix, so only a tag whose element extends `PlayerElement` counts as a player part
+// plazmoid-ui's controls share the `pzm` prefix and the base, but only they carry `disabled`
 type PartName<Tag extends keyof HTMLElementTagNameMap = keyof HTMLElementTagNameMap> =
 	Tag extends `pzm-${infer Name}`
-		? HTMLElementTagNameMap[Tag] extends PlayerElement
-			? Name
+		? HTMLElementTagNameMap[Tag] extends PzmBaseElement
+			? HTMLElementTagNameMap[Tag] extends { disabled: boolean }
+				? never
+				: Name
 			: never
 		: never;
 

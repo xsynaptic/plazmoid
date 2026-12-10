@@ -1,4 +1,5 @@
+import { defineOnce } from '@xsynaptic/plazmoid-ui/element';
+
 import { PlayerArtwork } from '#elements/artwork.ts';
-import { defineOnce } from '#elements/define-once.ts';
 
 defineOnce('pzm-artwork', PlayerArtwork);

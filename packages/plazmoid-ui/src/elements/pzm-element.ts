@@ -1,10 +1,10 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
 
+import { appendOnce } from '#element/append-once.ts';
+import { PzmBaseElement } from '#element/base-element.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { checkStyles } from '#lib/check-styles.ts';
-import { letGo } from '#lib/let-go.ts';
-import { toNumber } from '#lib/math.ts';
-import { appendOnce, checkChildren } from '#lib/owned-control.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
+import { checkChildren } from '#lib/owned-control.ts';
 
 declare const __DEV__: boolean;
 
@@ -24,8 +24,7 @@ function writeLabelledBy(target: Element, labels: Array<Element>): void {
 	target.ariaLabelledByElements = labels;
 }
 
-// eslint-disable-next-line wc/define-tag-after-class-definition -- abstract; only subclasses are defined
-export abstract class PzmElement extends HTMLElement {
+export abstract class PzmElement extends PzmBaseElement {
 	static readonly observedAttributes = [...namingAttributes, 'disabled'];
 
 	static #labelCount = 0;
@@ -50,8 +49,6 @@ export abstract class PzmElement extends HTMLElement {
 
 	declare protected readonly sheetToken: `--_pzm-${string}` | undefined;
 
-	#connection: AbortController | undefined;
-
 	readonly #states = new Set<string>();
 
 	static #labelId(label: Element): string {
@@ -67,48 +64,16 @@ export abstract class PzmElement extends HTMLElement {
 		this.#focused()?.blur();
 	}
 
-	connectedCallback(): void {
+	override connectedCallback(): void {
 		this.upgradeProperties('disabled');
-		if (this.#connection) return;
+		if (this.isBound()) return;
 
-		const connection = new AbortController();
-
-		this.#connection = connection;
-		try {
-			this.connect(connection.signal);
-		} catch (error) {
-			connection.abort();
-			this.#connection = undefined;
-			throw error;
-		}
+		super.connectedCallback();
 
 		const { boxProbe: box, control, sheet, sheetToken: token } = this;
 
 		if (__DEV__ && control && sheet !== undefined)
 			checkStyles(this, { box, control, sheet, token });
-	}
-
-	connectedMoveCallback(): void {
-		// Defined so `moveBefore` from a persisting router keeps every binding
-	}
-
-	// Without `moveBefore` (Safari), a persisting router disconnects and reconnects in one task
-	disconnectedCallback(): void {
-		const connection = this.#connection;
-		if (!connection) return;
-
-		queueMicrotask(() => {
-			if (this.#connection !== connection) return;
-
-			// Pointer capture and focus went with the removal, so nothing else ends a held gesture
-			if (this.isConnected) {
-				letGo(connection.signal);
-				return;
-			}
-
-			connection.abort();
-			this.#connection = undefined;
-		});
 	}
 
 	override focus(options?: FocusOptions): void {
@@ -120,8 +85,6 @@ export abstract class PzmElement extends HTMLElement {
 
 		if (!this.isDisabled() && !this.#focused()) target.focus(options);
 	}
-
-	protected abstract connect(signal: AbortSignal): void;
 
 	protected focusTarget(): HTMLElement | undefined {
 		return undefined;
@@ -146,10 +109,6 @@ export abstract class PzmElement extends HTMLElement {
 	}
 
 	// happy-dom matches `:disabled` on no custom element, and an element not form-associated never matches
-	protected isBound(): boolean {
-		return this.#connection !== undefined;
-	}
-
 	protected isDisabled(): boolean {
 		return this.disabled || this.matches(':disabled');
 	}
@@ -184,28 +143,6 @@ export abstract class PzmElement extends HTMLElement {
 		return [];
 	}
 
-	protected numberAttribute(name: string, fallback: number): number {
-		const parsed = toNumber(this.getAttribute(name));
-
-		return Number.isFinite(parsed) ? parsed : fallback;
-	}
-
-	protected optionalNumberAttribute(name: string): number | undefined {
-		const value = this.numberAttribute(name, NaN);
-
-		return Number.isNaN(value) ? undefined : value;
-	}
-
-	// Never compared; a host attribute set again resets the value a gesture left dirty
-	protected reflect(name: string, value: boolean | null | number | string | undefined): void {
-		if (typeof value !== 'number' && typeof value !== 'string' && value !== true) {
-			this.removeAttribute(name);
-			return;
-		}
-
-		this.setAttribute(name, value === true ? '' : value.toString());
-	}
-
 	protected stateTarget(): Element | undefined {
 		return this.control;
 	}
@@ -214,18 +151,6 @@ export abstract class PzmElement extends HTMLElement {
 		if (isOn) this.#states.add(state);
 		else this.#states.delete(state);
 		this.stateTarget()?.toggleAttribute(`data-pzm-${state}`, isOn);
-	}
-
-	// A property set before upgrade shadows its accessor
-	protected upgradeProperties(...names: Array<keyof this>): void {
-		for (const name of names) {
-			if (!Object.hasOwn(this, name)) continue;
-
-			const value = this[name];
-
-			Reflect.deleteProperty(this, name);
-			this[name] = value;
-		}
 	}
 
 	protected usesChild(_child: Node): boolean {

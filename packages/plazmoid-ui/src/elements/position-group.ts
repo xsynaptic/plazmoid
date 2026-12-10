@@ -1,10 +1,10 @@
 import type { Hold } from '#lib/hold.ts';
 import type { Position } from '#lib/positions.ts';
 
+import { writeAttribute } from '#element/write-attribute.ts';
 import { optionValue, PzmRadioGroupElement } from '#elements/radio-group.ts';
 import { bindHold } from '#lib/hold.ts';
 import { isMomentaryAt, pressTarget, restOf } from '#lib/positions.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 type Orientation = 'horizontal' | 'vertical';
 

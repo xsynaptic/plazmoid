@@ -1,9 +1,10 @@
+import { PzmBaseElement } from '@xsynaptic/plazmoid-ui/element';
+
 import { overlayBodyModule } from '#elements/overlay/overlay-module.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { openModule } from '#lib/lazy-module.ts';
 
-export class PlayerOverlayContent extends PlayerElement {
+export class PlayerOverlayContent extends PzmBaseElement {
 	protected connect(signal: AbortSignal): void {
 		const context = playerContext(this);
 

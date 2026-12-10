@@ -1,9 +1,9 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
 
+import { requireChild, template } from '#element/render.ts';
 import { createModulation } from '#elements/modulation.ts';
 import { bindScale } from '#elements/scale.ts';
 import { PzmValueElement } from '#elements/value-element.ts';
-import { requireChild, template } from '#lib/render.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

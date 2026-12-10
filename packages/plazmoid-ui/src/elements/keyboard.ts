@@ -1,14 +1,14 @@
 import type { Hold } from '#lib/hold.ts';
 
+import { template } from '#element/render.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { focusByPointer } from '#lib/focus-by-pointer.ts';
 import { bindHold } from '#lib/hold.ts';
 import { onLetGo } from '#lib/let-go.ts';
 import { clamp } from '#lib/math.ts';
 import { capturePointer, isInside } from '#lib/pointer-drag.ts';
-import { template } from '#lib/render.ts';
 import { rovingIndex } from '#lib/roving-grid.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

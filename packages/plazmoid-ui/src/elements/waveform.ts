@@ -15,6 +15,7 @@ import type { AdjacentDrawn } from '#lib/waveform-scene.ts';
 import type { WaveformTint, ZoomRange } from '#lib/waveform-tint.ts';
 import type { ZoomGesture } from '#lib/zoom-gesture.ts';
 
+import { requireChild, template } from '#element/render.ts';
 import { PzmWaveElement } from '#elements/wave-element.ts';
 import { installedWaveTint, warnUntinted } from '#elements/wave-tint-slot.ts';
 import { frameTimeline, overlap } from '#lib/frame-timeline.ts';
@@ -23,7 +24,6 @@ import { isKind, writeKind } from '#lib/marker-band.ts';
 import { createLabelRider } from '#lib/marker-rider.ts';
 import { clamp, roundTo } from '#lib/math.ts';
 import { createPeaksRequest } from '#lib/peaks-request.ts';
-import { requireChild, template } from '#lib/render.ts';
 import { createPendingList } from '#lib/time-regions.ts';
 import { createTrackingClock } from '#lib/tracking-clock.ts';
 import { createEnvelopeCache } from '#lib/waveform-envelope.ts';

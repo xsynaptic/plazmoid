@@ -2,11 +2,10 @@ import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { bind } from '@xsynaptic/plazmoid-core';
 import { formatPercent, parsePercent, PzmDial } from '@xsynaptic/plazmoid-ui';
+import { appendOnce, PzmBaseElement, requireChild, template } from '@xsynaptic/plazmoid-ui/element';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { canSetVolume } from '#lib/can-set-volume.ts';
-import { requireChild, template } from '#lib/render.ts';
 
 const renderControl = template(
 	/* HTML */ `
@@ -21,7 +20,7 @@ function selectDial({ isMuted, volume }: PlayerStore) {
 	return { isMuted, volume };
 }
 
-export class PlayerVolume extends PlayerElement {
+export class PlayerVolume extends PzmBaseElement {
 	readonly #control = renderControl();
 
 	protected connect(signal: AbortSignal): void {
@@ -29,7 +28,7 @@ export class PlayerVolume extends PlayerElement {
 		const control = this.#control;
 
 		// The cloned dial upgrades on connect, so query it only after appending
-		this.appendOnce(control);
+		appendOnce(this, control);
 
 		const dial = requireChild(control, 'pzm-dial', PzmDial);
 

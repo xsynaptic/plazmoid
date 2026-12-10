@@ -1,7 +1,8 @@
-import type { MirrorSlots } from '#lib/render.ts';
+import type { MirrorSlots } from '#element/render.ts';
 
-import { appendOnce, checkChildren } from '#lib/owned-control.ts';
-import { attachSlots } from '#lib/render.ts';
+import { appendOnce } from '#element/append-once.ts';
+import { attachSlots } from '#element/render.ts';
+import { checkChildren } from '#lib/owned-control.ts';
 
 declare const __DEV__: boolean;
 

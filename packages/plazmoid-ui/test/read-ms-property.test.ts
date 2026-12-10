@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { readMsList, readMsProperty } from '#lib/read-ms-property.ts';
+import { readMsList, readMsProperty } from '#element/read-ms-property.ts';
 
 function stylesOf(value: string): CSSStyleDeclaration {
 	const element = document.createElement('div');

@@ -1,4 +1,5 @@
-import { defineOnce } from '#elements/define-once.ts';
+import { defineOnce } from '@xsynaptic/plazmoid-ui/element';
+
 import { lazyModule } from '#lib/lazy-module.ts';
 
 export const trayModule = lazyModule('tray', async () => {

@@ -1,10 +1,11 @@
 import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
+import { appendOnce, PzmBaseElement, requireChild, template } from '@xsynaptic/plazmoid-ui/element';
+
 import type { PlayerIcons } from '#types.ts';
 import type { ViewStore } from '#view/view-store.ts';
 
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { holdMenuSurface } from '#elements/track-menu.ts';
 import { trayModule } from '#elements/tray/tray-module.ts';
 import { bindButton } from '#lib/bind-button.ts';
@@ -13,7 +14,6 @@ import { bindDismiss } from '#lib/dismiss.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { openModule } from '#lib/lazy-module.ts';
 import { renderPzmButton } from '#lib/pzm-button.ts';
-import { requireChild, template } from '#lib/render.ts';
 import { supersede } from '#lib/supersede.ts';
 
 interface QueueParts {
@@ -37,7 +37,7 @@ const renderPopover = template(
 	HTMLDivElement,
 );
 
-export class PlayerQueueButton extends PlayerElement {
+export class PlayerQueueButton extends PzmBaseElement {
 	#parts: QueueParts | undefined;
 
 	protected connect(signal: AbortSignal): void {
@@ -48,7 +48,7 @@ export class PlayerQueueButton extends PlayerElement {
 		const { control, trigger } = this.#parts;
 		const opened = supersede(signal);
 
-		this.appendOnce(control);
+		appendOnce(this, control);
 		trigger.setAttribute('aria-label', labels.queue);
 		bindPreload({ preload: trayModule.preload, store, trigger }, signal);
 		bindDismiss(

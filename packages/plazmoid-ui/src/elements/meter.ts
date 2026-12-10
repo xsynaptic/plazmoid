@@ -1,12 +1,12 @@
 import type { MeterTaper } from '#lib/meter-taper.ts';
 import type { Decibels } from '#lib/units.ts';
 
+import { template } from '#element/render.ts';
 import { PzmElement } from '#elements/pzm-element.ts';
 import { ballisticsRates, fall, rise, stepNeedle } from '#lib/ballistics.ts';
 import { toNumber } from '#lib/math.ts';
 import { meterScale, meterTapers } from '#lib/meter-taper.ts';
 import { parseNumberList } from '#lib/number-list.ts';
-import { template } from '#lib/render.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

@@ -5,6 +5,8 @@ import type { FieldAxis } from '#lib/field.ts';
 import type { ValueSpec } from '#lib/value-mapping.ts';
 import type { ValueModel } from '#lib/value-model.ts';
 
+import { requireChild, template } from '#element/render.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { bindFieldGesture } from '#elements/field-gesture.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { Readout } from '#elements/readout.ts';
@@ -12,10 +14,8 @@ import { PzmValueEvent } from '#elements/value-event.ts';
 import { pointerPosition } from '#lib/field.ts';
 import { focusByPointer } from '#lib/focus-by-pointer.ts';
 import { clampProportion, toNumber } from '#lib/math.ts';
-import { requireChild, template } from '#lib/render.ts';
 import { resetKeys } from '#lib/value-mapping.ts';
 import { createValueModel } from '#lib/value-model.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

@@ -1,6 +1,14 @@
+import {
+	defineOnce,
+	observeResize,
+	readPxProperty,
+	requireChild,
+	requireChildren,
+	template,
+} from '@xsynaptic/plazmoid-ui/element';
+
 import type { PlayerContext } from '#elements/player-context.ts';
 
-import { defineOnce } from '#elements/define-once.ts';
 import { bindOverlayGrab } from '#elements/overlay/overlay-grab.ts';
 import { bindSheets } from '#elements/overlay/overlay-sheets.ts';
 import { bindTabs } from '#elements/overlay/overlay-tabs.ts';
@@ -8,9 +16,6 @@ import { PlayerTracklist } from '#elements/overlay/tracklist.ts';
 import { shapeParts } from '#elements/shape-parts.ts';
 import { holdMenuSurface } from '#elements/track-menu.ts';
 import { cloneIcon } from '#lib/icons.ts';
-import { observeResize } from '#lib/observe-resize.ts';
-import { readPxProperty } from '#lib/read-px-property.ts';
-import { requireChild, requireChildren, template } from '#lib/render.ts';
 import { supersede } from '#lib/supersede.ts';
 
 interface BodyParts {

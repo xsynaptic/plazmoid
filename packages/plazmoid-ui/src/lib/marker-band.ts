@@ -1,6 +1,6 @@
 import type { LayoutPass } from '#lib/layout-batch.ts';
 
-import { readPxProperty } from '#lib/read-px-property.ts';
+import { readPxProperty } from '#element/read-px-property.ts';
 
 interface MarkerLook {
 	dimmed?: boolean;

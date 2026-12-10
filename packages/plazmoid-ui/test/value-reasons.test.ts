@@ -8,9 +8,9 @@ import '#define/number.ts';
 import '#define/slider.ts';
 import '#define/split.ts';
 import '#define/xy.ts';
+import { requireChild } from '#element/render.ts';
 import { PzmValueEvent } from '#elements/value-event.ts';
 import { PzmXy } from '#elements/xy.ts';
-import { requireChild } from '#lib/render.ts';
 
 import { mountControl, mountDial, nextTask, pointerAt, pressKey } from './helpers.ts';
 

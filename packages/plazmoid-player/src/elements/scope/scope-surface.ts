@@ -1,10 +1,9 @@
 import type { PlayerStoreApi } from '@xsynaptic/plazmoid-core';
 
-import '@xsynaptic/plazmoid-ui/define/wave-tint';
 import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
+import '@xsynaptic/plazmoid-ui/define/wave-tint';
+import { defineOnce, observeResize } from '@xsynaptic/plazmoid-ui/element';
 
-import { defineOnce } from '#elements/define-once.ts';
-import { observeResize } from '#lib/observe-resize.ts';
 import { bindLoadedWaveform } from '#waveform/bind-loaded-waveform.ts';
 
 const windowSeconds = 1;

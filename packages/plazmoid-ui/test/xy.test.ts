@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 
 import '#define/xy.ts';
+import { requireChild } from '#element/render.ts';
 import { PzmXy } from '#elements/xy.ts';
-import { requireChild } from '#lib/render.ts';
 
 import { drawnMarkup, pointerAt, pressKey, recordEvents } from './helpers.ts';
 

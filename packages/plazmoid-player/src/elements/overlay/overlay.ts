@@ -1,18 +1,18 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
+import { appendOnce, PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
+
 import type { ViewStore } from '#view/view-store.ts';
 
 import { bindPlayer } from '#elements/bind-player.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { holdMenuSurface } from '#elements/track-menu.ts';
 import { bindDialogPhase } from '#lib/dialog-phase.ts';
-import { template } from '#lib/render.ts';
 import { supersede } from '#lib/supersede.ts';
 
 const renderDialog = template('<dialog class="pzm-overlay"></dialog>', HTMLDialogElement);
 
-export class PlayerOverlay extends PlayerElement {
+export class PlayerOverlay extends PzmBaseElement {
 	readonly #dialog = renderDialog();
 
 	protected connect(signal: AbortSignal): void {
@@ -37,7 +37,7 @@ export class PlayerOverlay extends PlayerElement {
 			signal,
 		);
 
-		this.appendOnce(dialog);
+		appendOnce(this, dialog);
 		dialog.setAttribute('aria-label', labels.nowPlaying);
 		bindPlayer(
 			context,

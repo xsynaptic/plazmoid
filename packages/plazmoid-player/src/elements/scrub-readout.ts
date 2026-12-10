@@ -1,15 +1,19 @@
 import type { PlayerStore } from '@xsynaptic/plazmoid-core';
 
 import { cueIndexAt, loadedDetail, loadedTrack } from '@xsynaptic/plazmoid-core';
+import {
+	appendOnce,
+	PzmBaseElement,
+	requireChild,
+	template,
+	writeText,
+} from '@xsynaptic/plazmoid-ui/element';
 
 import type { ViewStore } from '#view/view-store.ts';
 
 import { bindPlayer } from '#elements/bind-player.ts';
 import { playerContext } from '#elements/player-context.ts';
-import { PlayerElement } from '#elements/player-element.ts';
 import { formatModeClock } from '#lib/format.ts';
-import { requireChild, template } from '#lib/render.ts';
-import { writeText } from '#lib/write-text.ts';
 
 interface ReadoutView {
 	clock: string;
@@ -33,14 +37,14 @@ const renderLayer = template(
 	HTMLDivElement,
 );
 
-export class PlayerScrubReadout extends PlayerElement {
+export class PlayerScrubReadout extends PzmBaseElement {
 	readonly #layer = renderLayer();
 	readonly #clock = requireChild(this.#layer, '.pzm-scrub-readout-clock', HTMLSpanElement);
 	readonly #meta = requireChild(this.#layer, '.pzm-scrub-readout-meta', HTMLSpanElement);
 	readonly #title = requireChild(this.#layer, '.pzm-scrub-readout-title', HTMLSpanElement);
 
 	protected connect(signal: AbortSignal): void {
-		this.appendOnce(this.#layer);
+		appendOnce(this, this.#layer);
 		bindPlayer(
 			playerContext(this),
 			selectReadout,

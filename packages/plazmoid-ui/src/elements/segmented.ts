@@ -1,7 +1,7 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
 
+import { template } from '#element/render.ts';
 import { PzmRadioGroupElement } from '#elements/radio-group.ts';
-import { template } from '#lib/render.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

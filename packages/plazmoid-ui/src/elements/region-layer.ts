@@ -2,13 +2,15 @@ import type { RegionLink } from '#elements/region.ts';
 import type { RegionDragState, RegionSpan } from '#lib/region-drag.ts';
 import type { ValueMapping } from '#lib/value-mapping.ts';
 
+import { readPxProperty } from '#element/read-px-property.ts';
+import { placeChildren, template } from '#element/render.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { linkRegion, ownRegions, PzmRegion } from '#elements/region.ts';
 import { dragThresholdPx } from '#lib/drag-step.ts';
 import { focusByPointer } from '#lib/focus-by-pointer.ts';
 import { onLetGo } from '#lib/let-go.ts';
 import { writeKind } from '#lib/marker-band.ts';
 import { capturePointer } from '#lib/pointer-drag.ts';
-import { readPxProperty } from '#lib/read-px-property.ts';
 import {
 	moveRegionTo,
 	regionAt,
@@ -16,8 +18,6 @@ import {
 	startRegionDrag,
 	stepRegionDrag,
 } from '#lib/region-drag.ts';
-import { placeChildren, template } from '#lib/render.ts';
-import { writeAttribute } from '#lib/write-attribute.ts';
 
 interface LayerHost {
 	axis: () => { startPx: number; travelPx: number };

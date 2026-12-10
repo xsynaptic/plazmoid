@@ -28,8 +28,3 @@ export function renderPzmButton({ className, icons }: ButtonRender) {
 
 	return button;
 }
-
-// Every attribute write re-renders the pzm-button
-export function writeLabel(button: HTMLElement, label: string): void {
-	if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
-}
