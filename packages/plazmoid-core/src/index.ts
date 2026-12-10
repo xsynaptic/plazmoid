@@ -3,7 +3,13 @@ export { observeMediaElement } from '#engine/media-element.ts';
 export { bindMediaSession } from '#engine/media-session.ts';
 export { bind } from '#lib/bind.ts';
 export { guarded } from '#lib/guarded.ts';
-export { createMemoryStorage, readStored, removeStored, writeStored } from '#lib/storage.ts';
+export {
+	createLocalStorage,
+	createMemoryStorage,
+	readStored,
+	removeStored,
+	writeStored,
+} from '#lib/storage.ts';
 export type { PlayerStorage } from '#lib/storage.ts';
 export { bindPageControls } from '#page-controls.ts';
 export type { PageControls } from '#page-controls.ts';

@@ -7,7 +7,7 @@ import type { PlayerUrls, StreamResolution, Track } from '#types.ts';
 
 import { queueStorageKey, queueTracksStorageKey } from '#constants.ts';
 import { createMockEngine } from '#engine/audio-engine-mock.ts';
-import { createMemoryStorage } from '#lib/storage.ts';
+import { createLocalStorage, createMemoryStorage } from '#lib/storage.ts';
 import { createWritablePlayerStore } from '#store/player-store.ts';
 
 export interface StoredOrderRecord {
@@ -35,6 +35,8 @@ export function makeTrack(id: string): Track {
 		trackId: id,
 	};
 }
+
+export const testStorage = createLocalStorage('test');
 
 export const release = [makeTrack('a'), makeTrack('b'), makeTrack('c')];
 
@@ -78,11 +80,11 @@ export function persisted(): StoreApi<PlayerStore> {
 }
 
 export function storeQueue(queue: ReadonlyArray<Track>, order: Partial<StoredOrderRecord>): void {
-	localStorage.setItem(
+	testStorage.setItem(
 		queueStorageKey,
 		JSON.stringify({ ...order, trackIds: queue.map((track) => track.trackId) }),
 	);
-	localStorage.setItem(
+	testStorage.setItem(
 		queueTracksStorageKey,
 		JSON.stringify(Object.fromEntries(queue.map((track) => [track.trackId, track]))),
 	);
@@ -94,7 +96,7 @@ export function withResolver(
 ): StoreApi<PlayerStore> {
 	const store = createWritablePlayerStore({
 		createEngine: fake.createEngine,
-		storage: isPersistent ? undefined : createMemoryStorage(),
+		storage: isPersistent ? testStorage : createMemoryStorage(),
 	});
 
 	store.getState().configure({

@@ -1,11 +1,16 @@
+import type { PlayerStorage } from '@xsynaptic/plazmoid-core/boot';
+
 import type { PlayerPreferences, PreferenceAdapter } from '#preferences/preference-adapter.ts';
 
-import { localPreferences } from '#preferences/local-preferences.ts';
+import { createLocalPreferences } from '#preferences/local-preferences.ts';
 import { toPlayerPreferences } from '#preferences/to-player-preferences.ts';
 
 const loadTimeoutMs = 1000;
 
-export async function loadPreferences(adapter: PreferenceAdapter): Promise<PlayerPreferences> {
+export async function loadPreferences(
+	adapter: PreferenceAdapter,
+	storage: PlayerStorage,
+): Promise<PlayerPreferences> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timedOut = new Promise<undefined>((resolve) => {
 		timer = setTimeout(() => {
@@ -22,5 +27,5 @@ export async function loadPreferences(adapter: PreferenceAdapter): Promise<Playe
 		clearTimeout(timer);
 	}
 
-	return localPreferences.load();
+	return createLocalPreferences(storage).load();
 }

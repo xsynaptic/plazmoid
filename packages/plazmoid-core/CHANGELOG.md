@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-core
 
+## 0.12.0
+
+### Minor Changes
+
+- `storage` is required, and `createLocalStorage(namespace)` keeps a site's keys apart; a restored track `urls.tracks` leaves out is dropped.
+
 ## 0.11.1
 
 ### Patch Changes

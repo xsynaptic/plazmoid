@@ -3,9 +3,9 @@
 // CSS pixels, matching `--pzm-artwork-size`
 export const barArtworkSize = 120;
 
-export const mutedStorageKey = 'pzm-muted';
-export const panelOpenStorageKey = 'pzm-panel-open';
-export const panelZoomStorageKey = 'pzm-panel-zoom';
-export const timeModeStorageKey = 'pzm-time-mode';
-export const volumeStorageKey = 'pzm-volume';
-export const waveformThemeStorageKey = 'pzm-waveform-theme';
+export const mutedStorageKey = 'muted';
+export const panelOpenStorageKey = 'panel-open';
+export const panelZoomStorageKey = 'panel-zoom';
+export const timeModeStorageKey = 'time-mode';
+export const volumeStorageKey = 'volume';
+export const waveformThemeStorageKey = 'waveform-theme';

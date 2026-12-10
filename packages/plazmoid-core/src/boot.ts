@@ -9,7 +9,8 @@ import {
 } from '#constants.ts';
 import { readStored } from '#lib/storage.ts';
 
-export { readStored, removeStored, writeStored } from '#lib/storage.ts';
+export { createLocalStorage, readStored, removeStored, writeStored } from '#lib/storage.ts';
+export type { PlayerStorage } from '#lib/storage.ts';
 
 export interface HeldPresses {
 	pressed: Promise<void>;
@@ -46,7 +47,7 @@ export function holdPresses(page: Document): HeldPresses {
 }
 
 // A page that can queue something, or a listener whose bar is already showing
-export function isPlayerActionable(page: Document, storage?: PlayerStorage): boolean {
+export function isPlayerActionable(page: Document, storage: PlayerStorage): boolean {
 	if (page.querySelector(`${payloadSelector},${controlSelector}`)) return true;
 
 	return readStored(storage, queueStorageKey) !== undefined;

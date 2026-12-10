@@ -1,16 +1,12 @@
 import { createMemoryStorage } from '@xsynaptic/plazmoid-core';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { panelOpenStorageKey } from '#constants.ts';
 import { createViewStore } from '#view/view-store.ts';
 
-afterEach(() => {
-	localStorage.clear();
-});
-
 describe('time mode', () => {
 	test('starts from the mode handed in, so a loaded preference reaches the clock', () => {
-		const store = createViewStore({ timeMode: 'remaining' });
+		const store = createViewStore({ storage: createMemoryStorage(), timeMode: 'remaining' });
 
 		store.getState().toggleTimeMode();
 
@@ -20,28 +16,36 @@ describe('time mode', () => {
 
 describe('panel state', () => {
 	test('persists the open state and restores it on reload', () => {
-		createViewStore().getState().togglePanel();
+		const storage = createMemoryStorage();
 
-		expect(localStorage.getItem(panelOpenStorageKey)).toBe('true');
+		createViewStore({ storage }).getState().togglePanel();
 
-		const restored = createViewStore();
+		expect(storage.getItem(panelOpenStorageKey)).toBe('true');
+
+		const restored = createViewStore({ storage });
 
 		expect(restored.getState().isPanelOpen).toBe(true);
 	});
 
 	test('starts from a zoom between two steps, so a wheel zoom survives a reload', () => {
-		expect(createViewStore({ panelPxPerSecond: 83.25 }).getState().panelPxPerSecond).toBe(83.25);
+		expect(
+			createViewStore({ panelPxPerSecond: 83.25, storage: createMemoryStorage() }).getState()
+				.panelPxPerSecond,
+		).toBe(83.25);
 	});
 
 	test.each([19, 241, NaN])(
 		'ignores a zoom of %s handed in, outside the ladder',
 		(panelPxPerSecond) => {
-			expect(createViewStore({ panelPxPerSecond }).getState().panelPxPerSecond).toBe(70);
+			expect(
+				createViewStore({ panelPxPerSecond, storage: createMemoryStorage() }).getState()
+					.panelPxPerSecond,
+			).toBe(70);
 		},
 	);
 
 	test('steps from between two steps to the nearest one in that direction', () => {
-		const store = createViewStore();
+		const store = createViewStore({ storage: createMemoryStorage() });
 
 		store.getState().setPanelZoom(83.25);
 		store.getState().zoomPanel(1);
@@ -66,7 +70,7 @@ describe('waveform theme', () => {
 	test.each(['', undefined])(
 		'clears the theme for %j without a list, as before themes had one',
 		(theme) => {
-			const store = createViewStore({ waveformTheme: 'magma' });
+			const store = createViewStore({ storage: createMemoryStorage(), waveformTheme: 'magma' });
 
 			store.getState().setWaveformTheme(theme);
 
@@ -77,7 +81,11 @@ describe('waveform theme', () => {
 	test.each(['retired', '', undefined])(
 		'falls back to the first listed theme for %j, so the root never lacks a theme a swatch can draw',
 		(theme) => {
-			const store = createViewStore({ waveformTheme: theme, waveformThemes });
+			const store = createViewStore({
+				storage: createMemoryStorage(),
+				waveformTheme: theme,
+				waveformThemes,
+			});
 
 			expect(store.getState().waveformTheme).toBe('spectral');
 
@@ -90,7 +98,11 @@ describe('waveform theme', () => {
 
 	test("keeps a listed theme handed in, rather than resetting the listener's pick to the first", () => {
 		expect(
-			createViewStore({ waveformTheme: 'magma', waveformThemes }).getState().waveformTheme,
+			createViewStore({
+				storage: createMemoryStorage(),
+				waveformTheme: 'magma',
+				waveformThemes,
+			}).getState().waveformTheme,
 		).toBe('magma');
 	});
 });

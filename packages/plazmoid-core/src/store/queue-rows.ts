@@ -8,11 +8,16 @@ import { resolveTracks } from '#store/resolve-tracks.ts';
 
 // A restored row can predate this build; each is asked for once per document
 export function bindQueueRows(api: StoreApi<PlayerStore>): void {
-	const stale = new Set(api.getState().queue.map((track) => track.trackId));
+	const restored = api.getState().queue;
+	const restoredQueueIds = new Set(restored.map((track) => track.queueId));
+	const stale = new Set(restored.map((track) => track.trackId));
 	if (stale.size === 0) return;
 
-	async function land(resolving: Promise<Array<Track>>): Promise<void> {
-		let tracks: Array<Track>;
+	async function land(
+		trackIds: ReadonlyArray<string>,
+		resolving: Promise<Array<Track> | undefined>,
+	): Promise<void> {
+		let tracks: Array<Track> | undefined;
 
 		try {
 			tracks = await resolving;
@@ -20,7 +25,25 @@ export function bindQueueRows(api: StoreApi<PlayerStore>): void {
 			return;
 		}
 
+		if (!tracks) return;
+
 		api.getState().refreshQueue(tracks);
+
+		const answered = new Set(tracks.map((track) => track.trackId));
+		const { queue, removeAt } = api.getState();
+
+		for (let index = queue.length - 1; index >= 0; index -= 1) {
+			const track = queue[index];
+
+			if (
+				track &&
+				restoredQueueIds.has(track.queueId) &&
+				trackIds.includes(track.trackId) &&
+				!answered.has(track.trackId)
+			) {
+				removeAt(index);
+			}
+		}
 	}
 
 	function heal(): void {
@@ -42,7 +65,7 @@ export function bindQueueRows(api: StoreApi<PlayerStore>): void {
 
 		for (const trackId of trackIds) stale.delete(trackId);
 
-		void land(resolveTracks(resolve, trackIds));
+		void land(trackIds, resolveTracks(resolve, trackIds));
 	}
 
 	heal();

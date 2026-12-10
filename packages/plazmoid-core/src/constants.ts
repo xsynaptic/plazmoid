@@ -2,10 +2,10 @@
 
 export const heldPressAttribute = 'data-pzm-held-press';
 
-export const queueDetailStorageKey = 'pzm-queue-detail';
+export const queueDetailStorageKey = 'queue-detail';
 // Beside the order rather than in it, so a reorder never rewrites every track
-export const queueTracksStorageKey = 'pzm-queue-tracks';
-export const queueStorageKey = 'pzm-queue';
+export const queueTracksStorageKey = 'queue-tracks';
+export const queueStorageKey = 'queue';
 
 // A healthy mobile start takes a few seconds
 export const stallAfterMs = 20_000;

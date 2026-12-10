@@ -1,13 +1,17 @@
-import { createMemoryStorage, createPlayerStore } from '@xsynaptic/plazmoid-core';
+import {
+	createLocalStorage,
+	createMemoryStorage,
+	createPlayerStore,
+} from '@xsynaptic/plazmoid-core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { PlayerPreferences, PreferenceAdapter } from '#preferences/preference-adapter.ts';
 import type { ViewStoreOptions } from '#view/view-store.ts';
 
-import { timeModeStorageKey, volumeStorageKey, waveformThemeStorageKey } from '#constants.ts';
+import { volumeStorageKey } from '#constants.ts';
 import { bindPreferences } from '#preferences/bind-preferences.ts';
 import { loadPreferences } from '#preferences/load-preferences.ts';
-import { localPreferences } from '#preferences/local-preferences.ts';
+import { createLocalPreferences } from '#preferences/local-preferences.ts';
 import { createViewStore } from '#view/view-store.ts';
 
 const listeners: Array<{
@@ -195,13 +199,15 @@ describe('bindPreferences', () => {
 });
 
 describe('loadPreferences', () => {
+	const storage = createMemoryStorage();
+
 	beforeEach(() => {
-		localStorage.setItem(volumeStorageKey, '0.4');
+		storage.setItem(volumeStorageKey, '0.4');
 	});
 
 	test('starts from local values when the load runs past a second, and ignores its late answer', async () => {
 		const late = Promise.withResolvers<PlayerPreferences>();
-		const loaded = loadPreferences({ load: () => late.promise, save: vi.fn() });
+		const loaded = loadPreferences({ load: () => late.promise, save: vi.fn() }, storage);
 
 		await vi.advanceTimersByTimeAsync(1000);
 		late.resolve({ volume: 0.9 });
@@ -215,41 +221,49 @@ describe('loadPreferences', () => {
 
 		vi.stubGlobal('reportError', reportError);
 
-		const loaded = loadPreferences({
-			load: () => {
-				throw failure;
+		const loaded = loadPreferences(
+			{
+				load: () => {
+					throw failure;
+				},
+				save: vi.fn(),
 			},
-			save: vi.fn(),
-		});
+			storage,
+		);
 
 		await expect(loaded).resolves.toStrictEqual({ volume: 0.4 });
 		expect(reportError).toHaveBeenCalledExactlyOnceWith(failure);
 	});
 
 	test('drops a bad field alone and keeps the others', async () => {
-		const loaded = loadPreferences({
-			load: () =>
-				Promise.resolve({
-					isMuted: 'yes',
-					panelPxPerSecond: 999,
-					timeMode: 'remaining',
-					volume: 0.7,
-					waveformTheme: 42,
-				} as unknown as PlayerPreferences),
-			save: vi.fn(),
-		});
+		const loaded = loadPreferences(
+			{
+				load: () =>
+					Promise.resolve({
+						isMuted: 'yes',
+						panelPxPerSecond: 999,
+						timeMode: 'remaining',
+						volume: 0.7,
+						waveformTheme: 42,
+					} as unknown as PlayerPreferences),
+				save: vi.fn(),
+			},
+			storage,
+		);
 
 		await expect(loaded).resolves.toStrictEqual({ timeMode: 'remaining', volume: 0.7 });
 	});
 });
 
-describe('localPreferences', () => {
+describe('createLocalPreferences', () => {
+	const localPreferences = createLocalPreferences(createLocalStorage('site'));
+
 	test('reads every key the release before it wrote, spelled out, so a renamed key fails here rather than losing a setting', () => {
-		localStorage.setItem('pzm-muted', 'true');
-		localStorage.setItem('pzm-panel-zoom', '83.25');
-		localStorage.setItem('pzm-time-mode', 'remaining');
-		localStorage.setItem('pzm-volume', '0.3');
-		localStorage.setItem('pzm-waveform-theme', 'magma');
+		localStorage.setItem('pzm-site-muted', 'true');
+		localStorage.setItem('pzm-site-panel-zoom', '83.25');
+		localStorage.setItem('pzm-site-time-mode', 'remaining');
+		localStorage.setItem('pzm-site-volume', '0.3');
+		localStorage.setItem('pzm-site-waveform-theme', 'magma');
 
 		expect(localPreferences.load()).toStrictEqual({
 			isMuted: true,
@@ -261,13 +275,13 @@ describe('localPreferences', () => {
 	});
 
 	test('writes only the fields it is handed, and removes a cleared theme', () => {
-		localStorage.setItem(volumeStorageKey, '0.3');
-		localStorage.setItem(waveformThemeStorageKey, 'magma');
+		localStorage.setItem('pzm-site-volume', '0.3');
+		localStorage.setItem('pzm-site-waveform-theme', 'magma');
 
 		localPreferences.save({ timeMode: 'remaining', waveformTheme: undefined });
 
-		expect(localStorage.getItem(volumeStorageKey)).toBe('0.3');
-		expect(localStorage.getItem(timeModeStorageKey)).toBe('remaining');
-		expect(localStorage.getItem(waveformThemeStorageKey)).toBeNull();
+		expect(localStorage.getItem('pzm-site-volume')).toBe('0.3');
+		expect(localStorage.getItem('pzm-site-time-mode')).toBe('remaining');
+		expect(localStorage.getItem('pzm-site-waveform-theme')).toBeNull();
 	});
 });

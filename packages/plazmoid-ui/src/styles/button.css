@@ -396,8 +396,7 @@
 
 	/* On the cap, since the button's own `::after` is its target */
 
-	/* fallow-ignore-next-line css-selector-complexity -- the spinner sits on the cap's own pseudo-element, which hosts address as `[busy] .pzm-button-cap::after` */
-	[busy] > .pzm-button:not(:disabled, [aria-disabled='true']) > .pzm-button-cap::after {
+	.pzm-button-cap[data-pzm-essential-motion]::after {
 		position: absolute;
 		inset: 0;
 		pointer-events: none;

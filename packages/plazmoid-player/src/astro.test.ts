@@ -1,7 +1,7 @@
 import type { PlayerUrls, StreamResolution, Track } from '@xsynaptic/plazmoid-core';
 
 import { getByRole } from '@testing-library/dom';
-import { loadedTrack } from '@xsynaptic/plazmoid-core';
+import { createLocalStorage, loadedTrack } from '@xsynaptic/plazmoid-core';
 import { heldPressAttribute } from '@xsynaptic/plazmoid-core/constants';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -76,7 +76,7 @@ function start(hooks?: Partial<AstroPlayerConfig>) {
 		...hooks,
 	}));
 
-	startAstroPlayer(configure);
+	startAstroPlayer('test', configure);
 
 	return configure;
 }
@@ -338,7 +338,7 @@ describe('startAstroPlayer', () => {
 		const reportError = vi.fn();
 
 		vi.stubGlobal('reportError', reportError);
-		localStorage.setItem(volumeStorageKey, '0.3');
+		createLocalStorage('test').setItem(volumeStorageKey, '0.3');
 		stubIdle({ isIdle: true });
 		mountPage({ hasPayload: true });
 

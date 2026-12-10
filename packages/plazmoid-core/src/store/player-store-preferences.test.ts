@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { createMemoryStorage } from '#lib/storage.ts';
 import { createWritablePlayerStore } from '#store/player-store.ts';
-import { configured, fake, persisted, release, resetEngine } from '#test/player-store.ts';
+import {
+	configured,
+	fake,
+	persisted,
+	release,
+	resetEngine,
+	testStorage,
+} from '#test/player-store.ts';
 
 beforeEach(resetEngine);
 
@@ -84,7 +91,7 @@ describe('volume', () => {
 	test('writes no preference to storage, so a site adapter is the only place one is kept', () => {
 		vi.useFakeTimers();
 
-		const setItem = vi.spyOn(localStorage, 'setItem');
+		const setItem = vi.spyOn(testStorage, 'setItem');
 
 		try {
 			const store = persisted();

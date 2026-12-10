@@ -52,16 +52,7 @@ pzm-root {
 	--pzm-panel-wave: #34d399;
 	--pzm-waveform-peaks: #2e2e2e;
 	--pzm-waveform-tint-hue: spectral;
-	--pzm-waveform-tint-dynamics: none;
 	--pzm-waveform-tint-palette: #047857, #6ee7b7;
-	--pzm-waveform-tint-steps: 0;
-	--pzm-waveform-tint-sensitivity: 12;
-	--pzm-waveform-tint-smoothing: 60ms;
-	--pzm-waveform-tint-onset-edge: 0;
-	--pzm-waveform-tint-hardness: 0;
-	--pzm-waveform-outline-curve: 0;
-	--pzm-waveform-peaks-spread: 0s;
-	--pzm-waveform-peaks-depth: 0.6;
 	--pzm-waveform-adjacent-opacity: 0.5;
 	--pzm-waveform-ghost: #a3a3a3;
 	--pzm-waveform-grid: #262626;
@@ -81,16 +72,10 @@ pzm-root {
 	--pzm-volume-dimmed: #047857;
 	--pzm-volume-light-tilt: 17deg;
 	--pzm-volume-relief: 1;
-	--pzm-dial-ring-ratio: 0.075;
-	--pzm-dial-gap-ratio: 0.05;
 	--pzm-dial-indicator-ratio: 0.08;
 	--pzm-dial-indicator-taper: 0.3;
-	--pzm-dial-face-drift: 0.1;
-	--pzm-dial-ridge-pitch: 4px;
-	--pzm-dial-sweep: 300deg;
 
-	/* The dial parses both as px, so another unit reads as its bare number */
-	--pzm-dial-travel: 160px;
+	/* The dial parses it as px, so another unit reads as its bare number */
 	--pzm-volume-travel-bar: 90px;
 	--pzm-gap-wide: 3rem;
 	--pzm-gap: 0.75rem;
@@ -115,7 +100,6 @@ pzm-root {
 	--pzm-line-height: 1.25rem;
 	--pzm-line-height-small: 1rem;
 	--pzm-line-height-large: 1.75rem;
-	--pzm-font-family: inherit;
 	--pzm-font-mono: ui-monospace, menlo, consolas, monospace;
 	--pzm-font-weight-strong: 500;
 	--pzm-button-px: 32;

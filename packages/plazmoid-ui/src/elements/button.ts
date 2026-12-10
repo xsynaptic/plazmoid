@@ -213,6 +213,7 @@ export class PzmButton extends PzmFormElement {
 		writeAttribute(button, 'disabled', this.isDisabled() ? '' : undefined);
 		writeAttribute(button, 'aria-disabled', this.#isSoftDisabled() ? 'true' : undefined);
 		writeAttribute(button, 'aria-busy', this.busy ? 'true' : undefined);
+		this.#markEssentialMotion(button);
 		writeAttribute(button, 'aria-pressed', this.latching ? String(this.pressed) : undefined);
 		this.toggleState('pressed', this.pressed);
 		this.forwardNaming(button, true);
@@ -280,6 +281,13 @@ export class PzmButton extends PzmFormElement {
 
 	#isSoftDisabled(): boolean {
 		return this.softDisabled && !this.isDisabled();
+	}
+
+	#markEssentialMotion(button: HTMLButtonElement): void {
+		requireChild(button, '.pzm-button-cap', HTMLSpanElement).toggleAttribute(
+			'data-pzm-essential-motion',
+			this.busy && !this.isDisabled() && !this.#isSoftDisabled(),
+		);
 	}
 
 	#press(isPressed: boolean): void {

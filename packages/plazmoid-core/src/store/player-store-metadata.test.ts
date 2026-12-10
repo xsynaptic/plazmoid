@@ -35,7 +35,7 @@ function makeCue(title: string, metadata?: unknown): CuePoint {
 	return metadata === undefined ? cue : Object.assign(cue, { metadata });
 }
 
-function createStore(options: WritablePlayerStoreOptions = {}) {
+function createStore(options: Partial<WritablePlayerStoreOptions> = {}) {
 	return createWritablePlayerStore({
 		createEngine: createMockEngine().createEngine,
 		storage: createMemoryStorage(),

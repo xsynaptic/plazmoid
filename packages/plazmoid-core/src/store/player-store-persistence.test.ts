@@ -11,6 +11,7 @@ import {
 	release,
 	resetEngine,
 	storeQueue,
+	testStorage,
 } from '#test/player-store.ts';
 
 // The position drifting between queue changes goes out on `pagehide`
@@ -19,11 +20,11 @@ function leavePage(): void {
 }
 
 function storedTracks(): Record<string, Track> {
-	return JSON.parse(localStorage.getItem(queueTracksStorageKey) ?? '{}') as Record<string, Track>;
+	return JSON.parse(testStorage.getItem(queueTracksStorageKey) ?? '{}') as Record<string, Track>;
 }
 
 function storedOrder(): null | StoredOrderRecord {
-	return JSON.parse(localStorage.getItem(queueStorageKey) ?? 'null') as null | StoredOrderRecord;
+	return JSON.parse(testStorage.getItem(queueStorageKey) ?? 'null') as null | StoredOrderRecord;
 }
 
 beforeEach(resetEngine);
@@ -39,8 +40,8 @@ describe('queue persistence', () => {
 		expect(Object.keys(storedTracks())).toStrictEqual(['a', 'b', 'c']);
 
 		store.getState().clearQueue();
-		expect(localStorage.getItem(queueStorageKey)).toBeNull();
-		expect(localStorage.getItem(queueTracksStorageKey)).toBeNull();
+		expect(testStorage.getItem(queueStorageKey)).toBeNull();
+		expect(testStorage.getItem(queueTracksStorageKey)).toBeNull();
 	});
 
 	test('an advance, a reorder and a shuffle write the order and leave the tracks alone', () => {
@@ -48,7 +49,7 @@ describe('queue persistence', () => {
 
 		store.getState().playQueue(release, 'a');
 
-		const setItem = vi.spyOn(localStorage, 'setItem');
+		const setItem = vi.spyOn(testStorage, 'setItem');
 
 		store.getState().next();
 		store.getState().moveTrack(0, 2);
@@ -70,7 +71,7 @@ describe('queue persistence', () => {
 
 		store.getState().playQueue(release, 'a');
 
-		const setItem = vi.spyOn(localStorage, 'setItem');
+		const setItem = vi.spyOn(testStorage, 'setItem');
 		const queueIds = store.getState().queue.map((track) => track.queueId);
 
 		store.getState().setQueueOrder(queueIds.toReversed());
@@ -88,7 +89,7 @@ describe('queue persistence', () => {
 
 		store.getState().loadQueue([makeTrack('x')]);
 
-		const setItem = vi.spyOn(localStorage, 'setItem');
+		const setItem = vi.spyOn(testStorage, 'setItem');
 
 		store.getState().queueTracks(release);
 
@@ -122,11 +123,11 @@ describe('queue persistence', () => {
 	});
 
 	test('restores an id stored twice as two rows, and follows the loaded one', () => {
-		localStorage.setItem(
+		testStorage.setItem(
 			queueStorageKey,
 			JSON.stringify({ currentIndex: 2, currentTimeSeconds: 42, trackIds: ['a', 'b', 'a'] }),
 		);
-		localStorage.setItem(
+		testStorage.setItem(
 			queueTracksStorageKey,
 			JSON.stringify({ a: makeTrack('a'), b: makeTrack('b') }),
 		);
@@ -144,11 +145,11 @@ describe('queue persistence', () => {
 		['id that has no track', { a: makeTrack('a'), c: makeTrack('c') }],
 		['track that is malformed', { a: makeTrack('a'), b: { trackId: 5 }, c: makeTrack('c') }],
 	])('drops a stored %s and follows the loaded one past it', (_label, tracks) => {
-		localStorage.setItem(
+		testStorage.setItem(
 			queueStorageKey,
 			JSON.stringify({ currentIndex: 2, currentTimeSeconds: 42, trackIds: ['a', 'b', 'c'] }),
 		);
-		localStorage.setItem(queueTracksStorageKey, JSON.stringify(tracks));
+		testStorage.setItem(queueTracksStorageKey, JSON.stringify(tracks));
 
 		const store = persisted();
 
@@ -168,12 +169,12 @@ describe('queue persistence', () => {
 		store.getState().playQueue(release, 'a');
 		store.getState().seek(30);
 		store.getState().clearQueue();
-		localStorage.setItem(queueStorageKey, saved);
+		testStorage.setItem(queueStorageKey, saved);
 		leavePage();
 
-		expect(localStorage.getItem(queueStorageKey)).toBe(saved);
+		expect(testStorage.getItem(queueStorageKey)).toBe(saved);
 
-		localStorage.removeItem(queueStorageKey);
+		testStorage.removeItem(queueStorageKey);
 	});
 
 	test('clears a restored queue once it is emptied', () => {
@@ -187,7 +188,7 @@ describe('queue persistence', () => {
 
 		second.getState().clearQueue();
 
-		expect(localStorage.getItem(queueStorageKey)).toBeNull();
+		expect(testStorage.getItem(queueStorageKey)).toBeNull();
 	});
 
 	test('loads a restored track at the stored position on the first press', async () => {
@@ -210,7 +211,7 @@ describe('queue persistence', () => {
 			});
 		});
 
-		localStorage.removeItem(queueStorageKey);
+		testStorage.removeItem(queueStorageKey);
 	});
 
 	test('restarts a restored track past the threshold rather than stepping back', () => {
@@ -230,7 +231,7 @@ describe('queue persistence', () => {
 		expect(second.getState().currentTimeSeconds).toBe(0);
 		expect(fake.engine.load).not.toHaveBeenCalled();
 
-		localStorage.removeItem(queueStorageKey);
+		testStorage.removeItem(queueStorageKey);
 	});
 
 	test('stamps a restored queue with fresh ids rather than the ones it was stored with', () => {
@@ -248,7 +249,7 @@ describe('queue persistence', () => {
 
 		expect(new Set(ids).size).toBe(ids.length);
 
-		localStorage.removeItem(queueStorageKey);
+		testStorage.removeItem(queueStorageKey);
 	});
 
 	test('ignores a stored entry whose index falls outside the queue', () => {
@@ -275,17 +276,17 @@ describe('queue persistence', () => {
 		const saved = JSON.stringify({ trackIds: ['y'] });
 
 		leavePage();
-		localStorage.setItem(queueStorageKey, saved);
+		testStorage.setItem(queueStorageKey, saved);
 		leavePage();
 
-		expect(localStorage.getItem(queueStorageKey)).toBe(saved);
+		expect(testStorage.getItem(queueStorageKey)).toBe(saved);
 
 		second.getState().seek(30);
 		leavePage();
 
 		expect(storedOrder()?.currentTimeSeconds).toBe(30);
 
-		localStorage.removeItem(queueStorageKey);
+		testStorage.removeItem(queueStorageKey);
 	});
 
 	test('writes a shuffle toggle straight away, and a reload keeps its order', () => {
@@ -307,7 +308,7 @@ describe('queue persistence', () => {
 		expect(second.getState().playOrder).toStrictEqual(playOrder);
 
 		random.mockRestore();
-		localStorage.removeItem(queueStorageKey);
+		testStorage.removeItem(queueStorageKey);
 	});
 
 	test('reshuffles a stored order that is not a permutation of the queue', () => {
@@ -323,11 +324,11 @@ describe('queue persistence', () => {
 	});
 
 	test('drops malformed sources and keeps the track', () => {
-		localStorage.setItem(
+		testStorage.setItem(
 			queueStorageKey,
 			JSON.stringify({ currentIndex: 0, currentTimeSeconds: 0, trackIds: ['a'] }),
 		);
-		localStorage.setItem(
+		testStorage.setItem(
 			queueTracksStorageKey,
 			JSON.stringify({
 				a: { ...makeTrack('a'), sources: [{ url: 'https://cdn.test/a' }, { url: 5 }] },

@@ -76,7 +76,7 @@ test(
 			await page.emulateMedia({ reducedMotion: 'no-preference' });
 		});
 
-		await test.step('a busy button with a spinner spins it after its delay, keeps its legend still and inked, and fades it under reduced motion', async () => {
+		await test.step('a busy button with a spinner spins it after its delay, keeps its legend still and inked, and fades it under reduced motion through a host reset that exempts its marker', async () => {
 			const host = page.locator('#loading-spinner');
 			const spinner = (): Promise<Record<string, string>> =>
 				host.locator('.pzm-button-cap').evaluate((cap) => {
@@ -107,6 +107,10 @@ test(
 				element.setAttribute('busy', '');
 			});
 
+			await page.addStyleTag({
+				content:
+					'@media (prefers-reduced-motion: reduce) { *:not([data-pzm-essential-motion]), *:not([data-pzm-essential-motion])::after { animation: none !important; } }',
+			});
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			const reduced = await spinner();
 

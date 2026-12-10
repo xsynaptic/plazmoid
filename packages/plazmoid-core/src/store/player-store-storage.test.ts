@@ -1,16 +1,8 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 
-import { queueStorageKey } from '#constants.ts';
-import { createMemoryStorage } from '#lib/storage.ts';
+import { createLocalStorage } from '#lib/storage.ts';
 import { createPlayerStore } from '#store/player-store.ts';
-import {
-	fake,
-	makeTrack,
-	persisted,
-	release,
-	resetEngine,
-	storeQueue,
-} from '#test/player-store.ts';
+import { fake, persisted, release, resetEngine } from '#test/player-store.ts';
 
 beforeEach(resetEngine);
 
@@ -37,26 +29,28 @@ describe('storage', () => {
 		}
 	});
 
-	test('a store given its own storage neither reads nor writes localStorage', () => {
-		vi.useFakeTimers();
-		storeQueue(release, { currentIndex: 0, currentTimeSeconds: 42, isShuffling: false });
+	test('stores on one origin under different namespaces keep their own queue', () => {
+		const first = createPlayerStore({
+			createEngine: fake.createEngine,
+			storage: createLocalStorage('first'),
+		});
 
-		const setItem = vi.spyOn(localStorage, 'setItem');
-		const storage = createMemoryStorage();
+		first.getState().loadQueue(release);
 
 		try {
-			const store = createPlayerStore({ createEngine: fake.createEngine, storage });
-
-			expect(store.getState().queue).toHaveLength(0);
-
-			store.getState().loadQueue([makeTrack('x')]);
-			vi.runAllTimers();
-
-			expect(setItem).not.toHaveBeenCalled();
-			expect(storage.getItem(queueStorageKey)).toBeDefined();
+			expect(
+				createPlayerStore({
+					createEngine: fake.createEngine,
+					storage: createLocalStorage('second'),
+				}).getState().queue,
+			).toHaveLength(0);
+			expect(
+				createPlayerStore({
+					createEngine: fake.createEngine,
+					storage: createLocalStorage('first'),
+				}).getState().queue,
+			).toHaveLength(3);
 		} finally {
-			setItem.mockRestore();
-			vi.useRealTimers();
 			localStorage.clear();
 		}
 	});

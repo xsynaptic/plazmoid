@@ -367,7 +367,7 @@ const regionHooks = {
 	renderTrackMetadata: (track) => bpmOf(track.metadata),
 } satisfies AstroPlayerHooks;
 
-startAstroPlayer(() => ({
+startAstroPlayer('playground', () => ({
 	load: async () => {
 		await wait(settings.bindDelay);
 

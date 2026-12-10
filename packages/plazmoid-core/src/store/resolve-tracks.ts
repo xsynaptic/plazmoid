@@ -5,9 +5,9 @@ import { toStoredTrack } from '#store/stored-shapes.ts';
 export async function resolveTracks(
 	resolve: NonNullable<PlayerUrls['tracks']>,
 	trackIds: ReadonlyArray<string>,
-): Promise<Array<Track>> {
+): Promise<Array<Track> | undefined> {
 	const answered: unknown = await resolve(trackIds);
-	if (!Array.isArray(answered)) return [];
+	if (!Array.isArray(answered)) return undefined;
 
 	const rows = new Map<string, Track>();
 

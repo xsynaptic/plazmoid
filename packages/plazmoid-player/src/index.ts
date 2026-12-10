@@ -3,7 +3,7 @@ export type { PlayerOptions } from '#elements/create-player.ts';
 export type { PlayerRoot } from '#elements/player-root.ts';
 export { LazyModuleError } from '#lib/lazy-module.ts';
 export { bindPreferences } from '#preferences/bind-preferences.ts';
-export { localPreferences } from '#preferences/local-preferences.ts';
+export { createLocalPreferences } from '#preferences/local-preferences.ts';
 export type { PlayerPreferences, PreferenceAdapter } from '#preferences/preference-adapter.ts';
 export type {
 	IconName,

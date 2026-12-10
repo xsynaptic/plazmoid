@@ -1,5 +1,18 @@
 # @xsynaptic/plazmoid-player
 
+## 0.22.0
+
+### Minor Changes
+
+- `startAstroPlayer` takes a storage namespace first; `theme.css` drops plazmoid-ui's defaults and `--pzm-font-family`.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.42.0
+  - @xsynaptic/plazmoid-core@0.12.0
+
 ## 0.21.0
 
 ### Minor Changes

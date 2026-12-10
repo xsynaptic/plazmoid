@@ -111,17 +111,13 @@ export interface InitialPreferences {
 export type PlayerStoreOptions = InitialPreferences &
 	MetadataParsers & {
 		createEngine?: CreateAudioEngine | undefined;
-		storage?: PlayerStorage | undefined;
+		storage: PlayerStorage;
 	};
-
-export type PlayerStoreArguments = object extends MetadataParsers
-	? [options?: PlayerStoreOptions]
-	: [options: PlayerStoreOptions];
 
 // Every parser optional, so a test builds a store with or without one whatever is registered
 export interface WritablePlayerStoreOptions extends InitialPreferences {
 	createEngine?: CreateAudioEngine | undefined;
 	parseCueMetadata?: MetadataParser<CueMetadata> | undefined;
 	parseTrackMetadata?: MetadataParser<TrackMetadata> | undefined;
-	storage?: PlayerStorage | undefined;
+	storage: PlayerStorage;
 }

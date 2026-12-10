@@ -72,13 +72,13 @@ export function bindPageControls(
 	const landResolved = async (
 		press: RowPress,
 		payload: Array<Track>,
-		resolving: Promise<Array<Track>>,
+		resolving: Promise<Array<Track> | undefined>,
 	): Promise<void> => {
 		const pressNumber = latestPress;
 		let resolved: Array<Track>;
 
 		try {
-			resolved = await resolving;
+			resolved = (await resolving) ?? [];
 		} catch {
 			return;
 		}

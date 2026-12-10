@@ -53,7 +53,7 @@ export function createPlayerPersistence({
 }: {
 	intake: MetadataIntake;
 	nextQueueId: NextQueueId;
-	storage: PlayerStorage | undefined;
+	storage: PlayerStorage;
 }): PlayerPersistence {
 	let persistedDetail: TrackDetail | undefined;
 	let persistedDetailId: string | undefined;
@@ -183,7 +183,7 @@ function onPageLeft(flush: () => void): void {
 	window.addEventListener('pagehide', flush);
 }
 
-function readStoredDetails(storage: PlayerStorage | undefined): Map<string, TrackDetail> {
+function readStoredDetails(storage: PlayerStorage): Map<string, TrackDetail> {
 	const stored = readStored(storage, queueDetailStorageKey);
 	if (stored === undefined) return new Map();
 
@@ -205,7 +205,7 @@ function readStoredDetails(storage: PlayerStorage | undefined): Map<string, Trac
 	}
 }
 
-function readStoredTracks(storage: PlayerStorage | undefined): Map<string, unknown> {
+function readStoredTracks(storage: PlayerStorage): Map<string, unknown> {
 	const stored = readStored(storage, queueTracksStorageKey);
 	if (stored === undefined) return new Map();
 
@@ -215,7 +215,7 @@ function readStoredTracks(storage: PlayerStorage | undefined): Map<string, unkno
 }
 
 // Only this store writes the entry, so the guard covers a stale or hand-edited one rather than a foreign schema
-function readStoredQueue(storage: PlayerStorage | undefined): StoredQueue | undefined {
+function readStoredQueue(storage: PlayerStorage): StoredQueue | undefined {
 	const stored = readStored(storage, queueStorageKey);
 	if (stored === undefined) return undefined;
 
@@ -244,7 +244,7 @@ function readStoredQueue(storage: PlayerStorage | undefined): StoredQueue | unde
 }
 
 function restoredQueue(
-	storage: PlayerStorage | undefined,
+	storage: PlayerStorage,
 	{ intake, nextQueueId }: { intake: MetadataIntake; nextQueueId: NextQueueId },
 ): RestoredQueue | undefined {
 	const stored = readStoredQueue(storage);
@@ -270,10 +270,7 @@ function restoredQueue(
 	};
 }
 
-function storedPositions(
-	storage: PlayerStorage | undefined,
-	trackIds: unknown,
-): Array<Track | undefined> {
+function storedPositions(storage: PlayerStorage, trackIds: unknown): Array<Track | undefined> {
 	if (!Array.isArray(trackIds)) return [];
 
 	const tracks = readStoredTracks(storage);
@@ -300,7 +297,7 @@ function storedTimeSeconds(currentTimeSeconds: unknown): number {
 }
 
 function writeDetail(
-	storage: PlayerStorage | undefined,
+	storage: PlayerStorage,
 	trackId: string | undefined,
 	detail: TrackDetail | undefined,
 ): void {

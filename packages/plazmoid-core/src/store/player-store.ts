@@ -6,7 +6,7 @@ import type {
 	PlayerState,
 	PlayerStore,
 	PlayerStoreApi,
-	PlayerStoreArguments,
+	PlayerStoreOptions,
 	WritablePlayerStoreOptions,
 } from '#store/player-types.ts';
 
@@ -41,18 +41,18 @@ const initialPlayerState: Omit<PlayerState, 'isMuted' | 'volume'> = {
 	urls: undefined,
 };
 
-export function createPlayerStore(...[options]: PlayerStoreArguments): PlayerStoreApi {
+export function createPlayerStore(options: PlayerStoreOptions): PlayerStoreApi {
 	return createWritablePlayerStore(options);
 }
 
 // The action groups reach each other through `get()`, so they compose as one flat dispatch table
 export function createWritablePlayerStore(
-	options?: WritablePlayerStoreOptions,
+	options: WritablePlayerStoreOptions,
 ): StoreApi<PlayerStore> {
-	const createEngine = options?.createEngine ?? createAudioEngine;
-	const intake = createMetadataIntake(options ?? {});
+	const createEngine = options.createEngine ?? createAudioEngine;
+	const intake = createMetadataIntake(options);
 	const nextQueueId = createQueueIds();
-	const persistence = createPlayerPersistence({ intake, nextQueueId, storage: options?.storage });
+	const persistence = createPlayerPersistence({ intake, nextQueueId, storage: options.storage });
 	const playedEntries = createPlayedEntries();
 
 	const store = createStore<PlayerStore>()((_set, _get, api) => {
@@ -60,7 +60,7 @@ export function createWritablePlayerStore(
 
 		return {
 			...initialPlayerState,
-			...initialPreferences(options ?? {}),
+			...initialPreferences(options),
 			...persistence.restore(),
 			...createPreferenceActions({ api, playback }),
 			...createQueueActions({ api, intake, nextQueueId, playback }),

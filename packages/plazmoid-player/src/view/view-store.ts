@@ -41,7 +41,7 @@ export type ViewStoreApi = Omit<StoreApi<ViewStore>, 'setState'>;
 
 export interface ViewStoreOptions {
 	panelPxPerSecond?: number | undefined;
-	storage?: PlayerStorage | undefined;
+	storage: PlayerStorage;
 	timeMode?: PlayerTimeMode | undefined;
 	waveformTheme?: string | undefined;
 	waveformThemes?: ReadonlyArray<WaveformTheme> | undefined;
@@ -58,8 +58,8 @@ const initialViewState: ViewState = {
 	waveformThemes: [],
 };
 
-export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
-	const waveformThemes = options?.waveformThemes ?? [];
+export function createViewStore(options: ViewStoreOptions): ViewStoreApi {
+	const waveformThemes = options.waveformThemes ?? [];
 	const store = createStore<ViewStore>()((set, get) => {
 		function applyPanelZoom(panelPxPerSecond: number): void {
 			if (get().panelPxPerSecond === panelPxPerSecond) return;
@@ -69,8 +69,8 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 
 		return {
 			...initialViewState,
-			...readStoredView(options?.storage),
-			panelPxPerSecond: initialPanelZoom(options?.panelPxPerSecond),
+			...readStoredView(options.storage),
+			panelPxPerSecond: initialPanelZoom(options.panelPxPerSecond),
 			setOverlayOpen: (isOpen) => {
 				if (get().isOverlayOpen === isOpen) return;
 
@@ -106,7 +106,7 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 				set({ waveformTheme });
 			},
 
-			timeMode: options?.timeMode ?? initialViewState.timeMode,
+			timeMode: options.timeMode ?? initialViewState.timeMode,
 
 			toggleOverlay: () => {
 				set((state) => ({ isOverlayOpen: !state.isOverlayOpen }));
@@ -124,7 +124,7 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 				set((state) => ({ isTrayOpen: !state.isTrayOpen }));
 			},
 
-			waveformTheme: listedTheme(options?.waveformTheme, waveformThemes),
+			waveformTheme: listedTheme(options.waveformTheme, waveformThemes),
 
 			waveformThemes,
 
@@ -135,7 +135,7 @@ export function createViewStore(options?: ViewStoreOptions): ViewStoreApi {
 	});
 
 	// After the stored state lands in the initializer, so restoring it writes nothing back
-	bindViewPersistence(store, options?.storage);
+	bindViewPersistence(store, options.storage);
 
 	return store;
 }

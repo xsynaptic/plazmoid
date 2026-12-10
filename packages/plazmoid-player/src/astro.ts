@@ -2,12 +2,13 @@ import type {
 	PageControls,
 	PlaybackEvent,
 	PlayerPress,
+	PlayerStorage,
 	PlayerStoreApi,
 	PlayerStoreOptions,
 	PlayerUrls,
 } from '@xsynaptic/plazmoid-core';
 
-import { holdPresses, isPlayerActionable } from '@xsynaptic/plazmoid-core/boot';
+import { createLocalStorage, holdPresses, isPlayerActionable } from '@xsynaptic/plazmoid-core/boot';
 
 import type { PlayerOptions } from '#elements/create-player.ts';
 import type { PlayerRoot } from '#elements/player-root.ts';
@@ -19,7 +20,7 @@ import type { ViewStoreApi } from '#view/view-store.ts';
 import { bindAstroRouter, loadPersistedStylesheet } from '#lib/astro-router.ts';
 import { requestIdle } from '#lib/request-idle.ts';
 import { loadPreferences } from '#preferences/load-preferences.ts';
-import { localPreferences } from '#preferences/local-preferences.ts';
+import { createLocalPreferences } from '#preferences/local-preferences.ts';
 import {
 	pickPreferences,
 	playerStorePreferenceKeys,
@@ -75,17 +76,19 @@ const parserKeys = ['parseCueMetadata', 'parseTrackMetadata'];
 const started = new WeakSet<Element>();
 
 export function startAstroPlayer(
+	namespace: string,
 	configure: (host: Element, data: unknown) => AstroPlayerConfig,
 ): void {
+	const storage = createLocalStorage(namespace);
 	const start = async (): Promise<void> => {
 		const host = document.querySelector(hostSelector);
-		if (!host || started.has(host) || !isPlayerActionable(document)) return;
+		if (!host || started.has(host) || !isPlayerActionable(document, storage)) return;
 
 		// Marked before parsing, so a script that fails is reported once, not on every navigation
 		started.add(host);
 
 		try {
-			await mountPlayer(host, configure(host, readHostData(host)));
+			await mountPlayer(host, configure(host, readHostData(host)), storage);
 		} catch (error) {
 			reportError(error);
 		}
@@ -97,11 +100,15 @@ export function startAstroPlayer(
 	});
 }
 
-async function mountPlayer(host: Element, config: AstroPlayerConfig): Promise<void> {
+async function mountPlayer(
+	host: Element,
+	config: AstroPlayerConfig,
+	storage: PlayerStorage,
+): Promise<void> {
 	const {
 		load,
 		player,
-		preferences = localPreferences,
+		preferences = createLocalPreferences(storage),
 		seekSeconds,
 		stylesheetUrl,
 		urls,
@@ -123,15 +130,17 @@ async function mountPlayer(host: Element, config: AstroPlayerConfig): Promise<vo
 		import('@xsynaptic/plazmoid-core'),
 		import('#index.ts'),
 		loadHooks(load),
-		loadPreferences(preferences),
+		loadPreferences(preferences, storage),
 	]);
 
 	const store = core.createPlayerStore({
 		...metadataParsers(config),
 		...pickPreferences(loadedPreferences, playerStorePreferenceKeys),
+		storage,
 	});
 	const view = createViewStore({
 		...pickPreferences(loadedPreferences, viewStorePreferenceKeys),
+		storage,
 		waveformThemes,
 	});
 

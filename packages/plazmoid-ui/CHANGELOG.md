@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.42.0
+
+### Minor Changes
+
+- A busy button's cap carries `data-pzm-essential-motion` for reduced-motion resets to exempt.
+
 ## 0.41.0
 
 ### Minor Changes

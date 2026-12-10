@@ -5,9 +5,14 @@ Playback for the Plazmoid audio player, with no interface of its own. It plays a
 ## Usage
 
 ```ts
-import { bindMediaSession, bindPageControls, createPlayerStore } from '@xsynaptic/plazmoid-core';
+import {
+	bindMediaSession,
+	bindPageControls,
+	createLocalStorage,
+	createPlayerStore,
+} from '@xsynaptic/plazmoid-core';
 
-const store = createPlayerStore();
+const store = createPlayerStore({ storage: createLocalStorage('my-site') });
 
 store.getState().configure({
 	urls: {
@@ -74,12 +79,14 @@ Call `refresh()` on the controls `bindPageControls` returns after a client-side 
 `./boot` is small enough for a page's eager script. It holds on to presses while the rest of the player loads:
 
 ```ts
-import { holdPresses, isPlayerActionable } from '@xsynaptic/plazmoid-core/boot';
+import { createLocalStorage, holdPresses, isPlayerActionable } from '@xsynaptic/plazmoid-core/boot';
 
-if (isPlayerActionable(document)) {
+const storage = createLocalStorage('my-site');
+
+if (isPlayerActionable(document, storage)) {
 	const presses = holdPresses(document);
 	const { bindPageControls, createPlayerStore } = await import('@xsynaptic/plazmoid-core');
-	const store = createPlayerStore();
+	const store = createPlayerStore({ storage });
 
 	bindPageControls(store, document);
 	presses.release();

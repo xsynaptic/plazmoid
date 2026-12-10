@@ -10,6 +10,7 @@ import { createMockEngine } from '#engine/audio-engine-mock.ts';
 import { createMemoryStorage } from '#lib/storage.ts';
 import { createWritablePlayerStore } from '#store/player-store.ts';
 import { isDetailPending } from '#store/selectors.ts';
+import { testStorage } from '#test/player-store.ts';
 
 const waveform = {
 	formatVersion: 2,
@@ -32,7 +33,7 @@ function createStore(
 ): StoreApi<PlayerStore> {
 	const store = createWritablePlayerStore({
 		createEngine: createMockEngine().createEngine,
-		storage: isPersistent ? undefined : createMemoryStorage(),
+		storage: isPersistent ? testStorage : createMemoryStorage(),
 	});
 
 	store.getState().configure({
@@ -326,14 +327,14 @@ describe('detail persistence', () => {
 		store.getState().loadQueue([makeTrack('a'), makeTrack('b')]);
 		await settle();
 
-		expect(JSON.parse(localStorage.getItem(queueDetailStorageKey) ?? '{}')).toStrictEqual({
+		expect(JSON.parse(testStorage.getItem(queueDetailStorageKey) ?? '{}')).toStrictEqual({
 			a: strip,
 		});
 
 		store.getState().removeAt(0);
 
 		expect(store.getState().details.get('b')).toStrictEqual({});
-		expect(localStorage.getItem(queueDetailStorageKey)).toBeNull();
+		expect(testStorage.getItem(queueDetailStorageKey)).toBeNull();
 	});
 
 	test('holds the displayed track alone, following it through an advance', async () => {
@@ -344,13 +345,13 @@ describe('detail persistence', () => {
 		store.getState().playQueue([makeTrack('a'), makeTrack('bb')], 'a');
 		await settle();
 
-		expect(JSON.parse(localStorage.getItem(queueDetailStorageKey) ?? '{}')).toStrictEqual({
+		expect(JSON.parse(testStorage.getItem(queueDetailStorageKey) ?? '{}')).toStrictEqual({
 			a: { trackCount: 1 },
 		});
 
 		store.getState().next();
 
-		expect(JSON.parse(localStorage.getItem(queueDetailStorageKey) ?? '{}')).toStrictEqual({
+		expect(JSON.parse(testStorage.getItem(queueDetailStorageKey) ?? '{}')).toStrictEqual({
 			bb: { trackCount: 2 },
 		});
 	});
@@ -360,7 +361,7 @@ describe('detail persistence', () => {
 
 		first.getState().loadQueue([makeTrack('a'), makeTrack('b')]);
 		await settle();
-		localStorage.setItem(queueDetailStorageKey, JSON.stringify({ a: strip, b: { trackCount: 9 } }));
+		testStorage.setItem(queueDetailStorageKey, JSON.stringify({ a: strip, b: { trackCount: 9 } }));
 
 		const second = createStore(offline, { isPersistent: true });
 
@@ -384,7 +385,7 @@ describe('detail persistence', () => {
 
 		first.getState().loadQueue([makeTrack('a')]);
 		await settle();
-		localStorage.setItem(
+		testStorage.setItem(
 			queueDetailStorageKey,
 			JSON.stringify({ a: { cuePoints, peaks: versionOne, waveformOverview: 'M8w=' } }),
 		);
@@ -404,7 +405,7 @@ describe('detail persistence', () => {
 		const store = createStore(() => Promise.resolve(strip), { isPersistent: true });
 		const saved = JSON.stringify({ a: strip });
 
-		localStorage.setItem(queueDetailStorageKey, saved);
+		testStorage.setItem(queueDetailStorageKey, saved);
 
 		store.getState().refreshQueue([makeTrack('a')]);
 		store.getState().clearQueue();
@@ -420,7 +421,7 @@ describe('detail persistence', () => {
 		visibility.mockRestore();
 		window.dispatchEvent(new Event('pagehide'));
 
-		expect(localStorage.getItem(queueDetailStorageKey)).toBe(saved);
+		expect(testStorage.getItem(queueDetailStorageKey)).toBe(saved);
 	});
 
 	test('restores a queued detail before the host is asked, and keeps it when the host fails', async () => {
@@ -451,7 +452,7 @@ describe('detail persistence', () => {
 		await settle();
 
 		expect(second.getState().details.get('a')).toBe(newer);
-		expect(JSON.parse(localStorage.getItem(queueDetailStorageKey) ?? '{}')).toStrictEqual({
+		expect(JSON.parse(testStorage.getItem(queueDetailStorageKey) ?? '{}')).toStrictEqual({
 			a: newer,
 		});
 	});
@@ -462,7 +463,7 @@ describe('detail persistence', () => {
 		first.getState().loadQueue([makeTrack('a')]);
 		await settle();
 
-		const setItem = vi.spyOn(localStorage, 'setItem');
+		const setItem = vi.spyOn(testStorage, 'setItem');
 		const second = createStore(() => Promise.resolve({ ...strip }), { isPersistent: true });
 
 		await settle();
@@ -479,10 +480,10 @@ describe('detail persistence', () => {
 		store.getState().loadQueue([makeTrack('a')]);
 		await settle();
 
-		expect(localStorage.getItem(queueDetailStorageKey)).not.toBeNull();
+		expect(testStorage.getItem(queueDetailStorageKey)).not.toBeNull();
 
 		store.getState().clearQueue();
 
-		expect(localStorage.getItem(queueDetailStorageKey)).toBeNull();
+		expect(testStorage.getItem(queueDetailStorageKey)).toBeNull();
 	});
 });

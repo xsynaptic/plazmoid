@@ -1,6 +1,5 @@
 pzm-root {
 	display: block;
-	font-family: var(--pzm-font-family);
 }
 
 pzm-artist-line:not([hidden]),

@@ -19,26 +19,40 @@ export function createMemoryStorage(): PlayerStorage {
 	};
 }
 
+export function createLocalStorage(namespace: string): PlayerStorage {
+	const prefix = `pzm-${namespace}-`;
+
+	return {
+		getItem: (key) => localStorage.getItem(prefix + key),
+		removeItem: (key) => {
+			localStorage.removeItem(prefix + key);
+		},
+		setItem: (key, value) => {
+			localStorage.setItem(prefix + key, value);
+		},
+	};
+}
+
 // Reaching for `localStorage` throws where the getter does: Safari with cookies blocked, a sandboxed iframe
-export function readStored(storage: PlayerStorage | undefined, key: string): string | undefined {
+export function readStored(storage: PlayerStorage, key: string): string | undefined {
 	try {
-		return (storage ?? localStorage).getItem(key) ?? undefined;
+		return storage.getItem(key) ?? undefined;
 	} catch {
 		return undefined;
 	}
 }
 
-export function removeStored(storage: PlayerStorage | undefined, key: string): void {
+export function removeStored(storage: PlayerStorage, key: string): void {
 	try {
-		(storage ?? localStorage).removeItem(key);
+		storage.removeItem(key);
 	} catch {
 		return;
 	}
 }
 
-export function writeStored(storage: PlayerStorage | undefined, key: string, value: string): void {
+export function writeStored(storage: PlayerStorage, key: string, value: string): void {
 	try {
-		(storage ?? localStorage).setItem(key, value);
+		storage.setItem(key, value);
 	} catch {
 		return;
 	}

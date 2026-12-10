@@ -2,7 +2,7 @@ import type { CuePoint, PlayerStoreOptions, Track } from '@xsynaptic/plazmoid-co
 import type { PlayerOptions } from '@xsynaptic/plazmoid-player';
 import type { AstroPlayerConfig, AstroPlayerHooks } from '@xsynaptic/plazmoid-player/astro';
 
-import { createPlayerStore } from '@xsynaptic/plazmoid-core';
+import { createMemoryStorage, createPlayerStore } from '@xsynaptic/plazmoid-core';
 
 function parseBpm(value: unknown): undefined | { bpm?: string } {
 	if (typeof value !== 'object' || value === null) return undefined;
@@ -11,6 +11,8 @@ function parseBpm(value: unknown): undefined | { bpm?: string } {
 
 	return typeof bpm === 'string' ? { bpm } : {};
 }
+
+const storage = createMemoryStorage();
 
 export const narrowedBpm: string | undefined = ({} as Track).metadata?.bpm;
 export const narrowedCueBpm: string | undefined = ({} as CuePoint).metadata?.bpm;
@@ -27,18 +29,20 @@ export const track = {
 export const parsed = createPlayerStore({
 	parseCueMetadata: parseBpm,
 	parseTrackMetadata: parseBpm,
+	storage,
 });
 
 // @ts-expect-error the parsers are required once metadata is registered
-export const unparsed = createPlayerStore();
+export const unparsed = createPlayerStore({ storage });
 
 // @ts-expect-error each registered metadata needs its own parser
-export const halfParsed: PlayerStoreOptions = { parseTrackMetadata: parseBpm };
+export const halfParsed: PlayerStoreOptions = { parseTrackMetadata: parseBpm, storage };
 
 export const wrongParser: PlayerStoreOptions = {
 	parseCueMetadata: parseBpm,
 	// @ts-expect-error a parser returns the registered type
 	parseTrackMetadata: (value: unknown) => (value === undefined ? undefined : { bpm: 1 }),
+	storage,
 };
 
 const player = {} as AstroPlayerConfig['player'];

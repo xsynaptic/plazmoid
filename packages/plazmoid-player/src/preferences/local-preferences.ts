@@ -1,3 +1,5 @@
+import type { PlayerStorage } from '@xsynaptic/plazmoid-core/boot';
+
 import { readStored, removeStored, writeStored } from '@xsynaptic/plazmoid-core/boot';
 
 import type { PreferenceAdapter } from '#preferences/preference-adapter.ts';
@@ -11,48 +13,50 @@ import {
 } from '#constants.ts';
 import { toPlayerPreferences } from '#preferences/to-player-preferences.ts';
 
-export const localPreferences: PreferenceAdapter = {
-	load: () =>
-		toPlayerPreferences({
-			isMuted: readFlag(mutedStorageKey),
-			panelPxPerSecond: readNumber(panelZoomStorageKey),
-			timeMode: readStored(undefined, timeModeStorageKey),
-			volume: readNumber(volumeStorageKey),
-			waveformTheme: readStored(undefined, waveformThemeStorageKey),
-		}),
+export function createLocalPreferences(storage: PlayerStorage): PreferenceAdapter {
+	return {
+		load: () =>
+			toPlayerPreferences({
+				isMuted: readFlag(storage, mutedStorageKey),
+				panelPxPerSecond: readNumber(storage, panelZoomStorageKey),
+				timeMode: readStored(storage, timeModeStorageKey),
+				volume: readNumber(storage, volumeStorageKey),
+				waveformTheme: readStored(storage, waveformThemeStorageKey),
+			}),
 
-	save: (changes) => {
-		const { isMuted, panelPxPerSecond, timeMode, volume } = changes;
+		save: (changes) => {
+			const { isMuted, panelPxPerSecond, timeMode, volume } = changes;
 
-		if (isMuted !== undefined) writeStored(undefined, mutedStorageKey, String(isMuted));
-		if (panelPxPerSecond !== undefined) {
-			writeStored(undefined, panelZoomStorageKey, String(panelPxPerSecond));
-		}
-		if (timeMode !== undefined) writeStored(undefined, timeModeStorageKey, timeMode);
-		if (volume !== undefined) writeStored(undefined, volumeStorageKey, String(volume));
-		if ('waveformTheme' in changes) writeWaveformTheme(changes.waveformTheme);
-	},
-};
+			if (isMuted !== undefined) writeStored(storage, mutedStorageKey, String(isMuted));
+			if (panelPxPerSecond !== undefined) {
+				writeStored(storage, panelZoomStorageKey, String(panelPxPerSecond));
+			}
+			if (timeMode !== undefined) writeStored(storage, timeModeStorageKey, timeMode);
+			if (volume !== undefined) writeStored(storage, volumeStorageKey, String(volume));
+			if ('waveformTheme' in changes) writeWaveformTheme(storage, changes.waveformTheme);
+		},
+	};
+}
 
-function readFlag(key: string): boolean | undefined {
-	const stored = readStored(undefined, key);
+function readFlag(storage: PlayerStorage, key: string): boolean | undefined {
+	const stored = readStored(storage, key);
 	if (stored === undefined) return undefined;
 
 	return stored === 'true';
 }
 
-function readNumber(key: string): number | undefined {
-	const stored = readStored(undefined, key);
+function readNumber(storage: PlayerStorage, key: string): number | undefined {
+	const stored = readStored(storage, key);
 	if (stored === undefined) return undefined;
 
 	return Number(stored);
 }
 
-function writeWaveformTheme(theme: string | undefined): void {
+function writeWaveformTheme(storage: PlayerStorage, theme: string | undefined): void {
 	if (theme === undefined) {
-		removeStored(undefined, waveformThemeStorageKey);
+		removeStored(storage, waveformThemeStorageKey);
 		return;
 	}
 
-	writeStored(undefined, waveformThemeStorageKey, theme);
+	writeStored(storage, waveformThemeStorageKey, theme);
 }
