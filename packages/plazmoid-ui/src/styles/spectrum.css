@@ -1,0 +1,118 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-spectrum-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 96px;
+}
+
+@property --_pzm-spectrum-length {
+	syntax: '<length-percentage>';
+	inherits: true;
+	initial-value: 320px;
+}
+
+@property --_pzm-spectrum-lit {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(245 158 10);
+}
+
+@property --_pzm-spectrum-hot {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(250 115 20);
+}
+
+@property --_pzm-spectrum-clip {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(240 70 70);
+}
+
+@property --_pzm-spectrum-grid {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-spectrum-hot-from {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: -12;
+}
+
+@property --_pzm-spectrum-clip-from {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: -3;
+}
+
+@layer pzm.control {
+	:is(pzm-spectrum, .pzm-spectrum) {
+		--_pzm-spectrum-size: var(--pzm-spectrum-size, 6rem);
+		--_pzm-spectrum-length: var(--pzm-spectrum-length, 20rem);
+	}
+
+	:has(> .pzm-spectrum):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-spectrum:not(:defined, [hidden]) {
+		display: block;
+		visibility: hidden;
+		flex-shrink: 0;
+		inline-size: var(--_pzm-spectrum-length);
+		block-size: var(--_pzm-spectrum-size);
+	}
+
+	.pzm-spectrum {
+		--_pzm-unit: calc(var(--_pzm-spectrum-size) / 48);
+		--_pzm-spectrum-lit: var(--_pzm-lit);
+		--_pzm-spectrum-hot: var(--_pzm-lit-warning);
+		--_pzm-spectrum-clip: var(--_pzm-lit-danger);
+		--_pzm-spectrum-grid: color-mix(in oklab, currentcolor 20%, transparent);
+		--_pzm-spectrum-hot-from: var(--pzm-spectrum-hot-from, -12);
+		--_pzm-spectrum-clip-from: var(--pzm-spectrum-clip-from, -3);
+
+		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
+		position: relative;
+		display: grid;
+		flex-shrink: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		inline-size: var(--_pzm-spectrum-length);
+		block-size: var(--_pzm-spectrum-size);
+
+		/* The canvas's backing size would otherwise feed an intrinsically sized parent */
+		contain: size;
+		user-select: none;
+	}
+
+	[fill] > .pzm-spectrum,
+	pzm-spectrum[fill]:not(:defined, [hidden]) {
+		block-size: 100%;
+	}
+
+	.pzm-spectrum-canvas {
+		--_pzm-spectrum-corner: max(
+			0px,
+			var(--_pzm-screen-radius, 0px) - var(--_pzm-screen-inset, 0px)
+		);
+
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		border-end-start-radius: var(--_pzm-spectrum-corner);
+		border-end-end-radius: var(--_pzm-spectrum-corner);
+	}
+
+	/* Opaque, since a system highlight carries alpha that would blend the bars into what is behind them */
+	@media (forced-colors: active) {
+		.pzm-spectrum {
+			--_pzm-spectrum-lit: rgb(from CanvasText r g b / 100%);
+			--_pzm-spectrum-hot: rgb(from Highlight r g b / 100%);
+			--_pzm-spectrum-clip: rgb(from Highlight r g b / 100%);
+			--_pzm-spectrum-grid: rgb(from GrayText r g b / 100%);
+		}
+	}
+}

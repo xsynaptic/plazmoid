@@ -1,0 +1,11 @@
+@layer pzm {
+	.pzm-skin-ivory {
+		--pzm-relief: 1;
+		--pzm-cap: oklch(85.5% 0.024 85deg);
+		--pzm-cap-hover: oklch(90.5% 0.02 85deg);
+		--pzm-keyboard-white: oklch(95% 0.018 85deg);
+		--pzm-keyboard-black: oklch(20% 0.01 60deg);
+		--pzm-ink: oklch(18.5% 0.012 60deg);
+		--pzm-waveform-edge-shade: 0.55;
+	}
+}

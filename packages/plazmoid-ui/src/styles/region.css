@@ -1,0 +1,77 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-region-bracket-width {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@layer pzm.control {
+	pzm-region {
+		display: none;
+	}
+
+	.pzm-region {
+		--_pzm-region-paint: var(--pzm-region-bracket, var(--_pzm-marker, var(--_pzm-ink)));
+		--_pzm-region-colour: var(--_pzm-region-paint);
+		--_pzm-region-bracket-width: var(
+			--pzm-region-bracket-width,
+			max(var(--_pzm-snap), round(var(--_pzm-unit), var(--_pzm-snap)))
+		);
+
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: calc(var(--_pzm-region-from, 0) * 100%);
+		inline-size: calc((var(--_pzm-region-to, 0) - var(--_pzm-region-from, 0)) * 100%);
+		min-inline-size: calc(2 * var(--_pzm-region-bracket-width));
+		pointer-events: none;
+		border-radius: var(--pzm-region-bracket-radius, calc(2 * var(--_pzm-unit)));
+		box-shadow: var(--_pzm-focus-shadow);
+	}
+
+	:is(.pzm-region[aria-disabled='true'], [dimmed] > .pzm-wavestrip .pzm-region) {
+		--_pzm-region-colour: color-mix(in oklab, var(--_pzm-region-paint) 45%, transparent);
+	}
+
+	.pzm-region-bracket {
+		position: absolute;
+		inset: 0;
+		box-sizing: border-box;
+		background: var(--pzm-region-fill, transparent);
+		border: var(--_pzm-region-bracket-width) solid var(--_pzm-region-colour);
+		border-radius: inherit;
+	}
+
+	.pzm-region[data-pzm-clipped~='start'] {
+		border-start-start-radius: 0;
+		border-end-start-radius: 0;
+
+		& > .pzm-region-bracket {
+			border-inline-start-width: 0;
+		}
+	}
+
+	.pzm-region[data-pzm-clipped~='end'] {
+		border-start-end-radius: 0;
+		border-end-end-radius: 0;
+
+		& > .pzm-region-bracket {
+			border-inline-end-width: 0;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.pzm-region {
+			--_pzm-region-colour: CanvasText;
+		}
+
+		:is(.pzm-region[aria-disabled='true'], [dimmed] > .pzm-wavestrip .pzm-region) {
+			--_pzm-region-colour: GrayText;
+		}
+
+		.pzm-region-bracket {
+			forced-color-adjust: none;
+			background: none;
+		}
+	}
+}

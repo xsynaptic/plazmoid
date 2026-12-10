@@ -1,0 +1,11 @@
+@layer pzm.material {
+	:is(.pzm-meter, .pzm-slider) {
+		--_pzm-groove:
+			inset var(--_pzm-cast-x) var(--_pzm-cast-y) calc(0.75 * var(--_pzm-unit))
+				color-mix(in srgb, var(--_pzm-shade) calc(55% * var(--_pzm-relief)), transparent),
+			inset 0 0 calc(0.5 * var(--_pzm-unit))
+				color-mix(in srgb, var(--_pzm-shade) calc(30% * var(--_pzm-relief)), transparent),
+			calc(0.5 * var(--_pzm-cast-x)) calc(0.5 * var(--_pzm-cast-y)) 0
+				color-mix(in srgb, var(--_pzm-shine) calc(6% * var(--_pzm-relief)), transparent);
+	}
+}

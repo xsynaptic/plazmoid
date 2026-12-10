@@ -1,0 +1,11 @@
+@layer pzm {
+	.pzm-skin-amber {
+		--pzm-relief: 1;
+		--pzm-cap: oklch(37% 0.012 286deg);
+		--pzm-cap-hover: oklch(44.2% 0.015 286deg);
+		--pzm-keyboard-white: oklch(92% 0.01 85deg);
+		--pzm-keyboard-black: oklch(22% 0.006 286deg);
+		--pzm-ink: color-mix(in oklab, var(--pzm-cap) 30%, #fff);
+		--pzm-waveform-edge-shade: 0.55;
+	}
+}

@@ -1,0 +1,22 @@
+@layer pzm.material {
+	/* On the parts, since a recipe's `var()`s resolve where it is declared */
+
+	.pzm-dial-ring,
+	.pzm-dial-modulation,
+	.pzm-ring::before {
+		--_pzm-arc-mask: radial-gradient(
+			closest-side,
+			transparent calc(100% - var(--_pzm-arc-width) - var(--_pzm-feather)),
+			#000 calc(100% - var(--_pzm-arc-width)),
+			#000 calc(100% - var(--_pzm-arc-inset) - var(--_pzm-feather)),
+			transparent calc(100% - var(--_pzm-arc-inset))
+		);
+		--_pzm-arc-shade: radial-gradient(
+			closest-side,
+			color-mix(in srgb, var(--_pzm-shade) calc(55% * var(--_pzm-relief)), transparent)
+				calc(100% - var(--_pzm-arc-width)),
+			transparent calc(100% - var(--_pzm-arc-width) * 0.4),
+			color-mix(in srgb, var(--_pzm-shade) calc(25% * var(--_pzm-relief)), transparent) 100%
+		);
+	}
+}

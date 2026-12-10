@@ -1,0 +1,42 @@
+@property --_pzm-reticle-edge {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 1px;
+}
+
+@layer pzm.material {
+	.pzm-xy-reticle,
+	.pzm-envelope-reticle::before {
+		box-sizing: border-box;
+		inline-size: var(--_pzm-reticle-size);
+		block-size: var(--_pzm-reticle-size);
+		pointer-events: none;
+		content: '';
+
+		--_pzm-reticle-edge: max(
+			var(--_pzm-snap),
+			round(0.06 * var(--_pzm-reticle-size), var(--_pzm-snap))
+		);
+
+		border: var(--_pzm-reticle-edge) solid color-mix(in oklab, currentcolor 45%, transparent);
+		border-radius: 50%;
+		opacity: 0;
+		mask: conic-gradient(
+			from 10deg,
+			#000 0 70deg,
+			transparent 0 180deg,
+			#000 0 250deg,
+			transparent 0
+		);
+		scale: 0.6;
+		transition:
+			opacity var(--_pzm-fade-duration) ease-out,
+			scale var(--_pzm-fade-duration) ease-out;
+	}
+
+	[data-pzm-dragging] > .pzm-xy-reticle,
+	[data-pzm-dragging] > .pzm-envelope-reticle::before {
+		opacity: calc(1 - var(--_pzm-relief));
+		scale: 1;
+	}
+}

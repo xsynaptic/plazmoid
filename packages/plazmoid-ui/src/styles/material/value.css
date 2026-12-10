@@ -1,0 +1,43 @@
+@property --_pzm-detent-zone {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 8px;
+}
+
+@layer pzm.material {
+	:is(.pzm-dial, .pzm-number, .pzm-slider, .pzm-waveform, .pzm-wavestrip) {
+		--_pzm-detent-zone: var(--pzm-detent-zone, 8px);
+	}
+
+	:is(
+		.pzm-dial-entry,
+		.pzm-number-entry,
+		.pzm-slider-entry,
+		.pzm-waveform-entry,
+		.pzm-wavestrip-entry
+	) {
+		inline-size: 6ch;
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		text-align: center;
+		background: transparent;
+		border: 0;
+
+		&::selection {
+			color: var(--pzm-entry-selection, var(--_pzm-lit));
+			background: transparent;
+		}
+
+		&:focus-visible {
+			outline: 2px solid transparent;
+			outline-offset: -2px;
+		}
+
+		@supports (field-sizing: content) {
+			inline-size: auto;
+			min-inline-size: 3ch;
+			field-sizing: content;
+		}
+	}
+}

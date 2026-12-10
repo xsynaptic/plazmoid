@@ -1,0 +1,65 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-plate-depth {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 2px;
+}
+
+@property --_pzm-plate-radius {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 12px;
+}
+
+@layer pzm.control {
+	:is(.pzm-plate, .pzm-plate-title, .pzm-plate-rule) {
+		--_pzm-plate-line: color-mix(in oklab, currentcolor 20%, transparent);
+	}
+
+	.pzm-plate {
+		--_pzm-plate-depth: var(--pzm-plate-depth, 0.125rem);
+		--_pzm-plate-radius: var(--pzm-plate-radius, 0.75rem);
+		--_pzm-unit: var(--_pzm-plate-depth);
+
+		color: var(--pzm-plate-text, inherit);
+		background: var(--pzm-plate, color-mix(in oklab, currentcolor 3%, transparent));
+		border: 1px solid var(--_pzm-plate-line);
+		border-radius: var(--_pzm-plate-radius);
+		box-shadow:
+			inset var(--_pzm-cast-x) var(--_pzm-cast-y)
+				max(var(--_pzm-plate-depth), -1 * var(--_pzm-plate-depth))
+				color-mix(in srgb, var(--_pzm-shine) calc(7% * var(--_pzm-relief)), transparent),
+			inset calc(-1 * var(--_pzm-cast-x)) calc(-1 * var(--_pzm-cast-y))
+				max(var(--_pzm-plate-depth), -1 * var(--_pzm-plate-depth))
+				color-mix(in srgb, var(--_pzm-shade) calc(35% * var(--_pzm-relief)), transparent),
+			calc(2 * sin(var(--_pzm-light-tilt)) * max(0px, var(--_pzm-plate-depth)))
+				calc(2 * cos(var(--_pzm-light-tilt)) * max(0px, var(--_pzm-plate-depth)))
+				calc(3 * max(0px, var(--_pzm-plate-depth)))
+				color-mix(in srgb, var(--_pzm-shade) calc(45% * var(--_pzm-relief)), transparent);
+	}
+
+	.pzm-plate-title {
+		display: flex;
+		gap: 0.75em;
+		align-items: center;
+		margin: 0;
+		white-space: nowrap;
+
+		&::before,
+		&::after {
+			flex: 1;
+			min-inline-size: 1em;
+			content: '';
+			border-block-start: 1px solid var(--_pzm-plate-line);
+		}
+	}
+
+	.pzm-plate-rule {
+		align-self: stretch;
+		block-size: 0;
+		margin: 0;
+		border: 0;
+		border-block-start: 1px solid var(--_pzm-plate-line);
+	}
+}

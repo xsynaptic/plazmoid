@@ -1,0 +1,428 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-switch-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 32px;
+}
+
+@property --_pzm-switch-at {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-switch-outline {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@layer pzm.control {
+	:is(pzm-switch, .pzm-switch) {
+		--_pzm-switch-size: var(--pzm-switch-size, 2rem);
+	}
+
+	:has(> .pzm-switch):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-switch:not(:defined, [hidden]) {
+		display: block;
+		visibility: hidden;
+		flex-shrink: 0;
+		inline-size: var(--_pzm-switch-size);
+		block-size: var(--_pzm-switch-size);
+		overflow: hidden;
+	}
+
+	.pzm-switch {
+		--_pzm-switch-reach-ratio: var(--pzm-switch-reach-ratio, 0.3);
+		--_pzm-switch-bat-ratio: var(--pzm-switch-bat-ratio, 0.36);
+		--_pzm-switch-bushing-ratio: var(--pzm-switch-bushing-ratio, 0.62);
+		--_pzm-switch-font-ratio: var(--pzm-switch-font-ratio, 0.4);
+		--_pzm-switch-font-own: calc(var(--_pzm-switch-size) * var(--pzm-switch-font-ratio));
+		--_pzm-unit: calc(var(--_pzm-switch-size) / 32);
+		--_pzm-switch-reach: calc(var(--_pzm-switch-size) * var(--_pzm-switch-reach-ratio));
+		--_pzm-switch-ball: calc(var(--_pzm-switch-size) * var(--_pzm-switch-bat-ratio));
+		--_pzm-switch-shaft: calc(0.5 * var(--_pzm-switch-ball));
+		--_pzm-switch-along-x: 0;
+		--_pzm-switch-along-y: 1;
+		--_pzm-switch-pan: pan-x;
+		--_pzm-switch-cap: var(--pzm-cap, var(--_pzm-ink));
+		--_pzm-switch-metal: color-mix(
+			in oklab,
+			var(--_pzm-switch-cap) calc(100% - 55% * var(--_pzm-relief)),
+			var(--_pzm-shine)
+		);
+		--_pzm-switch-metal-shade: color-mix(
+			in oklab,
+			var(--_pzm-switch-cap) calc(100% - 20% * var(--_pzm-relief)),
+			var(--_pzm-shade)
+		);
+		--_pzm-switch-ease: cubic-bezier(0.34, 1.3, 0.64, 1);
+		--_pzm-switch-duration: 120ms;
+
+		display: inline-grid;
+		flex-shrink: 0;
+		grid-template: var(--_pzm-switch-size) / var(--_pzm-switch-size);
+		place-items: center;
+		line-height: 1;
+		user-select: none;
+		transition: --_pzm-switch-at var(--_pzm-switch-duration) var(--_pzm-switch-ease);
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+
+		& > * {
+			grid-area: 1 / 1;
+		}
+	}
+
+	[orientation='horizontal'] > .pzm-switch {
+		--_pzm-switch-along-x: 1;
+		--_pzm-switch-along-y: 0;
+		--_pzm-switch-pan: pan-y;
+	}
+
+	.pzm-switch-position {
+		position: relative;
+		display: grid;
+		place-items: center;
+		place-self: stretch;
+		padding: 0;
+		font: inherit;
+		font-size: var(
+			--_pzm-switch-font-own,
+			var(--pzm-legend-font-size, calc(var(--_pzm-switch-size) * var(--_pzm-switch-font-ratio)))
+		);
+		color: inherit;
+		text-transform: inherit;
+		letter-spacing: inherit;
+		touch-action: var(--_pzm-switch-pan);
+		cursor: pointer;
+		background: transparent;
+		border: 0;
+
+		&:disabled {
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: var(--pzm-focus-outline, 2px solid transparent);
+			outline-offset: var(--pzm-focus-outline-offset, -2px);
+		}
+
+		&:has([data-pzm-momentary]) {
+			touch-action: none;
+		}
+	}
+
+	.pzm-switch[data-pzm-position-count] > .pzm-switch-position::after {
+		inset-block: 0;
+	}
+
+	[orientation='horizontal'] > .pzm-switch[data-pzm-position-count] > .pzm-switch-position::after {
+		inset-block: var(--_pzm-target-outset);
+		inset-inline: 0;
+	}
+
+	.pzm-switch-label {
+		padding: calc(var(--_pzm-switch-size) * 0.12);
+		white-space: nowrap;
+
+		& svg {
+			display: block;
+			inline-size: 1em;
+			block-size: 1em;
+		}
+	}
+
+	.pzm-switch-position:disabled > .pzm-switch-label {
+		color: var(--pzm-ink-disabled, color-mix(in oklab, currentcolor 30%, transparent));
+	}
+
+	.pzm-switch[data-pzm-position-count] {
+		& > :is(.pzm-switch-bushing, .pzm-switch-bat) {
+			grid-area: 2 / 1 / -2 / 2;
+		}
+
+		& > .pzm-switch-position {
+			grid-template: subgrid / subgrid;
+		}
+	}
+
+	.pzm-switch[data-pzm-position-count='2'] {
+		grid-template:
+			auto repeat(2, calc(var(--_pzm-switch-size) / 2)) auto /
+			minmax(var(--_pzm-switch-size), auto);
+
+		& > .pzm-switch-position {
+			grid-area: 1 / 1 / 3 / 2;
+
+			&:last-child {
+				grid-area: 3 / 1 / 5 / 2;
+
+				& > .pzm-switch-label {
+					grid-row: 2;
+				}
+			}
+		}
+	}
+
+	.pzm-switch[data-pzm-position-count='3'] {
+		grid-template:
+			auto repeat(3, calc(var(--_pzm-switch-size) / 3)) auto /
+			minmax(var(--_pzm-switch-size), auto) auto;
+
+		& > .pzm-switch-position {
+			grid-area: 1 / 1 / 3 / 2;
+
+			&:last-child {
+				grid-area: 4 / 1 / 6 / 2;
+
+				& > .pzm-switch-label {
+					grid-row: 2;
+				}
+			}
+
+			&:nth-child(2 of .pzm-switch-position) {
+				grid-area: 3 / 1 / 4 / 3;
+
+				& > .pzm-switch-label {
+					grid-column: 2;
+				}
+			}
+		}
+	}
+
+	[orientation='horizontal']
+		> .pzm-switch[data-pzm-position-count]
+		> :is(.pzm-switch-bushing, .pzm-switch-bat) {
+		grid-area: 1 / 2 / 2 / -2;
+	}
+
+	[orientation='horizontal'] > .pzm-switch[data-pzm-position-count='2'] {
+		grid-template:
+			minmax(var(--_pzm-switch-size), auto) /
+			auto repeat(2, calc(var(--_pzm-switch-size) / 2)) auto;
+
+		& > .pzm-switch-position {
+			grid-area: 1 / 1 / 2 / 3;
+
+			&:last-child {
+				grid-area: 1 / 3 / 2 / 5;
+
+				& > .pzm-switch-label {
+					grid-area: 1 / 2;
+				}
+			}
+		}
+	}
+
+	[orientation='horizontal'] > .pzm-switch[data-pzm-position-count='3'] {
+		grid-template:
+			minmax(var(--_pzm-switch-size), auto) auto /
+			auto repeat(3, calc(var(--_pzm-switch-size) / 3)) auto;
+
+		& > .pzm-switch-position {
+			grid-area: 1 / 1 / 2 / 3;
+
+			&:last-child {
+				grid-area: 1 / 4 / 2 / 6;
+
+				& > .pzm-switch-label {
+					grid-area: 1 / 2;
+				}
+			}
+
+			&:nth-child(2 of .pzm-switch-position) {
+				grid-area: 1 / 3 / 3 / 4;
+
+				& > .pzm-switch-label {
+					grid-area: 2 / 1;
+				}
+			}
+		}
+	}
+
+	.pzm-switch-bushing {
+		--_pzm-switch-bushing-shade: color-mix(
+			in oklab,
+			var(--_pzm-cap) calc(100% - 20% * var(--_pzm-relief)),
+			var(--_pzm-shade)
+		);
+
+		inline-size: calc(var(--_pzm-switch-size) * var(--_pzm-switch-bushing-ratio));
+		aspect-ratio: 1;
+		pointer-events: none;
+		background: var(
+			--pzm-well,
+			radial-gradient(
+				closest-side,
+				color-mix(
+						in oklab,
+						var(--_pzm-cap) calc(100% - 70% * var(--_pzm-relief)),
+						var(--_pzm-shade)
+					)
+					0 42%,
+				var(--_pzm-switch-bushing-shade) 48%,
+				var(--_pzm-cap) 70%,
+				color-mix(
+						in oklab,
+						var(--_pzm-cap) calc(100% - 25% * var(--_pzm-relief)),
+						var(--_pzm-shine)
+					)
+					88%,
+				var(--_pzm-switch-bushing-shade)
+			)
+		);
+		border-radius: 50%;
+		box-shadow:
+			0 0 0 var(--_pzm-rim-width)
+				var(
+					--pzm-cap-edge,
+					color-mix(
+						in oklab,
+						var(--_pzm-switch-cap) calc(100% - 60% * var(--_pzm-relief)),
+						var(--_pzm-shade)
+					)
+				),
+			calc(1.5 * var(--_pzm-cast-x)) calc(1.5 * var(--_pzm-cast-y)) calc(2 * var(--_pzm-unit))
+				var(--_pzm-drop-shade);
+	}
+
+	.pzm-switch-bat {
+		--_pzm-switch-lean: max(var(--_pzm-switch-at), -1 * var(--_pzm-switch-at));
+		--_pzm-switch-throw: calc(var(--_pzm-switch-at) * var(--_pzm-switch-reach));
+		--_pzm-switch-pivot: calc((var(--_pzm-switch-size) - var(--_pzm-switch-shaft)) / 2);
+		--_pzm-switch-sheen: linear-gradient(
+			var(--_pzm-light-fall),
+			color-mix(
+					in oklab,
+					var(--_pzm-switch-metal) calc(100% - 45% * var(--_pzm-relief)),
+					var(--_pzm-shine)
+				)
+				12%,
+			var(--_pzm-switch-metal) 45%,
+			var(--_pzm-switch-metal-shade) 88%
+		);
+		--_pzm-switch-outline: max(var(--_pzm-snap), round(0.4 * var(--_pzm-unit), var(--_pzm-snap)));
+		--_pzm-switch-rim: var(
+			--pzm-cap-edge,
+			color-mix(
+				in oklab,
+				var(--_pzm-switch-cap) calc(100% - 30% * var(--_pzm-relief)),
+				var(--_pzm-shade)
+			)
+		);
+
+		position: relative;
+		z-index: 1;
+		inline-size: var(--_pzm-switch-size);
+		block-size: var(--_pzm-switch-size);
+		pointer-events: none;
+		filter: drop-shadow(
+			calc((1 + var(--_pzm-switch-lean)) * var(--_pzm-cast-x))
+				calc((1 + var(--_pzm-switch-lean)) * var(--_pzm-cast-y)) calc(1.5 * var(--_pzm-unit))
+				var(--_pzm-drop-shade)
+		);
+
+		&::before,
+		&::after {
+			position: absolute;
+			inset: 0;
+			margin: auto;
+			content: '';
+			background: var(--_pzm-switch-sheen);
+			background-size: var(--_pzm-switch-size) var(--_pzm-switch-size);
+			border-radius: 999px;
+			box-shadow: 0 0 0 var(--_pzm-switch-outline) var(--_pzm-switch-rim);
+		}
+
+		&::before {
+			--_pzm-switch-shaft-top: calc(
+				var(--_pzm-switch-pivot) + var(--_pzm-switch-along-y) * min(0px, var(--_pzm-switch-throw))
+			);
+			--_pzm-switch-shaft-left: calc(
+				var(--_pzm-switch-pivot) + var(--_pzm-switch-along-x) * min(0px, var(--_pzm-switch-throw))
+			);
+
+			inset: var(--_pzm-switch-shaft-top)
+				calc(
+					var(--_pzm-switch-pivot) - var(--_pzm-switch-along-x) * max(0px, var(--_pzm-switch-throw))
+				)
+				calc(
+					var(--_pzm-switch-pivot) - var(--_pzm-switch-along-y) * max(0px, var(--_pzm-switch-throw))
+				)
+				var(--_pzm-switch-shaft-left);
+			background-position: calc(-1 * var(--_pzm-switch-shaft-left))
+				calc(-1 * var(--_pzm-switch-shaft-top));
+		}
+
+		&::after {
+			inline-size: var(--_pzm-switch-ball);
+			block-size: var(--_pzm-switch-ball);
+			background-position: calc((var(--_pzm-switch-ball) - var(--_pzm-switch-size)) / 2)
+				calc((var(--_pzm-switch-ball) - var(--_pzm-switch-size)) / 2);
+			box-shadow:
+				inset 0 0 calc(1.5 * var(--_pzm-unit)) calc(0.4 * var(--_pzm-unit))
+					color-mix(in srgb, var(--_pzm-shade) calc(30% * var(--_pzm-relief)), transparent),
+				0 0 0 var(--_pzm-switch-outline) var(--_pzm-switch-rim),
+				var(--_pzm-focus-shadow);
+			translate: calc(var(--_pzm-switch-along-x) * var(--_pzm-switch-throw))
+				calc(var(--_pzm-switch-along-y) * var(--_pzm-switch-throw));
+		}
+	}
+
+	.pzm-switch:has(> .pzm-switch-position:focus-visible) {
+		--_pzm-focus-shadow: var(--_pzm-focus-glow);
+	}
+
+	.pzm-switch:not(:has(> .pzm-switch-position:not(:disabled))) {
+		--_pzm-switch-disabled: color-mix(
+			in oklab,
+			var(--_pzm-ink) 30%,
+			oklch(from var(--_pzm-ink) clamp(0, (0.6 - l) * 1000, 1) 0 0deg)
+		);
+		--_pzm-switch-cap: var(--pzm-cap, var(--_pzm-switch-disabled));
+		--_pzm-switch-metal: var(--_pzm-switch-disabled);
+		--_pzm-switch-metal-shade: var(--_pzm-switch-disabled);
+	}
+
+	@media (forced-colors: active) {
+		:is(.pzm-switch-bushing, .pzm-switch-bat) {
+			forced-color-adjust: none;
+		}
+
+		.pzm-switch {
+			--_pzm-switch-metal: CanvasText;
+			--_pzm-switch-metal-shade: CanvasText;
+		}
+
+		.pzm-switch:not(:has(> .pzm-switch-position:not(:disabled))) {
+			--_pzm-switch-metal: GrayText;
+			--_pzm-switch-metal-shade: GrayText;
+		}
+
+		.pzm-switch-bushing {
+			background: Canvas;
+			box-shadow: 0 0 0 1px CanvasText;
+		}
+
+		.pzm-switch-bat {
+			filter: none;
+
+			&::before,
+			&::after {
+				background: var(--_pzm-switch-metal);
+				box-shadow: none;
+			}
+		}
+
+		.pzm-switch-position:focus-visible {
+			outline-offset: 2px;
+		}
+	}
+}

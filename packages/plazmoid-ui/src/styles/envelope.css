@@ -1,0 +1,217 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-envelope-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 80px;
+}
+
+@property --_pzm-point-edge {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@layer pzm.control {
+	:is(pzm-envelope, .pzm-envelope) {
+		--_pzm-envelope-size: var(--pzm-envelope-size, 5rem);
+		--_pzm-envelope-aspect-ratio: var(--pzm-envelope-aspect-ratio, 3);
+	}
+
+	:has(> .pzm-envelope):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-envelope:not(:defined, [hidden]) {
+		display: block;
+		flex-shrink: 0;
+		inline-size: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-aspect-ratio));
+		block-size: var(--_pzm-envelope-size);
+	}
+
+	.pzm-envelope {
+		--_pzm-envelope-inset-ratio: var(--pzm-envelope-inset-ratio, 0.1);
+		--_pzm-envelope-handle-ratio: var(--pzm-envelope-handle-ratio, 0.14);
+		--_pzm-envelope-handle-stroke-ratio: var(--pzm-envelope-handle-stroke-ratio, 0.025);
+		--_pzm-envelope-line-ratio: var(--pzm-envelope-line-ratio, 0.03);
+		--_pzm-envelope-curve-ratio: var(--pzm-envelope-curve-ratio, 0.08);
+		--_pzm-unit: calc(var(--_pzm-envelope-size) / 64);
+		--_pzm-envelope-inset: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-inset-ratio));
+
+		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
+		position: relative;
+		display: grid;
+		flex-shrink: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		inline-size: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-aspect-ratio));
+		block-size: var(--_pzm-envelope-size);
+		container-type: size;
+		user-select: none;
+		isolation: isolate;
+	}
+
+	.pzm-envelope-graph {
+		position: absolute;
+		inset: var(--_pzm-envelope-inset);
+		z-index: 1;
+		inline-size: calc(100% - 2 * var(--_pzm-envelope-inset));
+		block-size: calc(100% - 2 * var(--_pzm-envelope-inset));
+		overflow: visible;
+		pointer-events: none;
+		clip-path: inset(calc(-1 * var(--_pzm-envelope-inset)));
+	}
+
+	.pzm-envelope-reticle {
+		--_pzm-point-size: calc(2 * var(--_pzm-envelope-size) * var(--_pzm-envelope-handle-ratio));
+		--_pzm-reticle-size: var(--_pzm-point-size);
+
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+		pointer-events: none;
+
+		&[data-pzm-part='curve'] {
+			--_pzm-point-size: calc(2 * var(--_pzm-envelope-size) * var(--_pzm-envelope-curve-ratio));
+		}
+	}
+
+	.pzm-envelope-fill {
+		fill: color-mix(in oklab, var(--_pzm-lit) 18%, transparent);
+	}
+
+	.pzm-envelope-floor {
+		height: calc(
+			1px * var(--_pzm-envelope-inset-ratio) / (1 - 2 * var(--_pzm-envelope-inset-ratio))
+		);
+	}
+
+	.pzm-envelope-line {
+		fill: none;
+		stroke: var(--_pzm-lit);
+		stroke-width: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-line-ratio));
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		vector-effect: non-scaling-stroke;
+	}
+
+	:is(.pzm-envelope-handle, .pzm-envelope-curve),
+	.pzm-envelope-reticle::before {
+		position: absolute;
+		inset: auto auto
+			calc(
+				var(--_pzm-envelope-inset) + var(--_pzm-envelope-y, 0) *
+					(100cqb - 2 * var(--_pzm-envelope-inset)) - var(--_pzm-point-size) / 2
+			)
+			calc(
+				var(--_pzm-envelope-inset) + var(--_pzm-envelope-x, 0) *
+					(100cqi - 2 * var(--_pzm-envelope-inset)) - var(--_pzm-point-size) / 2
+			);
+	}
+
+	:is(.pzm-envelope-handle, .pzm-envelope-curve) {
+		--_pzm-point-ring: var(--_pzm-lit);
+		--_pzm-point-core: var(--_pzm-lit);
+		--_pzm-point-lift: color-mix(in oklab, var(--_pzm-lit) 85%, #fff);
+		--_pzm-point-edge: max(
+			var(--_pzm-snap),
+			round(var(--_pzm-point-stroke, 0px), var(--_pzm-snap))
+		);
+		--_pzm-point-halo: transparent;
+
+		z-index: 1;
+		box-sizing: border-box;
+		inline-size: var(--_pzm-point-size);
+		block-size: var(--_pzm-point-size);
+		touch-action: none;
+		background: var(--_pzm-point-core);
+		border: var(--_pzm-point-edge) solid var(--_pzm-point-ring);
+		border-radius: 50%;
+		box-shadow:
+			0 0 calc(0.5 * var(--_pzm-point-size)) calc(0.05 * var(--_pzm-point-size))
+				var(--_pzm-point-halo),
+			var(--_pzm-focus-shadow, 0 0 transparent);
+		transition:
+			background-color var(--_pzm-fade-duration) ease-out,
+			border-color var(--_pzm-fade-duration) ease-out,
+			box-shadow var(--_pzm-fade-duration) ease-out;
+	}
+
+	.pzm-envelope-handle {
+		--_pzm-point-size: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-handle-ratio));
+		--_pzm-point-stroke: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-handle-stroke-ratio));
+
+		cursor: grab;
+	}
+
+	.pzm-envelope-curve {
+		--_pzm-point-size: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-curve-ratio));
+		--_pzm-point-core: var(--_pzm-point-ring);
+
+		cursor: ns-resize;
+	}
+
+	.pzm-envelope-handle[data-pzm-axes='x'] {
+		cursor: ew-resize;
+	}
+
+	.pzm-envelope-handle[data-pzm-axes='y'] {
+		cursor: ns-resize;
+	}
+
+	:is(.pzm-envelope-curve, .pzm-envelope-handle)[data-pzm-disabled] {
+		--_pzm-point-ring: var(--_pzm-unlit-solid);
+		--_pzm-point-core: var(--_pzm-point-ring);
+
+		cursor: default;
+	}
+
+	@media (hover: hover) {
+		:is(.pzm-envelope-curve, .pzm-envelope-handle):not([data-pzm-disabled]):hover {
+			--_pzm-point-ring: var(--_pzm-point-lift);
+			--_pzm-point-core: var(--_pzm-point-lift);
+		}
+	}
+
+	:is(.pzm-envelope-curve, .pzm-envelope-handle):not([data-pzm-disabled]):active {
+		--_pzm-point-ring: var(--_pzm-lit);
+		--_pzm-point-core: var(--_pzm-point-ring);
+		--_pzm-point-halo: color-mix(
+			in oklab,
+			var(--_pzm-lit) calc(50% * var(--_pzm-relief)),
+			transparent
+		);
+	}
+
+	@media (forced-colors: active) {
+		.pzm-envelope {
+			--_pzm-lit: Highlight;
+			--_pzm-unlit: GrayText;
+			--_pzm-unlit-solid: GrayText;
+		}
+
+		.pzm-envelope-graph {
+			forced-color-adjust: none;
+		}
+
+		:is(.pzm-envelope-curve, .pzm-envelope-handle) {
+			--_pzm-point-ring: CanvasText;
+			--_pzm-point-lift: Highlight;
+
+			forced-color-adjust: none;
+		}
+
+		.pzm-envelope-handle {
+			--_pzm-point-core: Canvas;
+		}
+
+		/* Spelt as the rules above are, to outrank them */
+		:is(.pzm-envelope-curve, .pzm-envelope-handle)[data-pzm-disabled],
+		:is(.pzm-envelope-curve, .pzm-envelope-handle):not([data-pzm-disabled]):active {
+			--_pzm-point-core: Canvas;
+		}
+
+		.pzm-envelope-fill {
+			fill: none;
+		}
+	}
+}

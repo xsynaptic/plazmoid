@@ -1,0 +1,257 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-xy-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 128px;
+}
+
+@property --_pzm-xy-line {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@property --_pzm-xy-puck-edge-width {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 1px;
+}
+
+@property --_pzm-xy-puck-ring-width {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 2px;
+}
+
+@layer pzm.control {
+	:is(pzm-xy, .pzm-xy) {
+		--_pzm-xy-size: var(--pzm-xy-size, 8rem);
+		--_pzm-xy-aspect-ratio: var(--pzm-xy-aspect-ratio, 1);
+	}
+
+	:has(> .pzm-xy):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-xy:not(:defined, [hidden]) {
+		display: block;
+		flex-shrink: 0;
+		inline-size: calc(var(--_pzm-xy-size) * var(--_pzm-xy-aspect-ratio));
+		block-size: var(--_pzm-xy-size);
+	}
+
+	.pzm-xy {
+		--_pzm-xy-puck-ratio: var(--pzm-xy-puck-ratio, 0.2);
+		--_pzm-unit: calc(var(--_pzm-xy-size) / 96);
+		--_pzm-xy-lit: var(--_pzm-lit);
+		--_pzm-xy-puck-core: var(--_pzm-xy-lit);
+		--_pzm-xy-cursor: grab;
+		--_pzm-xy-puck: calc(var(--_pzm-xy-size) * var(--_pzm-xy-puck-ratio));
+		--_pzm-xy-travel-x: calc(100cqi - var(--_pzm-xy-puck));
+		--_pzm-xy-travel-y: calc(100cqb - var(--_pzm-xy-puck));
+
+		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
+		position: relative;
+		display: grid;
+		flex-shrink: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		inline-size: calc(var(--_pzm-xy-size) * var(--_pzm-xy-aspect-ratio));
+		block-size: var(--_pzm-xy-size);
+		container-type: size;
+		touch-action: none;
+		cursor: crosshair;
+		user-select: none;
+	}
+
+	:disabled > .pzm-xy {
+		--_pzm-xy-lit: var(--_pzm-lit-disabled);
+		--_pzm-xy-puck-core: color-mix(in oklab, var(--_pzm-ink) 25%, var(--_pzm-unlit-solid));
+		--_pzm-xy-cursor: default;
+
+		cursor: default;
+	}
+
+	.pzm-xy-field {
+		--_pzm-xy-line: max(var(--_pzm-snap), round(var(--_pzm-unit), var(--_pzm-snap)));
+		--_pzm-xy-x-low: min(var(--_pzm-xy-x-origin, 0), var(--_pzm-xy-x, 0));
+		--_pzm-xy-x-high: max(var(--_pzm-xy-x-origin, 0), var(--_pzm-xy-x, 0));
+		--_pzm-xy-y-low: min(var(--_pzm-xy-y-origin, 0), var(--_pzm-xy-y, 0));
+		--_pzm-xy-y-high: max(var(--_pzm-xy-y-origin, 0), var(--_pzm-xy-y, 0));
+
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+
+		&::before,
+		&::after {
+			position: absolute;
+			content: '';
+		}
+
+		&::before {
+			inset: auto 0
+				calc(
+					var(--_pzm-xy-y, 0) * var(--_pzm-xy-travel-y) +
+						(var(--_pzm-xy-puck) - var(--_pzm-xy-line)) / 2
+				);
+			block-size: var(--_pzm-xy-line);
+			background:
+				linear-gradient(
+					to right,
+					transparent
+						calc(
+							var(--_pzm-xy-x-low) * var(--_pzm-xy-travel-x) + var(--_pzm-xy-puck) / 2 *
+								clamp(0, var(--_pzm-xy-x-low) * 100000, 1)
+						),
+					var(--_pzm-xy-lit) 0
+						calc(
+							var(--_pzm-xy-x-high) * var(--_pzm-xy-travel-x) + var(--_pzm-xy-puck) / 2 *
+								(2 - clamp(0, (1 - var(--_pzm-xy-x-high)) * 100000, 1))
+						),
+					transparent 0
+				),
+				var(--_pzm-unlit);
+		}
+
+		&::after {
+			inset: 0 auto 0
+				calc(
+					var(--_pzm-xy-x, 0) * var(--_pzm-xy-travel-x) +
+						(var(--_pzm-xy-puck) - var(--_pzm-xy-line)) / 2
+				);
+			inline-size: var(--_pzm-xy-line);
+			background:
+				linear-gradient(
+					to top,
+					transparent
+						calc(
+							var(--_pzm-xy-y-low) * var(--_pzm-xy-travel-y) + var(--_pzm-xy-puck) / 2 *
+								clamp(0, var(--_pzm-xy-y-low) * 100000, 1)
+						),
+					var(--_pzm-xy-lit) 0
+						calc(
+							var(--_pzm-xy-y-high) * var(--_pzm-xy-travel-y) + var(--_pzm-xy-puck) / 2 *
+								(2 - clamp(0, (1 - var(--_pzm-xy-y-high)) * 100000, 1))
+						),
+					transparent 0
+				),
+				var(--_pzm-unlit);
+		}
+	}
+
+	:is(.pzm-xy-reticle, .pzm-xy-puck) {
+		position: absolute;
+		inset: auto auto calc(var(--_pzm-xy-y, 0) * var(--_pzm-xy-travel-y))
+			calc(var(--_pzm-xy-x, 0) * var(--_pzm-xy-travel-x));
+		inline-size: var(--_pzm-xy-puck);
+		block-size: var(--_pzm-xy-puck);
+		border-radius: 50%;
+	}
+
+	.pzm-xy-reticle {
+		--_pzm-reticle-size: var(--_pzm-xy-puck);
+	}
+
+	.pzm-xy-puck {
+		--_pzm-xy-puck-fill: var(--_pzm-xy-puck-core);
+		--_pzm-xy-puck-edge: var(--_pzm-xy-puck-fill);
+		--_pzm-xy-puck-lift: color-mix(in oklab, var(--_pzm-xy-lit) 85%, #fff);
+		--_pzm-xy-puck-glow: transparent;
+		--_pzm-xy-puck-ring: transparent;
+		--_pzm-xy-puck-ring-width: max(2px, round(0.08 * var(--_pzm-xy-puck), var(--_pzm-snap)));
+
+		cursor: var(--_pzm-xy-cursor);
+		filter: drop-shadow(0 0 calc(0.15 * var(--_pzm-xy-puck)) var(--_pzm-xy-puck-glow));
+		transition: filter var(--_pzm-fade-duration) ease-out;
+
+		&::before {
+			position: absolute;
+			inset: 25%;
+			pointer-events: none;
+			outline: var(--_pzm-xy-puck-ring-width) solid var(--_pzm-xy-puck-ring);
+			outline-offset: var(--_pzm-xy-puck-ring-width);
+			content: '';
+			background: var(--_pzm-xy-puck-fill);
+
+			--_pzm-xy-puck-edge-width: max(
+				var(--_pzm-snap),
+				round(0.08 * var(--_pzm-xy-puck), var(--_pzm-snap))
+			);
+
+			border: var(--_pzm-xy-puck-edge-width) solid var(--_pzm-xy-puck-edge);
+			border-radius: 50%;
+			transition:
+				background-color var(--_pzm-fade-duration) ease-out,
+				border-color var(--_pzm-fade-duration) ease-out,
+				outline-color var(--_pzm-fade-duration) ease-out;
+		}
+	}
+
+	@media (hover: hover) {
+		:not(:disabled) > .pzm-xy:where(:not([data-pzm-dragging])) > .pzm-xy-puck:hover {
+			--_pzm-xy-puck-fill: var(--_pzm-xy-puck-lift);
+		}
+	}
+
+	.pzm-xy-puck:has(> :focus-visible:not([data-pzm-pointer-focus])) {
+		--_pzm-xy-puck-fill: var(--_pzm-xy-puck-lift);
+		--_pzm-xy-puck-ring: var(--_pzm-focus);
+	}
+
+	.pzm-xy[data-pzm-dragging] > .pzm-xy-puck {
+		--_pzm-xy-puck-glow: color-mix(
+			in oklab,
+			var(--_pzm-xy-lit) calc(30% * var(--_pzm-relief)),
+			transparent
+		);
+	}
+
+	.pzm-xy-axis {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+	}
+
+	/* Restated here; one more selector makes material's lists clones for the dupes check */
+	@media (forced-colors: active) {
+		.pzm-xy {
+			--_pzm-lit: Highlight;
+			--_pzm-unlit: GrayText;
+		}
+
+		.pzm-xy-field {
+			forced-color-adjust: none;
+		}
+
+		.pzm-xy-puck {
+			--_pzm-xy-puck-fill: CanvasText;
+			--_pzm-xy-puck-lift: CanvasText;
+			--_pzm-xy-puck-glow: transparent;
+
+			forced-color-adjust: none;
+
+			/* The axis's own outline is the focus here */
+			&::before {
+				outline-style: none;
+			}
+		}
+
+		.pzm-xy[data-pzm-dragging] > .pzm-xy-puck {
+			--_pzm-xy-puck-fill: Canvas;
+			--_pzm-xy-puck-edge: var(--_pzm-xy-lit);
+		}
+
+		.pzm-xy-axis {
+			forced-color-adjust: auto;
+		}
+
+		.pzm-xy-axis:focus-visible {
+			outline-offset: 2px;
+
+			&[data-pzm-pointer-focus] {
+				outline-style: none;
+			}
+		}
+	}
+}

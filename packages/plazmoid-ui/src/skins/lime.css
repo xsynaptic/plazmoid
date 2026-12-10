@@ -1,0 +1,15 @@
+@layer pzm {
+	.pzm-skin-lime {
+		--pzm-relief: 1;
+		--pzm-lit: oklch(83.8% 0.205 118deg);
+		--pzm-unlit: oklch(28.6% 0.0203 237deg);
+		--pzm-cap: oklch(32.4% 0.0229 237deg);
+		--pzm-cap-hover: oklch(37.2% 0.025 237deg);
+		--pzm-keyboard-white: oklch(91% 0.01 237deg);
+		--pzm-keyboard-black: oklch(21% 0.02 237deg);
+		--pzm-ink: color-mix(in oklab, var(--pzm-cap) 30%, #fff);
+		--pzm-waveform-edge-shade: 0.55;
+		--pzm-dial-ring-ratio: 0.05;
+		--pzm-dial-gap-ratio: 0.1;
+	}
+}

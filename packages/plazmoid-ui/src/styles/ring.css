@@ -1,0 +1,76 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-ring-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 40px;
+}
+
+@layer pzm.control {
+	.pzm-ring {
+		--_pzm-ring-size: var(--pzm-ring-size, 2.5rem);
+		--_pzm-ring-ratio: var(--pzm-ring-ratio, 0.075);
+		--_pzm-ring-gap-ratio: var(--pzm-ring-gap-ratio, 0.05);
+		--_pzm-ring-start: var(--pzm-ring-start, 0deg);
+		--_pzm-ring-sweep: var(--pzm-ring-sweep, 360deg);
+		--_pzm-ring-from: clamp(0, var(--pzm-ring-from, 0), 1);
+		--_pzm-ring-to: clamp(0, var(--pzm-ring-to, 0), 1);
+
+		position: relative;
+		box-sizing: border-box;
+		display: inline-grid;
+		flex-shrink: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+		inline-size: var(--_pzm-ring-size);
+		block-size: var(--_pzm-ring-size);
+		padding: calc(var(--_pzm-ring-size) * (var(--_pzm-ring-ratio) + var(--_pzm-ring-gap-ratio)));
+		border-radius: 50%;
+
+		&::before {
+			--_pzm-arc-width: calc(var(--_pzm-ring-size) * var(--_pzm-ring-ratio));
+			--_pzm-arc-inset: 0px;
+
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+			content: '';
+			background:
+				var(--_pzm-arc-shade),
+				conic-gradient(
+					from var(--_pzm-ring-start),
+					var(--_pzm-unlit)
+						calc(min(var(--_pzm-ring-from), var(--_pzm-ring-to)) * var(--_pzm-ring-sweep)),
+					var(--_pzm-lit) 0
+						calc(max(var(--_pzm-ring-from), var(--_pzm-ring-to)) * var(--_pzm-ring-sweep)),
+					var(--_pzm-unlit) 0 var(--_pzm-ring-sweep),
+					transparent 0
+				);
+			border-radius: 50%;
+			mask: var(--_pzm-arc-mask);
+		}
+
+		@media (forced-colors: active) {
+			&::before {
+				--_pzm-arc-shade: none;
+
+				forced-color-adjust: none;
+			}
+		}
+	}
+
+	.pzm-ring > :not(:defined),
+	.pzm-ring > * > .pzm-button {
+		--_pzm-button-size: calc(
+			var(--_pzm-ring-size) * (1 - 2 * (var(--_pzm-ring-ratio) + var(--_pzm-ring-gap-ratio)))
+		);
+		--_pzm-button-aspect-ratio: 1;
+	}
+
+	.pzm-ring > * > .pzm-button {
+		--_pzm-button-radius-own: calc(var(--_pzm-button-size) / 2);
+		--_pzm-button-face-radius-ratio: 0.5;
+
+		inline-size: var(--_pzm-button-size);
+	}
+}

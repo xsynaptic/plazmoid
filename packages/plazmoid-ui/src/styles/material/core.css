@@ -1,0 +1,158 @@
+@property --_pzm-reveal-delay {
+	syntax: '<time>';
+	inherits: true;
+	initial-value: 250ms;
+}
+
+@property --_pzm-hairline {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@layer pzm.material {
+	:is(
+		.pzm-dial,
+		.pzm-dial-readout,
+		.pzm-envelope,
+		.pzm-envelope-readout,
+		.pzm-button,
+		.pzm-keyboard,
+		.pzm-led,
+		.pzm-switch,
+		.pzm-toggle,
+		.pzm-meter,
+		.pzm-number,
+		.pzm-plate,
+		.pzm-ring,
+		.pzm-screen,
+		.pzm-segmented,
+		.pzm-slider,
+		.pzm-slider-readout,
+		.pzm-spectrum,
+		.pzm-waveform,
+		.pzm-waveform-readout,
+		.pzm-wavestrip,
+		.pzm-wavestrip-readout,
+		.pzm-xy,
+		.pzm-xy-readout
+	) {
+		--_pzm-relief: var(--pzm-relief, 0);
+		--_pzm-unlit-solid: var(--pzm-unlit, oklch(27.4% 0.005 286deg));
+		--_pzm-unlit: var(
+			--pzm-unlit,
+			color-mix(
+				in oklab,
+				oklch(27.4% 0.005 286deg) calc(100% * var(--_pzm-relief)),
+				color-mix(in oklab, currentcolor 30%, transparent)
+			)
+		);
+		--_pzm-shade: var(--pzm-shade, #000);
+		--_pzm-shine: var(--pzm-shine, #fff);
+		--_pzm-press-duration: var(--pzm-press-duration, 60ms);
+		--_pzm-fade-duration: var(--pzm-fade-duration, 120ms);
+		--_pzm-ease: cubic-bezier(0.4, 0, 0.2, 1);
+		--_pzm-light-tilt: var(--pzm-light-tilt, 17deg);
+		--_pzm-light-fall: calc(180deg - var(--_pzm-light-tilt));
+		--_pzm-cast-x: calc(sin(var(--_pzm-light-tilt)) * var(--_pzm-unit));
+		--_pzm-cast-y: calc(cos(var(--_pzm-light-tilt)) * var(--_pzm-unit));
+		--_pzm-snap: 1px;
+		--_pzm-hairline: max(var(--_pzm-snap), round(var(--_pzm-unit), var(--_pzm-snap)));
+		--_pzm-feather: min(var(--_pzm-snap), 0.5px);
+
+		@media (resolution >= 1.25dppx) {
+			--_pzm-snap: calc(52px / 64);
+		}
+
+		@media (resolution >= 1.5dppx) {
+			--_pzm-snap: calc(43px / 64);
+		}
+
+		@media (resolution >= 1.75dppx) {
+			--_pzm-snap: calc(37px / 64);
+		}
+
+		@media (resolution >= 2dppx) {
+			--_pzm-snap: 0.5px;
+		}
+
+		@media (resolution >= 2.25dppx) {
+			--_pzm-snap: calc(29px / 64);
+		}
+
+		@media (resolution >= 2.5dppx) {
+			--_pzm-snap: calc(26px / 64);
+		}
+
+		@media (resolution >= 3dppx) {
+			--_pzm-snap: calc(22px / 64);
+		}
+	}
+
+	:is(
+		.pzm-dial,
+		.pzm-envelope,
+		.pzm-button,
+		.pzm-keyboard,
+		.pzm-led,
+		.pzm-meter,
+		.pzm-number,
+		.pzm-ring,
+		.pzm-segmented-option,
+		.pzm-slider,
+		.pzm-spectrum,
+		.pzm-toggle,
+		.pzm-waveform,
+		.pzm-wavestrip,
+		.pzm-xy
+	) {
+		--_pzm-lit: var(--pzm-lit, oklch(76.9% 0.165 70deg));
+	}
+
+	:is(.pzm-keyboard, .pzm-led, .pzm-meter, .pzm-spectrum, .pzm-toggle) {
+		--_pzm-lit-ok: var(--pzm-lit-ok, oklch(79% 0.2 150deg));
+		--_pzm-lit-warning: var(--pzm-lit-warning, oklch(70.5% 0.187 48deg));
+		--_pzm-lit-danger: var(--pzm-lit-danger, oklch(63.7% 0.208 25deg));
+	}
+
+	:is(.pzm-dial, .pzm-envelope, .pzm-number, .pzm-slider, .pzm-waveform, .pzm-wavestrip, .pzm-xy) {
+		--_pzm-reveal-delay: var(--pzm-reveal-delay, 250ms);
+	}
+
+	/* Logical insets would mirror under a right-to-left page while translates and pointer maths stay physical */
+	:is(
+		.pzm-dial,
+		.pzm-envelope,
+		.pzm-keyboard,
+		.pzm-meter,
+		.pzm-number,
+		.pzm-segmented,
+		.pzm-slider,
+		.pzm-spectrum,
+		.pzm-switch,
+		.pzm-toggle,
+		.pzm-waveform,
+		.pzm-wavestrip,
+		.pzm-xy
+	) {
+		direction: ltr;
+	}
+
+	@media (forced-colors: active) {
+		:is(
+			.pzm-dial,
+			.pzm-button,
+			.pzm-keyboard,
+			.pzm-led,
+			.pzm-meter,
+			.pzm-number,
+			.pzm-ring,
+			.pzm-segmented-option,
+			.pzm-slider,
+			.pzm-toggle
+		) {
+			--_pzm-lit: Highlight;
+			--_pzm-unlit: GrayText;
+		}
+	}
+}

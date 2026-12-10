@@ -1,0 +1,101 @@
+@property --_pzm-readout-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 24px;
+}
+
+@property --_pzm-readout-shine-width {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@layer pzm.material {
+	:is(.pzm-dial, .pzm-envelope, .pzm-slider, .pzm-waveform, .pzm-wavestrip, .pzm-xy) {
+		--_pzm-readout-size: var(--pzm-readout-size, 1.5rem);
+	}
+
+	:is(
+		.pzm-dial-readout,
+		.pzm-envelope-readout,
+		.pzm-slider-readout,
+		.pzm-waveform-readout,
+		.pzm-wavestrip-readout,
+		.pzm-xy-readout
+	) {
+		--_pzm-unit: calc(var(--_pzm-readout-size) / 32);
+		--_pzm-readout-radius-own: calc(var(--_pzm-readout-size) * var(--pzm-readout-radius-ratio));
+		--_pzm-readout-depth: var(--pzm-readout-depth, var(--_pzm-relief));
+		--_pzm-glass-depth: var(--_pzm-readout-depth);
+		--_pzm-glass-own: var(--pzm-readout-glass);
+		--_pzm-glass-edge-colour-own: var(--pzm-readout-edge);
+		--_pzm-glass-edge-width-own: var(--pzm-readout-edge-width);
+		--_pzm-readout-shine-width: max(var(--_pzm-snap), round(var(--_pzm-unit), var(--_pzm-snap)));
+
+		box-sizing: border-box;
+		display: none;
+		place-items: center;
+		min-inline-size: calc(1.75 * var(--_pzm-readout-size));
+		block-size: var(--_pzm-readout-size);
+		padding: 0 calc(0.3 * var(--_pzm-readout-size));
+		margin: 0 0 calc(0.25 * var(--_pzm-readout-size));
+		position-area: block-start;
+		position-try-fallbacks: flip-block;
+		overflow: visible;
+		font: inherit;
+		font-family: var(--pzm-glass-font, inherit);
+		font-size: calc(0.5 * var(--_pzm-readout-size));
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		color: var(--pzm-readout-text, var(--_pzm-glass-text));
+		white-space: nowrap;
+		pointer-events: none;
+		cursor: default;
+		user-select: none;
+		background: var(--_pzm-glass-fill);
+		border: var(--_pzm-glass-edge);
+		border-radius: var(
+			--_pzm-readout-radius-own,
+			var(--pzm-radius, calc(0.25 * var(--_pzm-readout-size)))
+		);
+		box-shadow:
+			calc(2 * var(--_pzm-cast-x)) calc(2 * var(--_pzm-cast-y)) calc(6 * var(--_pzm-unit))
+				color-mix(in srgb, var(--_pzm-shade) calc(55% * var(--_pzm-readout-depth)), transparent),
+			inset 0 0 0 var(--_pzm-readout-shine-width)
+				color-mix(in srgb, var(--_pzm-shine) calc(8% * var(--_pzm-readout-depth)), transparent);
+		opacity: 0;
+		translate: 0 calc(0.15 * var(--_pzm-readout-size));
+		transition:
+			opacity var(--_pzm-fade-duration) ease-out,
+			translate var(--_pzm-fade-duration) ease-out,
+			display var(--_pzm-fade-duration) allow-discrete,
+			overlay var(--_pzm-fade-duration) allow-discrete;
+
+		/* Grid only while open; engines keep the flip a closed readout took against a filtered ancestor */
+		&:popover-open {
+			display: grid;
+			opacity: 1;
+			translate: 0;
+
+			@starting-style {
+				opacity: 0;
+				translate: 0 calc(0.15 * var(--_pzm-readout-size));
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			translate: 0;
+
+			&:popover-open {
+				@starting-style {
+					translate: 0;
+				}
+			}
+		}
+
+		:is(.pzm-dial, .pzm-slider, .pzm-waveform, .pzm-wavestrip)[data-pzm-editing] > & {
+			pointer-events: auto;
+			cursor: text;
+		}
+	}
+}

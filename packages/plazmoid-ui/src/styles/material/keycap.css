@@ -1,0 +1,97 @@
+@layer pzm.material {
+	:is(.pzm-button, .pzm-segmented, .pzm-toggle) {
+		--_pzm-well-floor: var(
+			--pzm-well,
+			linear-gradient(
+				var(--_pzm-light-fall),
+				color-mix(
+					in oklab,
+					color-mix(in oklab, var(--_pzm-unlit) 55%, #000) calc(100% * var(--_pzm-relief)),
+					transparent
+				),
+				color-mix(
+					in oklab,
+					color-mix(in oklab, var(--_pzm-unlit) 85%, #000) calc(100% * var(--_pzm-relief)),
+					transparent
+				)
+			)
+		);
+		--_pzm-engraving: drop-shadow(
+				calc(-0.4 * var(--_pzm-cast-x)) calc(-0.4 * var(--_pzm-cast-y)) calc(0.4 * var(--_pzm-unit))
+					color-mix(in srgb, var(--_pzm-shade) calc(30% * var(--_pzm-relief)), transparent)
+			)
+			drop-shadow(
+				calc(0.3 * var(--_pzm-cast-x)) calc(0.3 * var(--_pzm-cast-y)) 0
+					color-mix(in srgb, var(--_pzm-shine) calc(7% * var(--_pzm-relief)), transparent)
+			);
+	}
+
+	/* On the option rather than the strip, where forced colours clear the drop shade */
+
+	:is(.pzm-button, .pzm-segmented-option, .pzm-toggle) {
+		--_pzm-press-drop: calc(0.5 * var(--_pzm-cast-x)) calc(0.5 * var(--_pzm-cast-y))
+			var(--_pzm-unit) var(--_pzm-drop-shade);
+		--_pzm-keycap-shift: calc(var(--_pzm-keycap-depth) / -2);
+		--_pzm-keycap-scale: 1;
+		--_pzm-keycap-drop: calc(1.5 * var(--_pzm-cast-x)) calc(1.5 * var(--_pzm-cast-y))
+			calc(2 * var(--_pzm-unit)) var(--_pzm-drop-shade);
+		--_pzm-keycap-glow: transparent;
+		--_pzm-keycap-lit-glow: color-mix(
+			in oklab,
+			var(--_pzm-lit) calc(15% * var(--_pzm-relief)),
+			transparent
+		);
+		--_pzm-legend-glow: drop-shadow(
+			0 0 var(--_pzm-unit)
+				color-mix(in oklab, var(--_pzm-lit) calc(24% * var(--_pzm-relief)), transparent)
+		);
+		--_pzm-legend-lit-from: var(--_pzm-lit);
+
+		/* Alpha-only relative colours stay in oklab; Chromium 158 drops the hue converting to oklch */
+		--_pzm-legend-lit: color-mix(
+			in oklab,
+			var(--pzm-cap) 0%,
+			oklab(
+				from
+					color-mix(
+						in oklab,
+						oklab(from var(--_pzm-ink) l a b / clamp(0, (0.6 - l) * 1000, 1)),
+						oklab(from var(--_pzm-legend-lit-from) l a b / 0.1%)
+					)
+					l a b / 100%
+			)
+		);
+	}
+
+	/* Each sheet maps its own depth, corner, bevel and face corner onto the `keycap` tokens */
+
+	:is(.pzm-button-cap, .pzm-segmented-cap, .pzm-toggle-cap) {
+		display: grid;
+		place-items: center;
+		background: var(--_pzm-skirt);
+		border-radius: var(--_pzm-keycap-corner);
+		box-shadow:
+			var(--_pzm-keycap-drop),
+			var(--_pzm-rim),
+			0 0 0 var(--_pzm-rim-width) var(--_pzm-blank-edge, transparent),
+			var(--_pzm-focus-shadow);
+		scale: var(--_pzm-keycap-scale);
+		translate: 0 var(--_pzm-keycap-shift);
+		transition: var(--_pzm-press-transition);
+
+		&::before {
+			position: absolute;
+			inset: var(--_pzm-keycap-bevel);
+			content: '';
+			background:
+				radial-gradient(closest-side, var(--_pzm-keycap-glow), transparent), var(--_pzm-sheen),
+				var(--_pzm-face);
+			border-radius: var(--_pzm-keycap-face-corner);
+			box-shadow: var(--_pzm-face-shadow);
+		}
+
+		& > * {
+			position: relative;
+		}
+	}
+}

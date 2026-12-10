@@ -1,0 +1,94 @@
+@property --_pzm-glass-pitch {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 2px;
+}
+
+@keyframes pzm-glass-breathe {
+	to {
+		opacity: calc(0.4 * min(1, var(--_pzm-glass-texture)));
+	}
+}
+
+@layer pzm.material {
+	/* A definite cell, so percentage-sized content fills the glass; a canvas sized to its own box would feed back */
+
+	.pzm-screen {
+		--_pzm-glass-depth: var(--pzm-glass-depth, var(--_pzm-relief));
+		--_pzm-glass-texture: var(--pzm-glass-texture, var(--_pzm-relief));
+		--_pzm-glass-pitch: max(2px, round(2 * var(--_pzm-unit), 1px));
+
+		position: relative;
+		box-sizing: border-box;
+		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+		font-family: var(--pzm-glass-font, inherit);
+		color: var(--_pzm-glass-text);
+		background: var(--_pzm-glass-fill);
+		border: var(--_pzm-glass-edge);
+
+		@media (forced-colors: active) {
+			--_pzm-glass-texture: 0;
+		}
+
+		&::after {
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+			content: '';
+			background:
+				linear-gradient(
+					var(--_pzm-light-fall),
+					color-mix(in srgb, var(--_pzm-shine) calc(7% * var(--_pzm-glass-depth)), transparent),
+					transparent 45%
+				),
+				radial-gradient(
+					farthest-corner,
+					transparent 55%,
+					color-mix(in srgb, var(--_pzm-shade) calc(40% * var(--_pzm-glass-texture)), transparent)
+				),
+				repeating-linear-gradient(
+					to bottom,
+					color-mix(in srgb, var(--_pzm-shade) calc(2.5% * var(--_pzm-glass-texture)), transparent)
+						0 calc(var(--_pzm-glass-pitch) / 2),
+					transparent 0 var(--_pzm-glass-pitch)
+				);
+			border-radius: inherit;
+			box-shadow:
+				var(--_pzm-well),
+				inset 0 0 calc(3 * var(--_pzm-glass-depth) * var(--_pzm-unit))
+					color-mix(in srgb, var(--_pzm-shade) 45%, transparent);
+		}
+
+		@media (forced-colors: none) {
+			/* No var() beside the tile, which would parse the url() again on every style recalculation */
+			&::before {
+				position: absolute;
+				inset: 0;
+				color: color-mix(in oklab, var(--_pzm-glass-text) 7.5%, transparent);
+				pointer-events: none;
+				content: '';
+				background:
+					radial-gradient(closest-side, currentcolor, transparent) no-repeat,
+					url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.056 -0.01925'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+						0 0 / 128px 128px repeat;
+				border-radius: inherit;
+				opacity: min(1, var(--_pzm-glass-texture));
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				&:is(:focus-visible, :focus-within)::before,
+				&:has([data-pzm-dragging])::before {
+					animation: pzm-glass-breathe 3s ease-in-out infinite alternate;
+				}
+
+				@media (hover: hover) {
+					&:hover::before {
+						animation: pzm-glass-breathe 3s ease-in-out infinite alternate;
+					}
+				}
+			}
+		}
+	}
+}

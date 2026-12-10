@@ -1,0 +1,101 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-ticker-rate {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 40px;
+}
+
+@property --_pzm-ticker-hold {
+	syntax: '<time>';
+	inherits: false;
+	initial-value: 2s;
+}
+
+@property --_pzm-ticker-fade {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 12px;
+}
+
+@property --_pzm-ticker-fade-start {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --_pzm-ticker-fade-end {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --_pzm-ticker-cancel-zone {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 48px;
+}
+
+@layer pzm.control {
+	:has(> .pzm-ticker):not([hidden]) {
+		display: contents;
+	}
+
+	:is(pzm-ticker:not(:defined, [hidden]), .pzm-ticker) {
+		display: block;
+		min-inline-size: 0;
+		max-inline-size: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.pzm-ticker {
+		--_pzm-ticker-rate: var(--pzm-ticker-rate, 40px);
+		--_pzm-ticker-hold: var(--pzm-ticker-hold, 2s);
+		--_pzm-ticker-fade: var(--pzm-ticker-fade, 0.75rem);
+		--_pzm-ticker-cancel-zone: var(--pzm-cancel-zone, 48px);
+
+		user-select: none;
+	}
+
+	.pzm-ticker[data-pzm-overflowing]:not([disabled] > *) {
+		text-overflow: clip;
+		touch-action: var(--pzm-touch-action, pan-y);
+		mask: linear-gradient(
+			to right,
+			transparent,
+			#000 var(--_pzm-ticker-fade-start),
+			#000 calc(100% - var(--_pzm-ticker-fade-end)),
+			transparent
+		);
+
+		& > .pzm-ticker-tape {
+			display: inline-block;
+		}
+	}
+
+	.pzm-ticker[data-pzm-overflowing]:not(:any-link *, [disabled] > *) {
+		cursor: grab;
+	}
+
+	.pzm-ticker[data-pzm-overflowing][data-pzm-dragging],
+	.pzm-ticker[data-pzm-dragging] :any-link {
+		cursor: grabbing;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pzm-ticker[data-pzm-overflowing]:not([data-pzm-clipped~='start'], [data-pzm-dragging]) {
+			text-overflow: ellipsis;
+			mask: none;
+
+			& > .pzm-ticker-tape {
+				display: inline;
+			}
+		}
+	}
+
+	.pzm-ticker:focus-within {
+		mask: none;
+	}
+}

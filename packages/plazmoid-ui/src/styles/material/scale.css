@@ -1,0 +1,30 @@
+@layer pzm.material {
+	:is(.pzm-dial-scale, .pzm-slider-scale) {
+		position: absolute;
+		inset: 0;
+		line-height: 1;
+		white-space: nowrap;
+		pointer-events: none;
+
+		& > * {
+			position: absolute;
+		}
+
+		& svg {
+			display: block;
+			inline-size: 1em;
+			block-size: 1em;
+		}
+
+		& > .pzm-scale-tick {
+			background: var(--pzm-scale, var(--_pzm-etch));
+		}
+	}
+
+	@media (forced-colors: active) {
+		:is(.pzm-dial-scale, .pzm-slider-scale) > .pzm-scale-tick {
+			forced-color-adjust: none;
+			background: var(--_pzm-etch);
+		}
+	}
+}

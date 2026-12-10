@@ -1,0 +1,174 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-number-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 28px;
+}
+
+@property --_pzm-number-travel {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 160px;
+}
+
+@layer pzm.control {
+	:is(pzm-number, .pzm-number) {
+		--_pzm-number-size: var(--pzm-number-size, 1.75rem);
+		--_pzm-number-aspect-ratio: var(--pzm-number-aspect-ratio, 3);
+	}
+
+	:has(> .pzm-number):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-number:not(:defined, [hidden]) {
+		display: block;
+		flex-shrink: 0;
+		inline-size: calc(var(--_pzm-number-size) * var(--_pzm-number-aspect-ratio));
+		block-size: var(--_pzm-number-size);
+	}
+
+	.pzm-number {
+		--_pzm-number-text-ratio: var(--pzm-number-text-ratio, 0.45);
+		--_pzm-number-travel: var(--pzm-number-travel, 160px);
+		--_pzm-unit: calc(var(--_pzm-number-size) / 32);
+
+		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
+		position: relative;
+		display: grid;
+		flex-shrink: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+		inline-size: calc(var(--_pzm-number-size) * var(--_pzm-number-aspect-ratio));
+		block-size: var(--_pzm-number-size);
+		font-size: calc(var(--_pzm-number-size) * var(--_pzm-number-text-ratio));
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		touch-action: var(--pzm-touch-action, pan-x);
+		cursor: ns-resize;
+		user-select: none;
+		box-shadow: var(--_pzm-focus-shadow);
+	}
+
+	[press='step'] > .pzm-number {
+		cursor: pointer;
+	}
+
+	:disabled > .pzm-number {
+		color: var(--_pzm-ink-disabled);
+		cursor: default;
+	}
+
+	:is(.pzm-number-value, .pzm-number-entry) {
+		grid-area: 1 / 1;
+		max-inline-size: 100%;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	/* The entry scrolls as it is typed into, so only the shown value marks its cut */
+	.pzm-number-value {
+		text-overflow: ellipsis;
+	}
+
+	.pzm-number[data-pzm-editing] > .pzm-number-value {
+		visibility: hidden;
+	}
+
+	.pzm-number-entry {
+		inline-size: 100%;
+		cursor: text;
+		field-sizing: fixed;
+	}
+
+	:is(.pzm-number-decrement, .pzm-number-increment) {
+		display: none;
+	}
+
+	[arrows] > .pzm-number {
+		--_pzm-number-arrow-size: min(calc(var(--_pzm-number-size) * 0.75), 25%);
+
+		grid-template:
+			'decrement value increment' minmax(0, 1fr)
+			/ var(--_pzm-number-arrow-size) minmax(0, 1fr) var(--_pzm-number-arrow-size);
+
+		> :is(.pzm-number-value, .pzm-number-entry) {
+			grid-area: value;
+		}
+
+		> :is(.pzm-number-decrement, .pzm-number-increment) {
+			--_pzm-number-arrow-ink: color-mix(in oklab, currentcolor 55%, transparent);
+
+			display: grid;
+			place-items: center;
+			place-self: stretch;
+			cursor: pointer;
+			-webkit-touch-callout: none;
+
+			&::before {
+				inline-size: min(calc(var(--_pzm-number-size) * 0.36), 100%);
+				aspect-ratio: 1;
+				content: '';
+				background: var(--_pzm-number-arrow-ink);
+				clip-path: polygon(50% 20%, 90% 60%, 78% 72%, 50% 44%, 22% 72%, 10% 60%);
+				rotate: var(--_pzm-number-arrow-turn);
+			}
+
+			&[data-pzm-pressed] {
+				--_pzm-number-arrow-ink: var(--_pzm-lit);
+			}
+		}
+
+		> .pzm-number-decrement {
+			--_pzm-number-arrow-turn: -90deg;
+
+			grid-area: decrement;
+		}
+
+		> .pzm-number-increment {
+			--_pzm-number-arrow-turn: 90deg;
+
+			grid-area: increment;
+		}
+	}
+
+	@media (hover: hover) {
+		[arrows]:not(:disabled)
+			> .pzm-number
+			> :is(.pzm-number-decrement, .pzm-number-increment):hover {
+			--_pzm-number-arrow-ink: currentcolor;
+		}
+	}
+
+	:disabled > .pzm-number > :is(.pzm-number-decrement, .pzm-number-increment) {
+		cursor: default;
+	}
+
+	@media (forced-colors: active) {
+		.pzm-number-value {
+			color: CanvasText;
+			forced-color-adjust: none;
+		}
+
+		:disabled > .pzm-number > .pzm-number-value {
+			color: GrayText;
+		}
+
+		[arrows] > .pzm-number > :is(.pzm-number-decrement, .pzm-number-increment) {
+			--_pzm-number-arrow-ink: ButtonText;
+
+			&::before {
+				forced-color-adjust: none;
+			}
+
+			&[data-pzm-pressed] {
+				--_pzm-number-arrow-ink: Highlight;
+			}
+		}
+
+		[arrows]:disabled > .pzm-number > :is(.pzm-number-decrement, .pzm-number-increment) {
+			--_pzm-number-arrow-ink: GrayText;
+		}
+	}
+}

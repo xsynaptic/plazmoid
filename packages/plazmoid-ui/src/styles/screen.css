@@ -1,0 +1,26 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-screen-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 40px;
+}
+
+@layer pzm.control {
+	.pzm-screen {
+		--_pzm-screen-size: var(--pzm-screen-size, 2.5rem);
+		--_pzm-screen-radius-ratio: var(--pzm-screen-radius-ratio, 0.15);
+		--_pzm-screen-radius-own: calc(var(--_pzm-screen-size) * var(--pzm-screen-radius-ratio));
+		--_pzm-screen-radius: var(
+			--_pzm-screen-radius-own,
+			var(--pzm-radius, calc(var(--_pzm-screen-size) * var(--_pzm-screen-radius-ratio)))
+		);
+		--_pzm-screen-inset-ratio: var(--pzm-screen-inset-ratio, 0.1);
+		--_pzm-screen-inset: calc(var(--_pzm-screen-size) * var(--_pzm-screen-inset-ratio));
+		--_pzm-unit: calc(var(--_pzm-screen-size) / 32);
+
+		min-block-size: var(--_pzm-screen-size);
+		padding: var(--_pzm-screen-inset);
+		border-radius: var(--_pzm-screen-radius);
+	}
+}

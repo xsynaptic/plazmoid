@@ -1,0 +1,20 @@
+@layer pzm.material {
+	:is(.pzm-button, .pzm-segmented, .pzm-toggle) {
+		--_pzm-well-depth: 1;
+	}
+
+	.pzm-screen {
+		--_pzm-well-depth: var(--_pzm-glass-depth, 1);
+	}
+
+	:is(.pzm-button, .pzm-screen, .pzm-segmented, .pzm-toggle) {
+		--_pzm-well:
+			inset calc(var(--_pzm-well-depth) * var(--_pzm-cast-x))
+				calc(var(--_pzm-well-depth) * var(--_pzm-cast-y))
+				calc(2 * var(--_pzm-well-depth) * var(--_pzm-unit))
+				color-mix(in srgb, var(--_pzm-shade) calc(60% * var(--_pzm-relief)), transparent),
+			calc(0.5 * var(--_pzm-well-depth) * var(--_pzm-cast-x))
+				calc(0.5 * var(--_pzm-well-depth) * var(--_pzm-cast-y)) 0
+				color-mix(in srgb, var(--_pzm-shine) calc(6% * var(--_pzm-relief)), transparent);
+	}
+}

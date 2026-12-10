@@ -1,0 +1,55 @@
+@layer pzm.material {
+	:is(
+		.pzm-dial-readout,
+		.pzm-envelope-readout,
+		.pzm-screen,
+		.pzm-slider-readout,
+		.pzm-waveform-readout,
+		.pzm-wavestrip-readout,
+		.pzm-xy-readout
+	) {
+		--_pzm-glass-slab: color-mix(in oklab, var(--_pzm-unlit-solid) 45%, #000);
+		--_pzm-glass-base: var(
+			--pzm-glass,
+			color-mix(
+				in oklab,
+				var(--_pzm-glass-slab) calc(100% * var(--_pzm-relief)),
+				color-mix(in oklab, Canvas 97%, #000)
+			)
+		);
+		--_pzm-glass: var(--_pzm-glass-own, var(--_pzm-glass-base));
+		--_pzm-glass-fill: radial-gradient(
+				closest-side,
+				color-mix(
+					in oklab,
+					var(--_pzm-glass) calc(100% - 12% * var(--_pzm-glass-depth, var(--_pzm-relief))),
+					var(--_pzm-shine)
+				),
+				var(--_pzm-glass)
+			)
+			var(--_pzm-glass);
+		--_pzm-glass-text: var(
+			--pzm-glass-text,
+			color-mix(
+				in oklab,
+				var(--_pzm-glass) 20%,
+				oklch(from var(--_pzm-glass) clamp(0, (0.6 - l) * 1000, 1) 0 0deg / 100%)
+			)
+		);
+
+		/* Invalid with the token unset, so the default takes over */
+		--_pzm-glass-edge-colour: var(--_pzm-glass-edge-colour-own, var(--pzm-glass-edge));
+		--_pzm-glass-edge-width: var(--_pzm-glass-edge-width-own, var(--pzm-glass-edge-width));
+		--_pzm-glass-edge-set: var(--_pzm-glass-edge-width, 1px) solid var(--_pzm-glass-edge-colour);
+		--_pzm-glass-edge: var(
+			--_pzm-glass-edge-set,
+			var(--_pzm-glass-edge-width, calc(1px * (1 - var(--_pzm-relief)))) solid
+				color-mix(in oklab, currentcolor 35%, transparent)
+		);
+
+		/* Glass is forced to Canvas like the page, so only a border shows its edge */
+		@media (forced-colors: active) {
+			--_pzm-glass-edge: 1px solid CanvasText;
+		}
+	}
+}

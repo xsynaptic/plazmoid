@@ -1,0 +1,527 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-waveform-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 96px;
+}
+
+@property --_pzm-waveform-length {
+	syntax: '<length-percentage>';
+	inherits: true;
+	initial-value: 320px;
+}
+
+@property --_pzm-waveform-label-inset {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-label-park {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-base {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(245 158 10);
+}
+
+@property --_pzm-waveform-peaks {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(245 158 10);
+}
+
+@property --_pzm-waveform-shade {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(0 0 0);
+}
+
+@property --_pzm-waveform-shade-clear {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(0 0 0 / 0%);
+}
+
+@property --_pzm-waveform-edge-shade {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-outline-curve {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-peaks-spread {
+	syntax: '<time>';
+	inherits: true;
+	initial-value: 0s;
+}
+
+@property --_pzm-waveform-tint-off {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-peaks-depth {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0.6;
+}
+
+@property --_pzm-waveform-tint-steps {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-tint-sensitivity {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 12;
+}
+
+@property --_pzm-waveform-tint-onset-edge {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-tint-hardness {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-tint-smoothing {
+	syntax: '<time>+';
+	inherits: true;
+	initial-value: 60ms;
+}
+
+@property --_pzm-waveform-grid {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-waveform-ends {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-waveform-placeholder {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-waveform-adjacent-base {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-waveform-adjacent-peaks {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-waveform-adjacent-opacity {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+
+@property --_pzm-waveform-adjacent-tint-palette {
+	syntax: '<color>#';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-label-fade-start {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-label-fade-end {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+
+@property --_pzm-waveform-marker {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(200 200 208);
+}
+
+@property --_pzm-waveform-line {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@property --_pzm-waveform-tint-palette {
+	syntax: '<color>#';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-unlit-solid {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: oklch(27.4% 0.005 286deg);
+}
+
+@property --_pzm-waveform-tint-hue {
+	syntax: 'none | spectral | centroid';
+	inherits: true;
+	initial-value: none;
+}
+
+@property --_pzm-waveform-tint-dynamics {
+	syntax: 'none | energy | onsets';
+	inherits: true;
+	initial-value: none;
+}
+
+@property --_pzm-waveform-ticks {
+	syntax: 'none | top | bottom | both';
+	inherits: true;
+	initial-value: none;
+}
+
+@property --_pzm-waveform-tick-minor-interval {
+	syntax: '<time>';
+	inherits: true;
+	initial-value: 0s;
+}
+
+@property --_pzm-waveform-tick-major-interval {
+	syntax: '<time>';
+	inherits: true;
+	initial-value: 0s;
+}
+
+@property --_pzm-waveform-tick-minor {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-waveform-tick-major {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(200 200 208);
+}
+
+@property --_pzm-waveform-tick-minor-length {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-tick-major-length {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-tick-gap {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-waveform-kind-1 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-kind-2 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-kind-3 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-kind-4 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-kind-5 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-kind-6 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-kind-7 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-waveform-kind-8 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@layer pzm.control {
+	:is(pzm-waveform, .pzm-waveform) {
+		--_pzm-waveform-size: var(--pzm-waveform-size, 6rem);
+		--_pzm-waveform-length: var(--pzm-waveform-length, 20rem);
+	}
+
+	:has(> .pzm-waveform):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-waveform:not(:defined, [hidden]) {
+		display: block;
+		visibility: hidden;
+		flex-shrink: 0;
+		inline-size: var(--_pzm-waveform-length);
+		block-size: var(--_pzm-waveform-size);
+	}
+
+	.pzm-waveform {
+		--_pzm-unit: calc(var(--_pzm-waveform-size) / 48);
+		--_pzm-waveform-line: var(
+			--pzm-waveform-playhead-width,
+			max(var(--_pzm-snap), round(var(--_pzm-unit), var(--_pzm-snap)))
+		);
+		--_pzm-waveform-lit: var(--_pzm-lit);
+
+		/* Mixed into the solid unlit, because without a skin the unlit is translucent */
+		--_pzm-waveform-peaks-default: color-mix(
+			in oklab,
+			var(--_pzm-waveform-lit) 50%,
+			var(--_pzm-unlit-solid)
+		);
+		--_pzm-waveform-base: var(--pzm-waveform-base, var(--_pzm-waveform-lit));
+		--_pzm-waveform-peaks: var(--pzm-waveform-peaks, var(--_pzm-waveform-peaks-default));
+		--_pzm-waveform-shade: var(--_pzm-shade);
+		--_pzm-waveform-shade-clear: color-mix(in srgb, var(--_pzm-shade) 0%, transparent);
+		--_pzm-waveform-edge-shade: var(--pzm-waveform-edge-shade, 0);
+		--_pzm-waveform-outline-curve: var(--pzm-waveform-outline-curve, 0);
+		--_pzm-waveform-peaks-depth: var(--pzm-waveform-peaks-depth, 0.6);
+		--_pzm-waveform-peaks-spread: var(--pzm-waveform-peaks-spread, 0s);
+		--_pzm-waveform-tint-steps: var(--pzm-waveform-tint-steps, 0);
+		--_pzm-waveform-tint-sensitivity: var(--pzm-waveform-tint-sensitivity, 12);
+		--_pzm-waveform-tint-smoothing: var(--pzm-waveform-tint-smoothing, 60ms);
+		--_pzm-waveform-tint-onset-edge: var(--pzm-waveform-tint-onset-edge, 0);
+		--_pzm-waveform-tint-hardness: var(--pzm-waveform-tint-hardness, 0);
+		--_pzm-waveform-tint-palette: var(--pzm-waveform-tint-palette, transparent);
+		--_pzm-waveform-tint-hue: var(--pzm-waveform-tint-hue, none);
+		--_pzm-waveform-tint-dynamics: var(--pzm-waveform-tint-dynamics, none);
+		--_pzm-waveform-unlit-solid: var(--_pzm-unlit-solid);
+		--_pzm-waveform-grid: var(--pzm-waveform-grid, var(--_pzm-etch));
+		--_pzm-waveform-ends: var(--pzm-waveform-ends, var(--_pzm-etch));
+		--_pzm-waveform-placeholder: var(--pzm-waveform-placeholder, var(--_pzm-etch));
+		--_pzm-waveform-ticks: var(--pzm-waveform-ticks, none);
+		--_pzm-waveform-tick-minor-interval: var(--pzm-waveform-tick-minor-interval, 1s);
+		--_pzm-waveform-tick-major-interval: var(--pzm-waveform-tick-major-interval, 10s);
+		--_pzm-waveform-tick-minor: var(--pzm-waveform-tick-minor, var(--_pzm-etch));
+		--_pzm-waveform-tick-major: var(--pzm-waveform-tick-major, var(--_pzm-ink));
+		--_pzm-waveform-tick-minor-length: var(--pzm-waveform-tick-minor-length, 3px);
+		--_pzm-waveform-tick-major-length: var(--pzm-waveform-tick-major-length, 6px);
+		--_pzm-waveform-tick-gap: calc(
+			var(--_pzm-waveform-size) * var(--pzm-waveform-tick-gap-ratio, 0.125)
+		);
+		--_pzm-waveform-adjacent-base: var(--pzm-waveform-adjacent-base, var(--_pzm-lit-disabled));
+		--_pzm-waveform-adjacent-peaks: var(
+			--pzm-waveform-adjacent-peaks,
+			color-mix(in oklab, var(--_pzm-lit-disabled) 50%, var(--_pzm-unlit-solid))
+		);
+		--_pzm-waveform-adjacent-opacity: var(--pzm-waveform-adjacent-opacity, 1);
+		--_pzm-waveform-adjacent-tint-palette: var(--pzm-waveform-adjacent-tint-palette, transparent);
+		--_pzm-waveform-marker: var(--pzm-marker, var(--_pzm-ink));
+		--_pzm-waveform-label: var(--pzm-waveform-label, var(--_pzm-waveform-marker));
+		--_pzm-waveform-label-fade-start: var(--pzm-waveform-label-fade-start, 0);
+		--_pzm-waveform-label-fade-end: var(--pzm-waveform-label-fade-end, 1);
+		--_pzm-waveform-label-inset: calc(
+			var(--_pzm-waveform-size) * var(--pzm-waveform-label-inset-ratio, 0.04)
+		);
+		--_pzm-waveform-label-lift: var(
+			--pzm-waveform-label-inset-block,
+			var(--_pzm-waveform-label-inset)
+		);
+		--_pzm-waveform-label-park: var(
+			--pzm-waveform-label-inset-inline,
+			var(--_pzm-waveform-label-inset)
+		);
+
+		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
+		position: relative;
+		display: grid;
+		flex-shrink: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		inline-size: var(--_pzm-waveform-length);
+		block-size: var(--_pzm-waveform-size);
+		container-type: size;
+
+		/* A label riding in from the far side would otherwise widen the page */
+		overflow: hidden;
+		touch-action: var(--pzm-touch-action, pan-y);
+		cursor: grab;
+		user-select: none;
+		box-shadow: var(--_pzm-focus-shadow);
+	}
+
+	[fill] > .pzm-waveform,
+	pzm-waveform[fill]:not(:defined, [hidden]) {
+		block-size: 100%;
+	}
+
+	.pzm-waveform[data-pzm-dragging] {
+		cursor: grabbing;
+	}
+
+	/* States change only the defaults, so a consumer's token applies in every state */
+	:is([dimmed], :disabled) > .pzm-waveform {
+		--_pzm-waveform-peaks-default: var(--_pzm-waveform-lit);
+		--_pzm-waveform-tint-off: 1;
+	}
+
+	[dimmed] > .pzm-waveform {
+		--_pzm-waveform-lit: var(--_pzm-lit-off);
+	}
+
+	:disabled > .pzm-waveform {
+		--_pzm-waveform-lit: var(--_pzm-lit-disabled);
+
+		cursor: default;
+	}
+
+	.pzm-waveform-canvas {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+	}
+
+	.pzm-waveform-scrim {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: var(--pzm-waveform-scrim, none);
+	}
+
+	:is(.pzm-waveform-playhead, .pzm-waveform-ghost) {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: calc(var(--_pzm-waveform-line) / -2);
+		inline-size: var(--_pzm-waveform-line);
+		pointer-events: none;
+		translate: 50cqi;
+	}
+
+	.pzm-waveform-playhead {
+		background: var(--pzm-waveform-playhead, var(--_pzm-ink));
+	}
+
+	.pzm-waveform-ghost {
+		background: var(--pzm-waveform-ghost, var(--_pzm-etch));
+	}
+
+	.pzm-waveform-label {
+		position: absolute;
+		inset-block-end: var(--_pzm-waveform-label-lift);
+		inset-inline-start: 0;
+		padding: 0.2em 0.35em;
+		margin: -0.2em -0.35em;
+		font-family: var(--pzm-waveform-label-font, inherit);
+		font-size: var(
+			--pzm-waveform-label-font-size,
+			calc(var(--_pzm-waveform-size) * var(--pzm-waveform-label-font-ratio, 0.13))
+		);
+		line-height: var(--pzm-waveform-label-line-height, 1);
+		color: var(--_pzm-marker, var(--_pzm-waveform-label));
+		white-space: nowrap;
+		text-shadow: var(--pzm-waveform-label-shadow, none);
+		pointer-events: none;
+		background: var(--pzm-waveform-label-scrim, none);
+		border-radius: 0.2em;
+	}
+
+	.pzm-waveform-label[data-pzm-dimmed] {
+		filter: opacity(0.5);
+	}
+
+	/* Opaque, since a system highlight carries alpha that would blend the wave into what is behind it */
+	@media (forced-colors: active) {
+		.pzm-waveform {
+			--_pzm-waveform-base: rgb(from CanvasText r g b / 100%);
+			--_pzm-waveform-peaks: rgb(from CanvasText r g b / 100%);
+			--_pzm-waveform-edge-shade: 0;
+			--_pzm-waveform-tint-off: 1;
+			--_pzm-waveform-grid: rgb(from GrayText r g b / 100%);
+			--_pzm-waveform-ends: rgb(from GrayText r g b / 100%);
+			--_pzm-waveform-placeholder: rgb(from GrayText r g b / 100%);
+			--_pzm-waveform-tick-minor: rgb(from GrayText r g b / 100%);
+			--_pzm-waveform-tick-major: rgb(from CanvasText r g b / 100%);
+			--_pzm-waveform-adjacent-base: rgb(from GrayText r g b / 100%);
+			--_pzm-waveform-adjacent-peaks: rgb(from GrayText r g b / 100%);
+			--_pzm-waveform-adjacent-opacity: 1;
+			--_pzm-waveform-marker: rgb(from CanvasText r g b / 100%);
+			--_pzm-waveform-kind-override: var(--_pzm-waveform-marker);
+		}
+
+		:disabled > .pzm-waveform {
+			--_pzm-waveform-base: rgb(from GrayText r g b / 100%);
+			--_pzm-waveform-peaks: rgb(from GrayText r g b / 100%);
+		}
+
+		:is(.pzm-waveform-playhead, .pzm-waveform-ghost) {
+			forced-color-adjust: none;
+		}
+
+		.pzm-waveform-scrim {
+			background: none;
+		}
+
+		.pzm-waveform-label {
+			color: CanvasText;
+
+			&[data-pzm-dimmed] {
+				color: GrayText;
+				filter: none;
+			}
+		}
+
+		.pzm-waveform-playhead {
+			background: CanvasText;
+		}
+
+		.pzm-waveform-ghost {
+			background: Highlight;
+		}
+	}
+}

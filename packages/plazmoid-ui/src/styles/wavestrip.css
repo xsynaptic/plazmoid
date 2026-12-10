@@ -1,0 +1,401 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-wavestrip-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 56px;
+}
+
+@property --_pzm-wavestrip-length {
+	syntax: '<length-percentage>';
+	inherits: true;
+	initial-value: 256px;
+}
+
+@property --_pzm-wavestrip-bar-pitch {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 3px;
+}
+
+@property --_pzm-wavestrip-bar-gap-ratio {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0.33;
+}
+
+@property --_pzm-wavestrip-bar-radius-ratio {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0.5;
+}
+
+@property --_pzm-wavestrip-groove-ratio {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0.15;
+}
+
+@property --_pzm-wavestrip-groove-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-wavestrip-tint-off {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-wavestrip-tint-steps {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-wavestrip-tint-sensitivity {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 12;
+}
+
+@property --_pzm-wavestrip-tint-amount {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+
+@property --_pzm-wavestrip-buffered-tint-amount {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+
+@property --_pzm-wavestrip-played-tint-amount {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-wavestrip-scrub-tint-amount {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-wavestrip-wave {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-wavestrip-buffered {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(128 128 136);
+}
+
+@property --_pzm-wavestrip-played {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(245 158 10);
+}
+
+@property --_pzm-wavestrip-scrub {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(250 210 140);
+}
+
+@property --_pzm-wavestrip-tint-palette {
+	syntax: '<color>#';
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --_pzm-wavestrip-unlit-solid {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: oklch(27.4% 0.005 286deg);
+}
+
+@property --_pzm-wavestrip-tint-hue {
+	syntax: 'none | spectral | centroid';
+	inherits: true;
+	initial-value: none;
+}
+
+@property --_pzm-wavestrip-tint-dynamics {
+	syntax: 'none | energy | onsets';
+	inherits: true;
+	initial-value: none;
+}
+
+@property --_pzm-wavestrip-ticks {
+	syntax: 'none | top | bottom | both';
+	inherits: true;
+	initial-value: none;
+}
+
+@property --_pzm-wavestrip-tick-minor-interval {
+	syntax: '<time>';
+	inherits: true;
+	initial-value: 0s;
+}
+
+@property --_pzm-wavestrip-tick-major-interval {
+	syntax: '<time>';
+	inherits: true;
+	initial-value: 0s;
+}
+
+@property --_pzm-wavestrip-tick-minor {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(96 96 104);
+}
+
+@property --_pzm-wavestrip-tick-major {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: rgb(200 200 208);
+}
+
+@property --_pzm-wavestrip-tick-minor-length {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-wavestrip-tick-major-length {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-wavestrip-tick-gap {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-marker-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-marker-edge {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@property --_pzm-marker-step {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --_pzm-wavestrip-cancel-zone {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 48px;
+}
+
+@layer pzm.control {
+	:is(pzm-wavestrip, .pzm-wavestrip) {
+		--_pzm-wavestrip-size: var(--pzm-wavestrip-size, 3.5rem);
+		--_pzm-wavestrip-length: var(--pzm-wavestrip-length, 16rem);
+	}
+
+	:has(> .pzm-wavestrip):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-wavestrip:not(:defined, [hidden]) {
+		display: block;
+		visibility: hidden;
+		flex-shrink: 0;
+		inline-size: var(--_pzm-wavestrip-length);
+		block-size: var(--_pzm-wavestrip-size);
+	}
+
+	.pzm-wavestrip {
+		--_pzm-wavestrip-cancel-zone: var(--pzm-cancel-zone, 48px);
+		--_pzm-wavestrip-bar-pitch: var(--pzm-wavestrip-bar-pitch, 3px);
+		--_pzm-wavestrip-bar-gap-ratio: var(--pzm-wavestrip-bar-gap-ratio, 0.33);
+		--_pzm-wavestrip-bar-radius-ratio: var(--pzm-wavestrip-bar-radius-ratio, 0.5);
+		--_pzm-wavestrip-groove-ratio: var(--pzm-wavestrip-groove-ratio, 0.15);
+		--_pzm-wavestrip-groove-size: var(--pzm-wavestrip-groove-size, 0px);
+		--_pzm-wavestrip-marker-ratio: var(--pzm-wavestrip-marker-ratio, 0.065);
+		--_pzm-unit: calc(var(--_pzm-wavestrip-size) / 32);
+		--_pzm-wavestrip-lit: var(--_pzm-lit);
+		--_pzm-marker-size: var(
+			--pzm-wavestrip-marker-size,
+			calc(var(--_pzm-wavestrip-size) * var(--_pzm-wavestrip-marker-ratio))
+		);
+		--_pzm-marker-edge: var(
+			--pzm-wavestrip-marker-edge-width,
+			max(var(--_pzm-snap), round(0.5 * var(--_pzm-unit), var(--_pzm-snap)))
+		);
+		--_pzm-marker-step: calc(var(--_pzm-marker-size) + var(--_pzm-marker-edge));
+		--_pzm-marker-default: var(--pzm-marker, var(--_pzm-ink));
+		--_pzm-wavestrip-wave: var(
+			--pzm-unplayed,
+			color-mix(in oklab, var(--_pzm-ink) 30%, var(--_pzm-unlit))
+		);
+		--_pzm-wavestrip-buffered: var(
+			--pzm-buffered,
+			color-mix(in oklab, var(--_pzm-ink) 50%, var(--_pzm-unlit))
+		);
+		--_pzm-wavestrip-played: var(--_pzm-wavestrip-lit);
+		--_pzm-wavestrip-scrub: var(--pzm-scrub, color-mix(in oklab, var(--_pzm-lit) 55%, #fff));
+		--_pzm-wavestrip-tint-steps: var(--pzm-wavestrip-tint-steps, 0);
+		--_pzm-wavestrip-tint-sensitivity: var(--pzm-wavestrip-tint-sensitivity, 12);
+		--_pzm-wavestrip-tint-amount: var(--pzm-wavestrip-tint-amount, 1);
+		--_pzm-wavestrip-buffered-tint-amount: var(--pzm-wavestrip-buffered-tint-amount, 1);
+		--_pzm-wavestrip-played-tint-amount: var(--pzm-wavestrip-played-tint-amount, 0);
+		--_pzm-wavestrip-scrub-tint-amount: var(--pzm-wavestrip-scrub-tint-amount, 0);
+		--_pzm-wavestrip-tint-palette: var(--pzm-wavestrip-tint-palette, transparent);
+		--_pzm-wavestrip-tint-hue: var(--pzm-wavestrip-tint-hue, none);
+		--_pzm-wavestrip-tint-dynamics: var(--pzm-wavestrip-tint-dynamics, none);
+		--_pzm-wavestrip-unlit-solid: var(--_pzm-unlit-solid);
+		--_pzm-wavestrip-ticks: var(--pzm-wavestrip-ticks, none);
+		--_pzm-wavestrip-tick-minor-interval: var(--pzm-wavestrip-tick-minor-interval, 10s);
+		--_pzm-wavestrip-tick-major-interval: var(--pzm-wavestrip-tick-major-interval, 60s);
+		--_pzm-wavestrip-tick-minor: var(--pzm-wavestrip-tick-minor, var(--_pzm-etch));
+		--_pzm-wavestrip-tick-major: var(--pzm-wavestrip-tick-major, var(--_pzm-ink));
+		--_pzm-wavestrip-tick-minor-length: var(--pzm-wavestrip-tick-minor-length, 3px);
+		--_pzm-wavestrip-tick-major-length: var(--pzm-wavestrip-tick-major-length, 6px);
+		--_pzm-wavestrip-tick-gap: calc(
+			var(--_pzm-wavestrip-size) * var(--pzm-wavestrip-tick-gap-ratio, 0.125)
+		);
+
+		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
+		position: relative;
+		display: grid;
+		flex-shrink: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		inline-size: var(--_pzm-wavestrip-length);
+		block-size: var(--_pzm-wavestrip-size);
+		container-type: size;
+		touch-action: var(--pzm-touch-action, pan-y);
+		cursor: ew-resize;
+		user-select: none;
+	}
+
+	[fill] > .pzm-wavestrip,
+	pzm-wavestrip[fill]:not(:defined, [hidden]) {
+		block-size: 100%;
+	}
+
+	:is([dimmed], :disabled) > .pzm-wavestrip {
+		--_pzm-wavestrip-tint-off: 1;
+	}
+
+	[dimmed] > .pzm-wavestrip {
+		--_pzm-wavestrip-lit: var(--_pzm-lit-off);
+	}
+
+	:disabled > .pzm-wavestrip {
+		--_pzm-wavestrip-lit: var(--_pzm-lit-disabled);
+
+		cursor: default;
+	}
+
+	.pzm-wavestrip-canvas {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		box-shadow: var(--_pzm-focus-shadow);
+	}
+
+	:is(.pzm-wavestrip-markers, .pzm-wavestrip-regions) {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
+	:is(.pzm-wavestrip-marker, .pzm-wavestrip-region) {
+		--_pzm-marker-colour: var(--_pzm-marker, var(--_pzm-marker-default));
+
+		position: absolute;
+
+		&[data-pzm-dimmed] {
+			--_pzm-marker-colour: color-mix(
+				in oklab,
+				var(--_pzm-marker, var(--_pzm-marker-default)) 45%,
+				transparent
+			);
+		}
+	}
+
+	.pzm-wavestrip-marker {
+		inset: calc(var(--_pzm-marker-lane, 0) * var(--_pzm-marker-step)) auto auto
+			calc(var(--_pzm-marker-from, 0) * 100% - var(--_pzm-marker-size) / 2);
+		inline-size: var(--_pzm-marker-size);
+		block-size: var(--_pzm-marker-size);
+		color: var(--_pzm-marker-colour);
+		background: var(--_pzm-marker-paint, var(--_pzm-marker-colour));
+		border-radius: 50%;
+		box-shadow: 0 0 0 var(--_pzm-marker-edge)
+			var(--_pzm-marker-paint, var(--pzm-wavestrip-marker-edge, transparent));
+	}
+
+	.pzm-wavestrip-region {
+		inset: 0 auto 0 calc(var(--_pzm-marker-from, 0) * 100%);
+		box-sizing: border-box;
+		inline-size: calc((var(--_pzm-marker-to, 0) - var(--_pzm-marker-from, 0)) * 100%);
+		background: color-mix(in oklab, var(--_pzm-marker-colour) 16%, transparent);
+		border-inline: var(--pzm-wavestrip-region-edge-width, var(--_pzm-hairline)) solid
+			color-mix(in oklab, var(--_pzm-marker-colour) 55%, transparent);
+	}
+
+	/* Bare `block-start` spans the viewport; `translate` belongs to the open transition */
+	.pzm-wavestrip-readout {
+		inset-inline: 0;
+		justify-self: start;
+		position-area: block-start center;
+		transform: translateX(
+			clamp(0px, var(--_pzm-wavestrip-readout-at, 0) * 100cqi - 50%, 100cqi - 100%)
+		);
+	}
+
+	/* Opaque, since a system highlight carries alpha that would blend the bars into what is behind them */
+	@media (forced-colors: active) {
+		.pzm-wavestrip {
+			--_pzm-wavestrip-lit: Highlight;
+			--_pzm-wavestrip-wave: rgb(from GrayText r g b / 100%);
+			--_pzm-wavestrip-tint-off: 1;
+			--_pzm-wavestrip-buffered: rgb(
+				from color-mix(in srgb, CanvasText 50%, GrayText) r g b / 100%
+			);
+			--_pzm-wavestrip-played: rgb(from var(--_pzm-wavestrip-lit) r g b / 100%);
+			--_pzm-wavestrip-scrub: rgb(from CanvasText r g b / 100%);
+			--_pzm-wavestrip-tick-minor: rgb(from GrayText r g b / 100%);
+			--_pzm-wavestrip-tick-major: rgb(from CanvasText r g b / 100%);
+		}
+
+		:is(.pzm-wavestrip-marker, .pzm-wavestrip-region) {
+			--_pzm-marker-colour: CanvasText;
+
+			forced-color-adjust: none;
+
+			&[data-pzm-dimmed] {
+				--_pzm-marker-colour: GrayText;
+			}
+		}
+
+		.pzm-wavestrip-marker {
+			background: var(--_pzm-marker-paint, var(--_pzm-marker-colour));
+			box-shadow: 0 0 0 var(--_pzm-marker-edge) var(--_pzm-marker-paint, Canvas);
+		}
+
+		.pzm-wavestrip-region {
+			background: none;
+			border-inline-color: var(--_pzm-marker-colour);
+		}
+	}
+}

@@ -1,0 +1,434 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-dial-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 40px;
+}
+
+@property --_pzm-dial-ridge-pitch {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 4px;
+}
+
+@property --_pzm-dial-travel {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 160px;
+}
+
+@layer pzm.control {
+	:is(pzm-dial, .pzm-dial) {
+		--_pzm-dial-size: var(--pzm-dial-size, 2.5rem);
+	}
+
+	:has(> .pzm-dial):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-dial:not(:defined, [hidden]) {
+		display: block;
+		visibility: hidden;
+		flex-shrink: 0;
+		inline-size: var(--_pzm-dial-size);
+		block-size: var(--_pzm-dial-size);
+		overflow: hidden;
+	}
+
+	.pzm-dial {
+		--_pzm-dial-ring-ratio: var(--pzm-dial-ring-ratio, 0.075);
+		--_pzm-dial-gap-ratio: var(--pzm-dial-gap-ratio, 0.05);
+		--_pzm-dial-indicator-ratio: var(--pzm-dial-indicator-ratio, 0.06);
+		--_pzm-dial-indicator-taper: var(--pzm-dial-indicator-taper, 0.5);
+		--_pzm-dial-face-drift: var(--pzm-dial-face-drift, 0.1);
+		--_pzm-dial-notch-ratio: var(--pzm-dial-notch-ratio, 0.1);
+		--_pzm-dial-scale-ratio: var(--pzm-dial-scale-ratio, 0.2);
+		--_pzm-dial-scale-font-ratio: var(--pzm-dial-scale-font-ratio, 0.175);
+		--_pzm-dial-sweep: var(--pzm-dial-sweep, 300deg);
+		--_pzm-dial-dot: var(--pzm-dial-dot, 30deg);
+		--_pzm-dial-ridge-pitch: var(--pzm-dial-ridge-pitch, 4px);
+		--_pzm-dial-travel: var(--pzm-dial-travel, 160px);
+		--_pzm-unit: calc(var(--_pzm-dial-size) / 40);
+		--_pzm-dial-lit: var(--_pzm-lit);
+		--_pzm-dial-notch-band: 0px;
+		--_pzm-dial-scale-band: 0px;
+		--_pzm-dial-notch-ends: 1;
+		--_pzm-dial-start: calc(180deg + (1turn - var(--_pzm-dial-sweep)) / 2);
+		--_pzm-dial-angle: calc(var(--_pzm-dial-value, 0) * var(--_pzm-dial-sweep));
+		--_pzm-dial-ring-width: calc(var(--_pzm-dial-size) * var(--_pzm-dial-ring-ratio));
+		--_pzm-dial-cap-inset: calc(
+			var(--_pzm-dial-scale-band) + var(--_pzm-dial-notch-band) + var(--_pzm-dial-size) *
+				(var(--_pzm-dial-ring-ratio) + var(--_pzm-dial-gap-ratio))
+		);
+
+		/* `tan(atan2())` divides one length by another, which plain `calc()` can't yet do everywhere */
+		--_pzm-dial-ridge-angle: calc(
+			1turn /
+				round(
+					tan(
+							atan2(
+								var(--_pzm-dial-size) - 2 * var(--_pzm-dial-cap-inset),
+								var(--_pzm-dial-ridge-pitch)
+							)
+						) *
+						3.1416,
+					1
+				)
+		);
+
+		position: relative;
+		flex-shrink: 0;
+		inline-size: var(--_pzm-dial-size);
+		block-size: var(--_pzm-dial-size);
+		touch-action: var(--pzm-touch-action, pan-x);
+		cursor: ns-resize;
+		user-select: none;
+		border-radius: 50%;
+	}
+
+	.pzm-dial[data-pzm-dragging] {
+		--_pzm-cap: var(--_pzm-cap-hover);
+	}
+
+	[endless] > .pzm-dial {
+		--_pzm-dial-sweep: 1turn;
+		--_pzm-dial-notch-ends: 0;
+	}
+
+	[notched] > .pzm-dial {
+		--_pzm-dial-notch-band: calc(var(--_pzm-dial-size) * var(--_pzm-dial-notch-ratio));
+	}
+
+	.pzm-dial:is([data-pzm-value] ~ *, :has(~ [data-pzm-value])) {
+		--_pzm-dial-scale-band: calc(var(--_pzm-dial-size) * var(--_pzm-dial-scale-ratio));
+	}
+
+	/* Set on `--_pzm-dial-lit`, since `--_pzm-lit` cannot reference itself */
+	[dimmed] > .pzm-dial {
+		--_pzm-dial-lit: var(--_pzm-lit-off);
+	}
+
+	:disabled > .pzm-dial {
+		--_pzm-dial-lit: var(--_pzm-lit-disabled);
+
+		cursor: default;
+	}
+
+	.pzm-dial-notches {
+		--_pzm-dial-notch-width: max(
+			atan2(
+				var(--_pzm-snap),
+				var(--_pzm-dial-size) / 2 - var(--_pzm-dial-scale-band) - 0.8 * var(--_pzm-dial-notch-band)
+			),
+			atan2(var(--_pzm-unit), var(--_pzm-dial-size) / 2)
+		);
+		--_pzm-dial-notch-pitch: calc(
+			var(--_pzm-dial-sweep) / (var(--_pzm-dial-position-count, 2) - var(--_pzm-dial-notch-ends))
+		);
+
+		position: absolute;
+		inset: var(--_pzm-dial-scale-band);
+		background: repeating-conic-gradient(
+			from calc(var(--_pzm-dial-start) - var(--_pzm-dial-notch-width) / 2),
+			var(--_pzm-etch) 0 var(--_pzm-dial-notch-width),
+			transparent 0 var(--_pzm-dial-notch-pitch)
+		);
+		border-radius: 50%;
+		mask:
+			radial-gradient(
+				closest-side,
+				transparent calc(100% - var(--_pzm-dial-notch-band) * 0.8),
+				#000 0 calc(100% - var(--_pzm-dial-notch-band) * 0.25),
+				transparent 0
+			),
+			conic-gradient(
+				from calc(var(--_pzm-dial-start) - var(--_pzm-dial-notch-width)),
+				#000 calc(var(--_pzm-dial-sweep) + 2 * var(--_pzm-dial-notch-width)),
+				transparent 0
+			);
+		mask-composite: intersect;
+	}
+
+	.pzm-dial-scale {
+		font-size: calc(var(--_pzm-dial-size) * var(--_pzm-dial-scale-font-ratio));
+		line-height: 0.7em;
+
+		& > * {
+			--_pzm-dial-scale-angle: calc(
+				var(--_pzm-dial-start) + var(--_pzm-scale-at, 0) * var(--_pzm-dial-sweep)
+			);
+			--_pzm-dial-scale-sin: sin(var(--_pzm-dial-scale-angle));
+			--_pzm-dial-scale-cos: cos(var(--_pzm-dial-scale-angle));
+			--_pzm-dial-scale-radius: calc(
+				var(--_pzm-dial-size) / 2 - var(--_pzm-dial-scale-band) + var(--_pzm-unit)
+			);
+
+			inset: calc(50% - var(--_pzm-dial-scale-cos) * var(--_pzm-dial-scale-radius)) auto auto
+				calc(50% + var(--_pzm-dial-scale-sin) * var(--_pzm-dial-scale-radius));
+			translate: calc(-50% + var(--_pzm-dial-scale-sin) * (50% + 0.105em))
+				calc(-50% - var(--_pzm-dial-scale-cos) * (50% + 0.105em));
+		}
+
+		& > .pzm-scale-tick {
+			--_pzm-dial-tick-length: calc(var(--_pzm-dial-scale-band) * 0.4);
+
+			inline-size: var(--_pzm-hairline);
+			block-size: var(--_pzm-dial-tick-length);
+			rotate: var(--_pzm-dial-scale-angle);
+			translate: calc(-50% + var(--_pzm-dial-scale-sin) * var(--_pzm-dial-tick-length) / 2)
+				calc(-50% - var(--_pzm-dial-scale-cos) * var(--_pzm-dial-tick-length) / 2);
+		}
+	}
+
+	:is(.pzm-dial-ring, .pzm-dial-modulation) {
+		--_pzm-arc-width: var(--_pzm-dial-ring-width);
+
+		position: absolute;
+		inset: calc(var(--_pzm-dial-scale-band) + var(--_pzm-dial-notch-band));
+		border-radius: 50%;
+		mask: var(--_pzm-arc-mask);
+	}
+
+	.pzm-dial-ring {
+		--_pzm-arc-inset: 0px;
+		--_pzm-dial-lit-from: calc(
+			min(var(--_pzm-dial-origin, 0), var(--_pzm-dial-value, 0)) * var(--_pzm-dial-sweep)
+		);
+		--_pzm-dial-lit-to: calc(
+			max(var(--_pzm-dial-origin, 0), var(--_pzm-dial-value, 0)) * var(--_pzm-dial-sweep)
+		);
+
+		background:
+			var(--_pzm-arc-shade),
+			conic-gradient(
+				from var(--_pzm-dial-start),
+				var(--_pzm-unlit) var(--_pzm-dial-lit-from),
+				var(--_pzm-dial-lit) 0 var(--_pzm-dial-lit-to),
+				var(--_pzm-unlit) 0 var(--_pzm-dial-sweep),
+				transparent 0
+			);
+	}
+
+	[endless] > .pzm-dial > .pzm-dial-ring {
+		background:
+			var(--_pzm-arc-shade),
+			conic-gradient(
+				from calc(var(--_pzm-dial-start) + var(--_pzm-dial-angle) - var(--_pzm-dial-dot) / 2),
+				var(--_pzm-dial-lit) var(--_pzm-dial-dot),
+				var(--_pzm-unlit) 0
+			);
+	}
+
+	.pzm-dial-modulation {
+		--_pzm-dial-modulation: var(
+			--pzm-modulation,
+			color-mix(in oklab, var(--_pzm-dial-lit) 60%, #000)
+		);
+		--_pzm-arc-inset: calc(var(--_pzm-dial-ring-width) * 0.55);
+
+		background: conic-gradient(
+			from var(--_pzm-dial-start),
+			transparent calc(var(--_pzm-dial-modulation-from, 0) * var(--_pzm-dial-sweep)),
+			var(--_pzm-dial-modulation) 0 calc(var(--_pzm-dial-modulation-to, 0) * var(--_pzm-dial-sweep)),
+			transparent 0
+		);
+	}
+
+	:not([notched]) > .pzm-dial > .pzm-dial-notches,
+	:not([modulation]) > .pzm-dial > .pzm-dial-modulation {
+		display: none;
+	}
+
+	.pzm-dial[data-pzm-modulated] > .pzm-dial-modulation {
+		--_pzm-dial-modulation-value-angle: calc(
+			var(--_pzm-dial-modulation-value, 0) * var(--_pzm-dial-sweep)
+		);
+		--_pzm-dial-modulation-range: color-mix(in oklab, var(--_pzm-dial-modulation) 50%, transparent);
+		--_pzm-dial-modulation-tick: color-mix(
+			in oklab,
+			var(--pzm-modulation, var(--_pzm-dial-lit)) 55%,
+			#fff
+		);
+
+		display: block;
+		background: none;
+		mask: none;
+
+		&::before,
+		&::after {
+			position: absolute;
+			inset: 0;
+			content: '';
+			border-radius: 50%;
+		}
+
+		&::before {
+			background:
+				conic-gradient(
+					from var(--_pzm-dial-start),
+					transparent min(var(--_pzm-dial-angle), var(--_pzm-dial-modulation-value-angle)),
+					var(--_pzm-dial-modulation) 0
+						max(var(--_pzm-dial-angle), var(--_pzm-dial-modulation-value-angle)),
+					transparent 0
+				),
+				conic-gradient(
+					from var(--_pzm-dial-start),
+					transparent calc(var(--_pzm-dial-modulation-from, 0) * var(--_pzm-dial-sweep)),
+					var(--_pzm-dial-modulation-range) 0
+						calc(var(--_pzm-dial-modulation-to, 0) * var(--_pzm-dial-sweep)),
+					transparent 0
+				);
+			mask: var(--_pzm-arc-mask);
+		}
+
+		&::after {
+			background: linear-gradient(
+					var(--_pzm-dial-modulation-tick),
+					var(--_pzm-dial-modulation-tick)
+				)
+				50% 0 / var(--_pzm-hairline) var(--_pzm-dial-ring-width) no-repeat;
+			rotate: calc(var(--_pzm-dial-start) + var(--_pzm-dial-modulation-value-angle));
+		}
+	}
+
+	.pzm-dial-cap {
+		position: absolute;
+		inset: var(--_pzm-dial-cap-inset);
+		background: var(--_pzm-skirt);
+		border-radius: 50%;
+		box-shadow:
+			calc(2 * var(--_pzm-cast-x)) calc(2 * var(--_pzm-cast-y)) calc(4 * var(--_pzm-unit))
+				var(--_pzm-drop-shade),
+			var(--_pzm-rim),
+			var(--_pzm-focus-shadow);
+
+		&::before,
+		&::after {
+			position: absolute;
+			content: '';
+			border-radius: 50%;
+		}
+
+		&::before {
+			inset: 0;
+			background: repeating-conic-gradient(
+				color-mix(in srgb, var(--_pzm-shade) calc(30% * var(--_pzm-relief)), transparent) 0,
+				color-mix(in srgb, var(--_pzm-shine) calc(12% * var(--_pzm-relief)), transparent)
+					calc(var(--_pzm-dial-ridge-angle) / 2),
+				color-mix(in srgb, var(--_pzm-shade) calc(30% * var(--_pzm-relief)), transparent)
+					var(--_pzm-dial-ridge-angle)
+			);
+			rotate: var(--_pzm-dial-angle);
+		}
+
+		&::after {
+			inset: 16%;
+			background:
+				conic-gradient(
+					from calc(var(--_pzm-dial-face-drift) * var(--_pzm-dial-angle) - var(--_pzm-light-tilt)),
+					color-mix(
+						in srgb,
+						var(--_pzm-shine) calc(16% * var(--_pzm-relief) * var(--_pzm-gloss)),
+						transparent
+					),
+					transparent 12%,
+					color-mix(
+							in srgb,
+							var(--_pzm-shade) calc(10% * var(--_pzm-relief) * var(--_pzm-gloss)),
+							transparent
+						)
+						25%,
+					transparent 38%,
+					color-mix(
+							in srgb,
+							var(--_pzm-shine) calc(12% * var(--_pzm-relief) * var(--_pzm-gloss)),
+							transparent
+						)
+						50%,
+					transparent 62%,
+					color-mix(
+							in srgb,
+							var(--_pzm-shade) calc(10% * var(--_pzm-relief) * var(--_pzm-gloss)),
+							transparent
+						)
+						75%,
+					transparent 88%,
+					color-mix(
+						in srgb,
+						var(--_pzm-shine) calc(16% * var(--_pzm-relief) * var(--_pzm-gloss)),
+						transparent
+					)
+				),
+				var(--_pzm-face);
+			box-shadow: var(--_pzm-face-shadow);
+		}
+	}
+
+	.pzm-dial-indicator {
+		position: absolute;
+		inset: var(--_pzm-dial-cap-inset);
+		pointer-events: none;
+		border-radius: 50%;
+		rotate: calc(var(--_pzm-dial-start) + var(--_pzm-dial-angle));
+
+		&::before {
+			--_pzm-dial-indicator-width: calc(var(--_pzm-dial-size) * var(--_pzm-dial-indicator-ratio));
+			--_pzm-dial-indicator-tip: calc(
+				var(--_pzm-dial-indicator-width) * (1 - var(--_pzm-dial-indicator-taper)) / 2
+			);
+
+			position: absolute;
+			inset-block-start: 6%;
+			inset-inline-start: 50%;
+			inline-size: var(--_pzm-dial-indicator-width);
+			block-size: 34%;
+			content: '';
+			background: var(--_pzm-ink);
+			border-radius: calc(var(--_pzm-dial-indicator-width) / 2);
+			box-shadow: inset 0 0 calc(0.75 * var(--_pzm-unit))
+				color-mix(in srgb, var(--_pzm-shade) calc(55% * var(--_pzm-relief)), transparent);
+			clip-path: shape(
+				from 0 100%,
+				line to calc(50% - var(--_pzm-dial-indicator-tip)) var(--_pzm-dial-indicator-tip),
+				arc to calc(50% + var(--_pzm-dial-indicator-tip)) var(--_pzm-dial-indicator-tip) of
+					var(--_pzm-dial-indicator-tip) cw,
+				line to 100% 100%,
+				close
+			);
+			translate: -50% 0;
+		}
+	}
+
+	:disabled > .pzm-dial > .pzm-dial-indicator::before {
+		background: var(--_pzm-ink-disabled);
+	}
+
+	@media (forced-colors: active) {
+		:is(.pzm-dial-notches, .pzm-dial-ring, .pzm-dial-modulation, .pzm-dial-indicator) {
+			forced-color-adjust: none;
+		}
+
+		.pzm-dial-ring {
+			--_pzm-arc-shade: none;
+		}
+
+		.pzm-dial-modulation {
+			--_pzm-dial-modulation: CanvasText;
+		}
+
+		.pzm-dial[data-pzm-modulated] > .pzm-dial-modulation {
+			--_pzm-dial-modulation-range: GrayText;
+			--_pzm-dial-modulation-tick: CanvasText;
+		}
+
+		.pzm-dial-cap::before,
+		.pzm-dial-cap::after {
+			display: none;
+		}
+
+		.pzm-dial-indicator::before {
+			box-shadow: none;
+		}
+	}
+}

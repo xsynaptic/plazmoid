@@ -1,0 +1,244 @@
+@property --_pzm-rim-width {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+
+@layer pzm.material {
+	:is(
+		.pzm-dial,
+		.pzm-button,
+		.pzm-keyboard-key,
+		.pzm-switch,
+		.pzm-toggle,
+		.pzm-number,
+		.pzm-segmented-option,
+		.pzm-slider,
+		.pzm-waveform,
+		.pzm-wavestrip,
+		.pzm-xy
+	) {
+		--_pzm-cap: var(--pzm-cap, transparent);
+		--_pzm-cap-hover: var(--pzm-cap-hover, transparent);
+		--_pzm-focus: var(--pzm-focus, oklch(90% 0.23 128deg));
+		--_pzm-focus-strength: var(--pzm-focus-glow, 1);
+		--_pzm-disabled-opacity: var(--pzm-disabled-opacity, 0.5);
+		--_pzm-gloss: var(--pzm-gloss, 1);
+		--_pzm-ink: var(--pzm-ink, currentcolor);
+		--_pzm-etch: color-mix(in oklab, var(--_pzm-ink) 30%, transparent);
+		--_pzm-ink-disabled: var(--pzm-ink-disabled, var(--_pzm-etch));
+		--_pzm-ink-lift: var(--pzm-ink-hover, color-mix(in oklab, var(--_pzm-ink) 60%, #fff));
+		--_pzm-lit-disabled: color-mix(in oklab, var(--_pzm-ink) 25%, var(--_pzm-unlit));
+		--_pzm-skirt: linear-gradient(
+			var(--_pzm-light-fall),
+			color-mix(in oklab, var(--_pzm-cap) calc(100% - 30% * var(--_pzm-relief)), var(--_pzm-shine)),
+			color-mix(in oklab, var(--_pzm-cap) calc(100% - 45% * var(--_pzm-relief)), var(--_pzm-shade))
+		);
+		--_pzm-face: linear-gradient(
+			var(--_pzm-light-fall),
+			color-mix(in oklab, var(--_pzm-cap) calc(100% - 15% * var(--_pzm-relief)), var(--_pzm-shade)),
+			color-mix(in oklab, var(--_pzm-cap) calc(100% - 10% * var(--_pzm-relief)), var(--_pzm-shine))
+		);
+		--_pzm-sheen: linear-gradient(
+			calc(var(--_pzm-light-fall) - 58deg),
+			transparent 20%,
+			color-mix(
+					in srgb,
+					var(--_pzm-shine) calc(10% * var(--_pzm-relief) * var(--_pzm-gloss)),
+					transparent
+				)
+				45%,
+			transparent 55%,
+			color-mix(
+					in srgb,
+					var(--_pzm-shade) calc(6% * var(--_pzm-relief) * var(--_pzm-gloss)),
+					transparent
+				)
+				80%
+		);
+		--_pzm-press-transition:
+			scale var(--_pzm-press-duration) var(--_pzm-ease),
+			translate var(--_pzm-press-duration) var(--_pzm-ease),
+			box-shadow var(--_pzm-press-duration) var(--_pzm-ease);
+		--_pzm-face-shadow:
+			inset var(--_pzm-cast-x) var(--_pzm-cast-y) calc(1.5 * var(--_pzm-unit))
+				color-mix(in srgb, var(--_pzm-shade) calc(35% * var(--_pzm-relief)), transparent),
+			calc(0.5 * var(--_pzm-cast-x)) calc(0.5 * var(--_pzm-cast-y)) var(--_pzm-unit)
+				color-mix(in srgb, var(--_pzm-shine) calc(12% * var(--_pzm-relief)), transparent);
+		--_pzm-rim-width: max(var(--_pzm-snap), round(0.75 * var(--_pzm-unit), var(--_pzm-snap)));
+		--_pzm-rim: 0 0 0 var(--_pzm-rim-width)
+			var(
+				--pzm-cap-edge,
+				color-mix(
+					in oklab,
+					var(--_pzm-cap) calc(100% - 60% * var(--_pzm-relief)),
+					var(--_pzm-shade)
+				)
+			);
+		--_pzm-drop-shade: color-mix(
+			in srgb,
+			var(--_pzm-shade) calc(65% * var(--_pzm-relief)),
+			transparent
+		);
+		--_pzm-focus-shadow: 0 0 transparent;
+		--_pzm-focus-glow: 0 0 max(4px, 3 * var(--_pzm-unit)) max(1px, 0.5 * var(--_pzm-unit))
+			color-mix(in oklab, var(--_pzm-focus) calc(60% * var(--_pzm-focus-strength)), transparent);
+	}
+
+	:is(.pzm-number, .pzm-waveform, .pzm-wavestrip, .pzm-xy) {
+		--_pzm-ink: currentcolor;
+	}
+
+	/* A region sits inside its strip, so it would inherit the strip's editing glow */
+	.pzm-region {
+		--_pzm-focus-shadow: 0 0 transparent;
+	}
+
+	/* A plain box has no corner of its own, so its focus outline and glow take this one */
+	:is(.pzm-number, .pzm-slider, .pzm-switch-position, .pzm-waveform, .pzm-wavestrip-canvas) {
+		border-radius: var(--pzm-focus-radius, 0);
+	}
+
+	:is(.pzm-dial, .pzm-slider, .pzm-waveform, .pzm-wavestrip) {
+		--_pzm-lit-off: var(--pzm-dimmed, color-mix(in oklab, var(--_pzm-lit) 50%, var(--_pzm-unlit)));
+	}
+
+	:is(.pzm-button, .pzm-segmented-option, .pzm-switch-position, .pzm-toggle-position) {
+		--_pzm-target-outset: min(0px, calc((100% - var(--pzm-target-size, 100%)) / 2));
+
+		&::after {
+			position: absolute;
+			inset: var(--_pzm-target-outset);
+			content: '';
+		}
+	}
+
+	@media not (forced-colors: active) {
+		:is(
+			:disabled > :is(.pzm-dial, .pzm-number, .pzm-slider, .pzm-waveform, .pzm-wavestrip, .pzm-xy),
+			.pzm-switch:not(:has(> .pzm-switch-position:not(:disabled))),
+			.pzm-button:is(:disabled, [aria-disabled='true']),
+			.pzm-toggle:not(:has(> .pzm-toggle-position:not(:disabled))),
+			.pzm-segmented-option:disabled
+		) {
+			opacity: var(--_pzm-disabled-opacity);
+		}
+	}
+
+	@media (hover: hover) {
+		:is(.pzm-dial, .pzm-button, .pzm-segmented-option, .pzm-slider):not(
+				:disabled,
+				[aria-disabled='true']
+			):hover {
+			--_pzm-cap: var(--_pzm-cap-hover);
+		}
+	}
+
+	:is(
+		.pzm-dial,
+		.pzm-button,
+		.pzm-number,
+		.pzm-segmented-option,
+		.pzm-region,
+		.pzm-slider,
+		.pzm-waveform,
+		.pzm-wavestrip-canvas,
+		.pzm-xy-axis
+	):focus-visible {
+		outline: 2px solid transparent;
+		outline-offset: var(--pzm-focus-outline-offset, -2px);
+
+		&:not([data-pzm-pointer-focus]) {
+			--_pzm-cap: var(--_pzm-cap-hover);
+			--_pzm-focus-shadow: var(--_pzm-focus-glow);
+		}
+	}
+
+	:is(
+			.pzm-number,
+			.pzm-region,
+			.pzm-slider,
+			.pzm-waveform,
+			.pzm-wavestrip-canvas,
+			.pzm-xy-axis
+		):focus-visible:not([data-pzm-pointer-focus]) {
+		outline: var(--pzm-focus-outline, 2px solid transparent);
+	}
+
+	@media not (forced-colors: active) {
+		:is(.pzm-dial, .pzm-button, .pzm-segmented-option):focus-visible:not([data-pzm-pointer-focus])
+			> :is(.pzm-dial-cap, .pzm-button-cap, .pzm-segmented-cap) {
+			outline: var(--pzm-focus-outline, 2px solid transparent);
+			outline-offset: var(--pzm-focus-outline-offset, -2px);
+		}
+	}
+
+	:is(.pzm-dial, .pzm-number, .pzm-slider, .pzm-waveform, .pzm-wavestrip)[data-pzm-editing] {
+		--_pzm-cap: var(--_pzm-cap-hover);
+		--_pzm-focus-shadow: var(--_pzm-focus-glow);
+	}
+
+	@media (forced-colors: active) {
+		/* Tokens rather than properties, so a state rule that restates one still paints in system colours */
+
+		:is(
+			.pzm-dial,
+			.pzm-button,
+			.pzm-keyboard-key,
+			.pzm-number,
+			.pzm-segmented-option,
+			.pzm-slider,
+			.pzm-toggle,
+			.pzm-waveform,
+			.pzm-wavestrip,
+			.pzm-xy
+		) {
+			--_pzm-ink: ButtonText;
+			--_pzm-etch: ButtonText;
+			--_pzm-ink-disabled: var(--_pzm-etch);
+			--_pzm-lit-disabled: GrayText;
+			--_pzm-skirt: ButtonFace;
+			--_pzm-face: ButtonFace;
+			--_pzm-sheen: none;
+			--_pzm-face-shadow: none;
+			--_pzm-rim: 0 0 0 var(--_pzm-rim-width) var(--_pzm-ink);
+			--_pzm-drop-shade: transparent;
+			--_pzm-focus-glow: 0 0 transparent;
+		}
+
+		:is(.pzm-dial, .pzm-slider, .pzm-waveform, .pzm-wavestrip) {
+			--_pzm-lit-off: Highlight;
+		}
+
+		:is(
+			:disabled > :is(.pzm-dial, .pzm-slider, .pzm-waveform, .pzm-wavestrip, .pzm-xy),
+			.pzm-button:is(:disabled, [aria-disabled='true']),
+			.pzm-segmented-option:disabled
+		) {
+			--_pzm-ink: GrayText;
+			--_pzm-etch: GrayText;
+		}
+
+		:is(
+			.pzm-dial,
+			.pzm-button,
+			.pzm-number,
+			.pzm-region,
+			.pzm-segmented-option,
+			.pzm-slider,
+			.pzm-waveform,
+			.pzm-wavestrip-canvas
+		):focus-visible {
+			outline-offset: 2px;
+
+			&[data-pzm-pointer-focus] {
+				outline-style: none;
+			}
+		}
+
+		:is(.pzm-dial-cap, .pzm-button-cap, .pzm-segmented-cap, .pzm-slider-cap, .pzm-toggle-cap) {
+			color: var(--_pzm-ink);
+			forced-color-adjust: none;
+		}
+	}
+}

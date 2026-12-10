@@ -1,0 +1,100 @@
+import { expect, test } from 'vitest';
+
+import '#define/meter.ts';
+import '#define/number.ts';
+import '#define/segmented.ts';
+import '#define/xy.ts';
+
+import { mountControl, nextTask } from './helpers.ts';
+
+function styleOf(selector: string, name: string): string | undefined {
+	return document.querySelector<HTMLElement>(selector)?.style.getPropertyValue(name);
+}
+
+function optionsOf(root: Element): Array<[string, boolean]> {
+	return [...root.querySelectorAll('.pzm-segmented-cap')].map((cap) => [
+		cap.textContent.trim(),
+		cap.closest('button')?.getAttribute('aria-checked') === 'true',
+	]);
+}
+
+test('a meter whose control is removed puts it back and draws on it', async () => {
+	const { control, host } = mountControl('pzm-meter', 'min="20" max="120"');
+
+	control.remove();
+	await nextTask();
+	host.value = 45;
+
+	expect(host.querySelector('.pzm-meter')).toBe(control);
+	expect(styleOf('pzm-meter > .pzm-meter', '--_pzm-meter-bar')).toBe('0.25');
+});
+
+test('an XY pad emptied by innerHTML puts its control back and draws on it', async () => {
+	const { control, host } = mountControl('pzm-xy', 'x-min="-50" x-max="50" y-max="10"');
+
+	host.replaceChildren();
+	await nextTask();
+	host.x = 25;
+
+	expect(host.querySelector('.pzm-xy')).toBe(control);
+	expect(styleOf('pzm-xy > .pzm-xy', '--_pzm-xy-x')).toBe('0.75');
+});
+
+test('a morph back to server HTML that held a stale control leaves the one live control', async () => {
+	const { control, host } = mountControl('pzm-xy', '');
+
+	host.innerHTML = '<div class="pzm-xy"><div class="pzm-xy-puck"></div></div>';
+	await nextTask();
+
+	expect([...host.children]).toEqual([control]);
+});
+
+test('a morph that replaces the options of a segmented control leaves one group, redrawn', async () => {
+	const { control, host } = mountControl(
+		'pzm-segmented',
+		'value="bp"',
+		'<span data-pzm-value="lp">LP</span><span data-pzm-value="bp">BP</span>',
+	);
+
+	await nextTask();
+	host.innerHTML =
+		'<span data-pzm-value="bp">Band</span><span data-pzm-value="hp">High</span><div class="pzm-segmented"></div>';
+	await nextTask();
+
+	expect([...host.querySelectorAll('.pzm-segmented')]).toEqual([control]);
+	expect(optionsOf(control)).toEqual([
+		['Band', true],
+		['High', false],
+	]);
+});
+
+test('a number box parsed from its own outerHTML holds one control showing its value', async () => {
+	const { host } = mountControl('pzm-number', 'min="10" max="90" step="5" value="35"');
+
+	document.body.innerHTML = host.outerHTML;
+	await nextTask();
+
+	const controls = document.querySelectorAll('.pzm-number');
+
+	expect(controls).toHaveLength(1);
+	expect(controls[0]?.getAttribute('aria-valuenow')).toBe('35');
+	expect(controls[0]).not.toBe(host.querySelector('.pzm-number'));
+});
+
+test('a segmented control parsed from its own outerHTML holds one group and one copy of each option', async () => {
+	const { host } = mountControl(
+		'pzm-segmented',
+		'value="hp"',
+		'<span data-pzm-value="lp">LP</span><span data-pzm-value="hp">HP</span>',
+	);
+
+	await nextTask();
+	document.body.innerHTML = host.outerHTML;
+	await nextTask();
+
+	expect(document.querySelectorAll('.pzm-segmented')).toHaveLength(1);
+	expect(optionsOf(document.body)).toEqual([
+		['LP', false],
+		['HP', true],
+	]);
+});

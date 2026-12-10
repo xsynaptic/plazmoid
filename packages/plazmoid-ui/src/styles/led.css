@@ -1,0 +1,128 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-led-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 8px;
+}
+
+@layer pzm.control {
+	.pzm-led {
+		--_pzm-led-size: var(--pzm-led-size, 0.5rem);
+		--_pzm-led-lens-ratio: var(--pzm-led-lens-ratio, calc(0.8 - 0.175 * var(--_pzm-relief)));
+		--_pzm-unit: calc(var(--_pzm-led-size) / 8);
+
+		position: relative;
+		display: inline-block;
+		flex-shrink: 0;
+		inline-size: var(--_pzm-led-size);
+		block-size: var(--_pzm-led-size);
+		background: var(--_pzm-lens-bezel);
+		border-radius: 50%;
+
+		&::after {
+			position: absolute;
+			inset: calc(var(--_pzm-led-size) * (1 - var(--_pzm-led-lens-ratio)) / 2);
+			content: '';
+			background: var(--_pzm-lens);
+			border-radius: inherit;
+		}
+
+		@media (forced-colors: active) {
+			--_pzm-lit-ok: Mark;
+			--_pzm-lit-warning: Highlight;
+			--_pzm-lit-danger: Mark;
+
+			forced-color-adjust: none;
+			background: none;
+
+			&::after {
+				background: GrayText;
+				box-shadow: 0 0 0 1px CanvasText;
+			}
+		}
+	}
+
+	.pzm-led[data-pzm-lit='ok'] {
+		--_pzm-lit: var(--_pzm-lit-ok);
+	}
+
+	.pzm-led[data-pzm-lit='warning'] {
+		--_pzm-lit: var(--_pzm-lit-warning);
+	}
+
+	.pzm-led[data-pzm-lit='danger'] {
+		--_pzm-lit: var(--_pzm-lit-danger);
+	}
+
+	/* Before the lit rule, which a latched button's LED also matches */
+	.pzm-led:is(
+		[data-pzm-lit='idle'],
+		:where(:is([armed], [busy]) > .pzm-button:not(:disabled, [aria-disabled='true'])) *
+	) {
+		&::after {
+			background:
+				var(--_pzm-lens-glint), color-mix(in oklab, var(--_pzm-lit) 35%, var(--_pzm-lens-glass));
+		}
+
+		@media (forced-colors: active) {
+			&::after {
+				background: GrayText;
+				box-shadow: 0 0 0 1px var(--_pzm-lit);
+			}
+		}
+	}
+
+	.pzm-led:is(
+		[data-pzm-lit]:where(:not([data-pzm-lit='idle'])),
+		:where(
+				.pzm-button:is([aria-pressed='true'], [aria-expanded='true']),
+				[momentary] > .pzm-button[data-pzm-pressed],
+				.pzm-segmented-option[aria-checked='true']
+			)
+			*,
+		:where(:not(:disabled) > :is([data-pzm-at-origin] ~ *, :has(~ [data-pzm-at-origin])))
+	),
+	:where(
+			.pzm-toggle:has(
+				> [role='switch'][aria-checked='true'],
+				> [aria-checked='true'] [data-pzm-lit]
+			)
+		)
+		> .pzm-toggle-cap
+		> .pzm-led {
+		background:
+			radial-gradient(
+				closest-side,
+				color-mix(in oklab, var(--_pzm-lit) calc(40% * var(--_pzm-relief)), transparent)
+					calc(var(--_pzm-led-lens-ratio) * 100%),
+				transparent
+			),
+			var(--_pzm-lens-bezel);
+
+		&::after {
+			background: radial-gradient(
+				closest-side,
+				color-mix(
+					in oklab,
+					var(--_pzm-lit) calc(100% - 45% * var(--_pzm-relief)),
+					var(--_pzm-shine)
+				),
+				var(--_pzm-lit)
+			);
+		}
+
+		@media (forced-colors: active) {
+			background: none;
+
+			&::after {
+				background: var(--_pzm-lit);
+				box-shadow: 0 0 0 1px CanvasText;
+			}
+		}
+	}
+
+	:is(.pzm-button:is(:disabled, [aria-disabled='true']), .pzm-segmented-option:disabled) .pzm-led {
+		--_pzm-lit: inherit;
+	}
+}

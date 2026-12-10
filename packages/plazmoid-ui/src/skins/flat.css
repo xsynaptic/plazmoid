@@ -1,0 +1,27 @@
+@layer pzm {
+	.pzm-skin-flat {
+		--pzm-relief: 0;
+		--pzm-lit: oklch(58% 0.19 255deg);
+		--pzm-unlit: oklch(84% 0.006 255deg);
+		--pzm-cap: oklch(93% 0.004 255deg);
+		--pzm-cap-hover: oklch(97% 0.004 255deg);
+		--pzm-keyboard-white: oklch(99.5% 0.002 255deg);
+		--pzm-keyboard-black: oklch(32% 0.012 255deg);
+		--pzm-cap-edge: oklch(72% 0.01 255deg);
+		--pzm-well: var(--pzm-unlit);
+		--pzm-well-lit: var(--pzm-lit);
+		--pzm-bezel: oklch(96% 0.003 255deg);
+		--pzm-lens: var(--pzm-unlit);
+		--pzm-led-lens-ratio: 0.8;
+		--pzm-ink: oklch(27% 0.012 255deg);
+		--pzm-focus: oklch(52% 0.21 255deg);
+		--pzm-glass: oklch(97% 0.003 255deg);
+		--pzm-glass-text: oklch(27% 0.012 255deg);
+		--pzm-glass-edge: oklch(84% 0.006 255deg);
+		--pzm-glass-texture: 0;
+		--pzm-plate: oklch(98.5% 0.002 255deg);
+		--pzm-plate-text: oklch(27% 0.012 255deg);
+		--pzm-button-depth-ratio: 0;
+		--pzm-segmented-depth-ratio: 0;
+	}
+}

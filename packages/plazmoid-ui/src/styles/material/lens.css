@@ -1,0 +1,28 @@
+@layer pzm.material {
+	:is(.pzm-led, .pzm-meter) {
+		--_pzm-lens-glint: linear-gradient(
+			var(--_pzm-light-fall),
+			color-mix(in srgb, var(--_pzm-shine) calc(10% * var(--_pzm-relief)), transparent),
+			transparent 60%
+		);
+		--_pzm-lens-modelled: calc(100% * var(--_pzm-relief));
+		--_pzm-lens-tint: color-mix(in oklab, currentcolor 30%, transparent);
+		--_pzm-lens-bezel: var(
+			--pzm-bezel,
+			color-mix(
+				in oklab,
+				color-mix(in oklab, var(--_pzm-unlit) 55%, #000) var(--_pzm-lens-modelled),
+				transparent
+			)
+		);
+		--_pzm-lens-glass: var(
+			--pzm-lens,
+			color-mix(
+				in oklab,
+				color-mix(in oklab, var(--_pzm-unlit) 60%, #000) var(--_pzm-lens-modelled),
+				var(--_pzm-lens-tint)
+			)
+		);
+		--_pzm-lens: var(--_pzm-lens-glint), var(--_pzm-lens-glass);
+	}
+}

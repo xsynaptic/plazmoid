@@ -1,0 +1,99 @@
+{
+	"name": "@xsynaptic/plazmoid-ui",
+	"private": true,
+	"version": "0.40.0",
+	"description": "Native custom elements for audio interfaces, skinned with CSS custom properties",
+	"keywords": [
+		"custom-elements",
+		"web-components",
+		"audio",
+		"audio-ui",
+		"web-audio",
+		"synth"
+	],
+	"homepage": "https://github.com/xsynaptic/plazmoid#readme",
+	"bugs": {
+		"url": "https://github.com/xsynaptic/plazmoid/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/xsynaptic/plazmoid.git",
+		"directory": "packages/plazmoid-ui"
+	},
+	"license": "MIT",
+	"author": "Alexander Synaptic <x@synapticism.com>",
+	"type": "module",
+	"engines": {
+		"node": ">=24.0.0"
+	},
+	"sideEffects": [
+		"./dist/*/define.js",
+		"./dist/*/define/*.js",
+		"./src/define.ts",
+		"./src/define/*.ts",
+		"*.css"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/dev/index.d.ts",
+			"development": "./dist/dev/index.js",
+			"import": "./dist/default/index.js"
+		},
+		"./define": {
+			"types": "./dist/dev/define.d.ts",
+			"development": "./dist/dev/define.js",
+			"import": "./dist/default/define.js"
+		},
+		"./define/*": {
+			"types": "./dist/dev/define/*.d.ts",
+			"development": "./dist/dev/define/*.js",
+			"import": "./dist/default/define/*.js"
+		},
+		"./controls.css": "./dist/styles/controls.css",
+		"./material.css": "./dist/styles/material.css",
+		"./material/*.css": "./dist/styles/material/*.css",
+		"./button.css": "./dist/styles/button.css",
+		"./dial.css": "./dist/styles/dial.css",
+		"./envelope.css": "./dist/styles/envelope.css",
+		"./keyboard.css": "./dist/styles/keyboard.css",
+		"./led.css": "./dist/styles/led.css",
+		"./meter.css": "./dist/styles/meter.css",
+		"./number.css": "./dist/styles/number.css",
+		"./plate.css": "./dist/styles/plate.css",
+		"./region.css": "./dist/styles/region.css",
+		"./ring.css": "./dist/styles/ring.css",
+		"./screen.css": "./dist/styles/screen.css",
+		"./segmented.css": "./dist/styles/segmented.css",
+		"./slider.css": "./dist/styles/slider.css",
+		"./spectrum.css": "./dist/styles/spectrum.css",
+		"./switch.css": "./dist/styles/switch.css",
+		"./ticker.css": "./dist/styles/ticker.css",
+		"./toggle.css": "./dist/styles/toggle.css",
+		"./waveform.css": "./dist/styles/waveform.css",
+		"./wavestrip.css": "./dist/styles/wavestrip.css",
+		"./xy.css": "./dist/styles/xy.css",
+		"./skins/*.css": "./dist/skins/*.css"
+	},
+	"imports": {
+		"#*": "./src/*"
+	},
+	"files": [
+		"dist",
+		"CHANGELOG.md"
+	],
+	"publishConfig": {
+		"imports": {}
+	},
+	"scripts": {
+		"build": "tsdown && node scripts/compile-sheets.ts",
+		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json"
+	},
+	"devDependencies": {
+		"autoprefixer": "^10.7.1",
+		"postcss": "^8.5.34",
+		"postcss-nesting": "^14.0.3",
+		"publint": "^0.3.25",
+		"tsdown": "^0.23.8",
+		"typescript": "^6.0.3"
+	}
+}

@@ -1,0 +1,392 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-keyboard-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 96px;
+}
+
+@property --_pzm-keyboard-sink {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@layer pzm.control {
+	:is(pzm-keyboard, .pzm-keyboard) {
+		--_pzm-keyboard-size: var(--pzm-keyboard-size, 6rem);
+		--_pzm-keyboard-white-width-ratio: var(--pzm-keyboard-white-width-ratio, 0.16);
+		--_pzm-keyboard-white-width: calc(
+			var(--_pzm-keyboard-size) * var(--_pzm-keyboard-white-width-ratio)
+		);
+	}
+
+	:has(> .pzm-keyboard):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-keyboard:not(:defined, [hidden]) {
+		--_pzm-keyboard-octaves: 2;
+
+		display: block;
+		visibility: hidden;
+		flex-shrink: 0;
+		inline-size: calc(7 * var(--_pzm-keyboard-octaves) * var(--_pzm-keyboard-white-width));
+		block-size: var(--_pzm-keyboard-size);
+	}
+
+	pzm-keyboard[octaves='1'] {
+		--_pzm-keyboard-octaves: 1;
+	}
+
+	pzm-keyboard[octaves='3'] {
+		--_pzm-keyboard-octaves: 3;
+	}
+
+	pzm-keyboard[octaves='4'] {
+		--_pzm-keyboard-octaves: 4;
+	}
+
+	pzm-keyboard[octaves='5'] {
+		--_pzm-keyboard-octaves: 5;
+	}
+
+	pzm-keyboard[octaves='6'] {
+		--_pzm-keyboard-octaves: 6;
+	}
+
+	pzm-keyboard[octaves='7'] {
+		--_pzm-keyboard-octaves: 7;
+	}
+
+	pzm-keyboard[octaves='8'] {
+		--_pzm-keyboard-octaves: 8;
+	}
+
+	pzm-keyboard[octaves='9'] {
+		--_pzm-keyboard-octaves: 9;
+	}
+
+	pzm-keyboard[octaves='10'] {
+		--_pzm-keyboard-octaves: 10;
+	}
+
+	.pzm-keyboard {
+		--_pzm-keyboard-black-length-ratio: var(--pzm-keyboard-black-length-ratio, 0.63);
+		--_pzm-keyboard-black-width-ratio: var(--pzm-keyboard-black-width-ratio, 0.58);
+		--_pzm-keyboard-gap-ratio: var(--pzm-keyboard-gap-ratio, 0.01);
+		--_pzm-keyboard-radius-ratio: var(--pzm-keyboard-radius-ratio, 0.02);
+		--_pzm-keyboard-front-ratio: var(--pzm-keyboard-front-ratio, 0.07);
+		--_pzm-keyboard-press-ratio: var(--pzm-keyboard-press-ratio, 0.7);
+		--_pzm-keyboard-dot-ratio: var(--pzm-keyboard-dot-ratio, 0.45);
+		--_pzm-unit: calc(var(--_pzm-keyboard-size) / 96);
+		--_pzm-keyboard-black-length: calc(
+			var(--_pzm-keyboard-size) * var(--_pzm-keyboard-black-length-ratio)
+		);
+		--_pzm-keyboard-black-width: calc(
+			var(--_pzm-keyboard-white-width) * var(--_pzm-keyboard-black-width-ratio)
+		);
+		--_pzm-keyboard-gap: calc(var(--_pzm-keyboard-size) * var(--_pzm-keyboard-gap-ratio));
+		--_pzm-keyboard-corner: calc(var(--_pzm-keyboard-size) * var(--_pzm-keyboard-radius-ratio));
+
+		position: relative;
+		display: flex;
+		flex-shrink: 0;
+		block-size: var(--_pzm-keyboard-size);
+		color: var(--_pzm-ink, currentcolor);
+		touch-action: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+
+	.pzm-keyboard-octave {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(7, var(--_pzm-keyboard-white-width));
+	}
+
+	.pzm-keyboard-key {
+		--_pzm-keyboard-length: var(--_pzm-keyboard-size);
+		--_pzm-keyboard-breadth: var(--_pzm-keyboard-white-width);
+		--_pzm-keyboard-front: calc(
+			var(--_pzm-keyboard-length) * var(--_pzm-keyboard-front-ratio) * var(--_pzm-relief)
+		);
+		--_pzm-keyboard-shift: 0px;
+		--_pzm-keyboard-narrow: 0px;
+		--_pzm-keyboard-rest: var(--pzm-keyboard-white, transparent);
+		--_pzm-keyboard-tint: color-mix(
+			in oklab,
+			var(--pzm-keyboard-white) calc(100% - 40% * (1 - var(--_pzm-relief))),
+			var(--_pzm-lit)
+		);
+		--_pzm-keyboard-down: var(--_pzm-keyboard-tint, currentcolor);
+		--_pzm-keyboard-blank-off: color-mix(in oklab, var(--pzm-keyboard-white) 0%, transparent);
+		--_pzm-keyboard-dot: transparent;
+		--_pzm-keyboard-dot-size: calc(
+			var(--_pzm-keyboard-white-width) * var(--_pzm-keyboard-dot-ratio)
+		);
+		--_pzm-cap: var(--_pzm-keyboard-rest);
+		--_pzm-keyboard-label: 60%;
+		--_pzm-keyboard-sink: 0;
+		--_pzm-keyboard-shade: color-mix(
+			in oklab,
+			var(--_pzm-shade) calc(12% * var(--_pzm-keyboard-sink) * var(--_pzm-relief)),
+			transparent
+		);
+		--_pzm-keyboard-front-tone: var(--_pzm-shade);
+		--_pzm-keyboard-front-mix: calc((14% + 10% * var(--_pzm-keyboard-sink)) * var(--_pzm-relief));
+		--_pzm-keyboard-time: calc(2 * var(--_pzm-press-duration));
+
+		position: relative;
+		block-size: var(--_pzm-keyboard-length);
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		cursor: pointer;
+		background: none;
+		border: 0;
+		transition: --_pzm-keyboard-sink var(--_pzm-keyboard-time) var(--_pzm-ease);
+
+		&::after {
+			position: absolute;
+			inset: auto 0
+				calc(
+					var(--_pzm-keyboard-front) - var(--_pzm-keyboard-shift) + 0.15 *
+						var(--_pzm-keyboard-white-width)
+				);
+			z-index: 1;
+			font-size: calc(var(--_pzm-keyboard-white-width) * 0.36);
+			line-height: 1;
+			color: color-mix(
+				in oklab,
+				var(--pzm-keyboard-black, currentcolor) var(--_pzm-keyboard-label),
+				transparent
+			);
+			text-align: center;
+			pointer-events: none;
+			content: attr(data-pzm-label);
+			transition: inset var(--_pzm-keyboard-time) var(--_pzm-ease);
+		}
+	}
+
+	.pzm-keyboard-key[data-pzm-key='black'] {
+		--_pzm-keyboard-length: var(--_pzm-keyboard-black-length);
+		--_pzm-keyboard-breadth: var(--_pzm-keyboard-black-width);
+		--_pzm-keyboard-rest: var(--pzm-keyboard-black, currentcolor);
+		--_pzm-keyboard-tint: color-mix(
+			in oklab,
+			var(--pzm-keyboard-black) calc(100% - 55% * (1 - var(--_pzm-relief))),
+			var(--_pzm-lit)
+		);
+		--_pzm-keyboard-down: var(--_pzm-keyboard-tint, transparent);
+		--_pzm-keyboard-blank-off: color-mix(in oklab, var(--pzm-keyboard-black) 0%, transparent);
+		--_pzm-keyboard-dot-size: calc(
+			var(--_pzm-keyboard-black-width) * var(--_pzm-keyboard-dot-ratio) * 1.4
+		);
+		--_pzm-keyboard-front-tone: var(--_pzm-shine);
+		--_pzm-keyboard-front-mix: calc((12% - 6% * var(--_pzm-keyboard-sink)) * var(--_pzm-relief));
+		--_pzm-keyboard-cast: 1;
+		--_pzm-keyboard-reach: calc(6 * var(--_pzm-unit));
+
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: calc(
+			(var(--_pzm-keyboard-step) + 0.5) * 7 * var(--_pzm-keyboard-white-width) / 12 -
+				var(--_pzm-keyboard-black-width) / 2
+		);
+		z-index: 1;
+		inline-size: var(--_pzm-keyboard-black-width);
+
+		/* Clipped at the keyboard's top, so the cast never starts short of it */
+		&::before {
+			position: absolute;
+			inset: calc(-1 * var(--_pzm-keyboard-reach)) 0 0;
+			pointer-events: none;
+			content: '';
+			border-radius: 0 0 var(--_pzm-keyboard-corner) var(--_pzm-keyboard-corner);
+			box-shadow:
+				calc(0.4 * var(--_pzm-keyboard-cast) * var(--_pzm-cast-x))
+					calc(0.4 * var(--_pzm-keyboard-cast) * var(--_pzm-cast-y))
+					calc((0.4 + 0.6 * var(--_pzm-keyboard-cast)) * var(--_pzm-unit))
+					color-mix(in srgb, var(--_pzm-shade) calc(32% * var(--_pzm-relief)), transparent),
+				calc(1.6 * var(--_pzm-keyboard-cast) * var(--_pzm-cast-x))
+					calc(1.6 * var(--_pzm-keyboard-cast) * var(--_pzm-cast-y))
+					calc((1 + 2.5 * var(--_pzm-keyboard-cast)) * var(--_pzm-unit))
+					color-mix(in srgb, var(--_pzm-shade) calc(18% * var(--_pzm-relief)), transparent);
+			clip-path: inset(var(--_pzm-keyboard-reach) -100vmax -100vmax);
+			transition: box-shadow var(--_pzm-keyboard-time) var(--_pzm-ease);
+		}
+	}
+
+	.pzm-keyboard-key:nth-child(2) {
+		--_pzm-keyboard-step: 1;
+	}
+
+	.pzm-keyboard-key:nth-child(4) {
+		--_pzm-keyboard-step: 3;
+	}
+
+	.pzm-keyboard-key:nth-child(7) {
+		--_pzm-keyboard-step: 6;
+	}
+
+	.pzm-keyboard-key:nth-child(9) {
+		--_pzm-keyboard-step: 8;
+	}
+
+	.pzm-keyboard-key:nth-child(11) {
+		--_pzm-keyboard-step: 10;
+	}
+
+	.pzm-keyboard-key[data-pzm-pressed] {
+		--_pzm-cap: var(--_pzm-keyboard-down);
+		--_pzm-keyboard-shift: calc(var(--_pzm-keyboard-front) * var(--_pzm-keyboard-press-ratio));
+		--_pzm-keyboard-narrow: calc(var(--_pzm-keyboard-breadth) * 0.05 * var(--_pzm-relief));
+		--_pzm-keyboard-sink: 1;
+		--_pzm-keyboard-cast: 0.4;
+		--_pzm-keyboard-time: var(--_pzm-press-duration);
+	}
+
+	.pzm-keyboard-key[data-pzm-highlighted] {
+		--_pzm-keyboard-dot: var(--_pzm-lit);
+	}
+
+	.pzm-keyboard-key[data-pzm-accented] {
+		--_pzm-keyboard-dot: var(--_pzm-lit-ok);
+	}
+
+	.pzm-keyboard-key:disabled {
+		--_pzm-lit: var(--_pzm-lit-disabled);
+		--_pzm-lit-ok: var(--_pzm-lit-disabled);
+		--_pzm-keyboard-label: 25%;
+
+		color: var(--_pzm-ink-disabled);
+		cursor: default;
+	}
+
+	.pzm-keyboard-cap {
+		--_pzm-keyboard-edge: var(--pzm-cap-edge, var(--_pzm-keyboard-blank-off, currentcolor));
+
+		position: absolute;
+		inset: 0 calc(var(--_pzm-keyboard-gap) / 2);
+		display: block;
+		pointer-events: none;
+		background: linear-gradient(
+			color-mix(
+					in oklab,
+					var(--_pzm-cap) calc(100% - var(--_pzm-keyboard-front-mix)),
+					var(--_pzm-keyboard-front-tone)
+				)
+				calc(100% - var(--_pzm-keyboard-front)),
+			color-mix(
+				in oklab,
+				var(--_pzm-cap) calc(100% - 0.5 * var(--_pzm-keyboard-front-mix)),
+				var(--_pzm-keyboard-front-tone)
+			)
+		);
+		border-radius: 0 0 var(--_pzm-keyboard-corner) var(--_pzm-keyboard-corner);
+		box-shadow:
+			inset 0 0 0 var(--_pzm-hairline) var(--_pzm-keyboard-edge),
+			var(--_pzm-focus-shadow);
+
+		&::before {
+			position: absolute;
+			inset: 0 var(--_pzm-keyboard-narrow)
+				calc(var(--_pzm-keyboard-front) - var(--_pzm-keyboard-shift));
+			content: '';
+			background:
+				radial-gradient(
+					circle calc(var(--_pzm-keyboard-dot-size) / 2) at 50%
+						calc(100% - 2 * var(--_pzm-keyboard-dot-size)),
+					var(--_pzm-keyboard-dot) calc(100% - var(--_pzm-feather)),
+					transparent
+				),
+				radial-gradient(
+					circle var(--_pzm-keyboard-dot-size) at 50% calc(100% - 2 * var(--_pzm-keyboard-dot-size)),
+					color-mix(in oklab, var(--_pzm-keyboard-dot) calc(35% * var(--_pzm-relief)), transparent),
+					transparent
+				),
+				linear-gradient(transparent 40%, var(--_pzm-keyboard-shade)), var(--_pzm-sheen),
+				var(--_pzm-face);
+			border-radius: 0 0 var(--_pzm-keyboard-corner) var(--_pzm-keyboard-corner);
+			box-shadow:
+				inset 0 0 0 var(--_pzm-hairline) var(--_pzm-keyboard-edge),
+				inset 0 calc(-1 * var(--_pzm-unit)) var(--_pzm-unit)
+					color-mix(in srgb, var(--_pzm-shine) calc(20% * var(--_pzm-relief)), transparent),
+				inset calc(2 * var(--_pzm-unit)) 0 calc(2 * var(--_pzm-unit)) calc(-1 * var(--_pzm-unit))
+					var(--_pzm-keyboard-shade),
+				inset calc(-2 * var(--_pzm-unit)) 0 calc(2 * var(--_pzm-unit)) calc(-1 * var(--_pzm-unit))
+					var(--_pzm-keyboard-shade);
+			transition: inset var(--_pzm-keyboard-time) var(--_pzm-ease);
+		}
+	}
+
+	.pzm-keyboard-key[data-pzm-key='black'] > .pzm-keyboard-cap {
+		inset: 0;
+	}
+
+	.pzm-keyboard-key:focus-visible {
+		outline: 2px solid transparent;
+		outline-offset: var(--pzm-focus-outline-offset, -2px);
+
+		&:not([data-pzm-pointer-focus]) {
+			--_pzm-focus-shadow: var(--_pzm-focus-glow);
+		}
+	}
+
+	@media not (forced-colors: active) {
+		.pzm-keyboard:has(.pzm-keyboard-key:disabled) {
+			opacity: var(--pzm-disabled-opacity, 0.5);
+		}
+
+		.pzm-keyboard-key:focus-visible:not([data-pzm-pointer-focus]) > .pzm-keyboard-cap {
+			outline: var(--pzm-focus-outline, 2px solid transparent);
+			outline-offset: var(--pzm-focus-outline-offset, -2px);
+		}
+	}
+
+	@media (forced-colors: active) {
+		.pzm-keyboard {
+			--_pzm-relief: 0;
+		}
+
+		.pzm-keyboard-key {
+			--_pzm-keyboard-ink: ButtonText;
+			--_pzm-keyboard-rest: ButtonFace;
+			--_pzm-keyboard-down: Highlight;
+			--_pzm-lit-ok: Mark;
+			--_pzm-face: var(--_pzm-cap);
+
+			&::after {
+				color: var(--_pzm-keyboard-ink);
+			}
+		}
+
+		.pzm-keyboard-key[data-pzm-key='black'] {
+			--_pzm-keyboard-rest: var(--_pzm-keyboard-ink);
+		}
+
+		.pzm-keyboard-key[data-pzm-pressed] {
+			--_pzm-keyboard-ink: HighlightText;
+			--_pzm-lit: HighlightText;
+		}
+
+		.pzm-keyboard-key:disabled {
+			--_pzm-keyboard-ink: GrayText;
+		}
+
+		.pzm-keyboard-key:focus-visible {
+			outline-offset: 2px;
+
+			&[data-pzm-pointer-focus] {
+				outline-style: none;
+			}
+		}
+
+		.pzm-keyboard-cap {
+			--_pzm-keyboard-edge: var(--_pzm-keyboard-ink);
+
+			forced-color-adjust: none;
+		}
+	}
+}

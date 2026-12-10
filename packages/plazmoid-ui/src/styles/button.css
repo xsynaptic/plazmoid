@@ -1,0 +1,344 @@
+@layer pzm.material, pzm.control;
+
+@property --_pzm-button-size {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 32px;
+}
+
+@keyframes pzm-button-busy {
+	from {
+		opacity: 0.35;
+	}
+}
+
+@layer pzm.control {
+	:is(pzm-button, .pzm-button) {
+		--_pzm-button-size: var(--pzm-button-size, 2rem);
+		--_pzm-button-aspect-ratio: var(--pzm-button-aspect-ratio, 1);
+	}
+
+	:has(> .pzm-button):not([hidden]) {
+		display: contents;
+	}
+
+	pzm-button:not(:defined, [hidden]) {
+		display: block;
+		visibility: hidden;
+		flex-shrink: 0;
+		inline-size: calc(var(--_pzm-button-size) * var(--_pzm-button-aspect-ratio));
+		block-size: var(--_pzm-button-size);
+		overflow: hidden;
+	}
+
+	pzm-button:not(:defined, [hidden]):has(> :not(.pzm-led)) {
+		inline-size: max-content;
+		min-inline-size: calc(var(--_pzm-button-size) * var(--_pzm-button-aspect-ratio));
+		white-space: nowrap;
+	}
+
+	pzm-button:not(:defined, [hidden]):has(> :not(svg, .pzm-led, [data-pzm-button-overlay])) {
+		padding-inline: calc(var(--_pzm-button-size) * var(--pzm-button-padding-ratio, 0.25));
+	}
+
+	:where(pzm-button:not(:defined)) > svg {
+		display: block;
+		inline-size: auto;
+		block-size: calc(var(--_pzm-button-size) * var(--pzm-button-icon-ratio, 0.5));
+		aspect-ratio: auto 1;
+	}
+
+	:where(pzm-button:not(:defined)) > [data-pzm-button-overlay] {
+		display: none;
+	}
+
+	.pzm-button {
+		--_pzm-button-gap-ratio: var(--pzm-button-gap-ratio, 0);
+		--_pzm-button-radius-ratio: var(--pzm-button-radius-ratio, 0.2);
+		--_pzm-button-bevel-ratio: var(--pzm-button-bevel-ratio, 0.075);
+		--_pzm-button-face-radius-ratio: var(--pzm-button-face-radius-ratio, 0.15);
+		--_pzm-button-face-radius-own: calc(
+			var(--_pzm-button-size) * var(--pzm-button-face-radius-ratio)
+		);
+		--_pzm-button-icon-ratio: var(--pzm-button-icon-ratio, 0.5);
+		--_pzm-button-led-ratio: var(--pzm-button-led-ratio, 0.2);
+		--_pzm-button-led-icon-ratio: var(--pzm-button-led-icon-ratio, 0.35);
+		--_pzm-button-font-ratio: var(--pzm-button-font-ratio, 0.34);
+		--_pzm-button-font-own: calc(var(--_pzm-button-size) * var(--pzm-button-font-ratio));
+		--_pzm-button-overlay-font-ratio: var(--pzm-button-overlay-font-ratio, 0.15);
+		--_pzm-button-padding-ratio: var(--pzm-button-padding-ratio, 0.25);
+		--_pzm-button-depth-ratio: var(--pzm-button-depth-ratio, calc(0.03 * var(--_pzm-relief)));
+		--_pzm-button-press-scale: var(--pzm-button-press-scale, 0.985);
+		--_pzm-button-latched-scale: var(--pzm-button-latched-scale, var(--_pzm-button-press-scale));
+		--_pzm-unit: calc(var(--_pzm-button-size) / 32);
+		--_pzm-button-radius-own: calc(var(--_pzm-button-size) * var(--pzm-button-radius-ratio));
+		--_pzm-button-corner: var(
+			--_pzm-button-radius-own,
+			var(--pzm-radius, calc(var(--_pzm-button-size) * var(--_pzm-button-radius-ratio)))
+		);
+		--_pzm-button-gap: calc(var(--_pzm-button-size) * var(--_pzm-button-gap-ratio));
+		--_pzm-keycap-depth: calc(var(--_pzm-button-size) * var(--_pzm-button-depth-ratio));
+
+		position: relative;
+		flex-shrink: 0;
+		inline-size: calc(var(--_pzm-button-size) * var(--_pzm-button-aspect-ratio));
+		block-size: var(--_pzm-button-size);
+		padding: 0;
+		font: inherit;
+		color: var(--_pzm-ink);
+		cursor: pointer;
+		user-select: none;
+		background: var(--_pzm-well-floor);
+		border: 0;
+		border-radius: var(--_pzm-button-corner);
+		box-shadow: var(--_pzm-well);
+		transition: color var(--_pzm-fade-duration) ease-out;
+	}
+
+	/* An `auto` width stretches in a column flex or grid parent */
+	.pzm-button:where(:has(> .pzm-button-cap > :not(.pzm-led))) {
+		inline-size: max-content;
+		min-inline-size: calc(var(--_pzm-button-size) * var(--_pzm-button-aspect-ratio));
+	}
+
+	:where([momentary]) > .pzm-button {
+		touch-action: none;
+	}
+
+	/* Before the latched rule, which must win unchanged */
+	:where([armed]) > .pzm-button:not(:disabled, [aria-disabled='true']) {
+		--_pzm-keycap-glow: color-mix(
+			in oklab,
+			var(--_pzm-lit) calc(8% * var(--_pzm-relief)),
+			transparent
+		);
+
+		color: color-mix(in oklab, var(--_pzm-lit) 55%, var(--_pzm-ink));
+
+		@media (forced-colors: active) {
+			--_pzm-keycap-glow: transparent;
+		}
+	}
+
+	/* Before the latched rule too; a button with an LED blinks the LED and keeps its legend */
+	:where([busy]) > .pzm-button:not(:disabled, [aria-disabled='true'], :has(.pzm-led)) {
+		color: color-mix(in oklab, var(--_pzm-lit) 55%, var(--_pzm-ink));
+		transition-delay: var(--pzm-button-busy-delay, 0s);
+	}
+
+	.pzm-button:is(
+		[aria-pressed='true'],
+		[aria-expanded='true'],
+		:where([momentary]) > [data-pzm-pressed]
+	) {
+		--_pzm-keycap-shift: calc(var(--_pzm-keycap-depth) / 2);
+		--_pzm-keycap-scale: var(--_pzm-button-latched-scale);
+		--_pzm-keycap-drop: var(--_pzm-press-drop);
+		--_pzm-keycap-glow: var(--_pzm-keycap-lit-glow);
+		--_pzm-blank-edge-lit: currentcolor;
+		--_pzm-button-legend-glow: var(--_pzm-legend-glow);
+
+		color: var(--_pzm-lit);
+		background: var(
+			--pzm-well-lit,
+			linear-gradient(
+				var(--_pzm-light-fall),
+				color-mix(
+					in oklab,
+					color-mix(in oklab, var(--_pzm-lit) 25%, #000) calc(100% * var(--_pzm-relief)),
+					transparent
+				),
+				color-mix(
+					in oklab,
+					color-mix(in oklab, var(--_pzm-lit) 60%, #000) calc(100% * var(--_pzm-relief)),
+					transparent
+				)
+			)
+		);
+
+		& .pzm-button-cap > [data-pzm-when='released'] {
+			display: none;
+		}
+
+		@media (forced-colors: active) {
+			--_pzm-skirt: var(--_pzm-lit);
+			--_pzm-face: var(--_pzm-lit);
+			--_pzm-ink: HighlightText;
+
+			&:is(:disabled, [aria-disabled='true']) {
+				--_pzm-ink: ButtonFace;
+			}
+		}
+	}
+
+	.pzm-button:is(:active, [data-pzm-active], :where([momentary]) > [data-pzm-pressed]):where(
+			:not(:disabled, [aria-disabled='true'])
+		) {
+		--_pzm-keycap-shift: calc(var(--_pzm-keycap-depth) / 2);
+		--_pzm-keycap-scale: var(--_pzm-button-press-scale);
+		--_pzm-keycap-drop: var(--_pzm-press-drop);
+	}
+
+	.pzm-button:is(:disabled, [aria-disabled='true']) {
+		--_pzm-lit: var(--_pzm-lit-disabled);
+
+		color: var(--_pzm-ink-disabled);
+		cursor: default;
+	}
+
+	.pzm-button:not(
+		[aria-pressed='true'],
+		[aria-expanded='true'],
+		:disabled,
+		[aria-disabled='true'],
+		:where([momentary]) > [data-pzm-pressed],
+		:where([armed]) > *,
+		:where([busy]) > :not(:has(.pzm-led))
+	) {
+		&:is(:focus-visible, :active, [data-pzm-active]) {
+			color: var(--_pzm-ink-lift);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				color: var(--_pzm-ink-lift);
+			}
+		}
+	}
+
+	.pzm-button[aria-pressed='true']:not(:disabled, [aria-disabled='true']):focus-visible,
+	.pzm-button[aria-expanded='true']:not(:disabled, [aria-disabled='true']):focus-visible {
+		color: var(--pzm-lit-hover, var(--_pzm-lit));
+	}
+
+	@media (hover: hover) {
+		.pzm-button[aria-pressed='true']:not(:disabled, [aria-disabled='true']):hover,
+		.pzm-button[aria-expanded='true']:not(:disabled, [aria-disabled='true']):hover {
+			color: var(--pzm-lit-hover, var(--_pzm-lit));
+		}
+	}
+
+	.pzm-button:not(:has(> .pzm-button-cap > :not(.pzm-led))) {
+		/* Invalid with both tokens unset, which is the one case that draws */
+		--_pzm-blank-edge-off: color-mix(in oklab, var(--pzm-cap-edge, var(--pzm-cap)) 0%, transparent);
+		--_pzm-blank-edge: var(
+			--_pzm-blank-edge-off,
+			var(--_pzm-blank-edge-lit, color-mix(in oklab, currentcolor 35%, transparent))
+		);
+
+		@media (forced-colors: active) {
+			--_pzm-blank-edge: transparent;
+		}
+	}
+
+	.pzm-button-cap {
+		--_pzm-keycap-corner: max(0px, var(--_pzm-button-corner) - var(--_pzm-button-gap));
+		--_pzm-keycap-bevel: calc(var(--_pzm-button-size) * var(--_pzm-button-bevel-ratio));
+
+		/* Invalid without the shared radius; with it the face follows the cap's corner, as an option's does */
+		--_pzm-button-face-follow: max(
+			0px,
+			var(--_pzm-keycap-corner) - var(--_pzm-keycap-bevel) + 0 * var(--pzm-radius)
+		);
+		--_pzm-keycap-face-corner: var(
+			--_pzm-button-face-radius-own,
+			var(
+				--_pzm-button-face-follow,
+				calc(var(--_pzm-button-size) * var(--_pzm-button-face-radius-ratio))
+			)
+		);
+
+		position: absolute;
+		inset: var(--_pzm-button-gap);
+		gap: calc(var(--_pzm-button-size) * var(--_pzm-button-led-ratio) / 2);
+		place-content: center;
+
+		& > .pzm-led {
+			--_pzm-led-size: var(
+				--pzm-led-size,
+				calc(var(--_pzm-button-size) * var(--_pzm-button-led-ratio))
+			);
+		}
+
+		& > :not(.pzm-led) {
+			filter: var(--_pzm-engraving) var(--_pzm-button-legend-glow,);
+		}
+
+		& > :not(svg, .pzm-led, [data-pzm-button-overlay]) {
+			padding-inline: calc(var(--_pzm-button-size) * var(--_pzm-button-padding-ratio));
+			font-size: var(
+				--_pzm-button-font-own,
+				var(--pzm-legend-font-size, calc(var(--_pzm-button-size) * var(--_pzm-button-font-ratio)))
+			);
+			line-height: 1;
+			white-space: nowrap;
+		}
+
+		& > [data-pzm-button-overlay] {
+			position: absolute;
+			inset: 0;
+			inline-size: max-content;
+			block-size: max-content;
+			margin: auto;
+			font-size: calc(var(--_pzm-button-size) * var(--_pzm-button-overlay-font-ratio));
+			line-height: 1;
+			white-space: nowrap;
+		}
+
+		& > svg {
+			inline-size: auto;
+			block-size: calc(var(--_pzm-button-size) * var(--_pzm-button-icon-ratio));
+			aspect-ratio: auto 1;
+			mask-image: linear-gradient(
+				var(--_pzm-light-fall),
+				#000 15%,
+				rgb(0 0 0 / calc(1 - 0.4 * var(--_pzm-relief)))
+			);
+			mask-repeat: no-repeat;
+		}
+	}
+
+	.pzm-button-cap:has(> :not(.pzm-led)) {
+		position: relative;
+		inset: auto;
+		block-size: calc(var(--_pzm-button-size) - 2 * var(--_pzm-button-gap));
+		margin: var(--_pzm-button-gap);
+	}
+
+	.pzm-button-cap > svg:is(.pzm-led ~ *, :has(~ .pzm-led)) {
+		block-size: calc(var(--_pzm-button-size) * var(--_pzm-button-led-icon-ratio));
+	}
+
+	.pzm-button:not(
+			[aria-pressed='true'],
+			[aria-expanded='true'],
+			:where([momentary]) > [data-pzm-pressed]
+		)
+		.pzm-button-cap
+		> [data-pzm-when='pressed'] {
+		display: none;
+	}
+
+	.pzm-button-cap > [data-pzm-hidden] {
+		display: none;
+	}
+
+	[busy]
+		> .pzm-button:not(:disabled, [aria-disabled='true'])
+		> .pzm-button-cap
+		> :where(:not(.pzm-led, .pzm-led ~ *, :has(~ .pzm-led))),
+	[busy] > .pzm-button:not(:disabled, [aria-disabled='true']) .pzm-led::after {
+		animation: pzm-button-busy 500ms ease-in-out var(--pzm-button-busy-delay, 0s) infinite alternate;
+
+		@media (prefers-reduced-motion: reduce) {
+			animation: none;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.pzm-button-cap > :not(.pzm-led) {
+			filter: none;
+			mask: none;
+		}
+	}
+}
