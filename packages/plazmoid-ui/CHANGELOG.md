@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.45.1
+
+### Patch Changes
+
+- Controls attach `ElementInternals` and open the readout popover without feature checks.
+
 ## 0.45.0
 
 ### Minor Changes

@@ -31,6 +31,7 @@
 			background: transparent;
 		}
 
+		/* stylelint-disable-next-line a11y/no-outline-none -- the open entry shows focus by its caret; forced colours paint the outline */
 		&:focus-visible {
 			outline: 2px solid transparent;
 			outline-offset: -2px;

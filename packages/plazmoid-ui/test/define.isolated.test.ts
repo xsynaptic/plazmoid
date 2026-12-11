@@ -1,4 +1,4 @@
-import { assert, describe, expect, test, vi } from 'vitest';
+import { assert, describe, expect, test } from 'vitest';
 
 const tintModules = [
 	'lib/band-levels.js',
@@ -9,16 +9,21 @@ const tintModules = [
 	'lib/waveform-tint.js',
 ];
 
-async function modulesReached(file: string, reached = new Set<string>()): Promise<Set<string>> {
+async function modulesReached(
+	file: string,
+	reached = new Map<string, string>(),
+): Promise<Map<string, string>> {
 	if (reached.has(file)) return reached;
-
-	reached.add(file);
 
 	const loaded: unknown = await import(/* @vite-ignore */ `../dist/default/${file}?raw`);
 	assert(typeof loaded === 'object' && loaded !== null && 'default' in loaded, file);
 
+	const source = String(loaded.default);
+
+	reached.set(file, source);
+
 	const imported = [
-		...String(loaded.default).matchAll(/^(?:export|import)\b[^'"]*['"](\.{1,2}\/[^'"]+)['"]/gm),
+		...source.matchAll(/^(?:export|import)\b[^'"]*['"](\.{1,2}\/[^'"]+)['"]/gm),
 	].map(([, specifier = '']) => new URL(specifier, `file:///${file}`).pathname.slice(1));
 
 	await Promise.all(imported.map((next) => modulesReached(next, reached)));
@@ -30,14 +35,12 @@ async function modulesReached(file: string, reached = new Set<string>()): Promis
 describe('the built define entries', { shuffle: false }, () => {
 	// Imports the built entry points, since tsdown drops a side-effect import unless `sideEffects` lists its source
 	test('the define entry points register their tags', async () => {
-		// @ts-expect-error -- declarations ship in the development tree only
-		await import('../dist/default/define/dial.js');
+		await import('@xsynaptic/plazmoid-ui/define/dial');
 
 		expect(customElements.get('pzm-dial')).toBeDefined();
 		expect(customElements.get('pzm-button')).toBeUndefined();
 
-		// @ts-expect-error -- declarations ship in the development tree only
-		await import('../dist/default/define.js');
+		await import('@xsynaptic/plazmoid-ui/define');
 
 		for (const tag of [
 			'pzm-dial',
@@ -77,14 +80,9 @@ describe('the built define entries', { shuffle: false }, () => {
 	});
 
 	test('the default tree leaves out the missing-sheet warning', async () => {
-		const warn = vi.spyOn(console, 'warn').mockReturnValue();
+		const reached = await modulesReached('define.js');
+		const sources = [...reached.values()];
 
-		// @ts-expect-error -- declarations ship in the development tree only
-		await import('../dist/default/define.js');
-		document.body.innerHTML = '<pzm-button></pzm-button>';
-		await new Promise((resolve) => requestAnimationFrame(resolve));
-
-		expect(warn).not.toHaveBeenCalled();
-		warn.mockRestore();
+		expect(sources.filter((source) => source.includes('draws blank without'))).toEqual([]);
 	});
 });

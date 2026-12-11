@@ -13,7 +13,6 @@ function toTarget(entry: string) {
 export const tsdownBase = {
 	clean: ['dist'],
 	dts: true,
-	// A build warning fails the gate like any other check's
 	failOnWarn: true,
 	format: 'esm',
 	minify: false,

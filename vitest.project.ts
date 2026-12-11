@@ -5,11 +5,21 @@ import { configDefaults, defineProject } from 'vitest/config';
 
 const isUnderStryker = process.env.STRYKER_MUTATOR_WORKER !== undefined;
 
+function setupFile(name: string): string {
+	return fileURLToPath(new URL(name, import.meta.url));
+}
+
 const strykerTest = {
 	// Stryker's sandboxes hold copies of the suite
 	exclude: [...configDefaults.exclude, '.cache/**'],
-	setupFiles: isUnderStryker ? [fileURLToPath(new URL('stryker-seed.ts', import.meta.url))] : [],
+	setupFiles: isUnderStryker ? [setupFile('stryker-seed.ts')] : [],
 };
+
+export const consoleSetup = setupFile('vitest.console.ts');
+
+export const fakesSetup = setupFile('vitest.fakes.ts');
+
+export const standInSetup = setupFile('vitest.stand-in.ts');
 
 // Under Stryker a failed test counts as a kill, so a slow mutant is left to Stryker's own timeout
 export function strykerTimeout(timeout: number): number {
@@ -44,7 +54,7 @@ export function sourceProject(name: string, root: string, files: TestFiles) {
 			exclude: strykerTest.exclude,
 			name,
 			restoreMocks: true,
-			setupFiles: strykerTest.setupFiles,
+			setupFiles: [...strykerTest.setupFiles, consoleSetup],
 			testTimeout: strykerTimeout(5000),
 			unstubGlobals: true,
 			...files,

@@ -15,6 +15,7 @@ Add to this file only what an agent can't infer from the code and config.
 - `packages/plazmoid-ui/AGENTS.md` holds the rules for the controls and the root `playground/`; read it before working in either
 - Shipped code runs from Chrome 111, Safari 16.4 and Firefox 128, the root `browserslist`. CSS is written for that floor: where an older function, unit or property does the same job, use it; a newer one with no equal goes on `aboveFloor` in `stylelint.config.ts`, with what an older browser loses
 - Each package's `tsconfig.shipped.json` type-checks shipped source without the newer globals the tests get; a failure there means shipped code uses something the build target lacks
+- Each workspace declares every package it imports, at a `catalog:` version when another workspace shares it. Knip accepts an import the root declares, so nothing catches one that leans on the root
 
 ## Checks
 
@@ -26,7 +27,9 @@ Add to this file only what an agent can't infer from the code and config.
 ## Tests
 
 - A test earns its place by failing on a plausible bug. One that reads back template markup, or restates a constant as a table, fails only when someone edits that line
-- Unit tests run in happy-dom, which has no layout, computed styles, canvas, popover or `ElementInternals`: test geometry as pure functions and mock `getBoundingClientRect` for pointer maths
+- Unit tests run in happy-dom, which has no layout, layered styles or canvas: test geometry as pure functions and mock `getBoundingClientRect` for pointer maths
+- Shipped code targets the browser floor alone; the root `vitest.*.ts` setups fake what happy-dom lacks
+- An unasserted `console.warn` or `console.error` fails a unit test; a test that warns on purpose spies on the method and asserts each message
 - Test files share workers, so one that asserts a first registration or a warn-once, registers tags from `dist`, or uses `vi.mock` is named `*.isolated.test.ts` to get a fresh one
 - E2E covers only what needs a real engine: trusted input, computed CSS, focus, forced colours, forms
 - `pnpm stryker-file <file>` audits a pure module's tests in core, the player or plazmoid-ui, property tests above all, when the module is written or reworked. Read the survivors, not the score, and confirm one with `pnpm stryker-confirm <file>:<line>-<line>` before writing a test for it

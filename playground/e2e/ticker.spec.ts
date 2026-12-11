@@ -562,6 +562,7 @@ test.describe('reduced motion', () => {
 		const ticker = page.locator('#long');
 		const from = await centerOf(ticker.locator('.pzm-ticker'));
 
+		await page.clock.install();
 		await page.mouse.move(from.x, from.y);
 		await page.mouse.down();
 		await page.mouse.move(from.x - 10, from.y);
@@ -575,7 +576,7 @@ test.describe('reduced motion', () => {
 		expect(dropped.leg).toBeUndefined();
 		expect(dropped.mask).not.toBe('none');
 
-		await page.waitForTimeout(hold + 200);
+		await page.clock.runFor(hold + 200);
 		expect(await positionOf(ticker)).toBe(60);
 
 		await ticker.evaluate((host: HTMLElement & { text: string }) => {

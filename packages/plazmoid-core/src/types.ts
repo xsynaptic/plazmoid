@@ -13,7 +13,7 @@ export type EngineDiagnostic = MediaSnapshot &
 		  }
 		| { bufferedAheadSeconds: number; hasPlayed: boolean; kind: 'stall' }
 		| { code?: number; kind: 'media-error'; message: string }
-		| { isActivationLive?: boolean; kind: 'play-rejected'; message: string; name: string }
+		| { isActivationLive: boolean; kind: 'play-rejected'; message: string; name: string }
 		| { kind: 'retry-recovered'; stage: PlaybackErrorStage }
 	);
 

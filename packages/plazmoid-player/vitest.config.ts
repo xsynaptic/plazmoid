@@ -1,7 +1,13 @@
-import { sharedAndIsolatedFiles, sourceProject } from '../../vitest.project.ts';
+import { mergeConfig } from 'vitest/config';
 
-export default sourceProject(
-	'player',
-	import.meta.dirname,
-	sharedAndIsolatedFiles('src/**/*.test.ts'),
+import {
+	fakesSetup,
+	sharedAndIsolatedFiles,
+	sourceProject,
+	standInSetup,
+} from '../../vitest.project.ts';
+
+export default mergeConfig(
+	sourceProject('player', import.meta.dirname, sharedAndIsolatedFiles('src/**/*.test.ts')),
+	{ test: { setupFiles: [fakesSetup, standInSetup] } },
 );

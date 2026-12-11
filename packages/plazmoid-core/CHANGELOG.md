@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-core
 
+## 0.13.0
+
+### Minor Changes
+
+- Exports `retryDelayMs`; a `play-rejected` diagnostic always carries `isActivationLive`.
+
 ## 0.12.0
 
 ### Minor Changes

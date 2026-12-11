@@ -111,7 +111,7 @@ const wavedataFacts =
 			}
 		: undefined;
 
-let resolveCount = 0;
+const streamRequests: Array<Track> = [];
 
 const heldStreams: Array<() => void> = [];
 
@@ -122,8 +122,10 @@ if (settings.isExitHeld) holdDialogExits();
 const urls: PlayerUrls = {
 	detail: (track) => Promise.resolve(detailOf(track)),
 	// Counted, so a spec can tell a re-resolve from a first load
-	stream: async ({ sources = [] }) => {
-		resolveCount += 1;
+	stream: async (track) => {
+		const { sources = [] } = track;
+
+		streamRequests.push(track);
 
 		if (settings.isResolveHeld) {
 			await new Promise<void>((release) => {
@@ -238,17 +240,14 @@ const presses: Array<PlayerPress> = [];
 const menuChoices: Array<string> = [];
 const menuRequests: Array<MenuRecord> = [];
 
-let reopenSkipped: HTMLElement | undefined;
+const skippedReopens = new WeakSet<HTMLElement>();
 
 function openTrackMenu({ anchor, container, origin, signal, trackId }: TrackMenuRequest): void {
-	if (reopenSkipped === anchor) {
-		reopenSkipped = undefined;
-		return;
-	}
+	if (skippedReopens.delete(anchor)) return;
 
 	const menu = document.createElement('div');
 	const item = document.createElement('button');
-	let hadFocus = false;
+	let wasFocusInside = false;
 
 	const skipReopen = (): void => {
 		skipNextClick(anchor);
@@ -269,7 +268,7 @@ function openTrackMenu({ anchor, container, origin, signal, trackId }: TrackMenu
 	});
 	menu.append(item);
 	menu.addEventListener('beforetoggle', (event) => {
-		if (event.newState === 'closed') hadFocus = menu.contains(document.activeElement);
+		if (event.newState === 'closed') wasFocusInside = menu.contains(document.activeElement);
 	});
 	menu.addEventListener('toggle', (event) => {
 		if (event.newState === 'open') return;
@@ -277,7 +276,7 @@ function openTrackMenu({ anchor, container, origin, signal, trackId }: TrackMenu
 		anchor.removeEventListener('pointerdown', skipReopen);
 		anchor.setAttribute('expanded', 'false');
 		menu.remove();
-		if (hadFocus && anchor.isConnected) anchor.focus();
+		if (wasFocusInside && anchor.isConnected) anchor.focus();
 	});
 	anchor.addEventListener('pointerdown', skipReopen);
 	signal.addEventListener('abort', close, { once: true });
@@ -301,10 +300,10 @@ function skipNextClick(anchor: HTMLElement): void {
 			return;
 		}
 
-		reopenSkipped = undefined;
+		skippedReopens.delete(anchor);
 	};
 
-	reopenSkipped = anchor;
+	skippedReopens.add(anchor);
 	document.addEventListener('pointerup', settle, { capture: true, signal: gesture.signal });
 	document.addEventListener('pointercancel', settle, { capture: true, signal: gesture.signal });
 }
@@ -429,7 +428,7 @@ function exposePlayer({ store, view }: AstroPlayer): void {
 				for (const release of heldStreams.splice(0)) release();
 			},
 			get resolveCount() {
-				return resolveCount;
+				return streamRequests.length;
 			},
 			store,
 			view,

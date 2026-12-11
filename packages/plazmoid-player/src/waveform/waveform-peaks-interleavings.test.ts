@@ -1,11 +1,11 @@
 import { fc } from '@fast-check/vitest';
+import { retryDelayMs } from '@xsynaptic/plazmoid-core';
 import { pairsPerRecord, recordsByteRange, recordsPerChunk } from '@xsynaptic/plazmoid-wavedata';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import type { PeaksReader } from '#waveform/waveform-peaks.ts';
 
 import { sampleWaveform } from '#test/wavedata.ts';
-import { retryDelayMs } from '#waveform/retry-delay.ts';
 import { openPeaks } from '#waveform/waveform-peaks.ts';
 
 type Answer = (typeof answerKinds)[number];

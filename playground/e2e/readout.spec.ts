@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import { boxOf, centerOf, mouseOnly } from './pointer.ts';
 
-function readOpen(readout: Locator): Promise<boolean> {
+function isReadoutOpen(readout: Locator): Promise<boolean> {
 	return readout.evaluate((element) => element.matches(':popover-open'));
 }
 
@@ -63,23 +63,23 @@ test.describe('reveal', () => {
 
 		await test.step('a held press shows the readout after 250ms, until release, and a 4px drag shows it at once', async () => {
 			await pressDial(page);
-			expect(await readOpen(readout)).toBe(false);
+			expect(await isReadoutOpen(readout)).toBe(false);
 
 			await page.clock.runFor(250);
-			expect(await readOpen(readout)).toBe(true);
+			expect(await isReadoutOpen(readout)).toBe(true);
 
 			await page.mouse.up();
-			expect(await readOpen(readout)).toBe(false);
+			expect(await isReadoutOpen(readout)).toBe(false);
 
 			// Past the double-press window, so the second press is a press of its own
 			await page.clock.runFor(1000);
 
 			const start = await pressDial(page);
 
-			expect(await readOpen(readout)).toBe(false);
+			expect(await isReadoutOpen(readout)).toBe(false);
 
 			await page.mouse.move(start.x, start.y - 4);
-			expect(await readOpen(readout)).toBe(true);
+			expect(await isReadoutOpen(readout)).toBe(true);
 			await page.mouse.up();
 		});
 
@@ -91,10 +91,10 @@ test.describe('reveal', () => {
 			// Off the last press's spot, which would read as a double press
 			await pressDial(page, 8);
 			await page.clock.runFor(399);
-			expect(await readOpen(readout)).toBe(false);
+			expect(await isReadoutOpen(readout)).toBe(false);
 
 			await page.clock.runFor(1);
-			expect(await readOpen(readout)).toBe(true);
+			expect(await isReadoutOpen(readout)).toBe(true);
 			await page.mouse.up();
 			await page.locator('#level').evaluate((host) => {
 				host.style.removeProperty('--pzm-reveal-delay');
@@ -104,15 +104,15 @@ test.describe('reveal', () => {
 		await test.step('a key shows the readout, which hides a second after the last key', async () => {
 			await page.getByRole('slider', { name: 'Level' }).focus();
 			await page.keyboard.press('ArrowUp');
-			expect(await readOpen(readout)).toBe(true);
+			expect(await isReadoutOpen(readout)).toBe(true);
 
 			await page.clock.runFor(900);
 			await page.keyboard.press('ArrowUp');
 			await page.clock.runFor(900);
-			expect(await readOpen(readout)).toBe(true);
+			expect(await isReadoutOpen(readout)).toBe(true);
 
 			await page.clock.runFor(100);
-			expect(await readOpen(readout)).toBe(false);
+			expect(await isReadoutOpen(readout)).toBe(false);
 		});
 	});
 
@@ -124,15 +124,15 @@ test.describe('reveal', () => {
 		const { x, y } = await centerOf(wavestrip.locator('.pzm-wavestrip-canvas'));
 
 		await page.mouse.move(x, y);
-		expect(await readOpen(readout)).toBe(true);
+		expect(await isReadoutOpen(readout)).toBe(true);
 
 		await page.mouse.down();
-		expect(await readOpen(readout)).toBe(true);
+		expect(await isReadoutOpen(readout)).toBe(true);
 		await expect(wavestrip.locator('.pzm-wavestrip')).not.toHaveAttribute('data-pzm-revealed');
 
 		await page.mouse.move(x + 300, y);
 		await page.mouse.up();
-		expect(await readOpen(readout)).toBe(false);
+		expect(await isReadoutOpen(readout)).toBe(false);
 	});
 });
 

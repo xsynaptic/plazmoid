@@ -3,7 +3,7 @@ import type { Locator } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { drag, mouseOnly } from './pointer.ts';
-import { readState } from './state.ts';
+import { hasState } from './state.ts';
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/fixtures/');
@@ -61,21 +61,21 @@ test('a slider is at its origin, and its child LED lights only there', async ({
 	];
 
 	await host.locator('.pzm-slider').scrollIntoViewIfNeeded();
-	expect(await readState(host, 'at-origin')).toBe(true);
+	expect(await hasState(host, 'at-origin')).toBe(true);
 	expect(await readLens(led)).toBe(lit);
 
 	await drag(page, host.locator('.pzm-slider-cap'), { x: 20, y: 0 });
-	expect(await readState(host, 'at-origin')).toBe(false);
+	expect(await hasState(host, 'at-origin')).toBe(false);
 	expect(await readLens(led)).toBe(unlit);
 
 	await page.keyboard.press('Delete');
-	expect(await readState(host, 'at-origin')).toBe(true);
+	expect(await hasState(host, 'at-origin')).toBe(true);
 	expect(await readLens(led)).toBe(lit);
 
 	await host.evaluate((element) => {
 		element.setAttribute('disabled', '');
 	});
-	expect(await readState(host, 'at-origin')).toBe(true);
+	expect(await hasState(host, 'at-origin')).toBe(true);
 	expect(await readLens(led)).toBe(unlit);
 
 	await host.evaluate((element) => {

@@ -7,9 +7,6 @@ interface ReadoutView {
 	text: string | undefined;
 }
 
-// happy-dom has no popover API
-const canPopover = 'togglePopover' in HTMLElement.prototype;
-
 // Without anchor positioning the bubble opens away from its control
 export const isUnanchored = !CSS.supports('anchor-name', '--a');
 
@@ -47,6 +44,6 @@ export class Readout {
 	}
 
 	#toggle(isOpen: boolean): void {
-		if (canPopover && !isUnanchored && this.#bubble.isConnected) this.#bubble.togglePopover(isOpen);
+		if (!isUnanchored && this.#bubble.isConnected) this.#bubble.togglePopover(isOpen);
 	}
 }

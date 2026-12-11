@@ -220,6 +220,7 @@ test('a scripted write to a dial redraws the line and every handle after it', ()
 });
 
 test('an envelope connected before its dials draws once its attribute is set again, and follows a range change', () => {
+	const warn = vi.spyOn(console, 'warn').mockReturnValue();
 	const { dials, envelope, handle } = mount(
 		`<pzm-envelope attack="attack"></pzm-envelope><div id="dials">${dialMarkup}</div>`,
 	);
@@ -233,6 +234,10 @@ test('an envelope connected before its dials draws once its attribute is set aga
 
 	dials.attack.max = 4.5;
 	expect(proportionOf(attack, 'x')).toBe(0.125);
+	expect(warn.mock.calls).toEqual([
+		['<pzm-envelope> found no dial, slider or number box with the id "attack"'],
+		['<pzm-envelope> found no dial, slider or number box with the id "missing"'],
+	]);
 });
 
 test("a disabled dial's handle does not move it, and the other axis still drags", () => {

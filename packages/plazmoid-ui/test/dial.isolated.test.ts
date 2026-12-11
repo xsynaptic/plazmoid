@@ -175,7 +175,11 @@ test('formatSpokenValue speaks apart from formatValue, which the entry keeps, an
 
 	dial.formatValue = (value) =>
 		`${String(Math.floor(value / 60))}:${String(value % 60).padStart(2, '0')}`;
-	dial.parseValue = Number;
+	dial.parseValue = (text) => {
+		const [minutes = 0, seconds = 0] = text.split(':').map(Number);
+
+		return minutes * 60 + seconds;
+	};
 	dial.formatSpokenValue = (value) => `${String(value)} seconds`;
 	expect(control.getAttribute('aria-valuetext')).toBe('65 seconds');
 

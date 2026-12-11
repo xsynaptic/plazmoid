@@ -19,7 +19,7 @@ test('a reload restores the queue without playing, and a press resumes where it 
 	await expect(page.getByText('Long fixture')).toBeVisible();
 	await expect(page.getByRole('button', { exact: true, name: defaultLabels.play })).toBeVisible();
 
-	// Anything that autoplays does so as the root connects, well inside this
+	// No event marks an autoplay that never comes
 	await page.waitForTimeout(1500);
 
 	const restored = await harness.read();

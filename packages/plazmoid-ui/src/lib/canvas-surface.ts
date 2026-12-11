@@ -154,7 +154,6 @@ class CanvasSurface<
 
 	#computed: SurfaceComputed<Colour, Length, Numeric, Time, Keyword, ColourList> | undefined;
 
-	// happy-dom has no canvas context
 	readonly #context: CanvasRenderingContext2D | undefined;
 
 	#cssBox: undefined | { height: number; width: number };

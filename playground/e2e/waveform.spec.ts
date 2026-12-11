@@ -1172,27 +1172,27 @@ test('a host tabindex of -1 leaves the tab order, and a press still focuses the 
 	test.skip(isMobile, 'A phone has no Tab key');
 
 	const { canvas, waveform } = await openWaveform(page);
-	const holdsFocus = (): Promise<boolean> =>
+	const hasFocus = (): Promise<boolean> =>
 		waveform.evaluate((host) => host.contains(document.activeElement));
 
 	await canvas.click();
-	expect(await holdsFocus()).toBe(true);
+	expect(await hasFocus()).toBe(true);
 
 	// WebKit walks back from the pressed canvas, and the stop before it is the control it sits in
 	await page.keyboard.press('Tab');
-	expect(await holdsFocus()).toBe(false);
+	expect(await hasFocus()).toBe(false);
 	await page.keyboard.press('Shift+Tab');
-	expect(await holdsFocus()).toBe(true);
+	expect(await hasFocus()).toBe(true);
 
 	await waveform.evaluate((host) => {
 		host.setAttribute('tabindex', '-1');
 	});
 	await page.keyboard.press('Tab');
 	await page.keyboard.press('Shift+Tab');
-	expect(await holdsFocus()).toBe(false);
+	expect(await hasFocus()).toBe(false);
 
 	await canvas.click();
-	expect(await holdsFocus()).toBe(true);
+	expect(await hasFocus()).toBe(true);
 });
 
 test(

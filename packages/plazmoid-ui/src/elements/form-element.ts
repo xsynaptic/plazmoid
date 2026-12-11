@@ -4,13 +4,11 @@ export abstract class PzmFormElement extends PzmElement {
 	static readonly formAssociated = true;
 
 	get form(): HTMLFormElement | null {
-		// eslint-disable-next-line unicorn/no-null -- as on native inputs
-		return this.internals?.form ?? null;
+		return this.internals.form;
 	}
 
 	get labels(): NodeList | null {
-		// eslint-disable-next-line unicorn/no-null -- as on native inputs
-		return this.internals?.labels ?? null;
+		return this.internals.labels;
 	}
 
 	get name(): string {
@@ -25,7 +23,7 @@ export abstract class PzmFormElement extends PzmElement {
 		super();
 
 		// Otherwise the host takes the label's name and shows as a named generic beside the control
-		if (this.internals) this.internals.role = 'none';
+		this.internals.role = 'none';
 
 		// A click inside the control bubbles here with its own target; only a label's click targets the host
 		this.addEventListener('click', (event) => {
@@ -68,12 +66,9 @@ export abstract class PzmFormElement extends PzmElement {
 	}
 
 	protected override namingLabels(): Array<Element> {
-		const internals = this.internals;
-		if (!internals || this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby')) {
-			return [];
-		}
+		if (this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby')) return [];
 
-		return [...internals.labels].filter((label) => label instanceof Element);
+		return [...this.internals.labels].filter((label) => label instanceof Element);
 	}
 
 	protected abstract render(): void;
@@ -98,6 +93,6 @@ export abstract class PzmFormElement extends PzmElement {
 	}
 
 	protected writeFormValue(value: FormData | null | string, state: string): void {
-		this.internals?.setFormValue(value, `${this.localName}:${state}`);
+		this.internals.setFormValue(value, `${this.localName}:${state}`);
 	}
 }

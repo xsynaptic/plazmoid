@@ -126,7 +126,7 @@ export class PzmSplit extends PzmElement {
 			if (isLockChange || !this.#isSameMembers(this.#find())) this.#bind();
 		});
 
-		if (this.internals) this.internals.role = 'group';
+		this.internals.role = 'group';
 		observer.observe(this, {
 			attributeFilter: lockAttributes,
 			attributes: true,

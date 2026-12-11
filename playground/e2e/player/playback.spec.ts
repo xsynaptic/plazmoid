@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 
 import { seekSeconds } from './constants.ts';
-import { expect, expectAdvancing, test } from './test.ts';
+import { expect, expectAdvancing, expectMediaEventAfter, test } from './test.ts';
 
 async function openQueue(page: Page, isMobile: boolean): Promise<void> {
 	if (!isMobile) {
@@ -123,11 +123,8 @@ test('clearing the queue while playing leaves it idle, not paused', async ({ har
 	await page.getByRole('button', { name: 'Play long' }).click();
 	await expectAdvancing(harness, 1);
 
-	await harness.press('clearQueue');
-	await expect.poll(() => harness.read()).toMatchObject({ status: 'idle' });
-
-	// Anything the element reports after the reset must not overwrite `idle`
-	await page.waitForTimeout(1000);
+	// `emptied` is the last event a dropped source sends
+	await expectMediaEventAfter(harness, 'emptied', () => harness.press('clearQueue'));
 
 	// `currentSrc` keeps the old URL after a reset in every engine; the attribute and the network state are what clear
 	expect(await harness.read()).toMatchObject({

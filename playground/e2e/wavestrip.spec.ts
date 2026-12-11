@@ -14,7 +14,7 @@ import {
 } from './canvas-probe.ts';
 import { clear, systemColour } from './colour.ts';
 import { boxOf, noForcedColours } from './pointer.ts';
-import { readState } from './state.ts';
+import { hasState } from './state.ts';
 import { strippedProject, test } from './stripped.ts';
 import { setRootTheme } from './theme.ts';
 
@@ -162,7 +162,7 @@ test(
 		await expect
 			.poll(async () => [await alphaNearTop(), await alphaAt(canvas, middle)])
 			.toEqual([0, 255]);
-		expect(await readState(wavestrip, 'empty')).toBe(true);
+		expect(await hasState(wavestrip, 'empty')).toBe(true);
 
 		await wavestrip.evaluate((element) => {
 			element.style.setProperty('--pzm-wavestrip-groove-ratio', '0');
@@ -406,9 +406,10 @@ test('a theme on the root sets the tint, the surface a state mixes over, the bar
 	const runs = async (): Promise<number> => {
 		const columns = Array.from({ length: device }, (_column, index) => index);
 		const pixels = await canvasPixels(canvas, columns);
-		const isPainted = pixels.map((pixel) => pixel[3] > 0);
+		const paintedColumns = pixels.map((pixel) => pixel[3] > 0);
 
-		return isPainted.filter((painted, index) => painted && isPainted[index - 1] !== true).length;
+		return paintedColumns.filter((painted, index) => painted && paintedColumns[index - 1] !== true)
+			.length;
 	};
 	const secondLane = (): Promise<string> =>
 		wavestrip

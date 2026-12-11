@@ -72,7 +72,6 @@ export default {
 			// Public tokens stay unset so a consumer can set them at any scope; the controls resolve them into private values
 			files: ['packages/plazmoid-ui/src/styles/**/*.css'],
 			rules: {
-				'a11y/no-outline-none': null,
 				'property-disallowed-list': ['/^--pzm-/'],
 				'selector-disallowed-list': [
 					'/:root/',

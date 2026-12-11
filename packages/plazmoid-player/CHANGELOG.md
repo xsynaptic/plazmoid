@@ -1,5 +1,14 @@
 # @xsynaptic/plazmoid-player
 
+## 0.24.3
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @xsynaptic/plazmoid-core@0.13.0
+  - @xsynaptic/plazmoid-ui@0.45.1
+
 ## 0.24.2
 
 ### Patch Changes

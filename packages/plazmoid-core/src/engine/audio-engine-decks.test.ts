@@ -203,14 +203,14 @@ describe('two decks', () => {
 		callbacks.onStatus.mockClear();
 
 		const element = engine.element();
-		const ended = vi.spyOn(element, 'ended', 'get').mockReturnValue(true);
+		const isEnded = vi.spyOn(element, 'ended', 'get').mockReturnValue(true);
 
 		element.dispatchEvent(new Event('pause'));
 		element.dispatchEvent(new Event('ended'));
 		expect(callbacks.onStatus).not.toHaveBeenCalled();
 		expect(callbacks.onEnded).toHaveBeenCalledOnce();
 
-		ended.mockReturnValue(false);
+		isEnded.mockReturnValue(false);
 		element.dispatchEvent(new Event('pause'));
 		expect(callbacks.onStatus).toHaveBeenCalledWith('paused');
 	});

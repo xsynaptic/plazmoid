@@ -1,4 +1,4 @@
-import { assert, expect, test } from 'vitest';
+import { assert, expect, test, vi } from 'vitest';
 
 import type { PzmSegmented } from '#elements/segmented.ts';
 
@@ -46,6 +46,7 @@ function recordChanges(segmented: PzmSegmented): Array<string> {
 }
 
 test('each option lands in its own cap, one appended later too, and other children render beside the group', async () => {
+	const warn = vi.spyOn(console, 'warn').mockReturnValue();
 	const { group, segmented } = await mountSegmented('');
 	const late = document.createElement('span');
 	const plain = document.createElement('span');
@@ -63,6 +64,9 @@ test('each option lands in its own cap, one appended later too, and other childr
 
 	expect(rendered).not.toContain(late);
 	expect(rendered.slice(-3)).toEqual([plain, status, group]);
+	expect(warn.mock.calls).toEqual([
+		[expect.stringContaining('the <span> inside it is unsupported')],
+	]);
 });
 
 test('replacing the options rebuilds the group and latches the value among them', async () => {

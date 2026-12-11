@@ -6,6 +6,7 @@ import ZoomOut from '@lucide/astro/icons/zoom-out';
 import Cell from '#components/specimens/cell.astro';
 import Section from '#components/specimens/section.astro';
 import SpecimenGrid from '#components/specimens/specimen-grid.astro';
+import { tintedStyle, tintPalette } from '#scripts/specimens/wave-tint.ts';
 
 const markers = '30 60..95:intro 140 150 215 260~';
 
@@ -26,22 +27,8 @@ interface Strip {
 	variant?: 'hot-cues';
 }
 
-function tintedStyle({ dynamics, hue, style }: Strip): string | undefined {
-	const declarations = [
-		style,
-		hue && `--pzm-wavestrip-tint-hue: ${hue}`,
-		dynamics && `--pzm-wavestrip-tint-dynamics: ${dynamics}`,
-	].filter(Boolean);
-
-	return declarations.length > 0 ? declarations.join('; ') : undefined;
-}
-
-function palette(...stops: Array<string>): string {
-	return `--pzm-wavestrip-tint-palette: ${stops.join(', ')}`;
-}
-
-const spectrum = palette('oklch(0.66 0.2 28)', 'oklch(0.8 0.17 85)', 'oklch(0.74 0.13 210)');
-const amber = palette('oklch(0.46 0.14 48)', 'oklch(0.72 0.17 58)', 'oklch(0.93 0.06 70)');
+const spectrum = tintPalette('wavestrip', 'spectrum');
+const amber = tintPalette('wavestrip', 'amber');
 
 const tracks: Array<Strip> = [
 	{ id: 'wavestrip-default', label: 'Track', seed: 1 },
@@ -168,7 +155,7 @@ const regionCells: Array<RegionCell> = [
 							key-step="5"
 							max={strip.max ?? 300}
 							readout={true}
-							style={tintedStyle(strip)}
+							style={tintedStyle('wavestrip', strip)}
 							value="120"
 						></pzm-wavestrip>
 					</div>
@@ -286,7 +273,7 @@ const regionCells: Array<RegionCell> = [
 					key-step="5"
 					max="300"
 					readout={true}
-					style={tintedStyle(strip)}
+					style={tintedStyle('wavestrip', strip)}
 					value="120"
 				></pzm-wavestrip>
 			</Cell>

@@ -10,6 +10,7 @@
 :root {
 	--font-sans: var(--font-plex-sans);
 	--font-mono: var(--font-plex-mono);
+	--font-label: 700 0.75rem / 1rem var(--font-mono);
 	--ground: light-dark(oklch(96.7% 0.001 286.375deg), oklch(14.1% 0.005 285.823deg));
 	--surface: light-dark(#fff, oklch(21% 0.006 285.885deg));
 	--line: light-dark(oklch(87.1% 0.006 286.286deg), oklch(27.4% 0.006 286.033deg));

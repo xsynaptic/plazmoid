@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { readState } from './state.ts';
+import { hasState } from './state.ts';
 
 function setModulated(host: Locator, value: number | undefined): Promise<void> {
 	return host.evaluate((element, modulationValue) => {
@@ -33,7 +33,7 @@ test(
 
 				await setModulated(host, 95);
 				await expect.soft(drawn).toHaveCSS('display', 'block');
-				expect.soft(await readState(host, 'modulated'), id).toBe(true);
+				expect.soft(await hasState(host, 'modulated'), id).toBe(true);
 
 				await setModulated(host, undefined);
 				await expect.soft(drawn).toHaveCSS('display', 'none');

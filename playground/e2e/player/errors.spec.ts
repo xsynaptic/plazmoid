@@ -4,7 +4,7 @@ import type { StreamResolution } from '@xsynaptic/plazmoid-core';
 import { stallAfterMs } from '@xsynaptic/plazmoid-core/constants';
 import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 
-import { expect, expectAdvancing, test } from './test.ts';
+import { expect, expectAdvancing, expectMediaEventAfter, test } from './test.ts';
 
 interface HeldStream {
 	answer?: (resolution: StreamResolution) => void;
@@ -201,12 +201,10 @@ test('pause during a hanging load settles on paused', async ({ harness, page }) 
 	await page.getByRole('button', { name: 'Play long' }).click();
 	await expect.poll(() => harness.requests()).not.toEqual([]);
 
-	await page.getByRole('button', { exact: true, name: defaultLabels.pause }).click();
-
-	await expect.poll(() => harness.read()).toMatchObject({ status: 'paused' });
-
-	// The store turns `paused` on the press itself; a late `waiting` or `error` from the element lands after
-	await page.waitForTimeout(1000);
+	// Once the element's own `pause` lands, no late `waiting` can follow
+	await expectMediaEventAfter(harness, 'pause', () =>
+		page.getByRole('button', { exact: true, name: defaultLabels.pause }).click(),
+	);
 
 	const { isPaused, playbackError, status } = await harness.read();
 

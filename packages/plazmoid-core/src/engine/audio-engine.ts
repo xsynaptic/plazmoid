@@ -161,13 +161,6 @@ export function snapshotMedia(element: HTMLMediaElement) {
 	};
 }
 
-// Safari before 16.4 has no `userActivation`, which is reported as absent rather than as spent
-function activationState() {
-	return 'userActivation' in navigator
-		? { isActivationLive: navigator.userActivation.isActive }
-		: {};
-}
-
 function bufferedAhead(element: HTMLMediaElement): number {
 	const { buffered, currentTime } = element;
 
@@ -378,7 +371,7 @@ function mediaErrorDiagnostic(element: HTMLMediaElement): EngineDiagnostic {
 function playRejectedDiagnostic(element: HTMLMediaElement, error: unknown): EngineDiagnostic {
 	return {
 		...snapshotMedia(element),
-		...activationState(),
+		isActivationLive: navigator.userActivation.isActive,
 		kind: 'play-rejected',
 		message: error instanceof Error ? error.message : String(error),
 		name: error instanceof Error ? error.name : 'unknown',

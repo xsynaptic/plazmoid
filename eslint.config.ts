@@ -47,10 +47,8 @@ export default getConfig(
 				'verify/**/*.ts',
 				'playground/test/**/*.ts',
 				'playground/e2e/**/*',
-				'playground/src/scripts/player/**/*.ts',
 			],
 			rules: {
-				'unicorn/consistent-boolean-name': 'off',
 				'unicorn/no-top-level-assignment-in-function': 'off',
 			},
 		},

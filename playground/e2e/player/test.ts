@@ -35,6 +35,7 @@ interface ElementSnapshot {
 
 interface Harness {
 	decks: () => Promise<Array<DeckSnapshot>>;
+	mediaEvents: () => Promise<Array<string>>;
 	observed: () => Promise<Observed>;
 	// `isBound: false` returns at the load event, before a `bindDelay` has let the player bind
 	open: (options?: { isBound?: boolean; query?: Record<string, number | string> }) => Promise<void>;
@@ -69,6 +70,7 @@ interface PlayerSnapshot {
 declare global {
 	interface Window {
 		playerAudios?: Array<HTMLAudioElement>;
+		playerMediaEvents?: Array<string>;
 		playerObserved?: Observed;
 	}
 }
@@ -77,6 +79,8 @@ declare global {
 function observeAudio(): void {
 	const observed = { audioCount: 0, loadstarts: 0, playCalls: 0 };
 	const audios: Array<HTMLAudioElement> = [];
+	const mediaEvents: Array<string> = [];
+	const mediaEventTypes = ['abort', 'emptied', 'error', 'pause', 'play', 'playing', 'waiting'];
 	const audioProxy = new Proxy(window.Audio, {
 		construct(target, argumentsList: ConstructorParameters<typeof Audio>) {
 			const audio = Reflect.construct(target, argumentsList);
@@ -87,6 +91,11 @@ function observeAudio(): void {
 			audio.addEventListener('loadstart', () => {
 				observed.loadstarts += 1;
 			});
+			for (const type of mediaEventTypes) {
+				audio.addEventListener(type, () => {
+					mediaEvents.push(type);
+				});
+			}
 			audio.play = () => {
 				observed.playCalls += 1;
 
@@ -100,6 +109,7 @@ function observeAudio(): void {
 	Object.defineProperties(window, {
 		Audio: { value: audioProxy },
 		playerAudios: { value: audios },
+		playerMediaEvents: { value: mediaEvents },
 		playerObserved: { value: observed },
 	});
 }
@@ -250,6 +260,7 @@ export const test = base.extend<{ consoleGuard: ConsoleGuard; harness: Harness }
 						readyState: audio.readyState,
 					})),
 				),
+			mediaEvents: () => page.evaluate(() => [...(window.playerMediaEvents ?? [])]),
 			observed: () =>
 				page.evaluate(
 					() => window.playerObserved ?? { audioCount: 0, loadstarts: 0, playCalls: 0 },
@@ -285,6 +296,23 @@ export const test = base.extend<{ consoleGuard: ConsoleGuard; harness: Harness }
 		}
 	},
 });
+
+export async function expectMediaEventAfter(
+	harness: Harness,
+	type: string,
+	action: () => Promise<void>,
+): Promise<void> {
+	const before = await harness.mediaEvents();
+
+	await action();
+	await expect
+		.poll(async () => {
+			const events = await harness.mediaEvents();
+
+			return events.slice(before.length);
+		})
+		.toContain(type);
+}
 
 // The element's own clock, which moves only while audio is really decoding
 export async function expectAdvancing(

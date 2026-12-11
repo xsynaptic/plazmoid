@@ -190,6 +190,7 @@
 		--_pzm-cap-hover: var(--_pzm-cap-rest);
 	}
 
+	/* stylelint-disable-next-line a11y/no-outline-none -- focus draws through `--_pzm-focus-shadow`; forced colours paint the outline */
 	.pzm-dial:focus-visible,
 	.pzm-button:focus-visible,
 	.pzm-number:focus-visible,

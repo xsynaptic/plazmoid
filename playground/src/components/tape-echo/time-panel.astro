@@ -1,4 +1,6 @@
 ---
+import type { ComponentProps } from 'astro/types';
+
 import NumberScreen from '#components/number-screen.astro';
 import Labelled from '#components/replica/labelled.astro';
 import PanelButton from '#components/replica/panel-button.astro';
@@ -8,10 +10,29 @@ import PanelRow from '#components/tape-echo/panel-row.astro';
 import Panel from '#components/tape-echo/panel.astro';
 import { echoModes } from '#scripts/stop-names.ts';
 
-const feels = [
-	{ data: { 'data-echo-groove': '' }, ends: ['Short', 'Long'], id: 'echo-groove', label: 'Groove' },
-	{ data: { 'data-echo-feel': '' }, ends: ['Early', 'Late'], id: 'echo-feel', label: 'Feel' },
-] as const;
+type PanelDialProps = ComponentProps<typeof PanelDial>;
+
+const feelDial = {
+	detent: 0,
+	format: 'signed-percent',
+	max: 50,
+	min: -50,
+	origin: 0,
+	size: 'large',
+	value: 0,
+} satisfies Partial<PanelDialProps>;
+const groove = {
+	data: { 'data-echo-groove': '' },
+	ends: ['Short', 'Long'],
+	id: 'echo-groove',
+	label: 'Groove',
+} satisfies Partial<PanelDialProps>;
+const feel = {
+	data: { 'data-echo-feel': '' },
+	ends: ['Early', 'Late'],
+	id: 'echo-feel',
+	label: 'Feel',
+} satisfies Partial<PanelDialProps>;
 ---
 
 <Panel id="echo-time-title" title="Time">
@@ -44,19 +65,7 @@ const feels = [
 		<EchoHead division="note" head={2} ticks={48} />
 	</PanelRow>
 	<div class="feels">
-		<PanelDial
-			data={feels[0].data}
-			detent={0}
-			ends={[feels[0].ends[0], feels[0].ends[1]]}
-			format="signed-percent"
-			id={feels[0].id}
-			label={feels[0].label}
-			max={50}
-			min={-50}
-			origin={0}
-			size="large"
-			value={0}
-		/>
+		<PanelDial {...feelDial} {...groove} />
 		<Labelled id="echo-mode" label="Mode">
 			<pzm-dial
 				aria-labelledby="echo-mode"
@@ -75,19 +84,7 @@ const feels = [
 				))}
 			</pzm-dial>
 		</Labelled>
-		<PanelDial
-			data={feels[1].data}
-			detent={0}
-			ends={[feels[1].ends[0], feels[1].ends[1]]}
-			format="signed-percent"
-			id={feels[1].id}
-			label={feels[1].label}
-			max={50}
-			min={-50}
-			origin={0}
-			size="large"
-			value={0}
-		/>
+		<PanelDial {...feelDial} {...feel} />
 	</div>
 </Panel>
 

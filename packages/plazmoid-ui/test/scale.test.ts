@@ -1,4 +1,4 @@
-import { assert, expect, test } from 'vitest';
+import { assert, expect, test, vi } from 'vitest';
 
 import '#define/dial.ts';
 import '#define/slider.ts';
@@ -76,6 +76,7 @@ test('a label appended, edited or removed later is mirrored', async () => {
 });
 
 test('only children with a value are taken into the scale; the rest still render', async () => {
+	const warn = vi.spyOn(console, 'warn').mockReturnValue();
 	const dial = await mount(
 		'<pzm-dial><span data-pzm-value="0">0</span><span data-pzm-value="">blank</span><em>beside</em></pzm-dial>',
 	);
@@ -83,6 +84,7 @@ test('only children with a value are taken into the scale; the rest still render
 
 	expect(assigned.map((node) => node.nodeName)).toEqual(['EM', 'DIV']);
 	expect(scaleProportions(dial)).toEqual([0]);
+	expect(warn.mock.calls).toEqual([[expect.stringContaining('the <em> inside it is unsupported')]]);
 });
 
 test('a mark with nothing to print is a tick, and one holding an icon is a label', async () => {

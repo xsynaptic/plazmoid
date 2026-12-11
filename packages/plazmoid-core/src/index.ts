@@ -3,6 +3,7 @@ export { observeMediaElement } from '#engine/media-element.ts';
 export { bindMediaSession } from '#engine/media-session.ts';
 export { bind } from '#lib/bind.ts';
 export { guarded } from '#lib/guarded.ts';
+export { retryDelayMs } from '#lib/retry-delay.ts';
 export {
 	createLocalStorage,
 	createMemoryStorage,

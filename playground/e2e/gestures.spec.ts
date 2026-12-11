@@ -3,7 +3,7 @@ import type { Locator } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { boxOf, centerOf, drag, mouseOnly } from './pointer.ts';
-import { readState, valueNow } from './state.ts';
+import { hasState, valueNow } from './state.ts';
 
 test.skip(({ isMobile }) => isMobile, mouseOnly);
 
@@ -22,10 +22,10 @@ test('a 32px drag moves a dial by a fifth of its 160px travel while held, and a 
 		await page.mouse.move(start.x, start.y);
 		await page.mouse.down();
 		await page.mouse.move(start.x, start.y - 32, { steps: 4 });
-		expect(await readState(host, 'dragging')).toBe(true);
+		expect(await hasState(host, 'dragging')).toBe(true);
 
 		await page.mouse.up();
-		expect(await readState(host, 'dragging')).toBe(false);
+		expect(await hasState(host, 'dragging')).toBe(false);
 		await expect(host.getByRole('slider')).toHaveAttribute('aria-valuenow', '70');
 	});
 
@@ -124,11 +124,11 @@ test('a double press opens typed entry and Enter commits it', async ({ page }) =
 
 	await expect(entry).toBeFocused();
 	await expect(entry).toHaveValue('1.00 kHz');
-	expect(await readState(page.locator('#cutoff'), 'editing')).toBe(true);
+	expect(await hasState(page.locator('#cutoff'), 'editing')).toBe(true);
 	await expect(page.locator('#cutoff .pzm-dial-readout')).toHaveCSS('cursor', 'text');
 	await entry.fill('2k');
 	await entry.press('Enter');
-	expect(await readState(page.locator('#cutoff'), 'editing')).toBe(false);
+	expect(await hasState(page.locator('#cutoff'), 'editing')).toBe(false);
 
 	const slider = page.getByRole('slider', { name: 'Cutoff' });
 
@@ -215,14 +215,14 @@ test('a springing slider let go reports where it was, then its return to the ori
 	await page.mouse.move(start.x, start.y);
 	await page.mouse.down();
 	await page.mouse.move(start.x + 30, start.y, { steps: 4 });
-	expect(await readState(host, 'at-origin')).toBe(false);
+	expect(await hasState(host, 'at-origin')).toBe(false);
 
 	await page.mouse.up();
 
 	const gliding = await readSpring(host);
 
 	await expect(slider).toHaveAttribute('aria-valuenow', '0');
-	expect(await readState(host, 'at-origin')).toBe(true);
+	expect(await hasState(host, 'at-origin')).toBe(true);
 	expect(gliding.isSpringing).toBe(true);
 	expect(gliding.drawn).toBeGreaterThan(0.5);
 

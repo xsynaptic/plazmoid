@@ -6,6 +6,7 @@ import Cell from '#components/specimens/cell.astro';
 import Section from '#components/specimens/section.astro';
 import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 import { tonalTint } from '#scripts/specimens/tonal-tint.ts';
+import { tintedStyle, tintPalette } from '#scripts/specimens/wave-tint.ts';
 
 interface Wave {
 	adjacent?: string;
@@ -30,24 +31,10 @@ interface Wave {
 	zoom?: number;
 }
 
-function tintedStyle({ dynamics, hue, style }: Wave): string | undefined {
-	const declarations = [
-		style,
-		hue && `--pzm-waveform-tint-hue: ${hue}`,
-		dynamics && `--pzm-waveform-tint-dynamics: ${dynamics}`,
-	].filter(Boolean);
-
-	return declarations.length > 0 ? declarations.join('; ') : undefined;
-}
-
-function palette(...stops: Array<string>): string {
-	return `--pzm-waveform-tint-palette: ${stops.join(', ')}`;
-}
-
-const spectrum = palette('oklch(0.66 0.2 28)', 'oklch(0.8 0.17 85)', 'oklch(0.74 0.13 210)');
-const amber = palette('oklch(0.46 0.14 48)', 'oklch(0.72 0.17 58)', 'oklch(0.93 0.06 70)');
-const ice = palette('oklch(0.42 0.14 262)', 'oklch(0.68 0.15 240)', 'oklch(0.94 0.05 210)');
-const heat = palette('oklch(0.5 0.17 30)', 'oklch(0.72 0.18 55)', 'oklch(0.92 0.08 92)');
+const spectrum = tintPalette('waveform', 'spectrum');
+const amber = tintPalette('waveform', 'amber');
+const ice = tintPalette('waveform', 'ice');
+const heat = tintPalette('waveform', 'heat');
 
 const groups: Array<{ hasZoom?: boolean; title: string; waves: Array<Wave> }> = [
 	{
@@ -237,7 +224,7 @@ const groups: Array<{ hasZoom?: boolean; title: string; waves: Array<Wave> }> = 
 							playing={wave.isPlaying}
 							readout={true}
 							step="0"
-							style={tintedStyle(wave)}
+							style={tintedStyle('waveform', wave)}
 							value={wave.value ?? 150}
 							zoom={wave.zoom}
 						></pzm-waveform>

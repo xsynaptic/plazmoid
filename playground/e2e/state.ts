@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-export function readState(host: Locator, name: string): Promise<boolean> {
+export function hasState(host: Locator, name: string): Promise<boolean> {
 	return host.evaluate(
 		(element, state) => element.querySelector(`:scope > [data-pzm-${CSS.escape(state)}]`) !== null,
 		name,

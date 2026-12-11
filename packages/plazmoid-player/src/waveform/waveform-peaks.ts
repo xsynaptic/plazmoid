@@ -1,6 +1,7 @@
 import type { WaveformBands, WaveformPeaks } from '@xsynaptic/plazmoid-ui';
 import type { RecordTargets, WavedataDescriptor } from '@xsynaptic/plazmoid-wavedata';
 
+import { retryDelayMs } from '@xsynaptic/plazmoid-core';
 import {
 	bandCount,
 	decibelRange,
@@ -12,8 +13,6 @@ import {
 	samplesPerRecord,
 	splitRecords,
 } from '@xsynaptic/plazmoid-wavedata';
-
-import { retryDelayMs } from '#waveform/retry-delay.ts';
 
 // One reader per address, so a chunk that landed is never asked for twice
 

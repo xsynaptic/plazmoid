@@ -1,3 +1,8 @@
-import { sharedFiles, sourceProject } from '../../vitest.project.ts';
+import { mergeConfig } from 'vitest/config';
 
-export default sourceProject('core', import.meta.dirname, sharedFiles('src/**/*.test.ts'));
+import { fakesSetup, sharedFiles, sourceProject } from '../../vitest.project.ts';
+
+export default mergeConfig(
+	sourceProject('core', import.meta.dirname, sharedFiles('src/**/*.test.ts')),
+	{ test: { setupFiles: [fakesSetup] } },
+);

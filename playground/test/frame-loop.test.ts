@@ -38,8 +38,8 @@ test('elapsed time starts at zero and clamps to a tenth of a second', () => {
 });
 
 test('a loop that sleeps runs again on wake, with no time carried across the sleep', () => {
-	const onFrame = vi.fn((elapsedSeconds: number) => elapsedSeconds === 0);
-	const loop = frameLoop(onFrame);
+	const isFirstFrame = vi.fn((elapsedSeconds: number) => elapsedSeconds === 0);
+	const loop = frameLoop(isFirstFrame);
 
 	loop.start();
 	flushFrame(1000);
@@ -50,7 +50,7 @@ test('a loop that sleeps runs again on wake, with no time carried across the sle
 	loop.wake();
 	expect(frames.size).toBe(1);
 	flushFrame(9000);
-	expect(onFrame.mock.calls.at(-1)).toEqual([0, 9000]);
+	expect(isFirstFrame.mock.calls.at(-1)).toEqual([0, 9000]);
 });
 
 test('a stopped loop ignores wake until it starts again', () => {

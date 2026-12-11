@@ -41,9 +41,7 @@ export abstract class PzmElement extends PzmBaseElement {
 
 	declare protected readonly control: HTMLElement | undefined;
 
-	// happy-dom has no `ElementInternals`
-	protected readonly internals =
-		'attachInternals' in HTMLElement.prototype ? this.attachInternals() : undefined;
+	protected readonly internals = this.attachInternals();
 
 	declare protected readonly sheet: string | undefined;
 

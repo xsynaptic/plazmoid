@@ -33,6 +33,7 @@
 	"overrides": [
 		{
 			// These sheets register `@property` values that only script reads, through `getComputedStyle`, which css-dead-surface cannot see
+			// fallow places these findings at line 1, where no `fallow-ignore-next-line` reaches
 			"files": [
 				"packages/plazmoid-ui/src/styles/dial.css",
 				"packages/plazmoid-ui/src/styles/material/core.css",
@@ -57,10 +58,10 @@
 		// The only setting that fails a dupes run, and zero means no limit; this low, any clone group fails
 		"threshold": 0.001,
 		"ignore": [
-			// Core and the waveform reader each keep a retry backoff, so neither package exports one for the other
-			"packages/plazmoid-player/src/waveform/retry-delay.ts",
-			// Specimen markup spells out each element's attributes, and a large variant restates its regular one
-			"playground/src/**/*.astro",
+			// Markup that restates a control on purpose: a landing tile mirrors its specimen, a variant its regular one, a fixture what its test drives
+			"playground/src/components/landing-tiles.astro",
+			"playground/src/components/specimens/{dial,switch,toggle,waveform,wavestrip}.astro",
+			"playground/src/pages/fixtures/*.astro",
 		],
 	},
 	"boundaries": {

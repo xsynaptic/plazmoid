@@ -20,11 +20,11 @@ function strip(): void {
 		});
 	}
 
-	const supports = CSS.supports.bind(CSS);
+	const isSupported = CSS.supports.bind(CSS);
 
 	CSS.supports = (query: string, value?: string) =>
 		!query.includes('anchor-name') &&
-		(value === undefined ? supports(query) : supports(query, value));
+		(value === undefined ? isSupported(query) : isSupported(query, value));
 }
 
 // The stripped project loads every page without what the library's old-browser guards stand in for

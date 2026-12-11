@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { boxOf, centerOf, mouseOnly } from './pointer.ts';
-import { readState, stillTransitions } from './state.ts';
+import { hasState, stillTransitions } from './state.ts';
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/fixtures/');
@@ -426,13 +426,13 @@ test.describe('momentary', () => {
 
 		await page.mouse.move(at.x, at.y);
 		await page.mouse.down();
-		expect(await readState(kick, 'pressed')).toBe(true);
+		expect(await hasState(kick, 'pressed')).toBe(true);
 
 		await page.mouse.move(at.x + 80, at.y - 80, { steps: 4 });
-		expect(await readState(kick, 'pressed')).toBe(true);
+		expect(await hasState(kick, 'pressed')).toBe(true);
 
 		await page.mouse.up();
-		expect(await readState(kick, 'pressed')).toBe(false);
+		expect(await hasState(kick, 'pressed')).toBe(false);
 		expect(await readChanges(page)).toBe('down up ');
 	});
 
@@ -443,14 +443,14 @@ test.describe('momentary', () => {
 
 		await kick.locator('.pzm-button').focus();
 		await page.keyboard.down('Space');
-		expect(await readState(kick, 'pressed')).toBe(true);
+		expect(await hasState(kick, 'pressed')).toBe(true);
 
 		await page.keyboard.up('Space');
-		expect(await readState(kick, 'pressed')).toBe(false);
+		expect(await hasState(kick, 'pressed')).toBe(false);
 
 		await page.keyboard.down('Space');
 		await page.keyboard.press('Tab');
-		expect(await readState(kick, 'pressed')).toBe(false);
+		expect(await hasState(kick, 'pressed')).toBe(false);
 
 		await page.keyboard.up('Space');
 		expect(await readChanges(page)).toBe('down up down up ');
