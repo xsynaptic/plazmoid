@@ -25,12 +25,7 @@ const lamps = [
 <Section title="On buttons">
 	<SpecimenGrid>
 		<Cell id="led-input" label="Phono or line">
-			<pzm-button
-				aria-labelledby="led-input"
-				class="font-mono [--pzm-button-font-ratio:0.25]"
-				data-two-colour={true}
-				latching={true}
-			>
+			<pzm-button aria-labelledby="led-input" class="input" data-two-colour={true} latching={true}>
 				<span class="pzm-led" data-pzm-lit="ok"></span>
 				<span aria-hidden="true">PH</span>
 			</pzm-button>
@@ -41,7 +36,7 @@ const lamps = [
 			</pzm-button>
 		</Cell>
 		<Cell id="led-sync" label="Sync">
-			<pzm-button aria-labelledby="led-sync" class="font-mono text-[0.5rem]" latching={true}>
+			<pzm-button aria-labelledby="led-sync" class="sync" latching={true}>
 				<span class="pzm-led"></span>
 				<span aria-hidden="true">SYNC</span>
 			</pzm-button>
@@ -52,3 +47,16 @@ const lamps = [
 <script>
 	import '#scripts/two-colour.ts';
 </script>
+
+<style>
+	.input {
+		--pzm-button-font-ratio: 0.25;
+
+		font-family: var(--font-mono);
+	}
+
+	.sync {
+		font-family: var(--font-mono);
+		font-size: 0.5rem;
+	}
+</style>

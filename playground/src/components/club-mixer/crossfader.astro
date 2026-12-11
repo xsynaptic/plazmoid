@@ -2,17 +2,17 @@
 const channels = [1, 2, 3, 4];
 ---
 
-<div aria-label="Crossfader" class="flex flex-col items-center gap-2 pt-4" role="group">
-	<div class="flex gap-3">
+<div aria-label="Crossfader" class="crossfader" role="group">
+	<div class="lamps">
 		{channels.map(() => (
-			<span class="pzm-led [--pzm-led-size:0.375rem]" data-pzm-lit=""></span>
+			<span class="pzm-led lamp" data-pzm-lit=""></span>
 		))}
 	</div>
-	<div class="flex items-center gap-3 font-mono text-sm font-bold text-text">
+	<div class="fader">
 		<span aria-hidden="true">X</span>
 		<pzm-slider
 			aria-label="Crossfader"
-			class="[--pzm-slider-length:9rem]"
+			class="slider"
 			data-crossfader={true}
 			default="50"
 			double-press="reset"
@@ -22,3 +22,37 @@ const channels = [1, 2, 3, 4];
 		<span aria-hidden="true">Y</span>
 	</div>
 </div>
+
+<style>
+	.crossfader {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		align-items: center;
+		padding-block-start: 1rem;
+	}
+
+	.lamps {
+		display: flex;
+		gap: 0.75rem;
+	}
+
+	.lamp {
+		--pzm-led-size: 0.375rem;
+	}
+
+	.fader {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 700;
+		line-height: 1.25rem;
+		color: var(--text);
+	}
+
+	.slider {
+		--pzm-slider-length: 9rem;
+	}
+</style>

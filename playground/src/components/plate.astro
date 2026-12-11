@@ -1,0 +1,25 @@
+---
+import PlateTitle from '#components/plate-title.astro';
+
+interface Props {
+	class?: string;
+	id: string;
+	title: string;
+}
+
+const { class: className, id, title } = Astro.props;
+---
+
+<div aria-labelledby={id} class:list={['pzm-plate', 'plate', className]} role="group">
+	<PlateTitle id={id}>{title}</PlateTitle>
+	<slot />
+</div>
+
+<style>
+	.plate {
+		--pzm-plate-radius: 1.5rem;
+
+		display: grid;
+		padding: 1rem;
+	}
+</style>

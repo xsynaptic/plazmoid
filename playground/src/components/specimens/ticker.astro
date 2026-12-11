@@ -9,32 +9,32 @@ const long = 'A long title that runs well past the end of the box it sits in';
 <Section title="Text">
 	<SpecimenGrid size="wide">
 		<Cell id="ticker-short" label="Album">
-			<div class="w-64 max-w-full text-sm text-text-strong">
+			<div class="line title">
 				<pzm-ticker>A short title</pzm-ticker>
 			</div>
 		</Cell>
 		<Cell id="ticker-long" label="Track title">
-			<div class="w-64 max-w-full text-sm text-text-strong">
+			<div class="line title">
 				<pzm-ticker data-ticker={true}>{long}</pzm-ticker>
 			</div>
 		</Cell>
 		<Cell id="ticker-screen" label="Now playing">
-			<div class="pzm-screen w-64 max-w-full font-mono text-sm">
+			<div class="pzm-screen line glass">
 				<pzm-ticker data-ticker={true}>{long}</pzm-ticker>
 			</div>
 		</Cell>
 		<Cell id="ticker-link" label="Artist">
-			<div class="w-64 max-w-full text-sm text-text-strong">
+			<div class="line title">
 				<pzm-ticker data-ticker={true}>
 					A long title that runs well past the end of the box, with{' '}
-					<a class="underline" href="#text">
+					<a class="link" href="#text">
 						a link
 					</a>
 				</pzm-ticker>
 			</div>
 		</Cell>
 		<Cell id="ticker-cancellable" label="Station">
-			<div class="w-64 max-w-full text-sm text-text-strong">
+			<div class="line title">
 				<pzm-ticker cancellable={true} data-ticker={true}>
 					{long}
 				</pzm-ticker>
@@ -46,3 +46,24 @@ const long = 'A long title that runs well past the end of the box it sits in';
 <script>
 	import '#scripts/specimens/ticker.ts';
 </script>
+
+<style>
+	.line {
+		inline-size: 16rem;
+		max-inline-size: 100%;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	.title {
+		color: var(--text-strong);
+	}
+
+	.glass {
+		font-family: var(--font-mono);
+	}
+
+	.link {
+		text-decoration-line: underline;
+	}
+</style>

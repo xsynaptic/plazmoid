@@ -1,17 +1,13 @@
 ---
-import Document from '#components/document.astro';
+import FixturePage from '#components/fixtures/fixture-page.astro';
 import { IslandDial } from '#components/islands/island-dial.ts';
-import '#styles/playground.css';
 ---
 
-<Document
-	bodyClass="bg-ground text-text"
+<FixturePage
+	heading="React island"
 	scheme="dark"
 	theme="amber"
 	title="plazmoid-ui fixtures, React island"
 >
-	<main class="flex flex-wrap items-center gap-16 p-16">
-		<h1 class="sr-only">React island</h1>
-		<IslandDial client:load />
-	</main>
-</Document>
+	<IslandDial client:load />
+</FixturePage>

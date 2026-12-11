@@ -1,27 +1,22 @@
 ---
-// Rows sit on the instrument's grid so they line up across panels
+import Plate from '#components/plate.astro';
+
 interface Props {
-	class?: string;
 	id: string;
 	title: string;
 }
 
-const { class: className, id, title } = Astro.props;
+const { id, title } = Astro.props;
 ---
 
-<div
-	aria-labelledby={id}
-	class:list={[
-		'pzm-plate row-span-4 grid grid-rows-subgrid gap-y-5 p-4 [--pzm-plate-radius:1.5rem]',
-		className,
-	]}
-	role="group"
->
-	<span
-		class="pzm-plate-title font-mono text-[0.625rem] font-bold tracking-widest text-text uppercase"
-		id={id}
-	>
-		{title}
-	</span>
+<Plate class="panel" id={id} title={title}>
 	<slot />
-</div>
+</Plate>
+
+<style>
+	.panel {
+		grid-template-rows: subgrid;
+		grid-row: span 4;
+		row-gap: 1.25rem;
+	}
+</style>

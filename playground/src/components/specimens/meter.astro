@@ -1,4 +1,5 @@
 ---
+import MeterPair from '#components/meter-pair.astro';
 import Cell from '#components/specimens/cell.astro';
 import Section from '#components/specimens/section.astro';
 import SpecimenGrid from '#components/specimens/specimen-grid.astro';
@@ -14,23 +15,19 @@ const ballistics = [
 <Section title="Levels">
 	<SpecimenGrid>
 		<Cell id="meter-stereo" label="Master">
-			<div aria-labelledby="meter-stereo" class="flex gap-1" role="group">
+			<MeterPair aria-labelledby="meter-stereo" role="group">
 				<pzm-meter></pzm-meter>
 				<pzm-meter></pzm-meter>
-			</div>
+			</MeterPair>
 		</Cell>
 		<Cell id="meter-ladder" label="Channel">
-			<div
-				aria-labelledby="meter-ladder"
-				class="flex gap-1 [--pzm-meter-clip-from:-4] [--pzm-meter-hot-from:-10]"
-				role="group"
-			>
+			<MeterPair aria-labelledby="meter-ladder" class="ladder" role="group">
 				<pzm-meter segments={ladder}></pzm-meter>
 				<pzm-meter segments={ladder}></pzm-meter>
-			</div>
+			</MeterPair>
 		</Cell>
 		<Cell id="meter-horizontal" label="Output" span="wide">
-			<div aria-labelledby="meter-horizontal" class="grid gap-1" role="group">
+			<div aria-labelledby="meter-horizontal" class="stack" role="group">
 				<pzm-meter orientation="horizontal"></pzm-meter>
 				<pzm-meter orientation="horizontal"></pzm-meter>
 			</div>
@@ -73,3 +70,15 @@ const ballistics = [
 <script>
 	import '#scripts/specimens/motion.ts';
 </script>
+
+<style>
+	.ladder {
+		--pzm-meter-clip-from: -4;
+		--pzm-meter-hot-from: -10;
+	}
+
+	.stack {
+		display: grid;
+		gap: 0.25rem;
+	}
+</style>

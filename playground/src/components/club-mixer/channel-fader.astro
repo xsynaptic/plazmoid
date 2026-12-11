@@ -9,7 +9,7 @@ interface Props {
 const { hasMeter, value } = Astro.props;
 ---
 
-<div class="mt-auto flex items-end gap-2 pt-2">
+<div class="fader">
 	{hasMeter ? (
 		<pzm-meter ballistics="ppm-2" data-channel-meter={true} segments={meterSegments}></pzm-meter>
 	) : undefined}
@@ -28,3 +28,13 @@ const { hasMeter, value } = Astro.props;
 		value={value}
 	></pzm-slider>
 </div>
+
+<style>
+	.fader {
+		display: flex;
+		gap: 0.5rem;
+		align-items: flex-end;
+		padding-block-start: 0.5rem;
+		margin-block-start: auto;
+	}
+</style>

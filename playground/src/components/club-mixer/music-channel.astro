@@ -1,5 +1,6 @@
 ---
 import ChannelFader from '#components/club-mixer/channel-fader.astro';
+import ChannelNumber from '#components/club-mixer/channel-number.astro';
 import StripInput from '#components/club-mixer/strip-input.astro';
 import PanelButton from '#components/replica/panel-button.astro';
 import PanelDial from '#components/replica/panel-dial.astro';
@@ -35,12 +36,7 @@ const bands = [
 ];
 ---
 
-<div
-	aria-label={`Channel ${String(channel)}`}
-	class="flex flex-col items-center gap-2.5 border-s border-line px-2.5"
-	data-channel={channel}
-	role="group"
->
+<div aria-label={`Channel ${String(channel)}`} class="strip" data-channel={channel} role="group">
 	<StripInput input="Line" level={level} levelData={{ 'data-channel-level': '' }} strip={strip} />
 	{bands.map((band) => (
 		<PanelDial
@@ -83,8 +79,17 @@ const bands = [
 		label="Cue"
 		size="large"
 	/>
-	<span aria-hidden="true" class="font-mono text-base font-bold text-text">
-		{channel}
-	</span>
+	<ChannelNumber channel={channel} />
 	<ChannelFader hasMeter={true} value={fader} />
 </div>
+
+<style>
+	.strip {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		align-items: center;
+		padding-inline: 0.625rem;
+		border-inline-start: 1px solid var(--line);
+	}
+</style>

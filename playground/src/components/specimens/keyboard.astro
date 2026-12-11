@@ -10,14 +10,14 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 			<pzm-keyboard
 				accented="60"
 				aria-labelledby="keyboard-chords"
-				class="[--pzm-keyboard-size:10rem]"
+				class="chords"
 				highlighted="64 67 71"
 			></pzm-keyboard>
 		</Cell>
 		<Cell id="keyboard-bass" label="Bass" span="wide">
 			<pzm-keyboard
 				aria-labelledby="keyboard-bass"
-				class="[--pzm-keyboard-size:8rem]"
+				class="octave"
 				octave="2"
 				octaves="1"
 			></pzm-keyboard>
@@ -29,7 +29,7 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 		<Cell id="keyboard-disabled" label="Disabled" span="wide">
 			<pzm-keyboard
 				aria-labelledby="keyboard-disabled"
-				class="[--pzm-keyboard-size:8rem]"
+				class="octave"
 				disabled={true}
 				highlighted="62"
 				octaves="1"
@@ -37,3 +37,13 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 		</Cell>
 	</SpecimenGrid>
 </Section>
+
+<style>
+	.chords {
+		--pzm-keyboard-size: 10rem;
+	}
+
+	.octave {
+		--pzm-keyboard-size: 8rem;
+	}
+</style>

@@ -2,8 +2,6 @@
 import Cell from '#components/specimens/cell.astro';
 import Section from '#components/specimens/section.astro';
 import SpecimenGrid from '#components/specimens/specimen-grid.astro';
-
-const legend = 'font-mono text-text uppercase';
 ---
 
 <Section title="Positions">
@@ -12,7 +10,7 @@ const legend = 'font-mono text-text uppercase';
 			<pzm-switch aria-labelledby="switch-sync"></pzm-switch>
 		</Cell>
 		<Cell id="switch-loop" label="Loop">
-			<pzm-switch aria-labelledby="switch-loop" class={legend} value="pre">
+			<pzm-switch aria-labelledby="switch-loop" class="legends" value="pre">
 				<span data-pzm-value="pre">Pre</span>
 				<span data-pzm-value="post">Post</span>
 			</pzm-switch>
@@ -20,7 +18,7 @@ const legend = 'font-mono text-text uppercase';
 		<Cell id="switch-assign" label="Assign">
 			<pzm-switch
 				aria-labelledby="switch-assign"
-				class={legend}
+				class="legends"
 				orientation="horizontal"
 				value="off"
 			>
@@ -30,7 +28,7 @@ const legend = 'font-mono text-text uppercase';
 			</pzm-switch>
 		</Cell>
 		<Cell id="switch-duck" label="Duck">
-			<pzm-switch aria-labelledby="switch-duck" class={legend} value="off">
+			<pzm-switch aria-labelledby="switch-duck" class="legends" value="off">
 				<span data-pzm-momentary={true} data-pzm-value="duck">
 					Duck
 				</span>
@@ -43,7 +41,7 @@ const legend = 'font-mono text-text uppercase';
 <Section title="States">
 	<SpecimenGrid>
 		<Cell id="switch-position-disabled" label="One position disabled">
-			<pzm-switch aria-labelledby="switch-position-disabled" class={legend} value="off">
+			<pzm-switch aria-labelledby="switch-position-disabled" class="legends" value="off">
 				<span data-pzm-value="1">1</span>
 				<span data-pzm-value="off">Off</span>
 				<span data-pzm-disabled={true} data-pzm-value="2">
@@ -52,10 +50,18 @@ const legend = 'font-mono text-text uppercase';
 			</pzm-switch>
 		</Cell>
 		<Cell id="switch-disabled" label="Disabled">
-			<pzm-switch aria-labelledby="switch-disabled" class={legend} disabled={true} value="post">
+			<pzm-switch aria-labelledby="switch-disabled" class="legends" disabled={true} value="post">
 				<span data-pzm-value="pre">Pre</span>
 				<span data-pzm-value="post">Post</span>
 			</pzm-switch>
 		</Cell>
 	</SpecimenGrid>
 </Section>
+
+<style>
+	.legends {
+		font-family: var(--font-mono);
+		color: var(--text);
+		text-transform: uppercase;
+	}
+</style>

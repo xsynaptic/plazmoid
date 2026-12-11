@@ -105,7 +105,7 @@ const masterStops = Array.from({ length: 11 }, (_stop, index) => index);
 		<Cell id="dial-master" label="Master" span="wide">
 			<pzm-dial
 				aria-labelledby="dial-master"
-				class="[--pzm-dial-size:4rem] [--pzm-dial-scale-font-ratio:0.16]"
+				class="master"
 				default="7"
 				max="10"
 				readout={true}
@@ -120,7 +120,7 @@ const masterStops = Array.from({ length: 11 }, (_stop, index) => index);
 		<Cell id="dial-mode" label="Mode" span="wide">
 			<pzm-dial
 				aria-labelledby="dial-mode"
-				class="[--pzm-dial-notch-ratio:0.05] [--pzm-dial-scale-font-ratio:0.085] [--pzm-dial-scale-ratio:0.34] [--pzm-dial-size:6rem] [--pzm-dial-sweep:180deg]"
+				class="mode"
 				data-format="echo-mode"
 				max="3"
 				notched={true}
@@ -148,3 +148,18 @@ const masterStops = Array.from({ length: 11 }, (_stop, index) => index);
 <script>
 	import '#scripts/specimens/motion.ts';
 </script>
+
+<style>
+	.master {
+		--pzm-dial-scale-font-ratio: 0.16;
+		--pzm-dial-size: 4rem;
+	}
+
+	.mode {
+		--pzm-dial-notch-ratio: 0.05;
+		--pzm-dial-scale-font-ratio: 0.085;
+		--pzm-dial-scale-ratio: 0.34;
+		--pzm-dial-size: 6rem;
+		--pzm-dial-sweep: 180deg;
+	}
+</style>

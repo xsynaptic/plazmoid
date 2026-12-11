@@ -1,23 +1,19 @@
 ---
-import Document from '#components/document.astro';
-import '#styles/playground.css';
+import FixturePage from '#components/fixtures/fixture-page.astro';
 
 // The development tree is imported by path so a warning would reach the console; the preview resolves the default tree
 ---
 
-<Document
-	bodyClass="bg-ground text-text"
+<FixturePage
+	heading="Late registration"
 	scheme="dark"
 	theme="amber"
 	title="plazmoid-ui fixtures, late registration"
 >
-	<main class="flex flex-wrap items-center gap-16 p-16">
-		<h1 class="sr-only">Late registration</h1>
-		<pzm-dial aria-label="Cutoff" max="90" min="10" step="5" value="40"></pzm-dial>
-	</main>
+	<pzm-dial aria-label="Cutoff" max="90" min="10" step="5" value="40"></pzm-dial>
 	<script>
 		addEventListener('load', () => {
 			void import('../../../../packages/plazmoid-ui/dist/dev/define/dial.js');
 		});
 	</script>
-</Document>
+</FixturePage>

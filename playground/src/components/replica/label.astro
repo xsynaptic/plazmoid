@@ -7,9 +7,18 @@ interface Props {
 const { id, text } = Astro.props;
 ---
 
-<span
-	class="font-mono text-[0.5625rem] leading-none tracking-widest whitespace-nowrap text-text-muted uppercase"
-	id={id}
->
+<span class="label" id={id}>
 	{text}
 </span>
+
+<style>
+	.label {
+		font-family: var(--font-mono);
+		font-size: 0.5625rem;
+		line-height: 1;
+		color: var(--text-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		white-space: nowrap;
+	}
+</style>

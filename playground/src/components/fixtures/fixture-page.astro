@@ -1,0 +1,52 @@
+---
+import Document from '#components/document.astro';
+import '#styles/playground.css';
+
+interface Props {
+	class?: string;
+	hasOwnLayout?: boolean;
+	heading: string;
+	isHeadingShown?: boolean;
+	scheme?: 'dark' | 'light';
+	theme?: string;
+	title: string;
+}
+
+const {
+	class: className,
+	hasOwnLayout = false,
+	heading,
+	isHeadingShown = false,
+	...page
+} = Astro.props;
+---
+
+<Document {...page}>
+	<main class:list={[className, { row: !hasOwnLayout }]}>
+		<h1 class:list={{ 'visually-hidden': !isHeadingShown }}>{heading}</h1>
+		<slot />
+	</main>
+	<slot name="after" />
+</Document>
+
+<style>
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4rem;
+		align-items: center;
+		padding: 4rem;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		white-space: nowrap;
+		border-width: 0;
+		clip-path: inset(50%);
+	}
+</style>

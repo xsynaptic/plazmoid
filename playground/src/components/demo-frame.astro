@@ -1,0 +1,38 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import Surface from '#components/surface.astro';
+
+type Props = HTMLAttributes<'div'>;
+
+const { class: className, ...attributes } = Astro.props;
+---
+
+<div class:list={['frame', className]} {...attributes}>
+	<Surface class="case">
+		<slot />
+	</Surface>
+	<slot name="after" />
+</div>
+
+<style>
+	.frame {
+		padding: 0 1rem 1rem;
+		margin-inline: -1rem;
+		overflow-x: auto;
+	}
+
+	.case {
+		display: inline-grid;
+		gap: 1rem;
+		min-inline-size: max-content;
+		padding: 1rem;
+	}
+
+	@media (width >= 40rem) {
+		.frame {
+			padding-inline: 0;
+			margin-inline: 0;
+		}
+	}
+</style>

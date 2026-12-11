@@ -13,7 +13,7 @@ const screens = [
 	<SpecimenGrid>
 		{screens.map((screen) => (
 			<Cell id={screen.id} label={screen.label} span="wide">
-				<div aria-labelledby={screen.id} class="pzm-screen min-w-30 font-mono text-sm" role="group">
+				<div aria-labelledby={screen.id} class="pzm-screen reading" role="group">
 					{screen.text}
 				</div>
 			</Cell>
@@ -21,13 +21,27 @@ const screens = [
 	</SpecimenGrid>
 	<SpecimenGrid size="large">
 		<Cell id="screen-note" label="Note" span="wide">
-			<div
-				aria-labelledby="screen-note"
-				class="pzm-screen min-w-72 font-mono text-4xl [--pzm-screen-size:6rem]"
-				role="group"
-			>
+			<div aria-labelledby="screen-note" class="pzm-screen note" role="group">
 				C♯3
 			</div>
 		</Cell>
 	</SpecimenGrid>
 </Section>
+
+<style>
+	.reading {
+		min-inline-size: 7.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	.note {
+		--pzm-screen-size: 6rem;
+
+		min-inline-size: 18rem;
+		font-family: var(--font-mono);
+		font-size: 2.25rem;
+		line-height: 2.5rem;
+	}
+</style>

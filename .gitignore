@@ -7,7 +7,7 @@ temp/
 
 .claude/
 
-# Cut from a local track by `cut-fixtures`; no audio is committed
+# Synthesized by `make-fixtures`; no audio is committed
 playground/e2e/player/.fixtures/
 
 .astro

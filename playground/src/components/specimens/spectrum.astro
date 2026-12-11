@@ -21,7 +21,7 @@ const spectrums = [
 					role="group"
 				>
 					<pzm-spectrum
-						class="[--pzm-spectrum-length:20rem]"
+						class="spectrum"
 						data-spectrum-shape={spectrum.shape}
 						grid={spectrum.grid}
 						peak-hold={spectrum.isHeld}
@@ -35,3 +35,9 @@ const spectrums = [
 <script>
 	import '#scripts/spectrum-frames.ts';
 </script>
+
+<style>
+	.spectrum {
+		--pzm-spectrum-length: 20rem;
+	}
+</style>

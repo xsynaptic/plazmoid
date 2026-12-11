@@ -52,4 +52,5 @@ The package README is written for an agent wiring the library into an app: setup
 - A specimen earns its place by showing something no other on its page shows. Captions name a use (Volume, Cutoff), except in the States group that closes a page.
 - `/fixtures/` holds only what a test drives.
 - `/player/` imports the built player as a host would; `e2e/player/` drives it as the `player-*` projects, which run every spec on every engine and only under `pnpm test-e2e-player`. Its query string picks the setup a spec needs (`src/scripts/player/host.ts`). Its audio comes from a fixture server on a second origin, port 4184 under test and 4185 under `pnpm playground`.
-- The lab page (`src/pages/lab/`) is gitignored, so the gate skips it and Tailwind's source detection never scans it: it takes a Tailwind entry of its own with `@source './'`.
+- The lab page (`src/pages/lab/`) is gitignored, so the gate skips it.
+- A component styles its own markup in a `<style>` block, the opposite of our usual rule, because the playground never ships. Shared presentation is a component (`Surface`, `Caption`, `PlateTitle`), and `playground.css` holds only the reset, page tokens and theme imports. A fixed token on a control goes in a named class; `style` is only for computed values.

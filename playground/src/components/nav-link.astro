@@ -1,0 +1,32 @@
+---
+interface Props {
+	class?: string;
+	href: string;
+	isCurrent?: boolean;
+}
+
+const { class: className, href, isCurrent = false } = Astro.props;
+---
+
+<a aria-current={isCurrent ? 'page' : undefined} class:list={['link', className]} href={href}>
+	<slot />
+</a>
+
+<style>
+	.link {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 1.5rem;
+		color: var(--text-muted);
+		text-underline-offset: 4px;
+	}
+
+	.link:hover,
+	.link[aria-current='page'] {
+		color: var(--text-strong);
+	}
+
+	.link[aria-current='page'] {
+		text-decoration-line: underline;
+	}
+</style>

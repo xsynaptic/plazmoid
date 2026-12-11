@@ -4,6 +4,7 @@ import FilterSection from '#components/club-mixer/filter-section.astro';
 import MasterPanel from '#components/club-mixer/master-panel.astro';
 import MicChannel from '#components/club-mixer/mic-channel.astro';
 import MusicChannel from '#components/club-mixer/music-channel.astro';
+import DemoFrame from '#components/demo-frame.astro';
 import Layout from '#components/layout.astro';
 import PageHeader from '#components/page-header.astro';
 
@@ -25,18 +26,15 @@ const channels = [
 			stem to a channel, through the EQ, the filters, the faders and the crossfader.
 		</Fragment>
 	</PageHeader>
-	<div class="-mx-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
-		<div
-			class="inline-flex min-w-max items-stretch surface p-4 [--pzm-meter-clip-from:-4] [--pzm-meter-hot-from:-10]"
-			data-club-mixer={true}
-		>
-			<div class="pzm-plate flex p-1 pb-3 [--pzm-plate-depth:0px]">
+	<DemoFrame>
+		<div class="mixer" data-club-mixer={true}>
+			<div class="pzm-plate mics">
 				<MicChannel channel={1} fader={-6} />
 				<MicChannel channel={2} fader={-60} />
 			</div>
 			<FilterSection filter={1} />
-			<div class="flex flex-col">
-				<div class="flex flex-1">
+			<div class="music">
+				<div class="channels">
 					{channels.map((strip) => (
 						<MusicChannel {...strip} />
 					))}
@@ -46,7 +44,7 @@ const channels = [
 			<FilterSection filter={2} />
 			<MasterPanel />
 		</div>
-	</div>
+	</DemoFrame>
 	<Fragment slot="scripts">
 		<script>
 			import '#scripts/club-mixer/club-mixer.ts';
@@ -54,3 +52,30 @@ const channels = [
 		</script>
 	</Fragment>
 </Layout>
+
+<style>
+	.mixer {
+		--pzm-meter-clip-from: -4;
+		--pzm-meter-hot-from: -10;
+
+		display: flex;
+		align-items: stretch;
+	}
+
+	.mics {
+		--pzm-plate-depth: 0px;
+
+		display: flex;
+		padding: 0.25rem 0.25rem 0.75rem;
+	}
+
+	.music {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.channels {
+		display: flex;
+		flex: 1;
+	}
+</style>

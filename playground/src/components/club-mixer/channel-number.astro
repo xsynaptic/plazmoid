@@ -1,0 +1,21 @@
+---
+interface Props {
+	channel: number;
+}
+
+const { channel } = Astro.props;
+---
+
+<span aria-hidden="true" class="number">
+	{channel}
+</span>
+
+<style>
+	.number {
+		font-family: var(--font-mono);
+		font-size: 1rem;
+		font-weight: 700;
+		line-height: 1.5rem;
+		color: var(--text);
+	}
+</style>

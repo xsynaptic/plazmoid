@@ -7,7 +7,7 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 <Section title="Values">
 	<SpecimenGrid size="large">
 		<Cell id="xy-filter" isStacked={true} label="Filter">
-			<div class="contents" data-xy-scope={true}>
+			<div class="scope" data-xy-scope={true}>
 				<pzm-xy
 					aria-labelledby="xy-filter"
 					data-xy-format="hertz db"
@@ -24,10 +24,7 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 					y-origin="0"
 					y-step="0.5"
 				></pzm-xy>
-				<div
-					class="pzm-screen min-w-32 font-mono text-[0.625rem] [--pzm-screen-size:1.5rem]"
-					data-xy-screen={true}
-				></div>
+				<div class="pzm-screen readout" data-xy-screen={true}></div>
 			</div>
 		</Cell>
 		<Cell id="xy-bipolar" label="Pan and tilt">
@@ -51,12 +48,7 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 			</div>
 		</Cell>
 		<Cell id="xy-wide" label="Space">
-			<pzm-xy
-				aria-labelledby="xy-wide"
-				class="[--pzm-xy-aspect-ratio:1.75] [--pzm-xy-size:6rem]"
-				x="65"
-				y="35"
-			></pzm-xy>
+			<pzm-xy aria-labelledby="xy-wide" class="space" x="65" y="35"></pzm-xy>
 		</Cell>
 	</SpecimenGrid>
 </Section>
@@ -71,3 +63,22 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 <script>
 	import '#scripts/specimens/xy.ts';
 </script>
+
+<style>
+	.scope {
+		display: contents;
+	}
+
+	.readout {
+		--pzm-screen-size: 1.5rem;
+
+		min-inline-size: 8rem;
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
+	}
+
+	.space {
+		--pzm-xy-aspect-ratio: 1.75;
+		--pzm-xy-size: 6rem;
+	}
+</style>

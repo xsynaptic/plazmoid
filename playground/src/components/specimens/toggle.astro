@@ -5,8 +5,6 @@ import VolumeX from '@lucide/astro/icons/volume-x';
 import Cell from '#components/specimens/cell.astro';
 import Section from '#components/specimens/section.astro';
 import SpecimenGrid from '#components/specimens/specimen-grid.astro';
-
-const legend = 'font-mono uppercase';
 ---
 
 <Section title="Positions">
@@ -15,13 +13,13 @@ const legend = 'font-mono uppercase';
 			<pzm-toggle aria-labelledby="toggle-sync"></pzm-toggle>
 		</Cell>
 		<Cell id="toggle-mix" label="Mix">
-			<pzm-toggle aria-labelledby="toggle-mix" class={legend} value="dry">
+			<pzm-toggle aria-labelledby="toggle-mix" class="legends" value="dry">
 				<span data-pzm-value="dry">Dry</span>
 				<span data-pzm-value="wet">Wet</span>
 			</pzm-toggle>
 		</Cell>
 		<Cell id="toggle-assign" label="Assign">
-			<pzm-toggle aria-labelledby="toggle-assign" class={legend} value="off">
+			<pzm-toggle aria-labelledby="toggle-assign" class="legends" value="off">
 				<span data-pzm-value="1">1</span>
 				<span data-pzm-value="off">Off</span>
 				<span data-pzm-value="2">2</span>
@@ -30,7 +28,7 @@ const legend = 'font-mono uppercase';
 		<Cell id="toggle-vertical" label="Pickup">
 			<pzm-toggle
 				aria-labelledby="toggle-vertical"
-				class={legend}
+				class="legends"
 				orientation="vertical"
 				value="off"
 			>
@@ -40,7 +38,7 @@ const legend = 'font-mono uppercase';
 			</pzm-toggle>
 		</Cell>
 		<Cell id="toggle-cue" label="Cue">
-			<pzm-toggle aria-labelledby="toggle-cue" class={legend} value="off">
+			<pzm-toggle aria-labelledby="toggle-cue" class="legends" value="off">
 				<span data-pzm-lit="" data-pzm-momentary={true} data-pzm-value="cue">
 					Cue
 				</span>
@@ -61,7 +59,7 @@ const legend = 'font-mono uppercase';
 		<Cell id="toggle-outside-loop" label="Loop">
 			<pzm-toggle
 				aria-labelledby="toggle-outside-loop"
-				class={legend}
+				class="legends"
 				legends="outside"
 				value="pre"
 			>
@@ -74,7 +72,7 @@ const legend = 'font-mono uppercase';
 <Section title="Lights">
 	<SpecimenGrid>
 		<Cell id="toggle-bypass" label="Bypass">
-			<pzm-toggle aria-labelledby="toggle-bypass" class={legend} value="a">
+			<pzm-toggle aria-labelledby="toggle-bypass" class="legends" value="a">
 				<span data-pzm-lit="" data-pzm-value="a">
 					A
 				</span>
@@ -94,7 +92,7 @@ const legend = 'font-mono uppercase';
 <Section title="States">
 	<SpecimenGrid>
 		<Cell id="toggle-position-disabled" label="One position disabled" span="wide">
-			<pzm-toggle aria-labelledby="toggle-position-disabled" class={legend} value="off">
+			<pzm-toggle aria-labelledby="toggle-position-disabled" class="legends" value="off">
 				<span data-pzm-value="1">1</span>
 				<span data-pzm-value="off">Off</span>
 				<span data-pzm-disabled={true} data-pzm-value="2">
@@ -103,10 +101,17 @@ const legend = 'font-mono uppercase';
 			</pzm-toggle>
 		</Cell>
 		<Cell id="toggle-disabled" label="Disabled">
-			<pzm-toggle aria-labelledby="toggle-disabled" class={legend} disabled={true} value="wet">
+			<pzm-toggle aria-labelledby="toggle-disabled" class="legends" disabled={true} value="wet">
 				<span data-pzm-value="dry">Dry</span>
 				<span data-pzm-value="wet">Wet</span>
 			</pzm-toggle>
 		</Cell>
 	</SpecimenGrid>
 </Section>
+
+<style>
+	.legends {
+		font-family: var(--font-mono);
+		text-transform: uppercase;
+	}
+</style>

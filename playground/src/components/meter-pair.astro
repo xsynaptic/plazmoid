@@ -1,0 +1,18 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+
+const { class: className, ...attributes } = Astro.props;
+---
+
+<div class:list={['pair', className]} {...attributes}>
+	<slot />
+</div>
+
+<style>
+	.pair {
+		display: flex;
+		gap: 0.25rem;
+	}
+</style>

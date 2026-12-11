@@ -1,32 +1,79 @@
 ---
 import Headphones from '@lucide/astro/icons/headphones';
 
+import DemoFrame from '#components/demo-frame.astro';
 import InputPanel from '#components/tape-echo/input-panel.astro';
 import OutputPanel from '#components/tape-echo/output-panel.astro';
 import TimePanel from '#components/tape-echo/time-panel.astro';
 import TonePanel from '#components/tape-echo/tone-panel.astro';
 ---
 
-<div class="-mx-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0" data-tape-echo={true}>
-	<div class="inline-grid min-w-max gap-4 surface p-4">
-		<div class="grid grid-cols-[repeat(4,auto)] gap-x-4">
-			<InputPanel />
-			<TimePanel />
-			<TonePanel />
-			<OutputPanel />
-		</div>
-		<div class="pzm-screen [--pzm-screen-inset-ratio:0.08] [--pzm-screen-size:6rem]">
-			<pzm-spectrum
-				class="[--pzm-spectrum-clip-from:-25] [--pzm-spectrum-hot-from:-34] [--pzm-spectrum-length:100%] [--pzm-spectrum-size:5rem]"
-				data-echo-spectrum={true}
-			></pzm-spectrum>
-		</div>
+<DemoFrame data-tape-echo={true}>
+	<div class="panels">
+		<InputPanel />
+		<TimePanel />
+		<TonePanel />
+		<OutputPanel />
 	</div>
-	<div class="mt-3 grid min-h-6 max-w-2xl gap-1 text-sm">
-		<p class="flex items-center gap-2 text-text-muted" data-echo-mic-hint={true} hidden={true}>
-			<Headphones aria-hidden="true" class="size-4 shrink-0" />
+	<div class="pzm-screen scope">
+		<pzm-spectrum class="spectrum" data-echo-spectrum={true}></pzm-spectrum>
+	</div>
+	<div class="notes" slot="after">
+		<p class="hint" data-echo-mic-hint={true} hidden={true}>
+			<Headphones aria-hidden="true" class="icon" />
 			Use headphones with the microphone: through speakers, the echo feeds itself.
 		</p>
-		<p class="text-danger" data-echo-source-status={true} role="status"></p>
+		<p class="status" data-echo-source-status={true} role="status"></p>
 	</div>
-</div>
+</DemoFrame>
+
+<style>
+	.panels {
+		display: grid;
+		grid-template-columns: repeat(4, auto);
+		column-gap: 1rem;
+	}
+
+	.scope {
+		--pzm-screen-inset-ratio: 0.08;
+		--pzm-screen-size: 6rem;
+	}
+
+	.spectrum {
+		--pzm-spectrum-clip-from: -25;
+		--pzm-spectrum-hot-from: -34;
+		--pzm-spectrum-length: 100%;
+		--pzm-spectrum-size: 5rem;
+	}
+
+	.notes {
+		display: grid;
+		gap: 0.25rem;
+		max-inline-size: 42rem;
+		min-block-size: 1.5rem;
+		margin-block-start: 0.75rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	.hint {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		color: var(--text-muted);
+	}
+
+	.hint[hidden] {
+		display: none;
+	}
+
+	.icon {
+		flex-shrink: 0;
+		inline-size: 1rem;
+		block-size: 1rem;
+	}
+
+	.status {
+		color: var(--danger);
+	}
+</style>

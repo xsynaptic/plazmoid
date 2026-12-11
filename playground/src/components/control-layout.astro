@@ -2,6 +2,7 @@
 import type { Control } from '#scripts/controls.ts';
 
 import Layout from '#components/layout.astro';
+import NavLink from '#components/nav-link.astro';
 import PageHeader from '#components/page-header.astro';
 import RunButton from '#components/run-button.astro';
 import { categories, controls } from '#scripts/controls.ts';
@@ -22,24 +23,22 @@ const groups = categories.map((category) => ({
 
 <Layout description={control.lead} title={`${control.name}, plazmoid-ui`}>
 	<Fragment slot="controls">{hasRun ? <RunButton /> : undefined}</Fragment>
-	<div class="grid gap-x-12 gap-y-8 lg:grid-cols-[9rem_minmax(0,1fr)]">
-		<nav aria-label="Catalogue" class="lg:sticky lg:top-20 lg:self-start">
-			<div class="grid gap-3 lg:gap-6">
+	<div class="catalogue">
+		<nav aria-label="Catalogue" class="index">
+			<div class="groups">
 				{groups.map((group) => (
-					<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:grid lg:gap-1">
-						<h2 class="font-mono text-[0.625rem] font-bold tracking-[0.14em] text-text-strong uppercase lg:mb-1">
-							{group.label}
-						</h2>
-						<ul class="flex flex-wrap gap-x-4 lg:grid lg:gap-0.5">
+					<div class="group">
+						<h2 class="category">{group.label}</h2>
+						<ul class="members">
 							{group.members.map((member) => (
 								<li>
-									<a
-										aria-current={member.slug === control.slug ? 'page' : undefined}
-										class="inline-flex min-h-6 items-center text-sm text-text-muted underline-offset-4 hover:text-text-strong aria-[current=page]:text-text-strong aria-[current=page]:underline"
+									<NavLink
+										class="member"
 										href={`${base}/${member.slug}/`}
+										isCurrent={member.slug === control.slug}
 									>
 										{member.name}
-									</a>
+									</NavLink>
 								</li>
 							))}
 						</ul>
@@ -55,3 +54,72 @@ const groups = categories.map((category) => ({
 		</div>
 	</div>
 </Layout>
+
+<style>
+	.catalogue {
+		display: grid;
+		gap: 2rem 3rem;
+	}
+
+	.groups {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.group {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		align-items: baseline;
+	}
+
+	.category {
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
+		font-weight: 700;
+		color: var(--text-strong);
+		text-transform: uppercase;
+		letter-spacing: 0.14em;
+	}
+
+	.members {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 1rem;
+	}
+
+	.member {
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	@media (width >= 64rem) {
+		.catalogue {
+			grid-template-columns: 9rem minmax(0, 1fr);
+		}
+
+		.index {
+			position: sticky;
+			inset-block-start: 5rem;
+			align-self: start;
+		}
+
+		.groups {
+			gap: 1.5rem;
+		}
+
+		.group {
+			display: grid;
+			gap: 0.25rem;
+		}
+
+		.category {
+			margin-block-end: 0.25rem;
+		}
+
+		.members {
+			display: grid;
+			gap: 0.125rem;
+		}
+	}
+</style>

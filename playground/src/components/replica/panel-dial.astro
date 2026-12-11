@@ -1,5 +1,5 @@
 ---
-import Label from '#components/replica/label.astro';
+import Labelled from '#components/replica/labelled.astro';
 
 interface Props {
 	data?: Record<string, string>;
@@ -77,15 +77,9 @@ const scale = [
 		.filter((tick) => labels.every(([labelled]) => labelled !== tick))
 		.map((tick): [number, string] => [tick, '']),
 ];
-
-const sizeClass = {
-	large: '[--pzm-dial-size:3.5rem]',
-	medium: '[--pzm-dial-size:2.75rem]',
-	small: '[--pzm-dial-size:2.5rem]',
-}[size];
 ---
 
-<div class:list={['grid justify-items-center gap-1 text-text-muted', sizeClass]}>
+<Labelled class:list={['dial', size]} id={id} label={label}>
 	<pzm-dial
 		aria-labelledby={id}
 		data-format={format}
@@ -103,10 +97,32 @@ const sizeClass = {
 		{...data}
 	>
 		{scale.map(([mark, text]) => (
-			<span class="font-mono uppercase" data-pzm-value={mark}>
+			<span class="mark" data-pzm-value={mark}>
 				{text}
 			</span>
 		))}
 	</pzm-dial>
-	<Label id={id} text={label} />
-</div>
+</Labelled>
+
+<style>
+	.dial {
+		color: var(--text-muted);
+	}
+
+	.small {
+		--pzm-dial-size: 2.5rem;
+	}
+
+	.medium {
+		--pzm-dial-size: 2.75rem;
+	}
+
+	.large {
+		--pzm-dial-size: 3.5rem;
+	}
+
+	.mark {
+		font-family: var(--font-mono);
+		text-transform: uppercase;
+	}
+</style>

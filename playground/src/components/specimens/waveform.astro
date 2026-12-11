@@ -10,7 +10,6 @@ import { tonalTint } from '#scripts/specimens/tonal-tint.ts';
 interface Wave {
 	adjacent?: string;
 	bands?: number;
-	className?: string;
 	dynamics?: 'energy' | 'onsets';
 	hasGlass?: boolean;
 	hue?: 'spectral';
@@ -25,9 +24,9 @@ interface Wave {
 	pending?: string;
 	rms?: boolean;
 	seed: number;
-	sizeClass?: string;
 	style?: string;
 	value?: number;
+	variant?: 'mix' | 'thumbnail';
 	zoom?: number;
 }
 
@@ -67,13 +66,13 @@ const groups: Array<{ hasZoom?: boolean; title: string; waves: Array<Wave> }> = 
 				value: 9,
 			},
 			{
-				className: '[--pzm-waveform-label-fade-start:0.5]',
 				id: 'waveform-mix',
 				isPlaying: true,
 				label: 'Mix',
 				markers:
 					'146=First_artist|Opening 151.5=Second_artist|Second_track 158=Third_artist|Outro~',
 				seed: 18,
+				variant: 'mix',
 			},
 			{
 				id: 'waveform-editor',
@@ -180,7 +179,7 @@ const groups: Array<{ hasZoom?: boolean; title: string; waves: Array<Wave> }> = 
 				label: 'Thumbnail',
 				markers: '',
 				seed: 21,
-				sizeClass: '[--pzm-waveform-length:6rem] [--pzm-waveform-size:2rem]',
+				variant: 'thumbnail',
 				zoom: 96,
 			},
 		],
@@ -222,7 +221,7 @@ const groups: Array<{ hasZoom?: boolean; title: string; waves: Array<Wave> }> = 
 					<div class:list={[wave.hasGlass && 'pzm-screen']}>
 						<pzm-waveform
 							aria-labelledby={wave.id}
-							class:list={[wave.sizeClass ?? '[--pzm-waveform-length:20rem]', wave.className]}
+							class:list={['wave', wave.variant]}
 							data-adjacent={wave.adjacent}
 							data-bands={wave.bands}
 							data-format="clock-tenths"
@@ -247,10 +246,10 @@ const groups: Array<{ hasZoom?: boolean; title: string; waves: Array<Wave> }> = 
 			))}
 			{group.hasZoom ? (
 				<Cell id="waveform-zoom" isStacked={true} label="Detail">
-					<div class="contents" data-zoom-specimen={true}>
+					<div class="zoom" data-zoom-specimen={true}>
 						<pzm-waveform
 							aria-labelledby="waveform-zoom"
-							class="[--pzm-waveform-length:20rem]"
+							class="wave"
 							data-format="clock-tenths"
 							data-markers="146 151.5 158~"
 							data-samples="12"
@@ -281,3 +280,22 @@ const groups: Array<{ hasZoom?: boolean; title: string; waves: Array<Wave> }> = 
 	import '#scripts/samples.ts';
 	import '#scripts/specimens/zoom.ts';
 </script>
+
+<style>
+	.wave {
+		--pzm-waveform-length: 20rem;
+	}
+
+	.mix {
+		--pzm-waveform-label-fade-start: 0.5;
+	}
+
+	.thumbnail {
+		--pzm-waveform-length: 6rem;
+		--pzm-waveform-size: 2rem;
+	}
+
+	.zoom {
+		display: contents;
+	}
+</style>

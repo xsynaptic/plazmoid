@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+
+const { class: className, ...attributes } = Astro.props;
+---
+
+<div class:list={['cell', className]} {...attributes}>
+	<slot />
+</div>
+
+<style>
+	.cell {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: center;
+	}
+</style>

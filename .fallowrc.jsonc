@@ -45,11 +45,6 @@
 			],
 			"rules": { "css-dead-surface": "off" },
 		},
-		{
-			// Tailwind fills the `theme` and `utilities` layers this sheet declares, which css-dead-surface cannot see
-			"files": ["playground/src/styles/playground.css"],
-			"rules": { "css-dead-surface": "off" },
-		},
 	],
 	"health": {
 		// ESLint scores neither cognitive complexity nor a template, so this is the one ceiling on either

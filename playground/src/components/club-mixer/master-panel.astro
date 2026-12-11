@@ -1,6 +1,8 @@
 ---
 import { meterSegments } from '#components/club-mixer/meter-segments.ts';
-import Label from '#components/replica/label.astro';
+import MeterPair from '#components/meter-pair.astro';
+import PlateTitle from '#components/plate-title.astro';
+import Labelled from '#components/replica/labelled.astro';
 import PanelButton from '#components/replica/panel-button.astro';
 import PanelDial from '#components/replica/panel-dial.astro';
 
@@ -15,13 +17,10 @@ const sources = [
 	{ id: 'aux-2', label: 'Aux 2' },
 ];
 const sides = ['left', 'right'];
-const panelClass = 'pzm-plate flex flex-col items-center gap-3 p-3 [--pzm-plate-depth:0px]';
-const titleClass =
-	'pzm-plate-title self-stretch font-mono text-[0.625rem] font-bold tracking-widest text-text uppercase';
 ---
 
-<div class="flex flex-col items-center gap-4 border-s border-line ps-3">
-	<div aria-label="Tempo" class="flex items-end gap-3" role="group">
+<div class="master">
+	<div aria-label="Tempo" class="tempo" role="group">
 		<PanelDial
 			data={{ 'data-tempo': '' }}
 			detent={125}
@@ -44,14 +43,14 @@ const titleClass =
 			size="large"
 		/>
 	</div>
-	<div class={panelClass}>
-		<div aria-label="Master" class="flex flex-col items-center gap-3" role="group">
-			<div class="flex gap-1">
+	<div class="pzm-plate plate">
+		<div aria-label="Master" class="group" role="group">
+			<MeterPair>
 				{sides.map(() => (
 					<pzm-meter data-master-meter={true} segments={meterSegments}></pzm-meter>
 				))}
-			</div>
-			<span class={titleClass}>Master</span>
+			</MeterPair>
+			<PlateTitle class="heading">Master</PlateTitle>
 			{mixes.map((mix) => (
 				<PanelDial
 					data={mix.data}
@@ -67,8 +66,8 @@ const titleClass =
 				/>
 			))}
 		</div>
-		<div aria-label="Booth" class="flex flex-col items-center gap-3" role="group">
-			<span class={titleClass}>Booth</span>
+		<div aria-label="Booth" class="group" role="group">
+			<PlateTitle class="heading">Booth</PlateTitle>
 			<PanelButton hasLed={false} id="booth-mono" label="Mono" />
 			<PanelDial
 				id="booth-level"
@@ -82,13 +81,12 @@ const titleClass =
 			/>
 			<PanelButton id="booth-mute" label="Mute" />
 		</div>
-		<div aria-label="Monitor" class="flex flex-col items-center gap-3" role="group">
-			<span class={titleClass}>Monitor</span>
-			<div class="grid justify-items-center gap-1">
-				<span class="pzm-led [--pzm-led-size:0.875rem]" data-cue-active={true}></span>
-				<Label id="monitor-cue-active" text="Cue on" />
-			</div>
-			<div class="grid grid-cols-2 gap-x-2 gap-y-2.5">
+		<div aria-label="Monitor" class="group" role="group">
+			<PlateTitle class="heading">Monitor</PlateTitle>
+			<Labelled id="monitor-cue-active" label="Cue on">
+				<span class="pzm-led cue" data-cue-active={true}></span>
+			</Labelled>
+			<div class="sources">
 				{sources.map((source) => (
 					<PanelButton id={`monitor-${source.id}`} label={source.label} />
 				))}
@@ -116,3 +114,51 @@ const titleClass =
 		</div>
 	</div>
 </div>
+
+<style>
+	.master {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		align-items: center;
+		padding-inline-start: 0.75rem;
+		border-inline-start: 1px solid var(--line);
+	}
+
+	.tempo {
+		display: flex;
+		gap: 0.75rem;
+		align-items: flex-end;
+	}
+
+	.plate {
+		--pzm-plate-depth: 0px;
+
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		align-items: center;
+		padding: 0.75rem;
+	}
+
+	.group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		align-items: center;
+	}
+
+	.heading {
+		align-self: stretch;
+	}
+
+	.cue {
+		--pzm-led-size: 0.875rem;
+	}
+
+	.sources {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.625rem 0.5rem;
+	}
+</style>

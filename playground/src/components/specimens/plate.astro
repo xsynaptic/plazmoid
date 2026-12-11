@@ -1,5 +1,6 @@
 ---
 import Cell from '#components/specimens/cell.astro';
+import SamplePlate from '#components/specimens/sample-plate.astro';
 import Section from '#components/specimens/section.astro';
 import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 
@@ -22,32 +23,15 @@ const plates = [
 	<SpecimenGrid>
 		{plates.map((plate) => (
 			<Cell id={`${plate.id}-caption`} label={plate.label} span="wide">
-				<section
-					aria-labelledby={plate.id}
-					class="pzm-plate grid w-full gap-3 p-4"
+				<SamplePlate
+					id={plate.id}
 					style={{
 						'--pzm-plate': plate.tint,
 						'--pzm-plate-depth': plate.depth,
 						'--pzm-plate-text': plate.text,
 					}}
-				>
-					<h3
-						class="pzm-plate-title font-mono text-[0.625rem] tracking-[0.14em] uppercase"
-						id={plate.id}
-					>
-						{plate.title}
-					</h3>
-					<div class="flex items-center justify-center gap-4">
-						<pzm-dial aria-label={`${plate.title} level`} value="60"></pzm-dial>
-						<pzm-button aria-label={`${plate.title} on`} latching={true}>
-							<span class="pzm-led"></span>
-						</pzm-button>
-					</div>
-					<hr class="pzm-plate-rule" />
-					<div class="flex justify-center">
-						<pzm-switch aria-label={`${plate.title} sync`}></pzm-switch>
-					</div>
-				</section>
+					title={plate.title}
+				/>
 			</Cell>
 		))}
 	</SpecimenGrid>

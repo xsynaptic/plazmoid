@@ -12,7 +12,7 @@ const { send, strip } = Astro.props;
 const id = `${strip}-aux-${String(send)}`;
 ---
 
-<div class="flex items-center gap-1.5">
+<div class="send">
 	<PanelDial
 		ends={['∞', '+6']}
 		format="db-kill"
@@ -26,3 +26,11 @@ const id = `${strip}-aux-${String(send)}`;
 	/>
 	<PanelButton hasLed={false} id={`${id}-pre`} label="Pre" labelledby={`${id} ${id}-pre`} />
 </div>
+
+<style>
+	.send {
+		display: flex;
+		gap: 0.375rem;
+		align-items: center;
+	}
+</style>

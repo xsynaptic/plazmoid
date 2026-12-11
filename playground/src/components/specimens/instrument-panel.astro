@@ -2,22 +2,22 @@
 import Repeat from '@lucide/astro/icons/repeat';
 import Square from '@lucide/astro/icons/square';
 
+import MeterPair from '#components/meter-pair.astro';
+import NumberScreen from '#components/number-screen.astro';
+import PlateTitle from '#components/plate-title.astro';
 import Cell from '#components/specimens/cell.astro';
 import FilterModes from '#components/specimens/filter-modes.astro';
 import MuteButton from '#components/specimens/mute-button.astro';
+import Surface from '#components/surface.astro';
 import { tonalTint } from '#scripts/specimens/tonal-tint.ts';
-
-const groupClass = 'pzm-plate flex flex-col gap-4 p-4';
-const titleClass =
-	'pzm-plate-title font-mono text-[0.625rem] tracking-[0.16em] text-text-muted uppercase';
 ---
 
-<div class="flex flex-wrap gap-3 surface p-3" data-screen-scope={true}>
-	<div class={groupClass}>
-		<p class={titleClass}>Filter</p>
-		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+<Surface class="panel" data-screen-scope={true}>
+	<div class="pzm-plate group">
+		<PlateTitle as="p">Filter</PlateTitle>
+		<div class="controls">
 			<Cell id="panel-mode" label="Mode">
-				<pzm-segmented aria-labelledby="panel-mode" class="font-mono" value="lp">
+				<pzm-segmented aria-labelledby="panel-mode" class="mode" value="lp">
 					<FilterModes hasNotch={false} />
 				</pzm-segmented>
 			</Cell>
@@ -59,7 +59,7 @@ const titleClass =
 			<Cell id="panel-pad" label="Cutoff × Res">
 				<pzm-xy
 					aria-labelledby="panel-pad"
-					class="[--pzm-xy-aspect-ratio:1.5] [--pzm-xy-size:4.5rem]"
+					class="pad"
 					data-xy-format="hertz percent"
 					data-xy-x="#panel-cutoff-dial"
 					data-xy-y="#panel-resonance-dial"
@@ -76,13 +76,13 @@ const titleClass =
 			</Cell>
 		</div>
 	</div>
-	<div class={groupClass}>
-		<p class={titleClass}>Envelope</p>
-		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+	<div class="pzm-plate group">
+		<PlateTitle as="p">Envelope</PlateTitle>
+		<div class="controls">
 			<Cell id="panel-shape" label="Shape">
 				<pzm-envelope
 					attack="panel-attack-dial"
-					class="[--pzm-envelope-aspect-ratio:2] [--pzm-envelope-size:4.5rem]"
+					class="shape"
 					release="panel-release-dial"
 				></pzm-envelope>
 			</Cell>
@@ -110,9 +110,9 @@ const titleClass =
 			</Cell>
 		</div>
 	</div>
-	<div class={groupClass}>
-		<p class={titleClass}>Auto-pan</p>
-		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+	<div class="pzm-plate group">
+		<PlateTitle as="p">Auto-pan</PlateTitle>
+		<div class="controls">
 			<Cell id="panel-rate" label="Rate">
 				<pzm-dial
 					aria-labelledby="panel-rate"
@@ -137,9 +137,9 @@ const titleClass =
 			</Cell>
 		</div>
 	</div>
-	<div class={groupClass} data-strip={true}>
-		<p class={titleClass}>Channel</p>
-		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+	<div class="pzm-plate group" data-strip={true}>
+		<PlateTitle as="p">Channel</PlateTitle>
+		<div class="controls">
 			<Cell id="panel-pan" label="Pan">
 				<pzm-dial
 					aria-labelledby="panel-pan"
@@ -173,18 +173,18 @@ const titleClass =
 					step="0.5"
 					value="0"
 				></pzm-slider>
-				<div class="flex gap-1">
+				<MeterPair>
 					<pzm-meter></pzm-meter>
 					<pzm-meter></pzm-meter>
-				</div>
+				</MeterPair>
 			</Cell>
 		</div>
 	</div>
-	<div class={groupClass}>
-		<p class={titleClass}>Transport</p>
-		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+	<div class="pzm-plate group">
+		<PlateTitle as="p">Transport</PlateTitle>
+		<div class="controls">
 			<Cell id="panel-tempo" label="Tempo">
-				<div class="pzm-screen w-fit [font-family:var(--pzm-glass-font,var(--font-mono))] [--pzm-screen-inset-ratio:0] [--pzm-screen-size:1.75rem]">
+				<NumberScreen>
 					<pzm-number
 						aria-labelledby="panel-tempo"
 						data-format="bpm"
@@ -195,10 +195,10 @@ const titleClass =
 						step="0.1"
 						value="125"
 					></pzm-number>
-				</div>
+				</NumberScreen>
 			</Cell>
 			<Cell id="panel-loop" label="Loop">
-				<span class="pzm-ring [--pzm-ring-size:calc(2rem/0.75)]" data-ring-loop={true}>
+				<span class="pzm-ring loop" data-ring-loop={true}>
 					<pzm-button aria-labelledby="panel-loop" latching={true} pressed={true}>
 						<span class="pzm-led"></span>
 						<Repeat aria-hidden="true" />
@@ -206,11 +206,7 @@ const titleClass =
 				</span>
 			</Cell>
 			<Cell id="panel-stop" label="Stop">
-				<pzm-button
-					aria-labelledby="panel-stop"
-					class="[--pzm-button-radius-ratio:0.5]"
-					data-stop={true}
-				>
+				<pzm-button aria-labelledby="panel-stop" class="stop" data-stop={true}>
 					<Square aria-hidden="true" />
 				</pzm-button>
 			</Cell>
@@ -218,7 +214,7 @@ const titleClass =
 				<pzm-switch aria-labelledby="panel-sync"></pzm-switch>
 			</Cell>
 			<Cell id="panel-assign" label="Assign">
-				<pzm-toggle aria-labelledby="panel-assign" class="font-mono" value="off">
+				<pzm-toggle aria-labelledby="panel-assign" class="assign" value="off">
 					<span data-pzm-value="a">A</span>
 					<span data-pzm-value="off">Off</span>
 					<span data-pzm-value="b">B</span>
@@ -227,7 +223,7 @@ const titleClass =
 			<Cell id="panel-position" label="Position">
 				<pzm-wavestrip
 					aria-labelledby="panel-position"
-					class="[--pzm-wavestrip-length:12rem]"
+					class="position"
 					data-markers="40 95 180"
 					data-peaks="6"
 					max="240"
@@ -238,7 +234,7 @@ const titleClass =
 			<Cell id="panel-detail" label="Waveform">
 				<pzm-waveform
 					aria-labelledby="panel-detail"
-					class="[--pzm-waveform-length:12rem] [--pzm-waveform-size:4rem]"
+					class="detail"
 					data-bands="3"
 					data-markers="40 95 180"
 					data-rms={true}
@@ -251,15 +247,15 @@ const titleClass =
 				></pzm-waveform>
 			</Cell>
 			<Cell id="panel-screen" label="Screen">
-				<div class="pzm-screen min-w-30 font-mono text-xs" data-screen-follow={true}>
+				<div class="pzm-screen reading" data-screen-follow={true}>
 					plazmoid-ui
 				</div>
 			</Cell>
 		</div>
 	</div>
-	<div class={groupClass}>
-		<p class={titleClass}>Keyboard</p>
-		<div class="flex flex-1 flex-wrap items-stretch gap-6">
+	<div class="pzm-plate group">
+		<PlateTitle as="p">Keyboard</PlateTitle>
+		<div class="controls">
 			<Cell id="panel-chord" label="Chord">
 				<pzm-keyboard
 					accented="60"
@@ -270,4 +266,67 @@ const titleClass =
 			</Cell>
 		</div>
 	</div>
-</div>
+</Surface>
+
+<style>
+	.panel {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		padding: 0.75rem;
+	}
+
+	.group {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 1rem;
+	}
+
+	.controls {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+		align-items: stretch;
+	}
+
+	.mode,
+	.assign {
+		font-family: var(--font-mono);
+	}
+
+	.pad {
+		--pzm-xy-aspect-ratio: 1.5;
+		--pzm-xy-size: 4.5rem;
+	}
+
+	.shape {
+		--pzm-envelope-aspect-ratio: 2;
+		--pzm-envelope-size: 4.5rem;
+	}
+
+	.loop {
+		--pzm-ring-size: calc(2rem / 0.75);
+	}
+
+	.stop {
+		--pzm-button-radius-ratio: 0.5;
+	}
+
+	.position {
+		--pzm-wavestrip-length: 12rem;
+	}
+
+	.detail {
+		--pzm-waveform-length: 12rem;
+		--pzm-waveform-size: 4rem;
+	}
+
+	.reading {
+		min-inline-size: 7.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		line-height: 1rem;
+	}
+</style>

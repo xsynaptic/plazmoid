@@ -1,5 +1,5 @@
 ---
-import Label from '#components/replica/label.astro';
+import Labelled from '#components/replica/labelled.astro';
 import PanelButton from '#components/replica/panel-button.astro';
 import PanelDial from '#components/replica/panel-dial.astro';
 import { channelCurves } from '#scripts/stop-names.ts';
@@ -19,12 +19,7 @@ const passes = [
 ];
 ---
 
-<div
-	aria-labelledby={`${section}-title`}
-	class="flex flex-col items-center gap-3 border-s border-line px-3"
-	data-filter={filter}
-	role="group"
->
+<div aria-labelledby={`${section}-title`} class="section" data-filter={filter} role="group">
 	<PanelDial
 		data={{ 'data-lfo-depth': '' }}
 		doublePress="reset"
@@ -64,10 +59,7 @@ const passes = [
 		size="medium"
 		value={30}
 	/>
-	<span
-		class="font-mono text-xs font-bold tracking-widest text-text-strong uppercase"
-		id={`${section}-title`}
-	>
+	<span class="title" id={`${section}-title`}>
 		Filter {filter}
 	</span>
 	{filter === 2 ? <PanelButton id={`${section}-link`} label="Link" /> : undefined}
@@ -96,7 +88,7 @@ const passes = [
 		ticks={[100, 1000, 10_000]}
 		value={2000}
 	/>
-	<div class="mt-auto flex items-end gap-3 pt-2">
+	<div class="foot">
 		<PanelButton
 			data={{ 'data-filter-on': '' }}
 			id={`${section}-on`}
@@ -117,10 +109,10 @@ const passes = [
 				value={0}
 			/>
 		) : (
-			<div class="grid justify-items-center gap-1 text-text-muted">
+			<Labelled class="curve" id={`${section}-curve`} label="Ch curve">
 				<pzm-dial
 					aria-labelledby={`${section}-curve`}
-					class="[--pzm-dial-scale-ratio:0.24] [--pzm-dial-size:3rem] [--pzm-dial-sweep:180deg]"
+					class="curve-dial"
 					data-format="channel-curve"
 					max={channelCurves.labels.length - 1}
 					notched={true}
@@ -141,8 +133,46 @@ const passes = [
 						</span>
 					))}
 				</pzm-dial>
-				<Label id={`${section}-curve`} text="Ch curve" />
-			</div>
+			</Labelled>
 		)}
 	</div>
 </div>
+
+<style>
+	.section {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		align-items: center;
+		padding-inline: 0.75rem;
+		border-inline-start: 1px solid var(--line);
+	}
+
+	.title {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 1rem;
+		color: var(--text-strong);
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+	}
+
+	.foot {
+		display: flex;
+		gap: 0.75rem;
+		align-items: flex-end;
+		padding-block-start: 0.5rem;
+		margin-block-start: auto;
+	}
+
+	.curve {
+		color: var(--text-muted);
+	}
+
+	.curve-dial {
+		--pzm-dial-scale-ratio: 0.24;
+		--pzm-dial-size: 3rem;
+		--pzm-dial-sweep: 180deg;
+	}
+</style>

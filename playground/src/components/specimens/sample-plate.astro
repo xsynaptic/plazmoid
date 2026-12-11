@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import PlateTitle from '#components/plate-title.astro';
+
+interface Props {
+	id: string;
+	style?: HTMLAttributes<'section'>['style'];
+	title: string;
+}
+
+const { id, style, title } = Astro.props;
+---
+
+<section aria-labelledby={id} class="pzm-plate plate" style={style}>
+	<PlateTitle as="h3" id={id}>
+		{title}
+	</PlateTitle>
+	<div class="controls">
+		<pzm-dial aria-label={`${title} level`} value="60"></pzm-dial>
+		<pzm-button aria-label={`${title} on`} latching={true}>
+			<span class="pzm-led"></span>
+		</pzm-button>
+	</div>
+	<hr class="pzm-plate-rule" />
+	<div class="sync">
+		<pzm-switch aria-label={`${title} sync`}></pzm-switch>
+	</div>
+</section>
+
+<style>
+	.plate {
+		display: grid;
+		gap: 0.75rem;
+		inline-size: 100%;
+		padding: 1rem;
+	}
+
+	.controls {
+		display: flex;
+		gap: 1rem;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.sync {
+		display: flex;
+		justify-content: center;
+	}
+</style>

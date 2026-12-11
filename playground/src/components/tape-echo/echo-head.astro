@@ -2,6 +2,7 @@
 import type { Division } from '#scripts/tape-echo/divisions.ts';
 
 import Label from '#components/replica/label.astro';
+import Segmented from '#components/tape-echo/segmented.astro';
 import { divisionOrder, divisions } from '#scripts/tape-echo/divisions.ts';
 
 interface Props {
@@ -15,12 +16,7 @@ const { division, head, ticks } = Astro.props;
 const id = `echo-head-${String(head)}`;
 ---
 
-<div
-	aria-labelledby={id}
-	class="grid justify-items-center gap-2 [--pzm-dial-size:3.5rem]"
-	data-echo-head={head}
-	role="group"
->
+<div aria-labelledby={id} class="head" data-echo-head={head} role="group">
 	<pzm-dial
 		aria-labelledby={id}
 		data-echo-dial={true}
@@ -30,17 +26,21 @@ const id = `echo-head-${String(head)}`;
 		readout={true}
 		value={ticks}
 	></pzm-dial>
-	<pzm-segmented
+	<Segmented
 		aria-label={`Echo ${String(head)} division`}
-		class="font-mono [--pzm-segmented-size:1.25rem]"
 		data-echo-division={true}
+		options={divisionOrder}
 		value={division}
-	>
-		{divisionOrder.map((entry) => (
-			<span class="text-[0.5rem] uppercase" data-pzm-value={entry.value}>
-				{entry.label}
-			</span>
-		))}
-	</pzm-segmented>
+	/>
 	<Label id={id} text={`Echo ${String(head)}`} />
 </div>
+
+<style>
+	.head {
+		--pzm-dial-size: 3.5rem;
+
+		display: grid;
+		gap: 0.5rem;
+		justify-items: center;
+	}
+</style>

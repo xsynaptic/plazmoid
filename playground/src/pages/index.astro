@@ -2,6 +2,7 @@
 import LandingTiles from '#components/landing-tiles.astro';
 import Layout from '#components/layout.astro';
 import RunButton from '#components/run-button.astro';
+import Surface from '#components/surface.astro';
 import Wordmark from '#components/wordmark.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -22,27 +23,75 @@ const demos = [
 	title="plazmoid-ui"
 >
 	<RunButton slot="controls" />
-	<header class="mb-10 grid justify-items-start gap-5">
-		<h1 class="text-[clamp(2.75rem,13vw,6rem)] leading-none text-text-strong">
+	<header class="intro">
+		<h1 class="title">
 			<Wordmark />
 		</h1>
-		<p class="max-w-2xl text-lg leading-relaxed text-text-muted">
+		<p class="lead">
 			The controls Plazmoid's player is built from: dials, sliders, meters, waveforms and more,
 			themed with tokens. Every tile below is live: drag one, press one, or open its page for the
 			rest.
 		</p>
-		<ul aria-label="Demos" class="flex flex-wrap gap-3">
+		<ul aria-label="Demos" class="demos">
 			{demos.map((demo) => (
 				<li>
-					<a class="grid gap-0.5 surface px-4 py-3 hover:border-line-strong" href={demo.href}>
-						<span class="font-mono text-xs font-bold tracking-[0.12em] text-text-strong uppercase">
-							{demo.label}
-						</span>
-						<span class="text-sm text-text-muted">{demo.lead}</span>
-					</a>
+					<Surface class="demo" href={demo.href}>
+						<span class="name">{demo.label}</span>
+						<span class="summary">{demo.lead}</span>
+					</Surface>
 				</li>
 			))}
 		</ul>
 	</header>
 	<LandingTiles />
 </Layout>
+
+<style>
+	.intro {
+		display: grid;
+		gap: 1.25rem;
+		justify-items: start;
+		margin-block-end: 2.5rem;
+	}
+
+	.title {
+		font-size: clamp(2.75rem, 13vw, 6rem);
+		line-height: 1;
+		color: var(--text-strong);
+	}
+
+	.lead {
+		max-inline-size: 42rem;
+		font-size: 1.125rem;
+		line-height: 1.625;
+		color: var(--text-muted);
+	}
+
+	.demos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.demo {
+		display: grid;
+		gap: 0.125rem;
+		padding: 0.75rem 1rem;
+	}
+
+	.name {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 1rem;
+		color: var(--text-strong);
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+	}
+
+	.summary {
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		color: var(--text-muted);
+	}
+</style>

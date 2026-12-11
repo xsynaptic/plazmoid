@@ -1,0 +1,23 @@
+---
+interface Props {
+	as?: 'h2' | 'h3' | 'p' | 'span';
+	class?: string;
+	id?: string;
+}
+
+const { as: Element = 'span', class: className, id } = Astro.props;
+---
+
+<Element class:list={['pzm-plate-title', 'title', className]} id={id}>
+	<slot />
+</Element>
+
+<style>
+	.title {
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+	}
+</style>

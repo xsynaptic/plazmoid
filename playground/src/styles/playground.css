@@ -1,6 +1,5 @@
-@layer theme, base, pzm, components, utilities;
+@layer reset, pzm;
 
-@import 'tailwindcss';
 @import '@xsynaptic/plazmoid-ui/controls.css';
 @import '@xsynaptic/plazmoid-ui/themes/amber.css';
 @import '@xsynaptic/plazmoid-ui/themes/slate.css';
@@ -8,44 +7,141 @@
 @import '@xsynaptic/plazmoid-ui/themes/ivory.css';
 @import '@xsynaptic/plazmoid-ui/themes/flat.css';
 
-@theme inline {
+:root {
 	--font-sans: var(--font-plex-sans);
 	--font-mono: var(--font-plex-mono);
+	--ground: light-dark(oklch(96.7% 0.001 286.375deg), oklch(14.1% 0.005 285.823deg));
+	--surface: light-dark(#fff, oklch(21% 0.006 285.885deg));
+	--line: light-dark(oklch(87.1% 0.006 286.286deg), oklch(27.4% 0.006 286.033deg));
+	--line-strong: light-dark(oklch(55.2% 0.016 285.938deg), oklch(44.2% 0.017 285.786deg));
+	--text: light-dark(oklch(37% 0.013 285.805deg), oklch(87.1% 0.006 286.286deg));
+	--text-muted: light-dark(oklch(44.2% 0.017 285.786deg), oklch(70.5% 0.015 286.067deg));
+	--text-strong: light-dark(oklch(14.1% 0.005 285.823deg), oklch(96.7% 0.001 286.375deg));
+	--danger: light-dark(oklch(50.5% 0.213 27.518deg), oklch(80.8% 0.114 19.571deg));
+	--pzm-scale: color-mix(in oklab, currentcolor 30%, transparent);
+
+	color-scheme: light dark;
 }
 
-@theme {
-	--color-ground: light-dark(var(--color-zinc-100), var(--color-zinc-950));
-	--color-surface: light-dark(var(--color-white), var(--color-zinc-900));
-	--color-line: light-dark(var(--color-zinc-300), var(--color-zinc-800));
-	--color-line-strong: light-dark(var(--color-zinc-500), var(--color-zinc-600));
-	--color-text: light-dark(var(--color-zinc-700), var(--color-zinc-300));
-	--color-text-muted: light-dark(var(--color-zinc-600), var(--color-zinc-400));
-	--color-text-strong: light-dark(var(--color-zinc-950), var(--color-zinc-100));
-	--color-danger: light-dark(var(--color-red-700), var(--color-red-300));
+:root[data-scheme='light'] {
+	color-scheme: light;
 }
 
-@layer base {
-	:root {
-		color-scheme: light dark;
+:root[data-scheme='dark'] {
+	color-scheme: dark;
+}
+
+body {
+	color: var(--text);
+	background: var(--ground);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+@layer reset {
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		box-sizing: border-box;
+		padding: 0;
+		margin: 0;
+		border: 0 solid;
 	}
 
-	:root[data-scheme='light'] {
-		color-scheme: light;
+	html {
+		font-family: var(--font-sans);
+		line-height: 1.5;
+		tab-size: 4;
+		text-size-adjust: 100%;
+		-webkit-tap-highlight-color: transparent;
 	}
 
-	:root[data-scheme='dark'] {
-		color-scheme: dark;
+	hr {
+		block-size: 0;
+		color: inherit;
+		border-block-start-width: 1px;
 	}
-}
 
-@utility surface {
-	background: var(--color-surface);
-	border: 1px solid var(--color-line);
-	border-radius: var(--radius-lg);
-}
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-size: inherit;
+		font-weight: inherit;
+	}
 
-@layer components {
-	:root {
-		--pzm-scale: color-mix(in oklab, currentcolor 30%, transparent);
+	a {
+		color: inherit;
+		text-decoration: inherit;
+	}
+
+	b,
+	strong {
+		font-weight: bolder;
+	}
+
+	code,
+	kbd,
+	samp,
+	pre {
+		font-family: var(--font-mono);
+		font-size: 1em;
+	}
+
+	summary {
+		display: list-item;
+	}
+
+	ol,
+	ul,
+	menu {
+		list-style: none;
+	}
+
+	img,
+	svg,
+	video,
+	canvas,
+	audio,
+	iframe,
+	embed,
+	object {
+		display: block;
+		vertical-align: middle;
+	}
+
+	img,
+	video {
+		max-inline-size: 100%;
+		block-size: auto;
+	}
+
+	button,
+	input,
+	select,
+	optgroup,
+	textarea,
+	::file-selector-button {
+		font: inherit;
+		font-variation-settings: inherit;
+		font-feature-settings: inherit;
+		color: inherit;
+		letter-spacing: inherit;
+		background-color: transparent;
+		border-radius: 0;
+		opacity: 1;
+	}
+
+	::placeholder {
+		color: color-mix(in oklab, currentcolor 50%, transparent);
+		opacity: 1;
+	}
+
+	textarea {
+		resize: vertical;
 	}
 }

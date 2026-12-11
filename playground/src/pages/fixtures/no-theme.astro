@@ -1,8 +1,7 @@
 ---
 import Play from '@lucide/astro/icons/play';
 
-import Document from '#components/document.astro';
-import '#styles/playground.css';
+import FixturePage from '#components/fixtures/fixture-page.astro';
 
 const groups = [
 	{ id: 'bare', themeClass: undefined },
@@ -12,67 +11,66 @@ const groups = [
 const stages = ['attack', 'decay', 'sustain', 'release'];
 ---
 
-<Document bodyClass="bg-ground" title="plazmoid-ui fixtures, no theme">
-	<main class="grid gap-16 p-16 [--pzm-led-size:20px]">
-		<h1 class="sr-only">No theme</h1>
-		{groups.map(({ id, themeClass }) => (
-			<section
-				aria-label={id}
-				class:list={['flex flex-wrap items-center gap-16 text-[rgb(40_90_160)]', themeClass]}
-				id={id}
-			>
-				<pzm-button aria-label="Blank" id={`${id}-blank`} latching={true}></pzm-button>
-				<pzm-button aria-label="LED only" id={`${id}-led-only`} latching={true}>
-					<span class="pzm-led"></span>
-				</pzm-button>
-				<pzm-button aria-label="Legend only" id={`${id}-legend`} latching={true}>
-					<Play aria-hidden="true" />
-				</pzm-button>
-				<span class="pzm-led" id={`${id}-led`}></span>
-				<pzm-keyboard aria-label="Keyboard" id={`${id}-keyboard`} octaves="1"></pzm-keyboard>
-				<pzm-meter id={`${id}-meter`}></pzm-meter>
-				<pzm-meter id={`${id}-ladder`} segments="-24 -12 -6 -3 0"></pzm-meter>
-				<div class="pzm-screen" id={`${id}-screen`}>
-					440 Hz
-				</div>
-				<pzm-number aria-label="Tempo" id={`${id}-number`} max="300" min="20" value="120" />
-				<pzm-xy aria-label="Pad" id={`${id}-xy`} readout={true} x="30" y="60"></pzm-xy>
-				<pzm-envelope
-					id={`${id}-envelope`}
-					{...Object.fromEntries(stages.map((stage) => [stage, `stage-${stage}`]))}
-				/>
-				<pzm-wavestrip
-					aria-label="Position"
-					data-peaks="flat"
-					id={`${id}-wavestrip`}
-					max="300"
-					value="150"
-				></pzm-wavestrip>
-				<pzm-waveform
-					aria-label="Detail"
-					data-samples="3"
-					id={`${id}-waveform`}
-					max="300"
-					value="150"
-				></pzm-waveform>
-				<pzm-slider aria-label="Send" id={`${id}-slider`} value="40"></pzm-slider>
-			</section>
-		))}
-		<div class="flex gap-16 text-[rgb(40_90_160)] [--pzm-cap-edge:rgb(200_30_30)]">
-			<pzm-button aria-label="Edged blank" id="edged-blank" latching={true}></pzm-button>
-			<pzm-button aria-label="Edged legend" id="edged-legend" latching={true}>
+<FixturePage
+	class="page"
+	hasOwnLayout={true}
+	heading="No theme"
+	title="plazmoid-ui fixtures, no theme"
+>
+	{groups.map(({ id, themeClass }) => (
+		<section aria-label={id} class:list={['group', themeClass]} id={id}>
+			<pzm-button aria-label="Blank" id={`${id}-blank`} latching={true}></pzm-button>
+			<pzm-button aria-label="LED only" id={`${id}-led-only`} latching={true}>
+				<span class="pzm-led"></span>
+			</pzm-button>
+			<pzm-button aria-label="Legend only" id={`${id}-legend`} latching={true}>
 				<Play aria-hidden="true" />
 			</pzm-button>
-		</div>
-		<div class="pzm-screen [--pzm-glass:#123]" id="own-glass">
-			440 Hz
-		</div>
-		<div class="flex gap-16">
-			{stages.map((stage) => (
-				<pzm-dial aria-label={stage} id={`stage-${stage}`} value="40"></pzm-dial>
-			))}
-		</div>
-	</main>
+			<span class="pzm-led" id={`${id}-led`}></span>
+			<pzm-keyboard aria-label="Keyboard" id={`${id}-keyboard`} octaves="1"></pzm-keyboard>
+			<pzm-meter id={`${id}-meter`}></pzm-meter>
+			<pzm-meter id={`${id}-ladder`} segments="-24 -12 -6 -3 0"></pzm-meter>
+			<div class="pzm-screen" id={`${id}-screen`}>
+				440 Hz
+			</div>
+			<pzm-number aria-label="Tempo" id={`${id}-number`} max="300" min="20" value="120" />
+			<pzm-xy aria-label="Pad" id={`${id}-xy`} readout={true} x="30" y="60"></pzm-xy>
+			<pzm-envelope
+				id={`${id}-envelope`}
+				{...Object.fromEntries(stages.map((stage) => [stage, `stage-${stage}`]))}
+			/>
+			<pzm-wavestrip
+				aria-label="Position"
+				data-peaks="flat"
+				id={`${id}-wavestrip`}
+				max="300"
+				value="150"
+			></pzm-wavestrip>
+			<pzm-waveform
+				aria-label="Detail"
+				data-samples="3"
+				id={`${id}-waveform`}
+				max="300"
+				value="150"
+			></pzm-waveform>
+			<pzm-slider aria-label="Send" id={`${id}-slider`} value="40"></pzm-slider>
+		</section>
+	))}
+	<div class="edged">
+		<pzm-button aria-label="Edged blank" id="edged-blank" latching={true}></pzm-button>
+		<pzm-button aria-label="Edged legend" id="edged-legend" latching={true}>
+			<Play aria-hidden="true" />
+		</pzm-button>
+	</div>
+	<div class="pzm-screen own-glass" id="own-glass">
+		440 Hz
+	</div>
+	<div class="stages">
+		{stages.map((stage) => (
+			<pzm-dial aria-label={stage} id={`stage-${stage}`} value="40"></pzm-dial>
+		))}
+	</div>
+
 	<script>
 		import '@xsynaptic/plazmoid-ui/define';
 	</script>
@@ -80,4 +78,40 @@ const stages = ['attack', 'decay', 'sustain', 'release'];
 		import '#scripts/samples.ts';
 		import '#scripts/peaks.ts';
 	</script>
-</Document>
+</FixturePage>
+
+<style>
+	.page {
+		--pzm-led-size: 20px;
+
+		display: grid;
+		gap: 4rem;
+		padding: 4rem;
+		color: CanvasText;
+	}
+
+	.group {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4rem;
+		align-items: center;
+		color: rgb(40 90 160);
+	}
+
+	.edged {
+		--pzm-cap-edge: rgb(200 30 30);
+
+		display: flex;
+		gap: 4rem;
+		color: rgb(40 90 160);
+	}
+
+	.own-glass {
+		--pzm-glass: #123;
+	}
+
+	.stages {
+		display: flex;
+		gap: 4rem;
+	}
+</style>

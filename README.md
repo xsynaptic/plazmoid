@@ -24,13 +24,13 @@ pnpm check  # build, then run every check and the unit tests
 pnpm fix    # autofix what it can, then check again
 ```
 
-The player's end-to-end tests run in Chromium, Firefox and WebKit. No audio is committed, so the tests cut their fixtures with ffmpeg from a track you supply. Use real music at least eleven minutes long:
+The player's end-to-end tests run in Chromium, Firefox and WebKit. No audio is committed: the tests synthesize their fixtures with ffmpeg, which must be installed.
 
 ```sh
-PZM_FIXTURE_SOURCE=/path/to/track.mp4 pnpm test-e2e-player
+pnpm test-e2e-player
 ```
 
-`pnpm playground` serves the page those tests drive at `/player/`, playing the fixtures once a test run has cut them. After a change to a package, run `pnpm build` and reload.
+`pnpm playground` serves the page those tests drive at `/player/`, playing the fixtures once a test run has made them. After a change to a package, run `pnpm build` and reload.
 
 ## Releases
 

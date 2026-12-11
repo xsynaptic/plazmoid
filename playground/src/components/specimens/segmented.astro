@@ -9,7 +9,7 @@ import TransportModes from '#components/specimens/transport-modes.astro';
 <Section title="Options">
 	<SpecimenGrid>
 		<Cell id="segmented-filter" label="Filter mode" span="wide">
-			<pzm-segmented aria-labelledby="segmented-filter" class="font-mono" value="lp">
+			<pzm-segmented aria-labelledby="segmented-filter" class="filter" value="lp">
 				<FilterModes hasNotch={true} />
 			</pzm-segmented>
 		</Cell>
@@ -23,7 +23,7 @@ import TransportModes from '#components/specimens/transport-modes.astro';
 <Section title="States">
 	<SpecimenGrid>
 		<Cell id="segmented-option-disabled" label="One option disabled" span="wide">
-			<pzm-segmented aria-labelledby="segmented-option-disabled" class="font-mono" value="lp">
+			<pzm-segmented aria-labelledby="segmented-option-disabled" class="filter" value="lp">
 				<span data-pzm-value="lp">LP</span>
 				<span data-pzm-disabled={true} data-pzm-value="bp">
 					BP
@@ -32,14 +32,15 @@ import TransportModes from '#components/specimens/transport-modes.astro';
 			</pzm-segmented>
 		</Cell>
 		<Cell id="segmented-disabled" label="Disabled" span="wide">
-			<pzm-segmented
-				aria-labelledby="segmented-disabled"
-				class="font-mono"
-				disabled={true}
-				value="bp"
-			>
+			<pzm-segmented aria-labelledby="segmented-disabled" class="filter" disabled={true} value="bp">
 				<FilterModes hasNotch={false} />
 			</pzm-segmented>
 		</Cell>
 	</SpecimenGrid>
 </Section>
+
+<style>
+	.filter {
+		font-family: var(--font-mono);
+	}
+</style>

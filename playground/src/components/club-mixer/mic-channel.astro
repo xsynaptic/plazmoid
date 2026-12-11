@@ -1,7 +1,8 @@
 ---
 import ChannelFader from '#components/club-mixer/channel-fader.astro';
+import ChannelNumber from '#components/club-mixer/channel-number.astro';
 import StripInput from '#components/club-mixer/strip-input.astro';
-import Label from '#components/replica/label.astro';
+import Labelled from '#components/replica/labelled.astro';
 import PanelButton from '#components/replica/panel-button.astro';
 import PanelDial from '#components/replica/panel-dial.astro';
 import PanelSwitch from '#components/replica/panel-switch.astro';
@@ -27,12 +28,7 @@ const bands = [
 ];
 ---
 
-<div
-	aria-label={`Mic ${String(channel)}`}
-	class="flex flex-col items-center gap-2.5 px-1.5"
-	data-mic={channel}
-	role="group"
->
+<div aria-label={`Mic ${String(channel)}`} class="strip" data-mic={channel} role="group">
 	<StripInput input="Return" level={0} strip={strip} />
 	{bands.map((band) => (
 		<PanelDial
@@ -62,12 +58,19 @@ const bands = [
 		positions={talk}
 		value="on"
 	/>
-	<div class="grid justify-items-center gap-1">
+	<Labelled id={`${strip}-on`} label="On">
 		<span class="pzm-led" data-mic-led={true}></span>
-		<Label id={`${strip}-on`} text="On" />
-	</div>
-	<span aria-hidden="true" class="font-mono text-base font-bold text-text">
-		{channel}
-	</span>
+	</Labelled>
+	<ChannelNumber channel={channel} />
 	<ChannelFader hasMeter={false} value={fader} />
 </div>
+
+<style>
+	.strip {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		align-items: center;
+		padding-inline: 0.375rem;
+	}
+</style>

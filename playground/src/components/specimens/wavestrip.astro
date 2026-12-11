@@ -23,7 +23,7 @@ interface Strip {
 	max?: number;
 	seed?: number;
 	style?: string;
-	tokens?: string;
+	variant?: 'hot-cues';
 }
 
 function tintedStyle({ dynamics, hue, style }: Strip): string | undefined {
@@ -57,7 +57,7 @@ const tracks: Array<Strip> = [
 		label: 'Hot cues',
 		markers: '30:hot=A 60..95:intro 96:hot=B 150:hot=C 156:hot=D 215:hot=E 260:hot=F~',
 		seed: 14,
-		tokens: '[--pzm-marker-hot:oklch(78%_0.15_85deg)] [--pzm-wavestrip-marker-ratio:0.28]',
+		variant: 'hot-cues',
 	},
 	{ hasGlass: true, id: 'wavestrip-glass', label: 'Deck', seed: 10 },
 	{ id: 'wavestrip-episode', label: 'Episode', seed: 40, style: '--pzm-wavestrip-ticks: both' },
@@ -126,7 +126,7 @@ interface RegionCell {
 	label: string;
 	regions: Array<{ end: number; kind?: string; label: string; start: number }>;
 	seed: number;
-	tokens?: string;
+	variant?: 'cue-regions';
 }
 
 const regionCells: Array<RegionCell> = [
@@ -144,7 +144,7 @@ const regionCells: Array<RegionCell> = [
 			{ end: 220, kind: 'hot', label: 'Later', start: 120 },
 		],
 		seed: 25,
-		tokens: '[--pzm-marker-cue:oklch(78%_0.15_85deg)] [--pzm-marker-hot:oklch(70%_0.17_25deg)]',
+		variant: 'cue-regions',
 	},
 ];
 ---
@@ -158,7 +158,7 @@ const regionCells: Array<RegionCell> = [
 						<pzm-wavestrip
 							aria-labelledby={strip.id}
 							cancellable={true}
-							class:list={['[--pzm-wavestrip-length:20rem]', strip.tokens]}
+							class:list={['strip', strip.variant]}
 							data-bands={strip.bands}
 							data-buffered="0 150 190 230"
 							data-format="clock"
@@ -184,7 +184,7 @@ const regionCells: Array<RegionCell> = [
 				<pzm-wavestrip
 					aria-labelledby={cell.id}
 					cancellable={true}
-					class:list={['[--pzm-wavestrip-length:20rem]', cell.tokens]}
+					class:list={['strip', cell.variant]}
 					data-format="clock"
 					data-peaks={cell.seed}
 					key-step="5"
@@ -204,10 +204,10 @@ const regionCells: Array<RegionCell> = [
 			</Cell>
 		))}
 		<Cell id="region-window" isStacked={true} label="Window" span="full">
-			<div class="contents" data-bracket-specimen={true} data-zoom-specimen={true}>
+			<div class="window" data-bracket-specimen={true} data-zoom-specimen={true}>
 				<pzm-waveform
 					aria-label="Detail"
-					class="[--pzm-waveform-length:min(48rem,80vw)]"
+					class="detail"
 					data-format="clock-tenths"
 					data-samples="8"
 					key-step="1"
@@ -227,7 +227,7 @@ const regionCells: Array<RegionCell> = [
 				<pzm-wavestrip
 					aria-label="Overview"
 					cancellable={true}
-					class="[--pzm-wavestrip-length:min(48rem,80vw)]"
+					class="overview"
 					data-format="clock"
 					data-peaks="8"
 					key-step="5"
@@ -241,10 +241,10 @@ const regionCells: Array<RegionCell> = [
 			</div>
 		</Cell>
 		<Cell id="region-preview" isStacked={true} label="Preview">
-			<div class="contents" data-preview-specimen={true}>
+			<div class="preview" data-preview-specimen={true}>
 				<pzm-wavestrip
 					aria-labelledby="region-preview"
-					class="[--pzm-wavestrip-length:20rem]"
+					class="strip"
 					data-format="clock"
 					data-peaks="32"
 					key-step="5"
@@ -255,7 +255,7 @@ const regionCells: Array<RegionCell> = [
 				<Cell id="region-preview-time" label="Preview time">
 					<pzm-slider
 						aria-labelledby="region-preview-time"
-						class="[--pzm-slider-length:16rem] [--pzm-slider-size:1rem]"
+						class="preview-time"
 						data-format="clock"
 						max="300"
 						readout={true}
@@ -276,7 +276,7 @@ const regionCells: Array<RegionCell> = [
 			<Cell id={strip.id} label={strip.label}>
 				<pzm-wavestrip
 					aria-labelledby={strip.id}
-					class="[--pzm-wavestrip-length:20rem]"
+					class="strip"
 					data-bands={strip.bands}
 					data-format="clock"
 					data-markers={markers}
@@ -303,3 +303,37 @@ const regionCells: Array<RegionCell> = [
 	import '#scripts/specimens/preview.ts';
 	import '#scripts/specimens/zoom.ts';
 </script>
+
+<style>
+	.strip {
+		--pzm-wavestrip-length: 20rem;
+	}
+
+	.hot-cues {
+		--pzm-marker-hot: oklch(78% 0.15 85deg);
+		--pzm-wavestrip-marker-ratio: 0.28;
+	}
+
+	.cue-regions {
+		--pzm-marker-cue: oklch(78% 0.15 85deg);
+		--pzm-marker-hot: oklch(70% 0.17 25deg);
+	}
+
+	.window,
+	.preview {
+		display: contents;
+	}
+
+	.detail {
+		--pzm-waveform-length: min(48rem, 80vw);
+	}
+
+	.overview {
+		--pzm-wavestrip-length: min(48rem, 80vw);
+	}
+
+	.preview-time {
+		--pzm-slider-length: 16rem;
+		--pzm-slider-size: 1rem;
+	}
+</style>

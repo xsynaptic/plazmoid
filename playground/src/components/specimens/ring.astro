@@ -9,7 +9,7 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 <Section title="Rings">
 	<SpecimenGrid>
 		<Cell id="ring-loop" label="Loop">
-			<span class="pzm-ring [--pzm-ring-size:calc(2rem/0.75)]" data-ring-loop={true}>
+			<span class="pzm-ring button-ring" data-ring-loop={true}>
 				<pzm-button aria-labelledby="ring-loop" latching={true} pressed={true}>
 					<Repeat aria-hidden="true" />
 				</pzm-button>
@@ -25,16 +25,13 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 			></span>
 		</Cell>
 		<Cell id="ring-dial" label="Send">
-			<span
-				class="pzm-ring [--pzm-lit:#22c55e] [--pzm-ring-size:calc(2.5rem/0.75)] [--pzm-ring-start:210deg] [--pzm-ring-sweep:300deg]"
-				style={{ '--pzm-ring-to': '0.45' }}
-			>
-				<pzm-dial aria-labelledby="ring-dial" class="[--pzm-lit:initial]" value="70"></pzm-dial>
+			<span class="pzm-ring send" style={{ '--pzm-ring-to': '0.45' }}>
+				<pzm-dial aria-labelledby="ring-dial" class="send-dial" value="70"></pzm-dial>
 			</span>
 		</Cell>
 		<Cell id="ring-from-to" label="Range">
 			<span
-				class="pzm-ring [--pzm-ring-size:calc(2rem/0.75)]"
+				class="pzm-ring button-ring"
 				style={{ '--pzm-ring-from': '0.25', '--pzm-ring-to': '0.6' }}
 			>
 				<pzm-button aria-labelledby="ring-from-to" latching={true}>
@@ -48,3 +45,20 @@ import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 <script>
 	import '#scripts/specimens/motion.ts';
 </script>
+
+<style>
+	.button-ring {
+		--pzm-ring-size: calc(2rem / 0.75);
+	}
+
+	.send {
+		--pzm-lit: #22c55e;
+		--pzm-ring-size: calc(2.5rem / 0.75);
+		--pzm-ring-start: 210deg;
+		--pzm-ring-sweep: 300deg;
+	}
+
+	.send-dial {
+		--pzm-lit: initial;
+	}
+</style>

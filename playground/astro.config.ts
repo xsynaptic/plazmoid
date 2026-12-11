@@ -1,7 +1,6 @@
 import type { AstroIntegration } from 'astro';
 
 import react from '@astrojs/react';
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -70,7 +69,8 @@ export default defineConfig({
 		},
 	],
 	integrations: [react(), playerFixtures],
+	scopedStyleStrategy: 'class',
 	vite: {
-		plugins: [tailwindcss(), librarySource],
+		plugins: [librarySource],
 	},
 });

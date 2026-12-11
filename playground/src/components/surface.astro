@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+	href?: string;
+}
+
+const { class: className, href, ...attributes } = Astro.props;
+const Element = href === undefined ? 'div' : 'a';
+---
+
+<Element class:list={['surface', className]} href={href} {...attributes}>
+	<slot />
+</Element>
+
+<style>
+	.surface {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 0.5rem;
+	}
+
+	a.surface:hover {
+		border-color: var(--line-strong);
+	}
+</style>

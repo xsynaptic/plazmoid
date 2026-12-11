@@ -4,6 +4,7 @@ import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 
 import Document from '#components/document.astro';
+import NavLink from '#components/nav-link.astro';
 import Wordmark from '#components/wordmark.astro';
 import { controls } from '#scripts/controls.ts';
 import '#styles/playground.css';
@@ -30,11 +31,9 @@ const schemes = [
 	{ Icon: Sun, label: 'Light', value: 'light' },
 	{ Icon: Moon, label: 'Dark', value: 'dark' },
 ];
-const linkClass =
-	'inline-flex min-h-6 items-center text-text-muted underline-offset-4 hover:text-text-strong';
 ---
 
-<Document bodyClass="bg-ground text-text antialiased" description={description} title={title}>
+<Document description={description} title={title}>
 	<script is:inline slot="head">
 		try {
 			const theme = localStorage.getItem('pzm-playground-theme');
@@ -54,37 +53,29 @@ const linkClass =
 		import '#scripts/theme.ts';
 		import '#scripts/formats.ts';
 	</script>
-	<nav class="top-0 sm:sticky z-10 border-b border-line bg-ground/90 backdrop-blur">
-		<div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:px-8">
-			<span class="text-lg text-text-strong">
+	<nav class="bar">
+		<div class="row">
+			<span class="home">
 				<Wordmark href={`${base}/`} />
 			</span>
-			<ul aria-label="Pages" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+			<ul aria-label="Pages" class="pages">
 				{pages.map((page) => (
 					<li>
-						<a
-							aria-current={
-								Astro.url.pathname === page.href || page.paths?.has(Astro.url.pathname) === true
-									? 'page'
-									: undefined
-							}
-							class:list={[
-								linkClass,
-								'aria-[current=page]:text-text-strong aria-[current=page]:underline',
-							]}
+						<NavLink
 							href={page.href}
+							isCurrent={
+								Astro.url.pathname === page.href || page.paths?.has(Astro.url.pathname) === true
+							}
 						>
 							{page.label}
-						</a>
+						</NavLink>
 					</li>
 				))}
 				<li>
-					<a class={linkClass} href="https://github.com/xsynaptic/plazmoid">
-						GitHub
-					</a>
+					<NavLink href="https://github.com/xsynaptic/plazmoid">GitHub</NavLink>
 				</li>
 			</ul>
-			<div class="ms-auto flex flex-wrap items-center gap-x-3 gap-y-2 font-mono [--pzm-button-size:1.75rem] [--pzm-segmented-size:1.75rem]">
+			<div class="choices">
 				<slot name="controls" />
 				<pzm-segmented aria-label="Theme" data-theme-choice={true} value="default">
 					{themes.map((theme) => (
@@ -99,8 +90,71 @@ const linkClass =
 			</div>
 		</div>
 	</nav>
-	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-8" id="top">
+	<main class="page" id="top">
 		<slot />
 	</main>
 	<slot name="scripts" />
 </Document>
+
+<style>
+	.bar {
+		inset-block-start: 0;
+		z-index: 10;
+		background: color-mix(in oklab, var(--ground) 90%, transparent);
+		border-block-end: 1px solid var(--line);
+		backdrop-filter: blur(8px);
+	}
+
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		align-items: center;
+		max-inline-size: 72rem;
+		padding: 0.5rem 1rem;
+		margin-inline: auto;
+	}
+
+	.home {
+		font-size: 1.125rem;
+		line-height: 1.75rem;
+		color: var(--text-strong);
+	}
+
+	.pages {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	.choices {
+		--pzm-button-size: 1.75rem;
+		--pzm-segmented-size: 1.75rem;
+
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		align-items: center;
+		margin-inline-start: auto;
+		font-family: var(--font-mono);
+	}
+
+	.page {
+		max-inline-size: 72rem;
+		padding: 2.5rem 1rem;
+		margin-inline: auto;
+	}
+
+	@media (width >= 40rem) {
+		.bar {
+			position: sticky;
+		}
+
+		.row,
+		.page {
+			padding-inline: 2rem;
+		}
+	}
+</style>

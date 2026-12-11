@@ -1,5 +1,5 @@
 ---
-import Label from '#components/replica/label.astro';
+import Labelled from '#components/replica/labelled.astro';
 
 interface Position {
 	isMomentary?: boolean;
@@ -28,11 +28,11 @@ const {
 } = Astro.props;
 ---
 
-<div class="grid justify-items-center gap-1">
+<Labelled id={id} label={label}>
 	<pzm-switch
 		aria-labelledby={id}
 		checked={isChecked ? '' : undefined}
-		class="font-mono tracking-widest text-text-muted uppercase [--pzm-switch-font-ratio:0.4] [--pzm-switch-size:1.5rem]"
+		class="switch"
 		orientation={isHorizontal ? 'horizontal' : undefined}
 		value={value}
 		{...data}
@@ -46,5 +46,16 @@ const {
 			</span>
 		))}
 	</pzm-switch>
-	<Label id={id} text={label} />
-</div>
+</Labelled>
+
+<style>
+	.switch {
+		--pzm-switch-font-ratio: 0.4;
+		--pzm-switch-size: 1.5rem;
+
+		font-family: var(--font-mono);
+		color: var(--text-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+	}
+</style>

@@ -1,4 +1,6 @@
 ---
+import Caption from '#components/caption.astro';
+
 interface Props {
 	href?: string;
 	id: string;
@@ -8,31 +10,44 @@ interface Props {
 }
 
 const { href, id, isStacked = false, label, span } = Astro.props;
-const captionClass =
-	'text-center font-mono text-[0.625rem] tracking-[0.14em] text-balance text-text-muted uppercase';
 ---
 
-<div
-	class:list={[
-		'grid max-w-full grid-rows-[1fr_auto] justify-items-center gap-y-3',
-		span === undefined && 'w-(--specimen-cell)',
-		{ 'w-[calc(var(--specimen-cell)*2+1rem)]': span === 'wide', 'w-full': span === 'full' },
-	]}
->
-	<div class:list={['flex items-center justify-center', isStacked ? 'flex-col gap-3' : 'gap-2']}>
+<div class:list={['cell', span]}>
+	<div class:list={['specimen', { stacked: isStacked }]}>
 		<slot />
 	</div>
-	{href === undefined ? (
-		<span class={captionClass} id={id}>
-			{label}
-		</span>
-	) : (
-		<a
-			class:list={[captionClass, 'text-text-strong underline-offset-4 hover:underline']}
-			href={href}
-			id={id}
-		>
-			{label}
-		</a>
-	)}
+	<Caption id={id} {...(href === undefined ? {} : { href })}>
+		{label}
+	</Caption>
 </div>
+
+<style>
+	.cell {
+		display: grid;
+		grid-template-rows: 1fr auto;
+		row-gap: 0.75rem;
+		justify-items: center;
+		inline-size: var(--specimen-cell);
+		max-inline-size: 100%;
+	}
+
+	.wide {
+		inline-size: calc(var(--specimen-cell) * 2 + 1rem);
+	}
+
+	.full {
+		inline-size: 100%;
+	}
+
+	.specimen {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.stacked {
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+</style>

@@ -11,15 +11,14 @@
 		"build": "astro build",
 		"preview": "astro preview",
 		"check-types": "astro check",
-		"cut-fixtures": "node e2e/player/cut-fixtures.ts",
+		"make-fixtures": "node e2e/player/make-fixtures.ts",
 		"test-e2e": "astro build && playwright test --project chromium --project stripped",
 		"test-e2e-full": "astro build && playwright test --project chromium --project firefox --project webkit --project mobile-webkit --project stripped",
-		"test-e2e-player": "pnpm cut-fixtures && astro build && playwright test --project 'player-*'"
+		"test-e2e-player": "pnpm make-fixtures && astro build && playwright test --project 'player-*'"
 	},
 	"dependencies": {
 		"@astrojs/react": "^7.1.9",
 		"@lucide/astro": "^1.89.0",
-		"@tailwindcss/vite": "^4.3.5",
 		"@xsynaptic/plazmoid-core": "workspace:*",
 		"@xsynaptic/plazmoid-player": "workspace:*",
 		"@xsynaptic/plazmoid-ui": "workspace:*",
@@ -27,7 +26,6 @@
 		"astro": "^7.4.14",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"tailwindcss": "^4.3.5",
 		"tone": "15.1.22"
 	},
 	"devDependencies": {

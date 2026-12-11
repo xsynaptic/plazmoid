@@ -1,0 +1,24 @@
+---
+import Label from '#components/replica/label.astro';
+
+interface Props {
+	class?: string;
+	id: string;
+	label: string;
+}
+
+const { class: className, id, label } = Astro.props;
+---
+
+<div class:list={['labelled', className]}>
+	<slot />
+	<Label id={id} text={label} />
+</div>
+
+<style>
+	.labelled {
+		display: grid;
+		gap: 0.25rem;
+		justify-items: center;
+	}
+</style>

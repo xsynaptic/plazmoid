@@ -51,7 +51,7 @@ const faderMarks = [
 		<Cell id="slider-seek" label="Seek" span="wide">
 			<pzm-slider
 				aria-labelledby="slider-seek"
-				class="[--pzm-slider-cap-ratio:0] [--pzm-slider-groove-hover-ratio:0.5] [--pzm-slider-groove-ratio:0.25] [--pzm-slider-size:1rem]"
+				class="seek"
 				data-buffered="0 150 190 230"
 				data-format="clock"
 				key-step="5"
@@ -69,7 +69,7 @@ const faderMarks = [
 		<Cell id="slider-fader" label="Fader">
 			<pzm-slider
 				aria-labelledby="slider-fader"
-				class="[--pzm-slider-length:10rem] [--pzm-slider-size:3.25rem]"
+				class="fader"
 				data-format="db-kill"
 				default="0"
 				max="10"
@@ -144,3 +144,17 @@ const faderMarks = [
 	import '#scripts/buffered.ts';
 	import '#scripts/specimens/motion.ts';
 </script>
+
+<style>
+	.seek {
+		--pzm-slider-cap-ratio: 0;
+		--pzm-slider-groove-hover-ratio: 0.5;
+		--pzm-slider-groove-ratio: 0.25;
+		--pzm-slider-size: 1rem;
+	}
+
+	.fader {
+		--pzm-slider-length: 10rem;
+		--pzm-slider-size: 3.25rem;
+	}
+</style>

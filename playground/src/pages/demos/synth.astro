@@ -1,12 +1,10 @@
 ---
+import Caption from '#components/caption.astro';
+import DemoFrame from '#components/demo-frame.astro';
 import Layout from '#components/layout.astro';
 import PageHeader from '#components/page-header.astro';
+import Plate from '#components/plate.astro';
 import { extensionOrder, extensions, triadOrder, triads } from '#scripts/synth/chords.ts';
-
-const caption = 'font-mono text-[0.625rem] tracking-[0.14em] text-text-muted uppercase';
-const panel =
-	'pzm-plate grid content-start justify-items-center gap-3 p-4 [--pzm-plate-radius:1.5rem]';
-const title = 'pzm-plate-title font-mono text-[0.625rem] font-bold tracking-widest uppercase';
 ---
 
 <Layout
@@ -19,122 +17,161 @@ const title = 'pzm-plate-title font-mono text-[0.625rem] font-bold tracking-wide
 			sound a chord built on that note; the chord tones light up and the screen names them.
 		</Fragment>
 	</PageHeader>
-	<div class="-mx-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0" data-synth={true}>
-		<div class="inline-grid min-w-max gap-4 surface p-4">
-			<div class="flex flex-wrap items-stretch gap-4">
-				<div aria-labelledby="synth-chord-title" class={panel} role="group">
-					<span class={title} id="synth-chord-title">
-						Chord
-					</span>
-					<pzm-segmented
-						aria-labelledby="synth-triad"
-						class="font-mono"
-						data-synth-triad={true}
-						value="major"
-					>
-						{triadOrder.map((name) => (
-							<span data-pzm-value={name}>{triads[name].label}</span>
-						))}
-					</pzm-segmented>
-					<span class={caption} id="synth-triad">
-						Triad
-					</span>
-					<pzm-segmented
-						aria-labelledby="synth-extension"
-						class="font-mono"
-						data-synth-extension={true}
-						value="none"
-					>
-						{extensionOrder.map((name) => (
-							<span data-pzm-value={name}>{extensions[name].label}</span>
-						))}
-					</pzm-segmented>
-					<span class={caption} id="synth-extension">
-						Extension
-					</span>
-				</div>
-				<div aria-labelledby="synth-play-title" class={panel} role="group">
-					<span class={title} id="synth-play-title">
-						Play
-					</span>
-					<div class="flex items-start gap-5">
-						<div class="grid justify-items-center gap-2">
-							<pzm-button
-								aria-labelledby="synth-single"
-								class="font-mono text-[0.5rem]"
-								data-synth-single={true}
-								latching={true}
-							>
-								<span class="pzm-led"></span>
-								<span aria-hidden="true">ONE</span>
-							</pzm-button>
-							<span class={caption} id="synth-single">
-								Single note
-							</span>
-						</div>
-						<div class="grid justify-items-center gap-2">
-							<pzm-number
-								aria-labelledby="synth-octave"
-								data-synth-octave={true}
-								max="6"
-								min="0"
-								value="3"
-							></pzm-number>
-							<span class={caption} id="synth-octave">
-								Octave
-							</span>
-						</div>
-						<div class="grid justify-items-center gap-2">
-							<pzm-number
-								aria-labelledby="synth-octaves"
-								data-synth-octaves={true}
-								max="4"
-								min="1"
-								value="3"
-							></pzm-number>
-							<span class={caption} id="synth-octaves">
-								Octaves
-							</span>
-						</div>
-						<div class="grid justify-items-center gap-2">
-							<pzm-dial
-								aria-labelledby="synth-volume"
-								data-format="db"
-								data-synth-volume={true}
-								max="0"
-								min="-40"
-								readout={true}
-								value="-12"
-							></pzm-dial>
-							<span class={caption} id="synth-volume">
-								Volume
-							</span>
-						</div>
+	<DemoFrame data-synth={true}>
+		<div class="plates">
+			<Plate class="panel" id="synth-chord-title" title="Chord">
+				<pzm-segmented
+					aria-labelledby="synth-triad"
+					class="choice"
+					data-synth-triad={true}
+					value="major"
+				>
+					{triadOrder.map((name) => (
+						<span data-pzm-value={name}>{triads[name].label}</span>
+					))}
+				</pzm-segmented>
+				<Caption id="synth-triad">Triad</Caption>
+				<pzm-segmented
+					aria-labelledby="synth-extension"
+					class="choice"
+					data-synth-extension={true}
+					value="none"
+				>
+					{extensionOrder.map((name) => (
+						<span data-pzm-value={name}>{extensions[name].label}</span>
+					))}
+				</pzm-segmented>
+				<Caption id="synth-extension">Extension</Caption>
+			</Plate>
+			<Plate class="panel" id="synth-play-title" title="Play">
+				<div class="controls">
+					<div class="control">
+						<pzm-button
+							aria-labelledby="synth-single"
+							class="single"
+							data-synth-single={true}
+							latching={true}
+						>
+							<span class="pzm-led"></span>
+							<span aria-hidden="true">ONE</span>
+						</pzm-button>
+						<Caption id="synth-single">Single note</Caption>
+					</div>
+					<div class="control">
+						<pzm-number
+							aria-labelledby="synth-octave"
+							data-synth-octave={true}
+							max="6"
+							min="0"
+							value="3"
+						></pzm-number>
+						<Caption id="synth-octave">Octave</Caption>
+					</div>
+					<div class="control">
+						<pzm-number
+							aria-labelledby="synth-octaves"
+							data-synth-octaves={true}
+							max="4"
+							min="1"
+							value="3"
+						></pzm-number>
+						<Caption id="synth-octaves">Octaves</Caption>
+					</div>
+					<div class="control">
+						<pzm-dial
+							aria-labelledby="synth-volume"
+							data-format="db"
+							data-synth-volume={true}
+							max="0"
+							min="-40"
+							readout={true}
+							value="-12"
+						></pzm-dial>
+						<Caption id="synth-volume">Volume</Caption>
 					</div>
 				</div>
-			</div>
-			<div
-				aria-label="Chord"
-				class="pzm-screen grid min-h-20 content-center gap-1 px-5 font-mono [--pzm-screen-size:5rem]"
-				role="group"
-			>
-				<p class="min-h-[1em] text-3xl leading-none" data-synth-name={true} role="status"></p>
-				<p class="text-sm opacity-70" data-synth-spelling={true}>
-					Press a key
-				</p>
-			</div>
-			<pzm-keyboard
-				aria-label="Keyboard"
-				class="[--pzm-keyboard-size:12rem]"
-				data-synth-keyboard={true}
-				octave="3"
-				octaves="3"
-			></pzm-keyboard>
+			</Plate>
 		</div>
-	</div>
+		<div aria-label="Chord" class="pzm-screen chord" role="group">
+			<p class="name" data-synth-name={true} role="status"></p>
+			<p class="spelling" data-synth-spelling={true}>
+				Press a key
+			</p>
+		</div>
+		<pzm-keyboard
+			aria-label="Keyboard"
+			class="keyboard"
+			data-synth-keyboard={true}
+			octave="3"
+			octaves="3"
+		></pzm-keyboard>
+	</DemoFrame>
 	<Fragment slot="scripts">
 		<script>
 			import '#scripts/synth/synth.ts';
 		</script>
 	</Fragment>
 </Layout>
+
+<style>
+	.plates {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		align-items: stretch;
+	}
+
+	.panel {
+		gap: 0.75rem;
+		align-content: start;
+		justify-items: center;
+	}
+
+	.choice {
+		font-family: var(--font-mono);
+	}
+
+	.controls {
+		display: flex;
+		gap: 1.25rem;
+		align-items: flex-start;
+	}
+
+	.control {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: center;
+	}
+
+	.single {
+		font-family: var(--font-mono);
+		font-size: 0.5rem;
+	}
+
+	.chord {
+		--pzm-screen-size: 5rem;
+
+		display: grid;
+		gap: 0.25rem;
+		align-content: center;
+		min-block-size: 5rem;
+		padding-inline: 1.25rem;
+		font-family: var(--font-mono);
+	}
+
+	.name {
+		min-block-size: 1em;
+		font-size: 1.875rem;
+		line-height: 1;
+	}
+
+	.spelling {
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		opacity: 0.7;
+	}
+
+	.keyboard {
+		--pzm-keyboard-size: 12rem;
+	}
+</style>

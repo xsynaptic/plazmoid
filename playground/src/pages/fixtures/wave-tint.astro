@@ -1,39 +1,33 @@
 ---
-import Document from '#components/document.astro';
-import '#styles/playground.css';
+import FixturePage from '#components/fixtures/fixture-page.astro';
 
 // Imported by path because the preview resolves the default tree, which has no warning for the spec to read
 ---
 
-<Document
-	bodyClass="bg-ground text-text"
+<FixturePage
+	class="page"
+	hasOwnLayout={true}
+	heading="The wave tint imported late"
 	scheme="dark"
 	theme="amber"
 	title="plazmoid-ui fixtures, the wave tint imported late"
 >
-	<main class="flex flex-col gap-16 p-16">
-		<h1 class="sr-only">The wave tint imported late</h1>
-		<div class="w-72">
-			<pzm-waveform
-				aria-label="Position"
-				class="[--pzm-waveform-length:100%]"
-				max="300"
-				step="0"
-				value="150"
-			></pzm-waveform>
-		</div>
-		<div class="w-72">
-			<pzm-wavestrip
-				aria-label="Seek"
-				class="[--pzm-wavestrip-length:100%]"
-				max="300"
-				step="0"
-			></pzm-wavestrip>
-		</div>
-		<button class="self-start" id="import-tint" type="button">
-			Import the tint
-		</button>
-	</main>
+	<div class="box">
+		<pzm-waveform
+			aria-label="Position"
+			class="waveform"
+			max="300"
+			step="0"
+			value="150"
+		></pzm-waveform>
+	</div>
+	<div class="box">
+		<pzm-wavestrip aria-label="Seek" class="wavestrip" max="300" step="0"></pzm-wavestrip>
+	</div>
+	<button class="import" id="import-tint" type="button">
+		Import the tint
+	</button>
+
 	<script>
 		import '../../../../packages/plazmoid-ui/dist/dev/define/waveform.js';
 		import '../../../../packages/plazmoid-ui/dist/dev/define/wavestrip.js';
@@ -42,4 +36,29 @@ import '#styles/playground.css';
 			void import('../../../../packages/plazmoid-ui/dist/dev/define/wave-tint.js');
 		});
 	</script>
-</Document>
+</FixturePage>
+
+<style>
+	.page {
+		display: flex;
+		flex-direction: column;
+		gap: 4rem;
+		padding: 4rem;
+	}
+
+	.box {
+		inline-size: 18rem;
+	}
+
+	.waveform {
+		--pzm-waveform-length: 100%;
+	}
+
+	.wavestrip {
+		--pzm-wavestrip-length: 100%;
+	}
+
+	.import {
+		align-self: flex-start;
+	}
+</style>

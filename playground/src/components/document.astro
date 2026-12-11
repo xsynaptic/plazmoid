@@ -2,14 +2,13 @@
 import { Font } from 'astro:assets';
 
 interface Props {
-	bodyClass?: string;
 	description?: string;
 	scheme?: 'dark' | 'light';
 	theme?: string;
 	title: string;
 }
 
-const { bodyClass, description, scheme, theme, title } = Astro.props;
+const { description, scheme, theme, title } = Astro.props;
 
 // The wordmark's dial, with heavier strokes so it reads at 16px
 const favicon = `data:image/svg+xml,${encodeURIComponent(
@@ -31,7 +30,7 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(
 		<title>{title}</title>
 		<slot name="head" />
 	</head>
-	<body class={bodyClass}>
+	<body>
 		<slot />
 	</body>
 </html>

@@ -3,8 +3,11 @@ import Repeat from '@lucide/astro/icons/repeat';
 
 import type { Slug } from '#scripts/controls.ts';
 
+import MeterPair from '#components/meter-pair.astro';
+import NumberScreen from '#components/number-screen.astro';
 import Cell from '#components/specimens/cell.astro';
 import FilterModes from '#components/specimens/filter-modes.astro';
+import SamplePlate from '#components/specimens/sample-plate.astro';
 import Section from '#components/specimens/section.astro';
 import SpecimenGrid from '#components/specimens/specimen-grid.astro';
 import { categories, controls } from '#scripts/controls.ts';
@@ -45,7 +48,7 @@ const shares = [
 		<Cell {...tile('dial')} span="wide">
 			<pzm-dial
 				aria-labelledby="tile-dial"
-				class="[--pzm-dial-size:4rem] [--pzm-dial-scale-font-ratio:0.16]"
+				class="master"
 				default="7"
 				max="10"
 				readout={true}
@@ -60,7 +63,7 @@ const shares = [
 		<Cell {...tile('slider')}>
 			<pzm-slider
 				aria-labelledby="tile-slider"
-				class="[--pzm-slider-length:8rem] [--pzm-slider-size:3.25rem]"
+				class="fader"
 				data-format="db-kill"
 				default="0"
 				max="10"
@@ -81,7 +84,7 @@ const shares = [
 				<pzm-button
 					aria-label={`Hot cue ${String(index + 1)}`}
 					armed={true}
-					class="font-mono"
+					class="hot-cue"
 					latching={true}
 					pressed={index === 1 || undefined}
 					style={{ '--pzm-lit': colour }}
@@ -93,7 +96,7 @@ const shares = [
 		<Cell {...tile('switch')}>
 			<pzm-switch
 				aria-labelledby="tile-switch"
-				class="font-mono text-text uppercase"
+				class="positions"
 				orientation="horizontal"
 				value="off"
 			>
@@ -103,7 +106,7 @@ const shares = [
 			</pzm-switch>
 		</Cell>
 		<Cell {...tile('toggle')}>
-			<pzm-toggle aria-labelledby="tile-toggle" class="font-mono uppercase" value="a">
+			<pzm-toggle aria-labelledby="tile-toggle" class="assign" value="a">
 				<span data-pzm-lit="" data-pzm-value="a">
 					A
 				</span>
@@ -114,12 +117,12 @@ const shares = [
 			</pzm-toggle>
 		</Cell>
 		<Cell {...tile('segmented')} span="wide">
-			<pzm-segmented aria-labelledby="tile-segmented" class="font-mono" value="lp">
+			<pzm-segmented aria-labelledby="tile-segmented" class="mode" value="lp">
 				<FilterModes hasNotch={true} />
 			</pzm-segmented>
 		</Cell>
 		<Cell {...tile('number')}>
-			<div class="pzm-screen w-fit [font-family:var(--pzm-glass-font,var(--font-mono))] [--pzm-screen-inset-ratio:0] [--pzm-screen-size:1.75rem]">
+			<NumberScreen>
 				<pzm-number
 					aria-labelledby="tile-number"
 					data-format="bpm"
@@ -129,7 +132,7 @@ const shares = [
 					step="0.1"
 					value="120"
 				></pzm-number>
-			</div>
+			</NumberScreen>
 		</Cell>
 		<Cell {...tile('xy')} span="wide">
 			<div class="pzm-screen">
@@ -168,11 +171,11 @@ const shares = [
 			></pzm-keyboard>
 		</Cell>
 		<Cell {...tile('split')} span="wide">
-			<pzm-split aria-labelledby="tile-split" class="contents">
+			<pzm-split aria-labelledby="tile-split" class="split">
 				{shares.map((share) => (
 					<pzm-slider
 						aria-label={`Share ${share.label}`}
-						class="[--pzm-slider-length:7rem]"
+						class="share"
 						orientation="vertical"
 						readout={true}
 						value={share.value}
@@ -185,31 +188,26 @@ const shares = [
 <Section title={categories[1].label}>
 	<SpecimenGrid>
 		<Cell {...tile('led')}>
-			<pzm-button
-				aria-labelledby="tile-led"
-				class="font-mono [--pzm-button-font-ratio:0.25]"
-				data-two-colour={true}
-				latching={true}
-			>
+			<pzm-button aria-labelledby="tile-led" class="phase" data-two-colour={true} latching={true}>
 				<span class="pzm-led" data-pzm-lit="ok"></span>
 				<span aria-hidden="true">PH</span>
 			</pzm-button>
 		</Cell>
 		<Cell {...tile('meter')}>
-			<div aria-labelledby="tile-meter" class="flex gap-1" role="group">
+			<MeterPair aria-labelledby="tile-meter" role="group">
 				<pzm-meter></pzm-meter>
 				<pzm-meter></pzm-meter>
-			</div>
+			</MeterPair>
 		</Cell>
 		<Cell {...tile('screen')} span="wide">
-			<div aria-labelledby="tile-screen" class="pzm-screen min-w-30 font-mono text-sm" role="group">
+			<div aria-labelledby="tile-screen" class="pzm-screen reading" role="group">
 				440 Hz
 			</div>
 		</Cell>
 	</SpecimenGrid>
 	<SpecimenGrid size="wide">
 		<Cell {...tile('ticker')}>
-			<div class="pzm-screen w-64 max-w-full font-mono text-sm">
+			<div class="pzm-screen marquee">
 				<pzm-ticker data-ticker={true}>
 					A long title that runs well past the end of the box it sits in
 				</pzm-ticker>
@@ -219,7 +217,7 @@ const shares = [
 			<pzm-wavestrip
 				aria-labelledby="tile-wavestrip"
 				cancellable={true}
-				class="[--pzm-marker-hot:oklch(78%_0.15_85deg)] [--pzm-wavestrip-length:20rem] [--pzm-wavestrip-marker-ratio:0.28]"
+				class="strip"
 				data-format="clock"
 				data-marker-shapes={true}
 				data-markers="30:hot=A 60..95:intro 96:hot=B 150:hot=C 156:hot=D 215:hot=E 260:hot=F~"
@@ -233,7 +231,7 @@ const shares = [
 		<Cell {...tile('waveform')}>
 			<pzm-waveform
 				aria-labelledby="tile-waveform"
-				class="[--pzm-waveform-length:20rem]"
+				class="wave"
 				data-bands="3"
 				data-format="clock-tenths"
 				data-markers="146=Intro 151.5=Second_track 158=Outro~"
@@ -253,35 +251,18 @@ const shares = [
 		</Cell>
 		<Cell {...tile('spectrum')}>
 			<div aria-labelledby="tile-spectrum" class="pzm-screen" role="group">
-				<pzm-spectrum class="[--pzm-spectrum-length:20rem]" data-spectrum-shape="2"></pzm-spectrum>
+				<pzm-spectrum class="spectrum" data-spectrum-shape="2"></pzm-spectrum>
 			</div>
 		</Cell>
 		<Cell {...tile('plate')}>
-			<section aria-labelledby="tile-plate-title" class="pzm-plate grid w-full gap-3 p-4">
-				<h3
-					class="pzm-plate-title font-mono text-[0.625rem] tracking-[0.14em] uppercase"
-					id="tile-plate-title"
-				>
-					Filter
-				</h3>
-				<div class="flex items-center justify-center gap-4">
-					<pzm-dial aria-label="Filter level" value="60"></pzm-dial>
-					<pzm-button aria-label="Filter on" latching={true}>
-						<span class="pzm-led"></span>
-					</pzm-button>
-				</div>
-				<hr class="pzm-plate-rule" />
-				<div class="flex justify-center">
-					<pzm-switch aria-label="Filter sync"></pzm-switch>
-				</div>
-			</section>
+			<SamplePlate id="tile-plate-title" title="Filter" />
 		</Cell>
 	</SpecimenGrid>
 </Section>
 <Section title={categories[2].label}>
 	<SpecimenGrid>
 		<Cell {...tile('ring')}>
-			<span class="pzm-ring [--pzm-ring-size:calc(2rem/0.75)]" data-ring-loop={true}>
+			<span class="pzm-ring loop" data-ring-loop={true}>
 				<pzm-button aria-labelledby="tile-ring" latching={true} pressed={true}>
 					<Repeat aria-hidden="true" />
 				</pzm-button>
@@ -299,3 +280,79 @@ const shares = [
 	import '#scripts/spectrum-frames.ts';
 	import '#scripts/two-colour.ts';
 </script>
+
+<style>
+	.master {
+		--pzm-dial-scale-font-ratio: 0.16;
+		--pzm-dial-size: 4rem;
+	}
+
+	.fader {
+		--pzm-slider-length: 8rem;
+		--pzm-slider-size: 3.25rem;
+	}
+
+	.hot-cue,
+	.mode {
+		font-family: var(--font-mono);
+	}
+
+	.positions {
+		font-family: var(--font-mono);
+		color: var(--text);
+		text-transform: uppercase;
+	}
+
+	.assign {
+		font-family: var(--font-mono);
+		text-transform: uppercase;
+	}
+
+	.split {
+		display: contents;
+	}
+
+	.share {
+		--pzm-slider-length: 7rem;
+	}
+
+	.phase {
+		--pzm-button-font-ratio: 0.25;
+
+		font-family: var(--font-mono);
+	}
+
+	.reading,
+	.marquee {
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	.reading {
+		min-inline-size: 7.5rem;
+	}
+
+	.marquee {
+		inline-size: 16rem;
+		max-inline-size: 100%;
+	}
+
+	.strip {
+		--pzm-marker-hot: oklch(78% 0.15 85deg);
+		--pzm-wavestrip-length: 20rem;
+		--pzm-wavestrip-marker-ratio: 0.28;
+	}
+
+	.wave {
+		--pzm-waveform-length: 20rem;
+	}
+
+	.spectrum {
+		--pzm-spectrum-length: 20rem;
+	}
+
+	.loop {
+		--pzm-ring-size: calc(2rem / 0.75);
+	}
+</style>

@@ -1,5 +1,5 @@
 ---
-import Label from '#components/replica/label.astro';
+import Labelled from '#components/replica/labelled.astro';
 
 interface Props {
 	data?: Record<string, string>;
@@ -27,23 +27,11 @@ const {
 	size = 'small',
 } = Astro.props;
 
-const sizeClass = {
-	large: '[--pzm-button-size:2.5rem]',
-	medium: '[--pzm-button-size:1.75rem]',
-	small: '[--pzm-button-size:1.25rem]',
-}[size];
-
 // Astro writes `false` as a string, which still sets a boolean attribute
 const mode = isMomentary ? { momentary: '' } : { latching: '' };
 ---
 
-<div
-	class:list={[
-		'grid justify-items-center gap-1',
-		sizeClass,
-		{ '[--pzm-button-radius-ratio:0.5]': isRound },
-	]}
->
+<Labelled class:list={[size, { round: isRound }]} id={id} label={label}>
 	{hasTwoColourLed ? (
 		<pzm-button
 			aria-labelledby={labelledby}
@@ -64,5 +52,22 @@ const mode = isMomentary ? { momentary: '' } : { latching: '' };
 			{hasLed ? <span class="pzm-led"></span> : undefined}
 		</pzm-button>
 	)}
-	<Label id={id} text={label} />
-</div>
+</Labelled>
+
+<style>
+	.small {
+		--pzm-button-size: 1.25rem;
+	}
+
+	.medium {
+		--pzm-button-size: 1.75rem;
+	}
+
+	.large {
+		--pzm-button-size: 2.5rem;
+	}
+
+	.round {
+		--pzm-button-radius-ratio: 0.5;
+	}
+</style>
