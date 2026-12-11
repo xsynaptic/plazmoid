@@ -11,6 +11,7 @@
 	container-type: inline-size;
 	background-color: var(--pzm-surface);
 	border-top: 1px solid var(--pzm-bar-border);
+	isolation: isolate;
 }
 
 /* On the pseudo-element, since the overlay sits inside the bar and would inherit them */

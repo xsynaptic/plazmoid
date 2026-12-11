@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.24.2
+
+### Patch Changes
+
+- The bar's `--pzm-texture` layer now shows above its background.
+
 ## 0.24.1
 
 ### Patch Changes
