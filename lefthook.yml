@@ -9,6 +9,8 @@ pre-push:
   jobs:
     - name: gate
       run: pnpm check
+    - name: templates
+      run: pnpm -F @playground/plazmoid-ui check-astro
     - name: perf
       run: pnpm check-perf
 

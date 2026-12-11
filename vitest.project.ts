@@ -1,3 +1,5 @@
+import type { UserWorkspaceConfig } from 'vitest/config';
+
 import { fileURLToPath } from 'node:url';
 import { configDefaults, defineProject } from 'vitest/config';
 
@@ -14,20 +16,38 @@ export function strykerTimeout(timeout: number): number {
 	return isUnderStryker ? 0 : timeout;
 }
 
+type TestFiles = Pick<NonNullable<UserWorkspaceConfig['test']>, 'include' | 'isolate' | 'projects'>;
+
+export function sharedFiles(include: string): TestFiles {
+	return { include: [include], isolate: false };
+}
+
+// Vitest adds a project's `include` to its parent's, so a config that uses this sets no `include` of its own
+export function sharedAndIsolatedFiles(include: string): TestFiles {
+	const isolated = include.replace(/\.test\.ts$/, '.isolated.test.ts');
+
+	return {
+		projects: [
+			{ test: { exclude: [isolated], include: [include], isolate: false, name: 'shared' } },
+			{ test: { include: [isolated], name: 'isolated' } },
+		],
+	};
+}
+
 // Stryker loads a package's config on its own from the repository root, so the root is pinned to the package
-export function sourceProject(name: string, root: string) {
+export function sourceProject(name: string, root: string, files: TestFiles) {
 	return defineProject({
 		root,
 		test: {
 			environment: 'happy-dom',
 			environmentOptions: { happyDOM: { settings: { enableCSSFileLoading: true } } },
 			exclude: strykerTest.exclude,
-			include: ['src/**/*.test.ts'],
 			name,
 			restoreMocks: true,
 			setupFiles: strykerTest.setupFiles,
 			testTimeout: strykerTimeout(5000),
 			unstubGlobals: true,
+			...files,
 		},
 	});
 }

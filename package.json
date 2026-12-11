@@ -19,7 +19,7 @@
 		"build": "pnpm --filter './packages/*' build",
 		"check-models": "node verify/models/check-models.ts",
 		"check-perf": "pnpm build && size-limit --silent && pnpm -F @playground/plazmoid-ui test-trace",
-		"check-types": "tsc --noEmit && pnpm --recursive check-types",
+		"check-types": "tsc --noEmit && pnpm --recursive --no-sort --workspace-concurrency=Infinity check-types",
 		"test": "pnpm build && vitest run",
 		"test-e2e": "pnpm build && pnpm -F @playground/plazmoid-ui test-e2e",
 		"test-e2e-full": "pnpm build && pnpm -F @playground/plazmoid-ui test-e2e-full",

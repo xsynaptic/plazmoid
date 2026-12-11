@@ -47,17 +47,17 @@ function isRoomy(interval: number, request: TickRequest): boolean {
 	return isValid(interval) && interval * request.pixelsPerSecond >= Math.max(1, request.gapPx);
 }
 
+function isWholeTimes(at: number, interval: number): boolean {
+	return Math.round(at / interval) * interval === at;
+}
+
 test.prop([anyRequest], runs)(
 	'each tick is its interval times a whole number, in the track’s own time',
 	(request) => {
 		const { major, minor } = waveTicks(request);
 
-		for (const at of minor) {
-			expect(Math.round(at / request.minorSeconds) * request.minorSeconds).toBe(at);
-		}
-		for (const at of major) {
-			expect(Math.round(at / request.majorSeconds) * request.majorSeconds).toBe(at);
-		}
+		expect(minor.filter((at) => !isWholeTimes(at, request.minorSeconds))).toEqual([]);
+		expect(major.filter((at) => !isWholeTimes(at, request.majorSeconds))).toEqual([]);
 	},
 );
 
@@ -70,22 +70,31 @@ test.prop([anyRequest], runs)(
 
 		for (const tier of [major, minor]) {
 			expect(tier).toEqual(tier.toSorted((first, second) => first - second));
-			for (const at of tier) {
-				expect(at).toBeGreaterThan(low);
-				expect(at).toBeLessThan(high);
-				expect(at).toBeGreaterThanOrEqual(from - slack);
-				expect(at).toBeLessThanOrEqual(to + slack);
-			}
+			expect(
+				tier.filter((at) => !(at > low && at < high && at >= from - slack && at <= to + slack)),
+			).toEqual([]);
 		}
 	},
 );
 
+function sharedTimes(minor: ReadonlyArray<number>, major: ReadonlyArray<number>): Array<number> {
+	const majors = major.toSorted((first, second) => first - second);
+	const minors = minor.toSorted((first, second) => first - second);
+	const shared: Array<number> = [];
+	let index = 0;
+
+	for (const at of minors) {
+		while (index < majors.length && (majors[index] ?? 0) <= at - 1e-6) index += 1;
+		if (index < majors.length && Math.abs((majors[index] ?? 0) - at) < 1e-6) shared.push(at);
+	}
+
+	return shared;
+}
+
 test.prop([anyRequest], runs)('no minor tick shares a time with a major tick', (request) => {
 	const { major, minor } = waveTicks(request);
 
-	for (const at of minor) {
-		expect(major.some((majorAt) => Math.abs(majorAt - at) < 1e-6)).toBe(false);
-	}
+	expect(sharedTimes(minor, major)).toEqual([]);
 });
 
 test.prop([anyRequest], runs)(
@@ -102,10 +111,8 @@ function isMultiple(at: number, interval: number): boolean {
 	return Math.abs(at / interval - Math.round(at / interval)) < 1e-6;
 }
 
-function expectSteps(times: ReadonlyArray<number>, compare: (step: number) => void): void {
-	for (const [index, at] of times.entries()) {
-		if (index > 0) compare(at - (times[index - 1] ?? 0));
-	}
+function stepsOf(times: ReadonlyArray<number>): Array<number> {
+	return times.slice(1).map((at, index) => at - (times[index] ?? 0));
 }
 
 test.prop([anyRequest], runs)(
@@ -125,12 +132,12 @@ test.prop([anyRequest], runs)(
 				...new Set([...times, ...major.filter((at) => isMultiple(at, interval))]),
 			].toSorted((first, second) => first - second);
 
-			expectSteps(covered, (step) => {
-				expect(step).toBeCloseTo(interval, 6);
-			});
-			expectSteps([from, ...covered, to], (step) => {
-				expect(step).toBeLessThanOrEqual(interval + 1e-6);
-			});
+			expect(
+				stepsOf(covered).filter((step) => !(Math.abs(step - interval) < 10 ** -6 / 2)),
+			).toEqual([]);
+			expect(stepsOf([from, ...covered, to]).filter((step) => !(step <= interval + 1e-6))).toEqual(
+				[],
+			);
 		}
 	},
 );

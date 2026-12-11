@@ -371,22 +371,27 @@ test('the first named position turns an on/off toggle into a radio group', async
 
 test('legends outside warn once past three positions, and not at three', async () => {
 	const warn = vi.spyOn(console, 'warn').mockReturnValue();
+	const legendWarnings = (): Array<string> =>
+		warn.mock.calls
+			.map(([message]) => String(message))
+			.filter((message) => message.includes('legends="outside"'));
 
 	await mountToggle('legends="outside" value="off"');
-	expect(warn).not.toHaveBeenCalled();
+	expect(legendWarnings()).toEqual([]);
 
 	const { control } = await mountToggle(
 		'legends="outside" value="off"',
 		`${abc}<span data-pzm-value="c">C</span>`,
 	);
 
-	expect(warn).toHaveBeenCalledOnce();
-	expect(warn.mock.calls[0]?.[0]).toContain('this one has 4');
+	expect(legendWarnings()).toEqual([
+		'<pzm-toggle> lays out legends="outside" for two or three positions, and this one has 4',
+	]);
 
 	control.value = 'c';
 	await nextTask();
 
-	expect(warn).toHaveBeenCalledOnce();
+	expect(legendWarnings()).toHaveLength(1);
 });
 
 const duck = /* HTML */ `

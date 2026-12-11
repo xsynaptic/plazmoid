@@ -1,5 +1,11 @@
 import { defineProject } from 'vitest/config';
 
 export default defineProject({
-	test: { environment: 'node', name: 'wavedata', restoreMocks: true, unstubGlobals: true },
+	test: {
+		environment: 'node',
+		isolate: false,
+		name: 'wavedata',
+		restoreMocks: true,
+		unstubGlobals: true,
+	},
 });

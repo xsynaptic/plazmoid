@@ -39,6 +39,7 @@ Tokens, hook classes, attributes, events and state names are the API. Renaming o
 - Run `pnpm test-e2e` from the root after changing a gesture, a control's naming, or its drawn parts; reach for `pnpm test-e2e-full` when a change is engine-specific. Both run the playground's Playwright suite and neither is in the gate.
 - The phone project runs only tests tagged `@mobile`. A test that depends on touch, viewport width, 3dppx or a pointer that cannot hover carries the tag; when unsure, tag it.
 - Choose inputs that move the arithmetic: `step` other than 1, `min` other than 0. Listen for `input` and `change` on a parent, as consumers do; bubbling is API.
+- A test that spies on `console.warn` asserts only its own messages; the missing-stylesheet warning goes to whichever test first mounts the control
 - A unit test checks a data attribute with `element.dataset.name !== undefined`. In happy-dom `Object.hasOwn(element.dataset, …)` is always false, and the lint autofix `unicorn/prefer-dom-node-dataset` rewrites `hasAttribute('data-…')` into that form.
 
 ## README

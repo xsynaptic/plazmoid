@@ -5,6 +5,7 @@ export default defineProject({
 	test: {
 		environment: 'happy-dom',
 		include: ['test/**/*.test.ts'],
+		isolate: false,
 		name: 'playground',
 		restoreMocks: true,
 		unstubGlobals: true,

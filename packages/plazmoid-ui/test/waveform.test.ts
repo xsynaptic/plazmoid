@@ -278,6 +278,10 @@ test('a tint asked for by the stylesheet warns once while the bands miss their m
 	const { flushFrames } = installCanvasFakes();
 	const { waveform } = mountWaveform('max="300" step="0" value="100"');
 	const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined);
+	const mediansWarnings = (): Array<string> =>
+		warn.mock.calls
+			.map(([message]) => String(message))
+			.filter((message) => message.includes('bands.medians'));
 	const canvas = waveform.querySelector('canvas');
 	assert(canvas, 'The waveform drew no canvas');
 
@@ -286,8 +290,7 @@ test('a tint asked for by the stylesheet warns once while the bands miss their m
 	canvas.style.setProperty('--_pzm-waveform-tint-hue', 'spectral');
 	canvas.dispatchEvent(new Event('transitionrun'));
 	for (let frame = 0; frame < 4; frame += 1) flushFrames();
-	expect(warn).toHaveBeenCalledTimes(1);
-	expect(warn.mock.calls[0]?.[0]).toContain('bands.medians');
+	expect(mediansWarnings()).toEqual(['<pzm-waveform> draws untinted until `bands.medians` is set']);
 
 	waveform.bands = {
 		bandCount: 2,
@@ -296,7 +299,7 @@ test('a tint asked for by the stylesheet warns once while the bands miss their m
 		medians: [9, 9],
 	};
 	for (let frame = 0; frame < 4; frame += 1) flushFrames();
-	expect(warn).toHaveBeenCalledTimes(1);
+	expect(mediansWarnings()).toHaveLength(1);
 });
 
 test('the same bands written again with medians added in place draw the tint', () => {

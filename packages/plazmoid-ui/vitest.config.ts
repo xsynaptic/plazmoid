@@ -1,6 +1,6 @@
 import { defineProject } from 'vitest/config';
 
-import { strykerTest, strykerTimeout } from '../../vitest.project.ts';
+import { sharedAndIsolatedFiles, strykerTest, strykerTimeout } from '../../vitest.project.ts';
 
 export default defineProject({
 	define: { __DEV__: 'true' },
@@ -8,11 +8,11 @@ export default defineProject({
 	test: {
 		environment: 'happy-dom',
 		exclude: strykerTest.exclude,
-		include: ['test/**/*.test.ts'],
 		name: 'ui',
 		restoreMocks: true,
 		setupFiles: ['test/setup.ts', ...strykerTest.setupFiles],
 		testTimeout: strykerTimeout(15_000),
 		unstubGlobals: true,
+		...sharedAndIsolatedFiles('test/**/*.test.ts'),
 	},
 });

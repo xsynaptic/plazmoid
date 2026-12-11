@@ -21,12 +21,13 @@ Add to this file only what an agent can't infer from the code and config.
 - Lefthook is the gate and there is no CI: `pnpm check` reports, `pnpm fix` autofixes then rechecks. The gate is green, so anything it reports is yours
 - Some files have a formal model in `verify/models/`. Before changing a file, `grep -rl <path> verify/` shows whether a model names it; if one does, keep the model in step and run `pnpm check-models` (needs Docker)
 - The player's Playwright projects run on demand: `pnpm test-e2e-player` synthesizes its audio fixtures with ffmpeg, builds, then runs them. Run it after changing core's `engine/`, `store/` or `page-controls.ts`, or anything the player renders; the page they drive is the playground's `/player/`
-- `pnpm check-perf` runs on pre-push: the `.size-limit.json` budgets and the `@trace` Playwright specs, which assert counts from a Chrome trace, never durations. Raise a budget in the change that grows it
+- `pnpm check-perf` runs on pre-push, after `astro check`: the `.size-limit.json` budgets and the `@trace` Playwright specs, which assert counts from a Chrome trace, never durations. Raise a budget in the change that grows it
 
 ## Tests
 
 - A test earns its place by failing on a plausible bug. One that reads back template markup, or restates a constant as a table, fails only when someone edits that line
 - Unit tests run in happy-dom, which has no layout, computed styles, canvas, popover or `ElementInternals`: test geometry as pure functions and mock `getBoundingClientRect` for pointer maths
+- Test files share workers, so one that asserts a first registration or a warn-once, registers tags from `dist`, or uses `vi.mock` is named `*.isolated.test.ts` to get a fresh one
 - E2E covers only what needs a real engine: trusted input, computed CSS, focus, forced colours, forms
 - `pnpm stryker-file <file>` audits a pure module's tests in core, the player or plazmoid-ui, property tests above all, when the module is written or reworked. Read the survivors, not the score, and confirm one with `pnpm stryker-confirm <file>:<line>-<line>` before writing a test for it
 
