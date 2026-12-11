@@ -329,7 +329,11 @@
 			inset: 16%;
 			background:
 				conic-gradient(
-					from calc(var(--_pzm-dial-face-drift) * var(--_pzm-dial-angle) - var(--_pzm-light-tilt)),
+					from
+						calc(
+							var(--_pzm-dial-face-drift) * var(--_pzm-dial-angle) - var(--_pzm-light-tilt) +
+								var(--_pzm-sheen-turn)
+						),
 					color-mix(
 						in srgb,
 						var(--_pzm-shine) calc(16% * var(--_pzm-relief) * var(--_pzm-gloss)),

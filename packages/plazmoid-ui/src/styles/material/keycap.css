@@ -1,21 +1,11 @@
 @layer pzm.material {
+	.pzm-button,
+	.pzm-segmented {
+		/* No floor, so a well reads as a soft dent in whatever it sits on */
+		--_pzm-well-floor: var(--pzm-well, transparent);
+	}
+
 	:is(.pzm-button, .pzm-segmented, .pzm-toggle) {
-		--_pzm-well-floor: var(
-			--pzm-well,
-			linear-gradient(
-				var(--_pzm-light-fall),
-				color-mix(
-					in oklab,
-					color-mix(in oklab, var(--_pzm-unlit) 55%, #000) calc(100% * var(--_pzm-relief)),
-					transparent
-				),
-				color-mix(
-					in oklab,
-					color-mix(in oklab, var(--_pzm-unlit) 85%, #000) calc(100% * var(--_pzm-relief)),
-					transparent
-				)
-			)
-		);
 		--_pzm-engraving: drop-shadow(
 				calc(-0.4 * var(--_pzm-cast-x)) calc(-0.4 * var(--_pzm-cast-y)) calc(0.4 * var(--_pzm-unit))
 					color-mix(in srgb, var(--_pzm-shade) calc(30% * var(--_pzm-relief)), transparent)
@@ -24,6 +14,18 @@
 				calc(0.3 * var(--_pzm-cast-x)) calc(0.3 * var(--_pzm-cast-y)) 0
 					color-mix(in srgb, var(--_pzm-shine) calc(7% * var(--_pzm-relief)), transparent)
 			);
+	}
+
+	/* A toggle's track keeps a floor of plain shade, so it reads as a slot on any surface */
+	.pzm-toggle {
+		--_pzm-well-floor: var(
+			--pzm-well,
+			linear-gradient(
+				var(--_pzm-light-fall),
+				color-mix(in srgb, var(--_pzm-shade) calc(35% * var(--_pzm-relief)), transparent),
+				color-mix(in srgb, var(--_pzm-shade) calc(15% * var(--_pzm-relief)), transparent)
+			)
+		);
 	}
 
 	/* On the option rather than the strip, where forced colours clear the drop shade */

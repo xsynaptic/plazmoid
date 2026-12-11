@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.23.0
+
+### Minor Changes
+
+- The round buttons stop setting `--pzm-button-face-radius-ratio`, which plazmoid-ui removed.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.43.0
+
 ## 0.22.0
 
 ### Minor Changes

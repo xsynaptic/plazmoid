@@ -47,8 +47,9 @@
 			color-mix(in oklab, var(--_pzm-cap) calc(100% - 15% * var(--_pzm-relief)), var(--_pzm-shade)),
 			color-mix(in oklab, var(--_pzm-cap) calc(100% - 10% * var(--_pzm-relief)), var(--_pzm-shine))
 		);
+		--_pzm-sheen-turn: var(--pzm-sheen-turn, 0deg);
 		--_pzm-sheen: linear-gradient(
-			calc(var(--_pzm-light-fall) - 58deg),
+			calc(var(--_pzm-light-fall) - 58deg + var(--_pzm-sheen-turn)),
 			transparent 20%,
 			color-mix(
 					in srgb,

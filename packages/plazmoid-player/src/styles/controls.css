@@ -62,7 +62,6 @@ pzm-root [data-pzm-icon] {
 .pzm-button-primary {
 	--pzm-button-px: var(--pzm-button-px-primary);
 	--pzm-button-busy-delay: 400ms;
-	--pzm-button-face-radius-ratio: 0.5;
 	--pzm-button-radius-ratio: 0.5;
 	--pzm-button-spinner: var(--pzm-loader);
 	--pzm-button-spinner-unlit: var(--pzm-loader-track);

@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.43.0
+
+### Minor Changes
+
+- `--pzm-button-face-radius-ratio` is removed: a button's face now follows its cap, and `--pzm-button-radius-ratio` measures the cap, so a well no longer eats into its corner. Buttons, segmented strips and toggles share one softer well, with no floor under a button or strip and plain shade under a toggle's track. New: `--pzm-sheen-turn` turns the sheen of a keycap, slider cap or dial.
+
 ## 0.42.0
 
 ### Minor Changes

@@ -83,10 +83,6 @@
 		--_pzm-button-gap-ratio: var(--pzm-button-gap-ratio, 0);
 		--_pzm-button-radius-ratio: var(--pzm-button-radius-ratio, 0.2);
 		--_pzm-button-bevel-ratio: var(--pzm-button-bevel-ratio, 0.075);
-		--_pzm-button-face-radius-ratio: var(--pzm-button-face-radius-ratio, 0.15);
-		--_pzm-button-face-radius-own: calc(
-			var(--_pzm-button-size) * var(--pzm-button-face-radius-ratio)
-		);
 		--_pzm-button-icon-ratio: var(--pzm-button-icon-ratio, 0.5);
 		--_pzm-button-led-ratio: var(--pzm-button-led-ratio, 0.2);
 		--_pzm-button-led-icon-ratio: var(--pzm-button-led-icon-ratio, 0.35);
@@ -98,12 +94,22 @@
 		--_pzm-button-press-scale: var(--pzm-button-press-scale, 0.985);
 		--_pzm-button-latched-scale: var(--pzm-button-latched-scale, var(--_pzm-button-press-scale));
 		--_pzm-unit: calc(var(--_pzm-button-size) / 32);
-		--_pzm-button-radius-own: calc(var(--_pzm-button-size) * var(--pzm-button-radius-ratio));
+		--_pzm-button-gap: calc(var(--_pzm-button-size) * var(--_pzm-button-gap-ratio));
+
+		/* The ratio measures the cap, so a well grows around the cap rather than into its corner */
+		--_pzm-button-cap-height: calc(var(--_pzm-button-size) - 2 * var(--_pzm-button-gap));
+		--_pzm-button-radius-own: calc(
+			var(--_pzm-button-cap-height) * var(--pzm-button-radius-ratio) + var(--_pzm-button-gap)
+		);
 		--_pzm-button-corner: var(
 			--_pzm-button-radius-own,
-			var(--pzm-radius, calc(var(--_pzm-button-size) * var(--_pzm-button-radius-ratio)))
+			var(
+				--pzm-radius,
+				calc(
+					var(--_pzm-button-cap-height) * var(--_pzm-button-radius-ratio) + var(--_pzm-button-gap)
+				)
+			)
 		);
-		--_pzm-button-gap: calc(var(--_pzm-button-size) * var(--_pzm-button-gap-ratio));
 		--_pzm-keycap-depth: calc(var(--_pzm-button-size) * var(--_pzm-button-depth-ratio));
 
 		/* Both stay invalid while `--pzm-button-spinner` is unset, which is what leaves a busy button to pulse */
@@ -284,19 +290,7 @@
 	.pzm-button-cap {
 		--_pzm-keycap-corner: max(0px, var(--_pzm-button-corner) - var(--_pzm-button-gap));
 		--_pzm-keycap-bevel: calc(var(--_pzm-button-size) * var(--_pzm-button-bevel-ratio));
-
-		/* Invalid without the shared radius; with it the face follows the cap's corner, as an option's does */
-		--_pzm-button-face-follow: max(
-			0px,
-			var(--_pzm-keycap-corner) - var(--_pzm-keycap-bevel) + 0 * var(--pzm-radius)
-		);
-		--_pzm-keycap-face-corner: var(
-			--_pzm-button-face-radius-own,
-			var(
-				--_pzm-button-face-follow,
-				calc(var(--_pzm-button-size) * var(--_pzm-button-face-radius-ratio))
-			)
-		);
+		--_pzm-keycap-face-corner: max(0px, var(--_pzm-keycap-corner) - var(--_pzm-keycap-bevel));
 
 		position: absolute;
 		inset: var(--_pzm-button-gap);

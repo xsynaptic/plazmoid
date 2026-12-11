@@ -54,7 +54,6 @@
 
 .pzm-button-pill {
 	--pzm-button-bevel-ratio: 0;
-	--pzm-button-face-radius-ratio: 0.5;
 	--pzm-button-radius-ratio: 0.5;
 	--pzm-cap: var(--pzm-pill);
 	--pzm-cap-disabled: var(--pzm-pill-inert);

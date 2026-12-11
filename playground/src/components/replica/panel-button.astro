@@ -41,7 +41,7 @@ const mode = isMomentary ? { momentary: '' } : { latching: '' };
 	class:list={[
 		'grid justify-items-center gap-1',
 		sizeClass,
-		{ '[--pzm-button-face-radius-ratio:0.5] [--pzm-button-radius-ratio:0.5]': isRound },
+		{ '[--pzm-button-radius-ratio:0.5]': isRound },
 	]}
 >
 	{hasTwoColourLed ? (

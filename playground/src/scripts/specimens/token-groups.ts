@@ -158,7 +158,6 @@ export const tokenGroups: Array<TokenGroup> = [
 			range('gap', '--pzm-button-gap-ratio', [0, 0.15, 0.005]),
 			range('corner', '--pzm-button-radius-ratio', [0, 0.5, 0.01]),
 			range('bevel', '--pzm-button-bevel-ratio', [0, 0.25, 0.005]),
-			range('face corner', '--pzm-button-face-radius-ratio', [0, 0.5, 0.01]),
 			range('icon', '--pzm-button-icon-ratio', [0.2, 0.8, 0.01]),
 			range('led', '--pzm-button-led-ratio', [0.1, 0.4, 0.01]),
 			range('icon with led', '--pzm-button-led-icon-ratio', [0.15, 0.6, 0.01]),

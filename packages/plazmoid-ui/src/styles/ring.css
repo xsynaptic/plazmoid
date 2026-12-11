@@ -71,7 +71,6 @@
 	/* fallow-ignore-next-line css-selector-complexity -- the ring sizes only the button its own child draws, not one wrapped deeper */
 	.pzm-ring > * > .pzm-button {
 		--_pzm-button-radius-own: calc(var(--_pzm-button-size) / 2);
-		--_pzm-button-face-radius-ratio: 0.5;
 
 		inline-size: var(--_pzm-button-size);
 	}
