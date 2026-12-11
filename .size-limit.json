@@ -1,0 +1,32 @@
+[
+	{
+		"name": "plazmoid-ui, every export",
+		"path": "packages/plazmoid-ui/dist/default/index.js",
+		"import": "*",
+		"limit": "47.5 kB"
+	},
+	{
+		"name": "plazmoid-ui, the button defined alone",
+		"path": "packages/plazmoid-ui/dist/default/define/button.js",
+		"limit": "5 kB"
+	},
+	{
+		"name": "plazmoid-player, started from Astro",
+		"path": "packages/plazmoid-player/dist/astro.js",
+		"import": "{ startAstroPlayer }",
+		"limit": "72 kB"
+	},
+	{
+		"name": "plazmoid-player, started from Astro, without its peers",
+		"path": "packages/plazmoid-player/dist/astro.js",
+		"import": "{ startAstroPlayer }",
+		"ignore": ["@xsynaptic/plazmoid-ui", "@xsynaptic/plazmoid-core"],
+		"limit": "23.7 kB"
+	},
+	{
+		"name": "plazmoid-ui, every stylesheet",
+		"path": "packages/plazmoid-ui/dist/styles/**/*.css",
+		"disablePlugins": ["@size-limit/rolldown"],
+		"limit": "46 kB"
+	}
+]

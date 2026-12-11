@@ -21,6 +21,7 @@ Add to this file only what an agent can't infer from the code and config.
 - Lefthook is the gate and there is no CI: `pnpm check` reports, `pnpm fix` autofixes then rechecks. The gate is green, so anything it reports is yours
 - Some files have a formal model in `verify/models/`. Before changing a file, `grep -rl <path> verify/` shows whether a model names it; if one does, keep the model in step and run `pnpm check-models` (needs Docker)
 - The player's Playwright projects run on demand: `pnpm test-e2e-player` synthesizes its audio fixtures with ffmpeg, builds, then runs them. Run it after changing core's `engine/`, `store/` or `page-controls.ts`, or anything the player renders; the page they drive is the playground's `/player/`
+- `pnpm check-perf` runs on pre-push: the `.size-limit.json` budgets and the `@trace` Playwright specs, which assert counts from a Chrome trace, never durations. Raise a budget in the change that grows it
 
 ## Tests
 

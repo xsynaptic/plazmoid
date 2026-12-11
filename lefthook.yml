@@ -5,9 +5,12 @@ pre-commit:
       run: pnpm exec prettier --check --ignore-unknown {staged_files}
 
 pre-push:
+  piped: true
   jobs:
     - name: gate
       run: pnpm check
+    - name: perf
+      run: pnpm check-perf
 
 check:
   piped: true
