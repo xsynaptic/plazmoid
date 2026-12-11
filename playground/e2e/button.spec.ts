@@ -50,9 +50,8 @@ function lightAt(
 
 				const drawn = getComputedStyle(head, '::before');
 				const half = Number(drawn.width.replace('px', '')) / 2;
-				const [, rise = '0px'] = drawn.translate.split(' ', 2);
 
-				probe.style.cssText = `position: absolute; top: ${String(Number(drawn.top.replace('px', '')) + half + Number(rise.replace('px', '')))}px; left: ${String(Number(drawn.left.replace('px', '')) + half)}px`;
+				probe.style.cssText = `position: absolute; top: ${String(Number(drawn.top.replace('px', '')) + half)}px; left: ${String(Number(drawn.left.replace('px', '')) + half)}px`;
 
 				const capBox = cap.getBoundingClientRect();
 				const probeBox = probe.getBoundingClientRect();
@@ -241,7 +240,8 @@ test(
 			});
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 
-			await expect(part).toHaveCSS('animation-name', 'pzm-button-spinner-appear, pzm-button-busy');
+			await expect(part).toHaveCSS('animation-name', 'pzm-button-spinner-appear');
+			await expect(part.locator('> span')).toHaveCSS('animation-name', 'pzm-button-busy');
 			expect(
 				await part.evaluate(
 					(element) =>

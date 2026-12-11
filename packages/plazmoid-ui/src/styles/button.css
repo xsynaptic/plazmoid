@@ -76,47 +76,51 @@
 
 @keyframes pzm-button-spinner-rise {
 	0% {
-		translate: 0 0;
+		transform: none;
 		animation-timing-function: linear;
 	}
 
 	17.537% {
-		translate: 0 0;
+		transform: none;
 		animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
 	}
 
 	25% {
-		translate: 0 var(--_pzm-button-spinner-corner);
+		transform: translateY(var(--_pzm-button-spinner-corner));
 		animation-timing-function: linear;
 	}
 
 	42.537% {
-		translate: 0 calc(var(--_pzm-button-spinner-height) - var(--_pzm-button-spinner-corner));
+		transform: translateY(
+			calc(var(--_pzm-button-spinner-height) - var(--_pzm-button-spinner-corner))
+		);
 		animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
 	}
 
 	50% {
-		translate: 0 var(--_pzm-button-spinner-height);
+		transform: translateY(var(--_pzm-button-spinner-height));
 		animation-timing-function: linear;
 	}
 
 	67.537% {
-		translate: 0 var(--_pzm-button-spinner-height);
+		transform: translateY(var(--_pzm-button-spinner-height));
 		animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
 	}
 
 	75% {
-		translate: 0 calc(var(--_pzm-button-spinner-height) - var(--_pzm-button-spinner-corner));
+		transform: translateY(
+			calc(var(--_pzm-button-spinner-height) - var(--_pzm-button-spinner-corner))
+		);
 		animation-timing-function: linear;
 	}
 
 	92.537% {
-		translate: 0 var(--_pzm-button-spinner-corner);
+		transform: translateY(var(--_pzm-button-spinner-corner));
 		animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
 	}
 
 	100% {
-		translate: 0 0;
+		transform: none;
 	}
 }
 
@@ -148,7 +152,7 @@
 	}
 
 	/* fallow-ignore-next-line css-selector-complexity -- pads a text legend before the button is defined, from children only a relational check can read */
-	pzm-button:not(:defined, [hidden]):has(> :not(svg, .pzm-led, [data-pzm-button-stacked])) {
+	pzm-button:not(:defined, [hidden]):has(> :not(svg, .pzm-led, [data-pzm-stacked])) {
 		padding-inline: calc(var(--_pzm-button-size) * var(--pzm-button-padding-ratio, 0.25));
 	}
 
@@ -161,7 +165,7 @@
 	}
 
 	/* fallow-ignore-next-line css-selector-complexity -- hides a stacked legend before the button is defined, when no drawn part exists to hang it on */
-	:where(pzm-button:not(:defined)) > [data-pzm-button-stacked] {
+	:where(pzm-button:not(:defined)) > [data-pzm-stacked] {
 		display: none;
 	}
 
@@ -302,7 +306,7 @@
 			--_pzm-button-latched-ink: var(--_pzm-button-latched-lift, var(--_pzm-lit));
 		}
 
-		/* fallow-ignore-next-line css-selector-complexity -- only the legends the button manages, its cap's direct children, swap on a press */
+		/* fallow-ignore-next-line css-selector-complexity -- only the legends the button manages, its cap's direct children, swap on a press, and hiding them through a property would need a display value to restore */
 		& .pzm-button-cap > [data-pzm-when='released'] {
 			display: none;
 		}
@@ -394,7 +398,7 @@
 		}
 
 		/* fallow-ignore-next-line css-selector-complexity -- a text legend is whichever child is not an icon, an LED or a stacked legend */
-		& > :not(svg, .pzm-led, .pzm-button-spinner, [data-pzm-button-stacked]) {
+		& > :not(svg, .pzm-led, .pzm-button-spinner, [data-pzm-stacked]) {
 			padding-inline: calc(var(--_pzm-button-size) * var(--_pzm-button-padding-ratio));
 			font-size: var(
 				--_pzm-button-font-own,
@@ -404,7 +408,7 @@
 			white-space: nowrap;
 		}
 
-		& > [data-pzm-button-stacked] {
+		& > [data-pzm-stacked] {
 			position: absolute;
 			inset: 0;
 			inline-size: max-content;
@@ -509,22 +513,19 @@
 		/* Not held once run: a held opacity animation drew the part offscreen every frame */
 		animation: pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) backwards;
 
-		/* Starts at full strength as the fade ends, so the head never jumps */
-		@media (prefers-reduced-motion: reduce) {
-			animation:
-				pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) backwards,
-				pzm-button-busy 1.6s ease-in-out calc(var(--pzm-button-busy-delay, 0s) + 150ms) infinite
-					alternate-reverse;
-		}
-
 		& > span {
 			position: absolute;
 			inset: var(--_pzm-button-spinner-inset);
 			animation: pzm-button-spinner-spin
 				calc(var(--_pzm-button-spinner-lap) * var(--_pzm-button-spinner-round)) linear infinite;
 
+			/*
+			 * On the child, because Chrome runs two opacity animations on one element on the main thread. It starts at
+			 * full strength as the fade ends, so the head never jumps
+			 */
 			@media (prefers-reduced-motion: reduce) {
-				animation: none;
+				animation: pzm-button-busy 1.6s ease-in-out calc(var(--pzm-button-busy-delay, 0s) + 150ms)
+					infinite alternate-reverse;
 			}
 		}
 
@@ -555,7 +556,11 @@
 			var(--_pzm-button-spinner-round) * var(--_pzm-button-spinner-index) *
 				var(--_pzm-button-spinner-step) * -3.6deg
 		);
-		animation: pzm-button-spinner-cross var(--_pzm-button-spinner-motion);
+
+		/* Both moves sit on the glow, because Chrome restyles every frame when a moving `::before` sits in a moving parent */
+		animation:
+			pzm-button-spinner-cross var(--_pzm-button-spinner-motion),
+			pzm-button-spinner-rise var(--_pzm-button-spinner-motion);
 
 		&::before {
 			position: absolute;
@@ -574,16 +579,11 @@
 			opacity: calc(
 				(1 - var(--_pzm-button-spinner-index) / var(--_pzm-button-spinner-glows)) * 0.75
 			);
-			animation: pzm-button-spinner-rise var(--_pzm-button-spinner-motion);
 		}
 
 		@media (prefers-reduced-motion: reduce) {
 			translate: calc((1 - var(--_pzm-button-spinner-round)) * 50%) 0;
 			animation: none;
-
-			&::before {
-				animation: none;
-			}
 
 			&:not(:last-child) {
 				display: none;

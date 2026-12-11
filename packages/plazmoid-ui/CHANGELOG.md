@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.45.0
+
+### Minor Changes
+
+- A button's stacked legend is now `data-pzm-stacked`, and `ReadoutShown` is exported.
+
 ## 0.44.0
 
 ### Minor Changes

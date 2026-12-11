@@ -241,7 +241,7 @@ const canvas = {
 	range: [0, 21] as const,
 };
 
-test('lengths scale to device px and draw from each edge the placement names, centred on a line of whole device px', () => {
+test('lengths scale to device px and draw from each edge the placement names, centered on a line of whole device px', () => {
 	expect(rects(layTicks(tokens('both'), canvas))).toEqual({
 		major: [
 			[24, 0, 2, 40],

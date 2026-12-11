@@ -32,7 +32,7 @@ const aboveFloor = {
 		'content-visibility': ['auto'],
 		// Nothing is lost; the number box only undoes the value sheet's guarded `content`
 		'field-sizing': ['fixed'],
-		// A button's stacked legend centres on its line box rather than its ink, a little off its characters
+		// A button's stacked legend centers on its line box rather than its ink, a little off its characters
 		'text-box': anyValue,
 		// Set on each canvas by script; without it, changing only the tint hue, the tint dynamics or the palette's stop count shows at the next repaint
 		'transition-behavior': ['allow-discrete'],

@@ -1,4 +1,4 @@
-// Writing a kept text node's `.data` is a characterData mutation, which restyles far less than a childList one
+// A childList mutation restyles the whole subtree under any `:has()` rule outside the subject position, and writing a kept text node's `.data` is a characterData one, which does not
 // Text to or from empty goes through `textContent`, so `:empty` keeps matching
 export function writeText(element: Element, text: string): void {
 	const node = element.firstChild;

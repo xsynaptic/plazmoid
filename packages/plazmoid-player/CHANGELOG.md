@@ -1,5 +1,13 @@
 # @xsynaptic/plazmoid-player
 
+## 0.24.1
+
+### Patch Changes
+
+- The seek count is marked `data-pzm-stacked`, following plazmoid-ui.
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.45.0
+
 ## 0.24.0
 
 ### Minor Changes

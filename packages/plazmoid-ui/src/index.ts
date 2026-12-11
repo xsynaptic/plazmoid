@@ -12,6 +12,7 @@ export { PzmSplit } from '#elements/split.ts';
 export { PzmSwitch } from '#elements/switch.ts';
 export { PzmTicker } from '#elements/ticker.ts';
 export { PzmToggle } from '#elements/toggle.ts';
+export type { ReadoutShown } from '#elements/value-element.ts';
 export type { ValueReason } from '#elements/value-event.ts';
 export { PzmValueEvent } from '#elements/value-event.ts';
 export type { WaveMarker } from '#elements/wave-element.ts';

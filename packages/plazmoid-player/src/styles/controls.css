@@ -89,7 +89,7 @@ pzm-root [data-pzm-icon] {
 }
 
 /* plazmoid-ui trims the count to its digits, so the offset measures from their ink rather than the font's line box */
-.pzm-seek-button [data-pzm-button-stacked] {
+.pzm-seek-button [data-pzm-stacked] {
 	font-weight: var(--pzm-seek-count-weight);
 	translate: var(--_pzm-icon-shift)
 		calc(var(--pzm-seek-count-offset) * var(--pzm-icon-px) / 16 * 1rem);

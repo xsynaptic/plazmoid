@@ -123,7 +123,7 @@ test('steps cut the palette into flat runs that reach both ends', () => {
 	expect(steppedPosition(1.4, 0)).toBe(1);
 });
 
-test('balance is the highs over the bass in units of the sensitivity, centred on even', () => {
+test('balance is the highs over the bass in units of the sensitivity, centered on even', () => {
 	expect(balanceOf(6, 12)).toBe(0.75);
 	expect(balanceOf(-9, 6)).toBe(0);
 	expect(balanceOf(-3, 6)).toBe(0.25);

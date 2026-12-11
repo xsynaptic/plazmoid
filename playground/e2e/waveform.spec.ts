@@ -137,9 +137,9 @@ const peaksRow = 0.15;
 // The fixture draws 70 px a second around its value, 150 seconds unless moved
 function columnAt(canvas: Locator, seconds: number, value = 150): Promise<number> {
 	return canvas.evaluate(
-		(element, [at, centre]) =>
+		(element, [at, center]) =>
 			element instanceof HTMLCanvasElement
-				? Math.round(element.width / 2 + (at - centre) * 70 * (element.width / element.clientWidth))
+				? Math.round(element.width / 2 + (at - center) * 70 * (element.width / element.clientWidth))
 				: 0,
 		[seconds, value] as const,
 	);

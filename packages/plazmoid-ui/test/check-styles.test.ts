@@ -46,8 +46,7 @@ test('a padding the host zeroed is reported, and one the control zeroed by its o
 		.pzm-segmented { ${sheetTokens} --_pzm-segmented-padding-ratio: 0; }
 		.pzm-button-cap > span, .pzm-segmented-cap { padding-inline-start: 0px; }
 	</style>`;
-	document.body.innerHTML =
-		'<pzm-button><svg></svg><span data-pzm-button-stacked>30</span></pzm-button>';
+	document.body.innerHTML = '<pzm-button><svg></svg><span data-pzm-stacked>30</span></pzm-button>';
 	await nextFrame();
 	expect(warn).not.toHaveBeenCalled();
 

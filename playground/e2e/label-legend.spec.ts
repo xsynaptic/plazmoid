@@ -98,7 +98,7 @@ test(
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		const host = page.locator('#next');
-		const stacked = host.locator('.pzm-button-cap > [data-pzm-button-stacked]');
+		const stacked = host.locator('.pzm-button-cap > [data-pzm-stacked]');
 
 		await setIcon(host, '0 0 10 10', {
 			'--pzm-button-size': '40px',
@@ -107,7 +107,7 @@ test(
 		await host.evaluate((element) => {
 			const count = document.createElement('span');
 
-			count.dataset.pzmButtonStacked = '';
+			count.dataset.pzmStacked = '';
 			count.textContent = '30';
 			element.append(count);
 		});

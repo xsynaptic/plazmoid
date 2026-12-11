@@ -21,7 +21,7 @@ interface DragSession {
 	frame: number | undefined;
 	from: number;
 	lastFrameTime: number | undefined;
-	// Row centres in the list's content box, so scrolling never invalidates them
+	// Row centers in the list's content box, so scrolling never invalidates them
 	midpoints: Array<number>;
 	paintedY: number | undefined;
 	pointerId: number;

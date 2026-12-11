@@ -34,6 +34,8 @@ function renderSpinner(): HTMLSpanElement {
 
 	spinner.className = 'pzm-button-spinner';
 	spinner.setAttribute('aria-hidden', 'true');
+	// The head breathes on this child under reduced motion, so a host's reset must spare it too
+	path.dataset.pzmEssentialMotion = '';
 	spinner.append(path);
 
 	for (let index = spinnerGlows - 1; index >= 0; index -= 1) {
@@ -147,8 +149,7 @@ export class PzmButton extends PzmFormElement {
 	protected override readonly boxProbe: BoxProbe = {
 		property: 'padding-inline-start',
 		ratio: '--_pzm-button-padding-ratio',
-		selector:
-			'.pzm-button-cap > :not(svg, .pzm-led, .pzm-button-spinner, [data-pzm-button-stacked])',
+		selector: '.pzm-button-cap > :not(svg, .pzm-led, .pzm-button-spinner, [data-pzm-stacked])',
 	};
 
 	protected override readonly control = renderButton();
