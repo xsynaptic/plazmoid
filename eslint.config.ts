@@ -20,6 +20,8 @@ export default getConfig(
 		},
 		{
 			rules: {
+				'@typescript-eslint/no-non-null-assertion': 'error',
+				'@typescript-eslint/prefer-nullish-coalescing': 'error',
 				complexity: ['warn', { max: 8, variant: 'modified' }],
 				'logical-assignment-operators': ['error', 'never'],
 				'max-depth': ['warn', 3],
@@ -28,16 +30,10 @@ export default getConfig(
 				'max-statements': ['warn', 25],
 				// `__DEV__` is the name bundlers and other kits use for the build-time flag
 				'unicorn/consistent-boolean-name': ['error', { ignore: ['^__DEV__$'] }],
+				'unicorn/consistent-compound-words': 'error',
 				'unicorn/logical-assignment-operators': 'off',
 				// The shared default of 5 makes room for schema chains, which this repo has none of
 				'unicorn/max-nested-calls': ['error', { max: 4 }],
-			},
-		},
-		{
-			rules: {
-				'@typescript-eslint/no-non-null-assertion': 'error',
-				'@typescript-eslint/prefer-nullish-coalescing': 'error',
-				'unicorn/consistent-compound-words': 'error',
 				'unicorn/no-array-sort': 'error',
 				'unicorn/no-invalid-argument-count': 'error',
 				'unicorn/no-top-level-assignment-in-function': 'error',
@@ -59,7 +55,8 @@ export default getConfig(
 			},
 		},
 		{
-			files: ['stylelint.config.mjs'],
+			// Stylelint turns a rule off with `null`
+			files: ['stylelint.config.ts'],
 			rules: {
 				'unicorn/no-null': 'off',
 			},

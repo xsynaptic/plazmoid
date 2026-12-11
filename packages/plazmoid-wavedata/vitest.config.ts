@@ -1,11 +1,8 @@
-import { defineProject } from 'vitest/config';
+import { mergeConfig } from 'vitest/config';
 
-export default defineProject({
-	test: {
-		environment: 'node',
-		isolate: false,
-		name: 'wavedata',
-		restoreMocks: true,
-		unstubGlobals: true,
-	},
-});
+import { sharedFiles, sourceProject } from '../../vitest.project.ts';
+
+export default mergeConfig(
+	sourceProject('wavedata', import.meta.dirname, sharedFiles('src/**/*.test.ts')),
+	{ test: { environment: 'node' } },
+);

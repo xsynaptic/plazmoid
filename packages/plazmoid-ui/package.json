@@ -89,12 +89,19 @@
 		"imports": {}
 	},
 	"scripts": {
-		"build": "tsdown && node ../../scripts/compile-sheets.ts dist",
+		"build": "tsdown --log-level warn && node ../../scripts/compile-sheets.ts dist",
 		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json"
 	},
 	"devDependencies": {
-		"publint": "^0.3.25",
-		"tsdown": "^0.23.9",
-		"typescript": "^6.0.3"
+		"@fast-check/vitest": "catalog:",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"publint": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	}
 }

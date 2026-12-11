@@ -4,6 +4,5 @@
 		"lib": ["es2023", "dom", "dom.iterable"],
 		"types": ["node"]
 	},
-	"include": ["src", "*.ts"],
-	"exclude": ["dist"]
+	"include": ["src", "*.ts"]
 }

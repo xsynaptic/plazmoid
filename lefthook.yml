@@ -24,7 +24,8 @@ check:
       group:
         parallel: true
         jobs:
-          - name: types
+          - &types
+            name: types
             run: pnpm check-types
           - name: format
             run: prettier --check . --cache --log-level warn
@@ -33,23 +34,27 @@ check:
           - name: css
             run: stylelint "{packages/*/src,playground/src}/**/*.{css,astro}" --cache --cache-location node_modules/.cache/stylelint/
           # Uncached on purpose; a stale knip cache once reported a live devDependency as unused
-          - name: unused
+          - &unused
+            name: unused
             run: knip
-          - name: dupes
+          - &dupes
+            name: dupes
             run: fallow dupes --quiet
           # Health prints its report even at zero findings, so output shows only on failure
-          - name: complexity
+          - &complexity
+            name: complexity
             run: out=$(fallow health --complexity --quiet 2>&1) || { printf '%s\n' "$out"; exit 1; }
-          # `fallow health --css` never exits non-zero; audit gates the css-* rules, scoped to changed files
-          # Audit diffs against origin/main, which the repo lacks until its first push
-          - name: styling
-            run: git rev-parse --verify --quiet origin/main >/dev/null || exit 0; fallow audit --gate all --quiet
+          # `fallow health --css` never exits non-zero; audit gates the css-* rules, scoped to changes against origin/main
+          - &styling
+            name: styling
+            run: fallow audit --gate all --quiet
           # Unfiltered, so it covers cycles, boundaries and suppressions; knip owns the unused-code rules
-          - name: policy
+          - &policy
+            name: policy
             run: fallow dead-code --quiet
-          - name: test
-            run: vitest run --passWithNoTests
-
+          - &test
+            name: test
+            run: vitest run
 # The autofixers gate what they fix, so the verify group skips format, lint and css
 fix:
   piped: true
@@ -72,17 +77,10 @@ fix:
       group:
         parallel: true
         jobs:
-          - name: types
-            run: pnpm check-types
-          - name: unused
-            run: knip
-          - name: dupes
-            run: fallow dupes --quiet
-          - name: complexity
-            run: out=$(fallow health --complexity --quiet 2>&1) || { printf '%s\n' "$out"; exit 1; }
-          - name: styling
-            run: git rev-parse --verify --quiet origin/main >/dev/null || exit 0; fallow audit --gate all --quiet
-          - name: policy
-            run: fallow dead-code --quiet
-          - name: test
-            run: vitest run --passWithNoTests
+          - *types
+          - *unused
+          - *dupes
+          - *complexity
+          - *styling
+          - *policy
+          - *test

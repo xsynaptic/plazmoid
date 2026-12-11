@@ -181,6 +181,42 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@fast-check/vitest':
+      specifier: ^0.6.1
+      version: 0.6.1
+    '@types/node':
+      specifier: ^24.19.4
+      version: 24.19.4
+    '@types/react':
+      specifier: ^19.3.3
+      version: 19.3.3
+    '@types/react-dom':
+      specifier: ^19.3.0
+      version: 19.3.0
+    publint:
+      specifier: ^0.3.25
+      version: 0.3.25
+    react:
+      specifier: ^19.3.1
+      version: 19.3.1
+    react-dom:
+      specifier: ^19.3.1
+      version: 19.3.1
+    tsdown:
+      specifier: ^0.23.9
+      version: 0.23.9
+    typescript:
+      specifier: ^6.0.3
+      version: 6.0.3
+    vitest:
+      specifier: ^5.1.2
+      version: 5.1.2
+    zustand:
+      specifier: ^5.1.0
+      version: 5.1.0
+
 overrides:
   eslint-plugin-jsx-a11y>eslint:peer: ^9 || ^10
   fallow-type-aware: '-'
@@ -193,7 +229,7 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0
       '@fast-check/vitest':
-        specifier: ^0.6.1
+        specifier: 'catalog:'
         version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       '@size-limit/file':
         specifier: ^14.3.0
@@ -208,14 +244,8 @@ importers:
         specifier: ^10.1.1
         version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.4))(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       '@types/node':
-        specifier: ^24.19.4
+        specifier: 'catalog:'
         version: 24.19.4
-      '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
-      '@types/react-dom':
-        specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
       '@xsynaptic/eslint-config':
         specifier: ^6.10.1
         version: 6.10.1(@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
@@ -225,6 +255,9 @@ importers:
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.34)
+      browserslist:
+        specifier: ^4.29.6
+        version: 4.29.6
       eslint:
         specifier: ^10.16.0
         version: 10.16.0(jiti@2.7.0)
@@ -261,12 +294,6 @@ importers:
       prettier-plugin-astro:
         specifier: ^1.1.2
         version: 1.1.2(prettier@3.10.2)
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
       size-limit:
         specifier: ^14.3.0
         version: 14.3.0
@@ -277,13 +304,13 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0(stylelint@18.2.0)
       tsdown:
-        specifier: ^0.23.9
+        specifier: 'catalog:'
         version: 0.23.9(@volar/typescript@2.4.33(typescript@6.0.3))(oxc-resolver@11.25.0)(publint@0.3.25)(typescript@6.0.3)
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
       vitest:
-        specifier: ^5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/plazmoid-core:
@@ -292,23 +319,23 @@ importers:
         specifier: workspace:^
         version: link:../plazmoid-wavedata
       zustand:
-        specifier: ^5.1.0
+        specifier: 'catalog:'
         version: 5.1.0(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@fast-check/vitest':
-        specifier: ^0.6.1
+        specifier: 'catalog:'
         version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       tsdown:
-        specifier: ^0.23.9
+        specifier: 'catalog:'
         version: 0.23.9(@volar/typescript@2.4.33(typescript@6.0.3))(oxc-resolver@11.25.0)(publint@0.3.25)(typescript@6.0.3)
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
       vitest:
-        specifier: ^5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/plazmoid-player:
@@ -317,15 +344,18 @@ importers:
         specifier: workspace:^
         version: link:../plazmoid-wavedata
       zustand:
-        specifier: ^5.1.0
+        specifier: 'catalog:'
         version: 5.1.0(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@fast-check/vitest':
-        specifier: ^0.6.1
+        specifier: 'catalog:'
         version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
       '@xsynaptic/plazmoid-core':
         specifier: workspace:^
         version: link:../plazmoid-core
@@ -333,56 +363,89 @@ importers:
         specifier: workspace:^
         version: link:../plazmoid-ui
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       tsdown:
-        specifier: ^0.23.9
+        specifier: 'catalog:'
         version: 0.23.9(@volar/typescript@2.4.33(typescript@6.0.3))(oxc-resolver@11.25.0)(publint@0.3.25)(typescript@6.0.3)
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
       vite:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/plazmoid-stats:
     devDependencies:
       '@fast-check/vitest':
-        specifier: ^0.6.1
+        specifier: 'catalog:'
         version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       tsdown:
-        specifier: ^0.23.9
+        specifier: 'catalog:'
         version: 0.23.9(@volar/typescript@2.4.33(typescript@6.0.3))(oxc-resolver@11.25.0)(publint@0.3.25)(typescript@6.0.3)
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/plazmoid-ui:
     devDependencies:
+      '@fast-check/vitest':
+        specifier: 'catalog:'
+        version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
       tsdown:
-        specifier: ^0.23.9
+        specifier: 'catalog:'
         version: 0.23.9(@volar/typescript@2.4.33(typescript@6.0.3))(oxc-resolver@11.25.0)(publint@0.3.25)(typescript@6.0.3)
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/plazmoid-wavedata:
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
       publint:
-        specifier: ^0.3.25
+        specifier: 'catalog:'
         version: 0.3.25
       tsdown:
-        specifier: ^0.23.9
+        specifier: 'catalog:'
         version: 0.23.9(@volar/typescript@2.4.33(typescript@6.0.3))(oxc-resolver@11.25.0)(publint@0.3.25)(typescript@6.0.3)
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
   playground:
     dependencies:
@@ -408,10 +471,10 @@ importers:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
       react:
-        specifier: ^19.3.1
+        specifier: 'catalog:'
         version: 19.3.1
       react-dom:
-        specifier: ^19.3.1
+        specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
       tone:
         specifier: 15.1.22
@@ -427,14 +490,17 @@ importers:
         specifier: ^1.65.2
         version: 1.65.2
       '@types/react':
-        specifier: ^19.3.3
+        specifier: 'catalog:'
         version: 19.3.3
       '@types/react-dom':
-        specifier: ^19.3.0
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
 
 packages:
 

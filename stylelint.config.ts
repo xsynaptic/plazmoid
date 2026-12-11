@@ -1,3 +1,5 @@
+import type { Config } from 'stylelint';
+
 const anyValue = ['/^.+$/'];
 
 // Supported at the floor (Chrome 111, Safari 16.4, Firefox 128) but flagged, since Baseline 2022 sits just under it
@@ -34,8 +36,6 @@ const aboveFloor = {
 		'field-sizing': ['fixed'],
 		// A button's stacked legend centers on its line box rather than its ink, a little off its characters
 		'text-box': anyValue,
-		// Set on each canvas by script; without it, changing only the tint hue, the tint dynamics or the palette's stop count shows at the next repaint
-		'transition-behavior': ['allow-discrete'],
 	},
 	ignoreSelectors: [
 		// Flattened at build
@@ -45,7 +45,6 @@ const aboveFloor = {
 	],
 };
 
-/** @type {import('stylelint').Config} */
 export default {
 	extends: ['@xsynaptic/stylelint-config'],
 	ignoreFiles: ['playground/src/pages/lab/**'],
@@ -109,4 +108,4 @@ export default {
 			},
 		],
 	},
-};
+} satisfies Config;

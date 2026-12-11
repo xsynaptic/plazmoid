@@ -74,25 +74,27 @@
 		"imports": {}
 	},
 	"scripts": {
-		"build": "tsdown && node ../../scripts/compile-sheets.ts dist",
+		"build": "tsdown --log-level warn && node ../../scripts/compile-sheets.ts dist",
 		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json && tsc --noEmit -p type-fixtures/registered && tsc --noEmit -p type-fixtures/non-json"
 	},
 	"dependencies": {
 		"@xsynaptic/plazmoid-wavedata": "workspace:^",
-		"zustand": "^5.1.0"
+		"zustand": "catalog:"
 	},
 	"peerDependencies": {
 		"@xsynaptic/plazmoid-core": "workspace:^",
 		"@xsynaptic/plazmoid-ui": "workspace:^"
 	},
 	"devDependencies": {
-		"@fast-check/vitest": "^0.6.1",
+		"@fast-check/vitest": "catalog:",
 		"@testing-library/dom": "^10.4.2",
+		"@types/node": "catalog:",
 		"@xsynaptic/plazmoid-core": "workspace:^",
 		"@xsynaptic/plazmoid-ui": "workspace:^",
-		"publint": "^0.3.25",
-		"tsdown": "^0.23.9",
-		"typescript": "^6.0.3",
-		"vite": "^8.4.2"
+		"publint": "catalog:",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vite": "^8.4.2",
+		"vitest": "catalog:"
 	}
 }

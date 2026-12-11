@@ -1,5 +1,5 @@
 {
-	"$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+	"$schema": "./node_modules/fallow/schema.json",
 	// Out of Prettier's walk; its parallel jobs rewrite the cache while `prettier --check .` reads it
 	"cache": { "dir": "node_modules/.cache/fallow" },
 	"ignoreBinaries": ["audiowaveform"],

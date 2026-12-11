@@ -278,6 +278,7 @@ class CanvasSurface<
 		style.setProperty('transition-property', watched.join(', '));
 		style.setProperty('transition-duration', '0.001ms');
 		style.setProperty('transition-timing-function', 'step-start');
+		// Above the floor; without it, changing only the tint hue, the tint dynamics or the palette's stop count shows at the next repaint
 		style.setProperty('transition-behavior', 'allow-discrete');
 	}
 

@@ -1,4 +1,5 @@
-/** @type {import('prettier').Config} */
+import type { Config } from 'prettier';
+
 export default {
 	plugins: ['prettier-plugin-astro'],
 	printWidth: 100,
@@ -6,4 +7,4 @@ export default {
 	proseWrap: 'never',
 	singleQuote: true,
 	useTabs: true,
-};
+} satisfies Config;

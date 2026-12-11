@@ -5,7 +5,7 @@ import { configDefaults, defineProject } from 'vitest/config';
 
 const isUnderStryker = process.env.STRYKER_MUTATOR_WORKER !== undefined;
 
-export const strykerTest = {
+const strykerTest = {
 	// Stryker's sandboxes hold copies of the suite
 	exclude: [...configDefaults.exclude, '.cache/**'],
 	setupFiles: isUnderStryker ? [fileURLToPath(new URL('stryker-seed.ts', import.meta.url))] : [],

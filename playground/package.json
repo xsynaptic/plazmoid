@@ -26,16 +26,17 @@
 		"@xsynaptic/plazmoid-ui": "workspace:*",
 		"@xsynaptic/plazmoid-wavedata": "workspace:*",
 		"astro": "^7.4.14",
-		"react": "^19.3.1",
-		"react-dom": "^19.3.1",
+		"react": "catalog:",
+		"react-dom": "catalog:",
 		"tone": "15.1.22"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
 		"@axe-core/playwright": "^4.14.1",
 		"@playwright/test": "^1.65.2",
-		"@types/react": "^19.3.3",
-		"@types/react-dom": "^19.3.0",
-		"typescript": "^6.0.3"
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	}
 }

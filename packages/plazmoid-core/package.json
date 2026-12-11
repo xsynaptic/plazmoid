@@ -54,12 +54,12 @@
 		"imports": {}
 	},
 	"scripts": {
-		"build": "tsdown",
+		"build": "tsdown --log-level warn",
 		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json"
 	},
 	"dependencies": {
 		"@xsynaptic/plazmoid-wavedata": "workspace:^",
-		"zustand": "^5.1.0"
+		"zustand": "catalog:"
 	},
 	"peerDependencies": {
 		"vitest": "^5.1.1"
@@ -70,10 +70,10 @@
 		}
 	},
 	"devDependencies": {
-		"@fast-check/vitest": "^0.6.1",
-		"publint": "^0.3.25",
-		"tsdown": "^0.23.9",
-		"typescript": "^6.0.3",
-		"vitest": "^5.1.2"
+		"@fast-check/vitest": "catalog:",
+		"publint": "catalog:",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	}
 }

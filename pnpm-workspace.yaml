@@ -7,6 +7,19 @@ minimumReleaseAge: 2880
 verifyDepsBeforeRun: error
 strictDepBuilds: true
 
+catalog:
+  '@fast-check/vitest': ^0.6.1
+  '@types/node': ^24.19.4
+  '@types/react': ^19.3.3
+  '@types/react-dom': ^19.3.0
+  publint: ^0.3.25
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  tsdown: ^0.23.9
+  typescript: ^6.0.3
+  vitest: ^5.1.2
+  zustand: ^5.1.0
+
 minimumReleaseAgeExclude:
   - '@xsynaptic/*'
 

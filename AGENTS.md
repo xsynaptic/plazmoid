@@ -13,7 +13,7 @@ Add to this file only what an agent can't infer from the code and config.
 - Every public name carries the `pzm` prefix: tags, classes, custom properties, data attributes, the CSS layer, storage keys and page attributes
 - A control holds what is true for any host: its gestures, keys, ARIA and drawing. The player holds its wiring, words, layout between controls and its own decoration. A workaround in the player for a control's behaviour is a bug in the control
 - `packages/plazmoid-ui/AGENTS.md` holds the rules for the controls and the root `playground/`; read it before working in either
-- Shipped code runs from Chrome 111, Safari 16.4 and Firefox 128. CSS is written for that floor: where an older function, unit or property does the same job, use it; a newer one with no equal goes on `aboveFloor` in `stylelint.config.mjs`, with what an older browser loses
+- Shipped code runs from Chrome 111, Safari 16.4 and Firefox 128, the root `browserslist`. CSS is written for that floor: where an older function, unit or property does the same job, use it; a newer one with no equal goes on `aboveFloor` in `stylelint.config.ts`, with what an older browser loses
 - Each package's `tsconfig.shipped.json` type-checks shipped source without the newer globals the tests get; a failure there means shipped code uses something the build target lacks
 
 ## Checks

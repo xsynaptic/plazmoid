@@ -49,12 +49,14 @@
 		"imports": {}
 	},
 	"scripts": {
-		"build": "tsdown",
+		"build": "tsdown --log-level warn",
 		"check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.shipped.json"
 	},
 	"devDependencies": {
-		"publint": "^0.3.25",
-		"tsdown": "^0.23.9",
-		"typescript": "^6.0.3"
+		"@types/node": "catalog:",
+		"publint": "catalog:",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	}
 }

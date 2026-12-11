@@ -4,15 +4,13 @@ import path from 'node:path';
 import postcss from 'postcss';
 import postcssNesting from 'postcss-nesting';
 
-const floor = ['chrome 111', 'safari 16.4', 'ios_saf 16.4', 'firefox 128'];
-
 const [distArgument] = process.argv.slice(2);
 
 if (distArgument === undefined) throw new Error('Usage: compile-sheets.ts <dist folder>');
 
 // Native nesting needs Chrome 112 and Safari 16.5; unprefixed masks need Chrome 120, and `user-select` a prefix in Safari
 const dist = path.resolve(distArgument);
-const processor = postcss([postcssNesting(), autoprefixer({ overrideBrowserslist: floor })]);
+const processor = postcss([postcssNesting(), autoprefixer()]);
 const sheets = glob('**/*.css', { cwd: dist });
 
 for await (const sheet of sheets) {
