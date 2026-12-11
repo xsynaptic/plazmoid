@@ -3,7 +3,7 @@ import type { PlayerUrls, StreamResolution, Track } from '@xsynaptic/plazmoid-co
 import { getByRole } from '@testing-library/dom';
 import { createLocalStorage, loadedTrack } from '@xsynaptic/plazmoid-core';
 import { heldPressAttribute } from '@xsynaptic/plazmoid-core/constants';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { AstroPlayer, AstroPlayerConfig, AstroPlayerHooks } from '#astro.ts';
 
@@ -105,6 +105,11 @@ function startReady(hooks: Omit<AstroPlayerConfig, 'player' | 'stylesheetUrl' | 
 function settle(): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, 50));
 }
+
+// The player loads lazily, and its first cold import under a full parallel run can outlast one test's timeout
+beforeAll(async () => {
+	await import('#index.ts');
+});
 
 beforeEach(() => {
 	vi.stubGlobal('reportError', (error: unknown) => {
