@@ -311,7 +311,7 @@ export abstract class PzmValueElement extends PzmFormElement {
 	set value(next: null | number | undefined) {
 		// A framework removes a prop by setting the property to `undefined`
 		if (next === undefined || next === null) {
-			this.formResetCallback();
+			this.reset();
 			return;
 		}
 
@@ -362,13 +362,13 @@ export abstract class PzmValueElement extends PzmFormElement {
 		| { format: ((value: number) => string) | undefined; text: string | undefined; value: number };
 
 	attributeChangedCallback(name: string): void {
-		if (name === 'value' && this.#isHeld()) {
-			this.#writeHeld(this.numberAttribute('value', this.min));
+		if (name === 'value') {
+			this.reset();
 			return;
 		}
 		if (name === 'disabled' && this.isDisabled()) this.#gestures?.end();
 
-		this.#model.respec(this.numberAttribute('value', this.min), { forgetAsk: name === 'value' });
+		this.#model.respec(this.numberAttribute('value', this.min));
 		if (proportionAttributes.has(name) && this.isBound()) this.proportionsChanged();
 		this.render();
 	}
@@ -508,6 +508,11 @@ export abstract class PzmValueElement extends PzmFormElement {
 		return 'slider';
 	}
 
+	protected override disabledChanged(): void {
+		if (this.isDisabled()) this.#gestures?.end();
+		this.render();
+	}
+
 	protected abstract draw(): void;
 
 	protected override focusTarget(): HTMLElement {
@@ -561,6 +566,18 @@ export abstract class PzmValueElement extends PzmFormElement {
 		const text = value === undefined ? undefined : this.#textFor(value);
 
 		readout.bubble.show({ anchor: readout.anchor, isOpen: isDrawn && text !== '', text });
+	}
+
+	protected reset(): void {
+		const value = this.numberAttribute('value', this.min);
+
+		if (this.#isHeld()) {
+			this.#writeHeld(value);
+			return;
+		}
+
+		this.#model.respec(value, { forgetAsk: true });
+		this.render();
 	}
 
 	protected restoreState(state: string): void {

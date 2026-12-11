@@ -354,6 +354,9 @@ test('scrolled out of view the tape stops, and carries on from the same place wh
 	});
 	await expect.poll(() => legStateOf(ticker)).toBe('paused');
 	await expect(ticker.locator('.pzm-ticker')).not.toHaveAttribute('data-pzm-paused');
+	await ticker.evaluate(async (host) => {
+		await host.querySelector('.pzm-ticker-tape')?.getAnimations()[0]?.ready;
+	});
 
 	await expect.poll(() => positionOf(ticker)).toBeGreaterThan(0);
 
@@ -484,14 +487,16 @@ for (const { hash, name, press } of [
 	});
 }
 
-test('a link in the tape, focused while scrolled out, comes inside the box, and the box scrolls back when focus leaves', async ({
+test('a link in the tape, focused while scrolled out, comes inside the box with the fade lifted, and the box scrolls back and fades again when focus leaves', async ({
 	page,
 }) => {
 	const ticker = page.locator('#link-last');
 	const control = ticker.locator('.pzm-ticker');
 	const link = control.locator('a');
 
+	expect(await readTape(ticker)).not.toMatchObject({ mask: 'none' });
 	await link.focus();
+	expect(await readTape(ticker)).toMatchObject({ mask: 'none' });
 
 	const box = await boxOf(control);
 	const focused = await boxOf(link);
@@ -505,6 +510,7 @@ test('a link in the tape, focused while scrolled out, comes inside the box, and 
 	await link.blur();
 	expect(await control.evaluate((element) => element.scrollLeft)).toBe(0);
 	expect(await legOf(ticker)).toMatchObject({ delay: hold });
+	expect(await readTape(ticker)).not.toMatchObject({ mask: 'none' });
 });
 
 test('the whole content is in the accessibility tree while clipped, once', async ({

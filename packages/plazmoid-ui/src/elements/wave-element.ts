@@ -152,7 +152,6 @@ export abstract class PzmWaveElement<
 	protected connect(signal: AbortSignal): void {
 		const control = this.control;
 
-		this.keepControl(signal);
 		awaitWaveTint(this, signal);
 		this.renderEmpty();
 		this.#surface = bindControlSurface({

@@ -45,6 +45,10 @@ export abstract class PzmBaseElement extends HTMLElement {
 
 	protected abstract connect(signal: AbortSignal): void;
 
+	protected connectionSignal(): AbortSignal | undefined {
+		return this.#connection?.signal;
+	}
+
 	protected isBound(): boolean {
 		return this.#connection !== undefined;
 	}

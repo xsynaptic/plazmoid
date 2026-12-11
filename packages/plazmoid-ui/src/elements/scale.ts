@@ -7,6 +7,18 @@ import { mirrorChildren } from '#lib/mirror-children.ts';
 
 type ScaleMark = HTMLElement | SVGElement;
 
+function isScaleMark(child: Node): boolean {
+	return child instanceof Element && child.matches('[data-pzm-value]');
+}
+
+function isScaleLed(child: Node): boolean {
+	return child instanceof Element && child.matches('.pzm-led');
+}
+
+export function isScaleChild(child: Node): boolean {
+	return isScaleMark(child) || isScaleLed(child);
+}
+
 function scaleValue(mark: ScaleMark): number {
 	const text = mark.dataset.pzmValue?.trim();
 
@@ -50,8 +62,8 @@ export function bindScale(
 		{
 			control,
 			copy: scaleMark,
-			isCopied: (child) => child instanceof Element && child.matches('[data-pzm-value]'),
-			isPassed: (child) => child instanceof Element && child.matches('.pzm-led'),
+			isCopied: isScaleMark,
+			isPassed: isScaleLed,
 			place: (copies) => {
 				placeChildren(marks, copies);
 				control.toggleAttribute('data-scale', copies.length > 0);

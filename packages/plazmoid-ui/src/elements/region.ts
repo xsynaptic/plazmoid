@@ -138,14 +138,6 @@ export class PzmRegion extends PzmFormElement {
 		super.connectedCallback();
 	}
 
-	override formResetCallback(): void {
-		if (this.#held) return;
-
-		this.#readSpan('start');
-		this.#readSpan('end');
-		this.render();
-	}
-
 	protected connect(): void {
 		this.render();
 		if (this.parentElement?.localName !== 'pzm-wavestrip') {
@@ -164,6 +156,14 @@ export class PzmRegion extends PzmFormElement {
 		if (!this.isBound() || !this.parentElement) return;
 
 		owners.get(this.parentElement)?.(this);
+	}
+
+	protected reset(): void {
+		if (this.#held) return;
+
+		this.#readSpan('start');
+		this.#readSpan('end');
+		this.render();
 	}
 
 	protected restoreState(state: string): void {

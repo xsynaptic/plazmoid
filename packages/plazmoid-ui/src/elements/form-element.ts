@@ -45,11 +45,11 @@ export abstract class PzmFormElement extends PzmElement {
 
 	// Never writes the attribute, or re-enabling the fieldset would leave the control disabled
 	formDisabledCallback(): void {
-		this.attributeChangedCallback('disabled');
+		this.disabledChanged();
 	}
 
 	formResetCallback(): void {
-		this.attributeChangedCallback('value');
+		this.reset();
 	}
 
 	// Firefox hands a restored state to the wrong control when tags upgrade out of document order
@@ -65,6 +65,10 @@ export abstract class PzmFormElement extends PzmElement {
 		this.focus();
 	}
 
+	protected disabledChanged(): void {
+		this.render();
+	}
+
 	protected override namingLabels(): Array<Element> {
 		if (this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby')) return [];
 
@@ -72,6 +76,8 @@ export abstract class PzmFormElement extends PzmElement {
 	}
 
 	protected abstract render(): void;
+
+	protected abstract reset(): void;
 
 	protected abstract restoreState(state: string): void;
 

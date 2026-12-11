@@ -287,7 +287,7 @@
 		--_pzm-keycap-glow: var(--_pzm-keycap-lit-glow);
 		--_pzm-blank-edge-lit: currentcolor;
 		--_pzm-button-legend-glow: var(--_pzm-legend-glow);
-		--_pzm-button-latched-ink: var(--_pzm-lit);
+		--_pzm-button-latched-ink: var(--_pzm-button-lit-lift, var(--_pzm-lit));
 
 		background: var(
 			--pzm-well-lit,
@@ -306,20 +306,15 @@
 			)
 		);
 
-		&[aria-pressed='true'],
-		&[aria-expanded='true'] {
-			--_pzm-button-latched-ink: var(--_pzm-button-latched-lift, var(--_pzm-lit));
-		}
-
 		@media (forced-colors: active) {
 			--_pzm-skirt: var(--_pzm-lit);
 			--_pzm-face: var(--_pzm-lit);
-			--_pzm-ink: HighlightText;
-
-			&:is(:disabled, [aria-disabled='true']) {
-				--_pzm-ink: ButtonFace;
-			}
+			--_pzm-ink: var(--_pzm-button-forced-lit-ink, HighlightText);
 		}
+	}
+
+	.pzm-button:is([aria-pressed='true'], [aria-expanded='true']) {
+		--_pzm-button-lit-lift: var(--_pzm-button-latched-lift);
 	}
 
 	.pzm-button:active,
@@ -342,6 +337,10 @@
 		--_pzm-button-busy-delay: initial;
 
 		cursor: default;
+
+		@media (forced-colors: active) {
+			--_pzm-button-forced-lit-ink: ButtonFace;
+		}
 	}
 
 	.pzm-button:focus-visible {

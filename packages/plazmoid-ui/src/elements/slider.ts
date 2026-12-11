@@ -4,7 +4,7 @@ import type { TimeRegions } from '#lib/time-regions.ts';
 
 import { requireChild, template } from '#element/render.ts';
 import { createModulation } from '#elements/modulation.ts';
-import { bindScale } from '#elements/scale.ts';
+import { bindScale, isScaleChild } from '#elements/scale.ts';
 import { PzmValueElement } from '#elements/value-element.ts';
 import { clampProportion } from '#lib/math.ts';
 import { scrubRegions } from '#lib/scrub.ts';
@@ -221,6 +221,10 @@ export class PzmSlider extends PzmValueElement {
 
 	protected override springTarget(): number | undefined {
 		return this.spring ? this.originValue() : undefined;
+	}
+
+	protected override usesChild(child: Node): boolean {
+		return isScaleChild(child);
 	}
 
 	#axis(slider: HTMLElement, cap: HTMLElement): SliderAxis {

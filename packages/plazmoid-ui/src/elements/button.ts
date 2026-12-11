@@ -5,9 +5,9 @@ import { placeChildren, requireChild, template } from '#element/render.ts';
 import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { copyNode } from '#lib/copy-node.ts';
+import { dirtyBoolean } from '#lib/dirty-boolean.ts';
 import { bindHold } from '#lib/hold.ts';
 import { bindKeyPress } from '#lib/key-press.ts';
-import { mirrorChildren } from '#lib/mirror-children.ts';
 import { capturePointer } from '#lib/pointer-drag.ts';
 
 declare global {
@@ -144,12 +144,11 @@ export class PzmButton extends PzmFormElement {
 	}
 
 	get pressed(): boolean {
-		return this.#isDirty ? this.#pressed : this.defaultPressed;
+		return this.#pressed.isOn;
 	}
 
 	set pressed(isPressed: boolean | undefined) {
-		this.#isDirty = true;
-		this.#pressed = isPressed === true;
+		this.#pressed.set(isPressed === true);
 		this.render();
 	}
 
@@ -178,24 +177,31 @@ export class PzmButton extends PzmFormElement {
 
 	protected override readonly control = renderButton();
 
+	protected override readonly mirror = {
+		copy: copyNode,
+		place: (copies: Array<Node>) => {
+			const cap = this.#cap;
+
+			placeChildren(cap, this.#spinner ? [...copies, this.#spinner] : copies);
+			markLegends(this.control, cap);
+			this.#showLegend();
+		},
+	};
+
 	protected override readonly sheet = 'button.css';
+
+	readonly #cap = requireChild(this.control, '.pzm-button-cap', HTMLSpanElement);
 
 	#holding: Hold | undefined;
 
-	#isDirty = false;
-
-	#pressed = false;
+	readonly #pressed = dirtyBoolean(this, 'pressed');
 
 	#spinner: HTMLSpanElement | undefined;
 
 	attributeChangedCallback(name: string): void {
-		if (name === 'pressed') this.#isDirty = false;
+		if (name === 'pressed') this.#pressed.attributeChanged();
 		if (this.isDisabled() || this.#isSoftDisabled()) this.#holding?.release();
 		this.render();
-	}
-
-	override formResetCallback(): void {
-		this.attributeChangedCallback('pressed');
 	}
 
 	protected override activate(): void {
@@ -204,7 +210,6 @@ export class PzmButton extends PzmFormElement {
 
 	protected connect(signal: AbortSignal): void {
 		const button = this.control;
-		const cap = requireChild(button, '.pzm-button-cap', HTMLSpanElement);
 
 		this.upgradeProperties(
 			'armed',
@@ -216,19 +221,6 @@ export class PzmButton extends PzmFormElement {
 			'latching',
 			'pressed',
 			'value',
-		);
-		mirrorChildren(
-			this,
-			{
-				control: button,
-				copy: copyNode,
-				place: (copies) => {
-					placeChildren(cap, this.#spinner ? [...copies, this.#spinner] : copies);
-					markLegends(button, cap);
-					this.#showLegend();
-				},
-			},
-			signal,
 		);
 		this.render();
 
@@ -250,6 +242,11 @@ export class PzmButton extends PzmFormElement {
 		);
 		this.#bindMomentary(button, signal);
 		bindKeyPress(button, signal);
+	}
+
+	protected override disabledChanged(): void {
+		if (this.isDisabled() || this.#isSoftDisabled()) this.#holding?.release();
+		this.render();
 	}
 
 	protected override focusTarget(): HTMLElement {
@@ -275,6 +272,11 @@ export class PzmButton extends PzmFormElement {
 		const submitted = this.latching && this.pressed ? this.value : null;
 
 		this.writeFormValue(submitted, String(this.pressed));
+	}
+
+	protected reset(): void {
+		this.#pressed.reset();
+		this.render();
 	}
 
 	protected restoreState(state: string): void {

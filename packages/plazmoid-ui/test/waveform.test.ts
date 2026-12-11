@@ -311,7 +311,7 @@ test('the same bands written again with medians added in place draw the tint', (
 
 	const bands: WaveformBands = { bandCount: 2, framesPerSecond: 10, levels: new Uint8Array(6000) };
 
-	vi.spyOn(console, 'warn').mockReturnValue(undefined);
+	const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined);
 	canvas.style.setProperty('--_pzm-waveform-tint-hue', 'spectral');
 	canvas.dispatchEvent(new Event('transitionrun'));
 	waveform.bands = bands;
@@ -324,6 +324,7 @@ test('the same bands written again with medians added in place draw the tint', (
 	waveform.bands = bands;
 	for (let frame = 0; frame < 4; frame += 1) flushFrames();
 	expect(readPixels).toHaveBeenCalled();
+	expect(warn.mock.calls).toEqual([['<pzm-waveform> draws untinted until `bands.medians` is set']]);
 });
 
 test('a new zoom-min or zoom-max repaints, since a pair of smoothing times reads them', () => {

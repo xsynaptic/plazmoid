@@ -59,6 +59,7 @@ export class PzmToggle extends PzmPositionGroupElement {
 	static override readonly observedAttributes = [
 		...PzmPositionGroupElement.observedAttributes,
 		'data-pzm-lit',
+		'legends',
 	];
 
 	protected readonly bare = renderBare();
@@ -125,6 +126,11 @@ export class PzmToggle extends PzmPositionGroupElement {
 		this.#placeCap(this.#draggedTo ?? this.#restingAt());
 		super.render();
 		this.#renderLit();
+		writeAttribute(
+			this.control,
+			'data-legends',
+			this.isBare() ? undefined : (this.getAttribute('legends') ?? undefined),
+		);
 		for (const [index, option] of this.options().entries()) {
 			option.style.setProperty('--_pzm-toggle-index', String(index));
 		}

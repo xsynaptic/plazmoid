@@ -89,6 +89,10 @@
 		cursor: grabbing;
 	}
 
+	.pzm-ticker[data-pzm-overflowing]:focus-within {
+		mask: none;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.pzm-ticker[data-pzm-overflowing] {
 			--_pzm-ticker-tape-display: inline;

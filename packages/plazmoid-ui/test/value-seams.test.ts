@@ -18,7 +18,6 @@ class SeamControl extends PzmValueElement {
 	}
 
 	protected connect(signal: AbortSignal): void {
-		this.keepControl(signal);
 		this.render();
 		this.bindGestures(signal, () => {
 			const axis = { position: (event: PointerEvent) => event.clientX, travelPx: 200 };

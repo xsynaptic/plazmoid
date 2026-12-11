@@ -246,7 +246,6 @@ export class PzmEnvelope extends PzmElement {
 	}
 
 	protected connect(signal: AbortSignal): void {
-		this.keepControl(signal);
 		this.#bind();
 		this.#bindPointer(this.control, signal);
 		signal.addEventListener(

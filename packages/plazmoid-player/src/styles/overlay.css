@@ -50,10 +50,6 @@
 	background-color: var(--pzm-artwork-well);
 }
 
-.pzm-overlay-art::before {
-	content: none;
-}
-
 .pzm-overlay-art:not(:has(.pzm-artwork)) {
 	display: none;
 }

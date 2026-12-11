@@ -13,7 +13,7 @@ const interactive = 'button, input, select, textarea, [tabindex]';
 
 const link = 'a[href]';
 
-interface Mirror {
+export interface Mirror {
 	canCopyLinks?: boolean;
 	control: Element;
 	copy: (original: ChildNode) => Node | undefined;

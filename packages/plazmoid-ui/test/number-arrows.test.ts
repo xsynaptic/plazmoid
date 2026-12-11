@@ -297,3 +297,13 @@ test('putting the number box straight back ends a hold with one change', async (
 	expect(number.value).toBe(11);
 	expect(events).toEqual(['input', 'change']);
 });
+
+test('arrows turned on and off after connecting show and hide on the drawn part', () => {
+	const { control, host } = mountControl('pzm-number', 'value="3"');
+
+	expect(control.dataset.arrows !== undefined).toBe(false);
+	host.arrows = true;
+	expect(control.dataset.arrows !== undefined).toBe(true);
+	host.removeAttribute('arrows');
+	expect(control.dataset.arrows !== undefined).toBe(false);
+});

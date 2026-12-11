@@ -25,6 +25,7 @@ interface BodyParts {
 	close: HTMLElement;
 	columnsOnly: Array<HTMLElement>;
 	header: HTMLElement;
+	layout: HTMLElement;
 	next: HTMLElement;
 	previous: HTMLElement;
 	sheets: HTMLElement;
@@ -54,8 +55,8 @@ const artworkSizes = `(width >= ${String(columnsMinWidthRem)}rem) and (height >=
 
 const renderBody = template(
 	/* HTML */ `
-		<div class="pzm-overlay-body" data-layout="columns">
-			<div class="pzm-overlay-layout">
+		<div class="pzm-overlay-body">
+			<div class="pzm-overlay-layout" data-layout="columns">
 				<div class="pzm-overlay-art">
 					<pzm-artwork sizes="${artworkSizes}"></pzm-artwork>
 				</div>
@@ -167,7 +168,7 @@ export function connectOverlayBody(
 			},
 			layout: (layout) => {
 				holdMenuSurface(parts.tabs, placedTabs.next());
-				parts.body.dataset.layout = layout;
+				parts.layout.dataset.layout = layout;
 				parts.sheets.hidden = layout === 'columns';
 				for (const control of parts.columnsOnly) control.hidden = layout !== 'columns';
 
@@ -242,6 +243,7 @@ function renderBodyParts(): BodyParts {
 	const close = requireChild(body, '.pzm-overlay-close', HTMLElement);
 	const controls = requireChild(body, '.pzm-overlay-controls', HTMLElement);
 	const header = requireChild(body, '.pzm-header', HTMLElement);
+	const layout = requireChild(body, '.pzm-overlay-layout', HTMLElement);
 	const sheets = requireChild(body, '.pzm-overlay-sheets', HTMLElement);
 	const tablist = requireChild(body, '.pzm-overlay-tablist', HTMLElement);
 	const tabs = requireChild(body, '.pzm-overlay-tabs', HTMLElement);
@@ -256,6 +258,7 @@ function renderBodyParts(): BodyParts {
 		close,
 		columnsOnly,
 		header,
+		layout,
 		next,
 		previous,
 		sheets,

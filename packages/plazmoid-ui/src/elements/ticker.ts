@@ -9,7 +9,6 @@ import { outsideCancelZone } from '#lib/cancel-zone.ts';
 import { copyNode } from '#lib/copy-node.ts';
 import { dragThresholdPx } from '#lib/drag-step.ts';
 import { clamp } from '#lib/math.ts';
-import { mirrorChildren } from '#lib/mirror-children.ts';
 import { bindDrag, capturePointer } from '#lib/pointer-drag.ts';
 import {
 	clippedEnds,
@@ -91,6 +90,16 @@ export class PzmTicker extends PzmElement {
 
 	protected override readonly control = renderTicker();
 
+	protected override readonly mirror = {
+		canCopyLinks: true,
+		copy: copyNode,
+		place: (copies: Array<Node>) => {
+			placeChildren(this.#tape, copies);
+			this.#drag?.end();
+			if (this.#isLaidOut) this.#measure(this.#tape, startOver);
+		},
+	};
+
 	protected override readonly sheet = 'ticker.css';
 
 	protected override readonly sheetToken = '--_pzm-ticker-fade';
@@ -106,6 +115,8 @@ export class PzmTicker extends PzmElement {
 	#isFocusInside = false;
 
 	#isHovered = false;
+
+	#isLaidOut = false;
 
 	#isOffScreen = false;
 
@@ -138,30 +149,16 @@ export class PzmTicker extends PzmElement {
 		const control = this.control;
 		const tape = this.#tape;
 		// Content placed before the first report waits for it, so connecting forces no layout
-		let isLaidOut = false;
+		this.#isLaidOut = false;
 		const observer = new ResizeObserver(() => {
-			this.#measure(tape, isLaidOut ? undefined : startOver);
-			isLaidOut = true;
+			this.#measure(tape, this.#isLaidOut ? undefined : startOver);
+			this.#isLaidOut = true;
 		});
 		const drag = this.#bindDrag(tape, signal);
 
 		this.#drag = drag;
 
 		this.upgradeProperties('cancellable', 'paused', 'text');
-		mirrorChildren(
-			this,
-			{
-				canCopyLinks: true,
-				control,
-				copy: copyNode,
-				place: (copies) => {
-					placeChildren(tape, copies);
-					drag.end();
-					if (isLaidOut) this.#measure(tape, startOver);
-				},
-			},
-			signal,
-		);
 		this.render();
 
 		observer.observe(control);
@@ -170,7 +167,7 @@ export class PzmTicker extends PzmElement {
 			document.fonts.addEventListener(
 				'loadingdone',
 				() => {
-					if (isLaidOut) this.#measure(tape);
+					if (this.#isLaidOut) this.#measure(tape);
 				},
 				{ signal },
 			);

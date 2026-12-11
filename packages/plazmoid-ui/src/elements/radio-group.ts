@@ -5,7 +5,6 @@ import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { copyNode } from '#lib/copy-node.ts';
 import { bindKeyPress } from '#lib/key-press.ts';
-import { mirrorChildren } from '#lib/mirror-children.ts';
 import { bindDrag, isInside } from '#lib/pointer-drag.ts';
 import { keyTarget, stepFrom } from '#lib/positions.ts';
 
@@ -38,6 +37,14 @@ export abstract class PzmRadioGroupElement extends PzmFormElement {
 
 	protected abstract override readonly control: HTMLElement;
 
+	protected override readonly mirror = {
+		copy: copyNode,
+		isCopied: (child: Node) => this.isMirrored(child),
+		place: (copies: Array<Node>) => {
+			this.placeCopies(copies);
+		},
+	};
+
 	#value = '';
 
 	attributeChangedCallback(name: string): void {
@@ -62,18 +69,6 @@ export abstract class PzmRadioGroupElement extends PzmFormElement {
 		const group = this.control;
 
 		this.upgradeProperties('value');
-		mirrorChildren(
-			this,
-			{
-				control: group,
-				copy: copyNode,
-				isCopied: (child) => this.isMirrored(child),
-				place: (copies) => {
-					this.placeCopies(copies);
-				},
-			},
-			signal,
-		);
 
 		group.addEventListener(
 			'click',
@@ -186,6 +181,11 @@ export abstract class PzmRadioGroupElement extends PzmFormElement {
 	}
 
 	protected abstract renderOption(): HTMLButtonElement;
+
+	protected reset(): void {
+		this.#value = this.getAttribute('value') ?? '';
+		this.render();
+	}
 
 	protected restoreState(state: string): void {
 		this.value = state;

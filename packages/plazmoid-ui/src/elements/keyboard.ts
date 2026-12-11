@@ -219,7 +219,6 @@ export class PzmKeyboard extends PzmFormElement {
 			'octave',
 			'octaves',
 		);
-		this.keepControl(signal);
 		this.render();
 
 		this.#bindPointer(group, signal);
@@ -235,6 +234,11 @@ export class PzmKeyboard extends PzmFormElement {
 		onLetGo(signal, () => {
 			this.#releaseAll();
 		});
+	}
+
+	protected override disabledChanged(): void {
+		if (this.isDisabled()) this.#releaseAll();
+		this.render();
 	}
 
 	protected override focusTarget(): HTMLElement | undefined {
@@ -256,6 +260,10 @@ export class PzmKeyboard extends PzmFormElement {
 		for (const key of this.#keys()) this.#renderKey(key, shown);
 		this.forwardNaming(this.control, true);
 		if (isRedrawn) this.focusTarget()?.focus();
+	}
+
+	protected reset(): void {
+		this.render();
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-empty-function -- submits nothing, so nothing is restored

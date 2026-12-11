@@ -91,7 +91,6 @@ export abstract class PzmAnalyserElement<
 	protected connect(signal: AbortSignal): void {
 		const control = this.control;
 
-		this.keepControl(signal);
 		this.#surface = bindControlSurface({
 			canvas: this.canvas,
 			colours: this.colours,

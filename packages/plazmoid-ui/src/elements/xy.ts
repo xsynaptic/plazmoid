@@ -329,19 +329,17 @@ export class PzmXy extends PzmFormElement {
 		super.connectedCallback();
 	}
 
-	override formResetCallback(): void {
-		if (this.#gesture?.current()) return;
-
-		this.#respec(...axes);
-	}
-
 	protected connect(signal: AbortSignal): void {
 		const xy = this.control;
 
-		this.keepControl(signal);
 		this.render();
 		this.#bindPointer(xy, signal);
 		this.#bindKeys(xy, signal);
+	}
+
+	protected override disabledChanged(): void {
+		if (this.isDisabled()) this.#gesture?.end();
+		this.render();
 	}
 
 	protected override focusTarget(): HTMLElement {
@@ -364,6 +362,12 @@ export class PzmXy extends PzmFormElement {
 		this.#renderAria();
 		this.#renderForm();
 		this.#renderReadout();
+	}
+
+	protected reset(): void {
+		if (this.#gesture?.current()) return;
+
+		this.#respec(...axes);
 	}
 
 	protected restoreState(state: string): void {

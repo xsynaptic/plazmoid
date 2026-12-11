@@ -28,6 +28,8 @@ const renderNumber = template(
 );
 
 export class PzmNumber extends PzmValueElement {
+	static override readonly observedAttributes = [...PzmValueElement.observedAttributes, 'arrows'];
+
 	get arrows(): boolean {
 		return this.hasAttribute('arrows');
 	}
@@ -60,7 +62,6 @@ export class PzmNumber extends PzmValueElement {
 	}
 
 	protected connect(signal: AbortSignal): void {
-		this.keepControl(signal);
 		this.render();
 		this.bindGestures(signal, () => this.upwardAxis('--_pzm-number-travel'));
 		this.bindArrow(this.#decrement, 'ArrowDown', signal);
@@ -72,6 +73,7 @@ export class PzmNumber extends PzmValueElement {
 	}
 
 	protected draw(): void {
+		this.control.toggleAttribute('data-arrows', this.arrows);
 		writeText(this.#digits, this.valueText);
 	}
 

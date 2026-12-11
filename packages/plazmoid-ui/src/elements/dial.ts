@@ -2,7 +2,7 @@ import type { BoxProbe } from '#lib/check-styles.ts';
 
 import { requireChild, template } from '#element/render.ts';
 import { createModulation } from '#elements/modulation.ts';
-import { bindScale } from '#elements/scale.ts';
+import { bindScale, isScaleChild } from '#elements/scale.ts';
 import { PzmValueElement } from '#elements/value-element.ts';
 
 declare global {
@@ -112,5 +112,9 @@ export class PzmDial extends PzmValueElement {
 
 	protected override isWrapping(): boolean {
 		return this.endless;
+	}
+
+	protected override usesChild(child: Node): boolean {
+		return isScaleChild(child);
 	}
 }

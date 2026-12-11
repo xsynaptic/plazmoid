@@ -3,6 +3,7 @@ import type { Position } from '#lib/positions.ts';
 
 import { writeAttribute } from '#element/write-attribute.ts';
 import { optionValue, PzmRadioGroupElement } from '#elements/radio-group.ts';
+import { dirtyBoolean } from '#lib/dirty-boolean.ts';
 import { bindHold } from '#lib/hold.ts';
 import { isMomentaryAt, pressTarget, restOf } from '#lib/positions.ts';
 
@@ -18,12 +19,11 @@ export abstract class PzmPositionGroupElement extends PzmRadioGroupElement {
 	];
 
 	get checked(): boolean {
-		return this.#isDirty ? this.#checked : this.defaultChecked;
+		return this.#checked.isOn;
 	}
 
 	set checked(isChecked: boolean | undefined) {
-		this.#isDirty = true;
-		this.#checked = isChecked === true;
+		this.#checked.set(isChecked === true);
 		this.render();
 	}
 
@@ -61,21 +61,14 @@ export abstract class PzmPositionGroupElement extends PzmRadioGroupElement {
 
 	protected abstract readonly defaultOrientation: Orientation;
 
-	#checked = false;
+	readonly #checked = dirtyBoolean(this, 'checked');
 
 	#holding: Hold | undefined;
 
-	#isDirty = false;
-
 	override attributeChangedCallback(name: string): void {
-		if (name === 'checked') this.#isDirty = false;
+		if (name === 'checked') this.#checked.attributeChanged();
 		if (this.isDisabled()) this.#holding?.release();
 		super.attributeChangedCallback(name);
-	}
-
-	override formResetCallback(): void {
-		this.#isDirty = false;
-		super.formResetCallback();
 	}
 
 	protected override activate(): void {
@@ -127,6 +120,11 @@ export abstract class PzmPositionGroupElement extends PzmRadioGroupElement {
 			},
 			signal,
 		);
+	}
+
+	protected override disabledChanged(): void {
+		if (this.isDisabled()) this.#holding?.release();
+		super.disabledChanged();
 	}
 
 	protected override focusTarget(): HTMLElement | undefined {
@@ -188,6 +186,11 @@ export abstract class PzmPositionGroupElement extends PzmRadioGroupElement {
 		writeAttribute(group, 'role', 'radiogroup');
 		writeAttribute(group, 'data-pzm-position-count', String(count));
 		super.render();
+	}
+
+	protected override reset(): void {
+		this.#checked.reset();
+		super.reset();
 	}
 
 	protected override restoreState(state: string): void {

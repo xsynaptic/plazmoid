@@ -227,7 +227,6 @@ export class PzmMeter extends PzmElement {
 			'value',
 			'level',
 		);
-		this.keepControl(signal);
 		this.#renderSegments();
 		this.#renderZones();
 		this.#renderLayout();

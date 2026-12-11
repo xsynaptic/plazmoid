@@ -1,8 +1,10 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
+import type { Mirror } from '#lib/mirror-children.ts';
 
 import { PzmBaseElement } from '#element/base-element.ts';
 import { writeAttribute } from '#element/write-attribute.ts';
 import { checkStyles } from '#lib/check-styles.ts';
+import { mirrorChildren } from '#lib/mirror-children.ts';
 import { attachControl, checkChildren, hostWatch } from '#lib/owned-control.ts';
 
 declare const __DEV__: boolean;
@@ -42,6 +44,8 @@ export abstract class PzmElement extends PzmBaseElement {
 
 	protected readonly internals = this.attachInternals();
 
+	declare protected readonly mirror: Omit<Mirror, 'control'> | undefined;
+
 	declare protected readonly sheet: string | undefined;
 
 	declare protected readonly sheetToken: `--_pzm-${string}` | undefined;
@@ -65,9 +69,13 @@ export abstract class PzmElement extends PzmBaseElement {
 		this.upgradeProperties('disabled');
 		if (this.isBound()) return;
 
+		if (this.control) attachControl(this, this.control);
 		super.connectedCallback();
 
 		const { boxProbe: box, control, sheet, sheetToken: token } = this;
+		const signal = this.connectionSignal();
+
+		if (control && signal) this.#keepControl(control, signal);
 
 		if (__DEV__ && control && sheet !== undefined)
 			checkStyles(this, { box, control, sheet, token });
@@ -110,32 +118,6 @@ export abstract class PzmElement extends PzmBaseElement {
 		return this.disabled || this.matches(':disabled');
 	}
 
-	// A morph against server HTML, or a stray `innerHTML`, deletes the control
-	protected keepControl(signal: AbortSignal): void {
-		const control = this.control;
-		if (!control) return;
-
-		const keep = (): void => {
-			attachControl(this, control);
-			if (__DEV__)
-				checkChildren(
-					this,
-					[...this.childNodes].filter((child) => child !== control && !this.usesChild(child)),
-				);
-		};
-		const observer = new MutationObserver(keep);
-
-		keep();
-		observer.observe(this, hostWatch);
-		signal.addEventListener(
-			'abort',
-			() => {
-				observer.disconnect();
-			},
-			{ once: true },
-		);
-	}
-
 	protected namingLabels(): Array<Element> {
 		return [];
 	}
@@ -160,6 +142,34 @@ export abstract class PzmElement extends PzmBaseElement {
 			root instanceof ShadowRoot ? root.activeElement : this.ownerDocument.activeElement;
 
 		return active instanceof HTMLElement && this.contains(active) ? active : undefined;
+	}
+
+	// A morph against server HTML, or a stray `innerHTML`, deletes the control
+	#keepControl(control: HTMLElement, signal: AbortSignal): void {
+		if (this.mirror) {
+			mirrorChildren(this, { ...this.mirror, control }, signal);
+			return;
+		}
+
+		const keep = (): void => {
+			attachControl(this, control);
+			if (__DEV__)
+				checkChildren(
+					this,
+					[...this.childNodes].filter((child) => child !== control && !this.usesChild(child)),
+				);
+		};
+		const observer = new MutationObserver(keep);
+
+		keep();
+		observer.observe(this, hostWatch);
+		signal.addEventListener(
+			'abort',
+			() => {
+				observer.disconnect();
+			},
+			{ once: true },
+		);
 	}
 
 	#writeLabels(target: Element, labels: Array<Element>): void {

@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.46.1
+
+### Patch Changes
+
+- An overflowing ticker lifts its fade while focus is inside it, so a focused link never sits under the end fade.
+
 ## 0.46.0
 
 ### Minor Changes

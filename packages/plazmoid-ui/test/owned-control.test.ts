@@ -1,11 +1,24 @@
-import { expect, test } from 'vitest';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+import { assert, expect, test } from 'vitest';
 
-import '#define/meter.ts';
-import '#define/number.ts';
-import '#define/segmented.ts';
-import '#define/xy.ts';
+import '#define.ts';
 
 import { mountControl, nextTask } from './helpers.ts';
+
+const definitions = readdirSync(path.join(import.meta.dirname, '../src/define'));
+
+function drawnPart(host: HTMLElement): Element | null {
+	return host.querySelector(`:scope > .pzm-${host.dataset.pzmElement ?? ''}`);
+}
+
+const drawnTags = definitions
+	.map((file) => `pzm-${path.basename(file, '.ts')}`)
+	.filter(
+		(tag) =>
+			customElements.get(tag) !== undefined &&
+			Reflect.get(document.createElement(tag), 'control') instanceof HTMLElement,
+	);
 
 function styleOf(selector: string, name: string): string | undefined {
 	return document.querySelector<HTMLElement>(selector)?.style.getPropertyValue(name);
@@ -116,3 +129,21 @@ test('a segmented control parsed from its own outerHTML holds one group and one 
 		['HP', true],
 	]);
 });
+
+test.each(drawnTags)(
+	'%s puts back its control and its element attribute after a morph deletes both',
+	async (tag) => {
+		document.body.innerHTML = `<${tag}></${tag}>`;
+		const host = document.querySelector<HTMLElement>(tag);
+		const control = host && drawnPart(host);
+		const kind = host?.dataset.pzmElement;
+		assert(host && control, `The ${tag} drew no control`);
+
+		delete host.dataset.pzmElement;
+		host.replaceChildren();
+		await nextTask();
+
+		expect(host.dataset.pzmElement).toBe(kind);
+		expect(drawnPart(host)).toBe(control);
+	},
+);
