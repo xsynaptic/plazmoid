@@ -2,6 +2,7 @@ import type { BoxProbe } from '#lib/check-styles.ts';
 import type { ToggleTravel } from '#lib/toggle-travel.ts';
 
 import { placeChildren, requireChild, template } from '#element/render.ts';
+import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmPositionGroupElement } from '#elements/position-group.ts';
 import { isUnder } from '#elements/radio-group.ts';
 import { dragThresholdPx } from '#lib/drag-step.ts';
@@ -55,6 +56,11 @@ interface CapDrag {
 }
 
 export class PzmToggle extends PzmPositionGroupElement {
+	static override readonly observedAttributes = [
+		...PzmPositionGroupElement.observedAttributes,
+		'data-pzm-lit',
+	];
+
 	protected readonly bare = renderBare();
 
 	protected override readonly boxProbe: BoxProbe = {
@@ -118,6 +124,7 @@ export class PzmToggle extends PzmPositionGroupElement {
 		this.control.style.setProperty('--_pzm-toggle-count', String(this.positions().length));
 		this.#placeCap(this.#draggedTo ?? this.#restingAt());
 		super.render();
+		this.#renderLit();
 		for (const [index, option] of this.options().entries()) {
 			option.style.setProperty('--_pzm-toggle-index', String(index));
 		}
@@ -221,6 +228,21 @@ export class PzmToggle extends PzmPositionGroupElement {
 
 		this.select(target);
 		this.refocusAt(target);
+	}
+
+	#renderLit(): void {
+		const control = this.control;
+		const isBare = this.isBare();
+		const source = isBare
+			? this
+			: control.querySelector<HTMLElement | SVGElement>(
+					':scope > [aria-checked="true"] [data-pzm-lit]',
+				);
+		const word = source?.dataset.pzmLit;
+
+		writeAttribute(control, 'data-lit', word);
+		control.toggleAttribute('data-checked', isBare && this.checked);
+		control.toggleAttribute('data-on', word !== undefined && (!isBare || this.checked));
 	}
 
 	#restingAt(): number {

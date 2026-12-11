@@ -101,11 +101,10 @@
 	--pzm-icon-px: var(--pzm-icon-px-close-large);
 }
 
-/* fallow-ignore-next-line css-selector-complexity -- the head's Close shares its class with the sheet's and differs only by its parent */
-.pzm-overlay-head > .pzm-overlay-close > .pzm-button {
+.pzm-overlay-head-close > .pzm-button {
 	position: absolute;
 	inset-block-start: calc((var(--pzm-line-height-large) - var(--pzm-button-size)) / 2);
-	inset-inline-end: var(--_pzm-icon-margin);
+	inset-inline-end: var(--_pzm-overlay-close-end, var(--_pzm-icon-margin));
 	z-index: var(--pzm-z-raised);
 }
 
@@ -131,9 +130,8 @@
 	min-inline-size: 0;
 }
 
-/* fallow-ignore-next-line css-selector-complexity -- beside a menu, the head's Close and the menu's drawn button sit two hosts down */
-.pzm-overlay-head:has(> pzm-track-menu-button) > .pzm-overlay-close > .pzm-button,
-.pzm-overlay-head > pzm-track-menu-button > .pzm-track-menu > .pzm-button {
+pzm-track-menu-button[data-head-row] .pzm-button,
+.pzm-overlay-close[data-head-row] > .pzm-button {
 	position: relative;
 	inset: auto;
 	margin-block-start: calc((var(--pzm-line-height-large) - var(--pzm-button-size)) / 2);

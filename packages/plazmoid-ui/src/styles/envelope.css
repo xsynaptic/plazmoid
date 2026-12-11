@@ -18,11 +18,6 @@
 		--_pzm-envelope-aspect-ratio: var(--pzm-envelope-aspect-ratio, 3);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-envelope):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-envelope:not(:defined, [hidden]) {
 		display: block;
 		flex-shrink: 0;
@@ -39,11 +34,6 @@
 		--_pzm-unit: calc(var(--_pzm-envelope-size) / 64);
 		--_pzm-envelope-inset: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-inset-ratio));
 
-		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
-		position: relative;
-		display: grid;
-		flex-shrink: 0;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		inline-size: calc(var(--_pzm-envelope-size) * var(--_pzm-envelope-aspect-ratio));
 		block-size: var(--_pzm-envelope-size);
 		container-type: size;

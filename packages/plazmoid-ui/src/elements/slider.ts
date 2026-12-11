@@ -199,6 +199,7 @@ export class PzmSlider extends PzmValueElement {
 	}
 
 	protected draw(): void {
+		this.control.toggleAttribute('data-vertical', this.orientation === 'vertical');
 		this.#modulation.draw({
 			mapping: this.mapping(),
 			modulation: this.modulation,

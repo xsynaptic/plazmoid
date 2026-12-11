@@ -40,14 +40,32 @@ test('an XY pad emptied by innerHTML puts its control back and draws on it', asy
 	expect(styleOf('pzm-xy > .pzm-xy', '--_pzm-xy-x')).toBe('0.75');
 });
 
-test('a morph back to server HTML that held a stale control leaves the one live control', async () => {
-	const { control, host } = mountControl('pzm-xy', '');
+const morphs = {
+	'its attributes': (host: HTMLElement) => {
+		delete host.dataset.pzmElement;
+	},
+	'its attributes and children': (host: HTMLElement) => {
+		delete host.dataset.pzmElement;
+		host.replaceChildren();
+	},
+};
 
-	host.innerHTML = '<div class="pzm-xy"><div class="pzm-xy-puck"></div></div>';
-	await nextTask();
+test.each([
+	['pzm-xy', 'xy', 'its attributes'],
+	['pzm-xy', 'xy', 'its attributes and children'],
+	['pzm-segmented', 'segmented', 'its attributes'],
+	['pzm-segmented', 'segmented', 'its attributes and children'],
+] as const)(
+	'a morph that strips %s of %s puts back its element attribute',
+	async (tag, kind, morph) => {
+		const { host } = mountControl(tag, '');
 
-	expect([...host.children]).toEqual([control]);
-});
+		morphs[morph](host);
+		await nextTask();
+
+		expect(host.dataset.pzmElement).toBe(kind);
+	},
+);
 
 test('a morph that replaces the options of a segmented control leaves one group, redrawn', async () => {
 	const { control, host } = mountControl(

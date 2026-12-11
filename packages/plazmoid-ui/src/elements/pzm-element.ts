@@ -1,10 +1,9 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
 
-import { appendOnce } from '#element/append-once.ts';
 import { PzmBaseElement } from '#element/base-element.ts';
 import { writeAttribute } from '#element/write-attribute.ts';
 import { checkStyles } from '#lib/check-styles.ts';
-import { checkChildren } from '#lib/owned-control.ts';
+import { attachControl, checkChildren, hostWatch } from '#lib/owned-control.ts';
 
 declare const __DEV__: boolean;
 
@@ -117,7 +116,7 @@ export abstract class PzmElement extends PzmBaseElement {
 		if (!control) return;
 
 		const keep = (): void => {
-			appendOnce(this, control);
+			attachControl(this, control);
 			if (__DEV__)
 				checkChildren(
 					this,
@@ -127,7 +126,7 @@ export abstract class PzmElement extends PzmBaseElement {
 		const observer = new MutationObserver(keep);
 
 		keep();
-		observer.observe(this, { childList: true });
+		observer.observe(this, hostWatch);
 		signal.addEventListener(
 			'abort',
 			() => {

@@ -456,7 +456,7 @@ test('a cloned button discards the native button it was cloned with', async () =
 
 	expect(clone.querySelectorAll('button')).toHaveLength(1);
 	expect(clone.querySelector('.pzm-button-cap')?.getHTML()).toBe(
-		'<span id="pzm-copy-label">Play</span>',
+		'<span id="pzm-copy-label" data-legend="text">Play</span>',
 	);
 });
 
@@ -490,11 +490,33 @@ test('controls, expanded and popup on the host reach the native button as ARIA a
 	expect(button.hasAttribute('aria-expanded')).toBe(false);
 });
 
-test('legend shows the child named for it, and leaves pressed and released children to the press', async () => {
+test('the cap marks each legend by kind, and a cap left with only its LED marks the button blank', async () => {
 	const { control, host } = mountControl(
 		'pzm-button',
-		'legend="low"',
-		'<svg data-pzm-when="low"></svg><svg data-pzm-when="full"></svg><svg data-pzm-when="pressed"></svg>',
+		'',
+		'<span class="pzm-led"></span><svg></svg><svg data-pzm-stacked></svg><span>Rec</span>',
+	);
+	const cap = control.querySelector('.pzm-button-cap');
+	const kinds = (): Array<string | undefined> =>
+		[...(cap?.querySelectorAll<HTMLElement | SVGElement>(':scope > *') ?? [])].map(
+			(part) => part.dataset.legend,
+		);
+
+	await nextTask();
+	expect(kinds()).toEqual([undefined, 'icon', 'stacked', 'text']);
+	expect(cap?.hasAttribute('data-led')).toBe(true);
+	expect(control.dataset.blank !== undefined).toBe(false);
+
+	host.innerHTML = '<span class="pzm-led"></span>';
+	await nextTask();
+	expect(control.dataset.blank !== undefined).toBe(true);
+});
+
+test('legend shows the child named for it, and a latched press swaps the released child for the pressed one', async () => {
+	const { control, host } = mountControl(
+		'pzm-button',
+		'latching legend="low"',
+		'<svg data-pzm-when="low"></svg><svg data-pzm-when="full"></svg><svg data-pzm-when="pressed"></svg><svg data-pzm-when="released"></svg>',
 	);
 	const hidden = (): Array<string | undefined> =>
 		[...control.querySelectorAll<SVGElement>('[data-pzm-hidden]')].map(
@@ -502,13 +524,16 @@ test('legend shows the child named for it, and leaves pressed and released child
 		);
 
 	await nextTask();
-	expect(hidden()).toEqual(['full']);
+	expect(hidden()).toEqual(['full', 'pressed']);
 
 	host.legend = 'full';
-	expect(hidden()).toEqual(['low']);
+	expect(hidden()).toEqual(['low', 'pressed']);
+
+	host.pressed = true;
+	expect(hidden()).toEqual(['low', 'released']);
 
 	host.legend = undefined;
-	expect(hidden()).toEqual(['low', 'full']);
+	expect(hidden()).toEqual(['low', 'full', 'released']);
 });
 
 test.each([

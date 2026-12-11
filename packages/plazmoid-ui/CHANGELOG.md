@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.46.0
+
+### Minor Changes
+
+- Every control writes `data-pzm-element` on its host as it connects, naming its control (`dial`, `meter`), and the sheets find a host by it whatever its tag. A slider's `--pzm-slider-groove-edge` draws a 1px line just above its groove, and a button's pressed and released legends now hide through `data-pzm-hidden`.
+
 ## 0.45.1
 
 ### Patch Changes

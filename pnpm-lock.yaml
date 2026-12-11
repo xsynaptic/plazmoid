@@ -7,172 +7,172 @@ importers:
     configDependencies: {}
     packageManagerDependencies:
       pnpm:
-        specifier: 12.28.0
-        version: 12.28.0
+        specifier: 12.29.0
+        version: 12.29.0
 
 packages:
 
-  '@pnpm/exe.android-arm64@12.28.0':
-    resolution: {integrity: sha512-YGg2VpU/OGotgDmCPBJwIATmwiFJ8WEY1NHgX7dLampNvCbgTTOYV3FY7n39QP+bzcVB9N9yZomtWteKDapacA==}
+  '@pnpm/exe.android-arm64@12.29.0':
+    resolution: {integrity: sha512-ZmPIJSxTwkYLwBTkxkv41jKaNUFL9+0u1rTSrYs+PJo+WJGYQ58LJhMZhaqFWmItcf+yczBevOAVb/FfNPe2Yw==}
     cpu: [arm64]
     os: [android]
 
-  '@pnpm/exe.android-x64@12.28.0':
-    resolution: {integrity: sha512-dg8ljKwZEVs9/y+tuoJY8C5EgzU72x6eRuHVy51H0YUB4txDlsodbUqS6u2Opho+lGhTjMPqGFWYTHQs8SikHg==}
+  '@pnpm/exe.android-x64@12.29.0':
+    resolution: {integrity: sha512-GmerSw4ZcDDwWLBovWyx9G/BW+NqMTa1a0c5shkbga/8ONTlL0zdR0cDeFoP24u2TFq8KehAEmYdyAf8W+BZNA==}
     cpu: [x64]
     os: [android]
 
-  '@pnpm/exe.darwin-arm64@12.28.0':
-    resolution: {integrity: sha512-RjEfVMpuwwKiEImhtoRxooIlRxXtyklzyiIL7Dij/P2bAoj9bV6iyJCP4LjwFpUBFSwLxEKfxkDvONKZENDbxQ==}
+  '@pnpm/exe.darwin-arm64@12.29.0':
+    resolution: {integrity: sha512-TORKHG9GItCv7/14kQ6zZXSn/bygexOmhQGQnGHNVMjOZnIGO//3tgyXFJGYUhsVCst9F3JllzvWfFikxpE9HA==}
     cpu: [arm64]
     os: [darwin]
 
-  '@pnpm/exe.darwin-x64@12.28.0':
-    resolution: {integrity: sha512-bqhVrmTkkD6SBFQVwmyBpavjotb2xHFY3cMJkOXt2E2Q+yluahfIxVlescBBSpUgknl6X/QHeTFskukMDjBUPw==}
+  '@pnpm/exe.darwin-x64@12.29.0':
+    resolution: {integrity: sha512-/zm+wzVr5L3KUXobSRf7o2XKKxwF4wuD+b0XiuvvU2vRvRi8QsBgDr1YBkZekaHzl879Rnmqa1KJOxcriby0eA==}
     cpu: [x64]
     os: [darwin]
 
-  '@pnpm/exe.freebsd-x64@12.28.0':
-    resolution: {integrity: sha512-8vWbm8bqfVUOfRPAXXBPg2dgOSWpv9F4DUhY9USbEMmy2N2NOmM87IuGzdDl4pNtXGg7Icwm6oBtLWE9cC0+0g==}
+  '@pnpm/exe.freebsd-x64@12.29.0':
+    resolution: {integrity: sha512-XhKuxemgNKnVofGv/p0CLD16h6pCxwYmueBYEU4perAa7aGLlMlXb8LiuXozH1rDEg0TdHu1hUSGH38sX/NHsQ==}
     cpu: [x64]
     os: [freebsd]
 
-  '@pnpm/exe.linux-arm64-musl@12.28.0':
-    resolution: {integrity: sha512-uMQ0jc3pUo69gqV5Tl1k8MyImxxPdV+sinicJHRcNDkRG/DDdB1CyN8uV7C2B1zXG+k/qGviWD/d05XRljzzAg==}
+  '@pnpm/exe.linux-arm64-musl@12.29.0':
+    resolution: {integrity: sha512-QLxTQdIv48YhEDVpqjjWPO1DHOalo0mHKf64yxwFpItf0M1oJS9+DdGj2OKB6g65ZIB9RAsImV4rOl66Zm/VqQ==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@pnpm/exe.linux-arm64@12.28.0':
-    resolution: {integrity: sha512-YFAAb/yB0g2xKskSnBZzL2Vp9FO8vH/VjPCEU+X0tGdcSIeSYC6E69/gtMUO6P0iC3tP1g5zgKw+IKR9VAO1bg==}
+  '@pnpm/exe.linux-arm64@12.29.0':
+    resolution: {integrity: sha512-tejnXtwjwGTI/vmQU5oX5ixkL0EWtLh0Hdi2o+ULaMNxMHMX4nYmV6WXOI4btYxHpC1bz3vx9XhVl4urDg5I3g==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-loong64@12.28.0':
-    resolution: {integrity: sha512-Fw8RYQhs4ngPIoA5rWpSx0HL3vhLDHa4YOyMLRkA4YMKm0+EAcQ+7J0aywB8kSMCPs5FyBlmZF/DXRPdmgWVRw==}
+  '@pnpm/exe.linux-loong64@12.29.0':
+    resolution: {integrity: sha512-Ygo4BKonDop7DmVHOsR6WAdMQbZRGAGbfKByn1GCdpH6F34rDUnsWgife3T4llhy4eNcDMp7KDgkhs3qve+rfw==}
     cpu: [loong64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-ppc64@12.28.0':
-    resolution: {integrity: sha512-P865Vd0X4WRkjlwoUCGeCNRSwV/yknzCV8jRupNzBPkEn22ipWT1Q0fdTzw+wDtHTVWPtLNIW6tPUNMbEWylVQ==}
+  '@pnpm/exe.linux-ppc64@12.29.0':
+    resolution: {integrity: sha512-wVfbR0Tydxj2Fpa/Cc3jQl0slz3FnPhjzuQ36qLgG1fgNLw5T4kfGjjJenXjZuJMXSKDyJM62TlFQ6aBMtoQ9g==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-riscv64@12.28.0':
-    resolution: {integrity: sha512-Vyk9kfvKBMcx8Iik4YlcWBUwous4GkkfuiQWCqQZowCdenshB0Ih/ldd4By30SnO1aXUYbIC+4tpXj7kpAdHog==}
+  '@pnpm/exe.linux-riscv64@12.29.0':
+    resolution: {integrity: sha512-NSR1TLEBufeEyMay1wJFJHcYEcUUxsmN9rtItggiXRKRf2bVI5OxEL7K+QG2PCY7vPc5Nie6Rg6AsHlw9wExnQ==}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-s390x@12.28.0':
-    resolution: {integrity: sha512-AedJmqZwM0ZJgz2X9AM00Gz/9wVSyCpClEGVKiO/w0FOrpT67SEQjViDOVA9Q/WGsKAnecVfVgyfgvTbmRBisw==}
+  '@pnpm/exe.linux-s390x@12.29.0':
+    resolution: {integrity: sha512-w6q9l2BTxBw1GlhYFHES8bxD8PvAFMb9EUH9ZlTkl39jowuKsOhW1buvLCGbj1U8V1mpHQ3hARG10OnxIu4n6g==}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-x64-musl@12.28.0':
-    resolution: {integrity: sha512-jo5Gg5DvgMuV8oZ+aViLZ0CSJjeYx+jqZPVste3+Tf82YD72QTYHQHIDNQpdHwEws6d9Y2GZRVO15+233JI0JQ==}
+  '@pnpm/exe.linux-x64-musl@12.29.0':
+    resolution: {integrity: sha512-zUBAx9QItglXuR1ds6BYCNi/K+jYzIshfOUZca8wrbarVv9l6dsck7YDTV5Lu/I5slG5+N83wo7txij9azzdnQ==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@pnpm/exe.linux-x64@12.28.0':
-    resolution: {integrity: sha512-hzT0UVCGIcvN+1/kCLLmBXV0OU8xAtW7wCGEZYr+KHiotWBUIvxtLLxeuZ+lQ1RBdBxkeFn1DYSxRIR3B/PrJg==}
+  '@pnpm/exe.linux-x64@12.29.0':
+    resolution: {integrity: sha512-mDruKCmsGUqjfdPn8UuE8f/AyzOnM4jOOcV+biMlUwTZ2JnmZJ2z0Jn0aszNxaMiBR7np8qKvUq+hp+zHYbTQQ==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.netbsd-x64@12.28.0':
-    resolution: {integrity: sha512-W9UBoKVIA+2FlepxNkrk4ycQSo24N91VgLgp0fbblYPASXr0BBRp0gMKhEt3VW37yfAHMfq0KvS0dcrxpXj7kw==}
+  '@pnpm/exe.netbsd-x64@12.29.0':
+    resolution: {integrity: sha512-kDApgDB2yTTGVbF8JvjdKA+hBSMLrJHImYhRoHoIgvGJw5AZ5SyVImXV3ulZxncYnUTF6390UfO5DG9Yp7seCg==}
     cpu: [x64]
     os: [netbsd]
 
-  '@pnpm/exe.win32-arm64@12.28.0':
-    resolution: {integrity: sha512-HwQvaCN0fo3rr48CVIVKgVf43AOUzvh2xh+FrpBBMBziphLxbhilGBrUvUPQgONCf5kkjxONe3cl5rMY1dz20g==}
+  '@pnpm/exe.win32-arm64@12.29.0':
+    resolution: {integrity: sha512-R5Hdr1GMPRQX6gkpYEjkkLZWCJobRKu0hfmQ+F3Fk9wlc3WXBRXYlr9w7eE7/QCAIUOIyO/UW9p8hhlzYOXiHg==}
     cpu: [arm64]
     os: [win32]
 
-  '@pnpm/exe.win32-x64@12.28.0':
-    resolution: {integrity: sha512-JT4sRqf2wGGDoV7Fsnl3a7Oj4h76GIYTKFaRr0x/seikXAkc8S+wUI1OoXQLs+pps0kGiaU9/FUMRO3QrWFP3w==}
+  '@pnpm/exe.win32-x64@12.29.0':
+    resolution: {integrity: sha512-5tZodpAuQ2IDOP3sCDBJwjeq9C0y0vycMOoAUdQzX1urqIcusSRaDy4rwooBLyXZPDbN/0z71kqLTgLfJ9k0MQ==}
     cpu: [x64]
     os: [win32]
 
-  pnpm@12.28.0:
-    resolution: {integrity: sha512-Hb5zvDuXWpKAPLWLXmXnYawi5gmQ5rxbXYm3PfYW7sdKruX4MpDd1ij+wpiP6Gn7+4gRf2iiyGxdElvatzITaQ==}
+  pnpm@12.29.0:
+    resolution: {integrity: sha512-3q6a4pKKUXx0tiL0aCmoYSZcAk2KJvCQDVUaiU8CaVG4w6i/oJzM2hUtNUra4p/eozZn9nrWsZwHlFClI5oocQ==}
     engines: {node: '>=18'}
     hasBin: true
 
 snapshots:
 
-  '@pnpm/exe.android-arm64@12.28.0':
+  '@pnpm/exe.android-arm64@12.29.0':
     optional: true
 
-  '@pnpm/exe.android-x64@12.28.0':
+  '@pnpm/exe.android-x64@12.29.0':
     optional: true
 
-  '@pnpm/exe.darwin-arm64@12.28.0':
+  '@pnpm/exe.darwin-arm64@12.29.0':
     optional: true
 
-  '@pnpm/exe.darwin-x64@12.28.0':
+  '@pnpm/exe.darwin-x64@12.29.0':
     optional: true
 
-  '@pnpm/exe.freebsd-x64@12.28.0':
+  '@pnpm/exe.freebsd-x64@12.29.0':
     optional: true
 
-  '@pnpm/exe.linux-arm64-musl@12.28.0':
+  '@pnpm/exe.linux-arm64-musl@12.29.0':
     optional: true
 
-  '@pnpm/exe.linux-arm64@12.28.0':
+  '@pnpm/exe.linux-arm64@12.29.0':
     optional: true
 
-  '@pnpm/exe.linux-loong64@12.28.0':
+  '@pnpm/exe.linux-loong64@12.29.0':
     optional: true
 
-  '@pnpm/exe.linux-ppc64@12.28.0':
+  '@pnpm/exe.linux-ppc64@12.29.0':
     optional: true
 
-  '@pnpm/exe.linux-riscv64@12.28.0':
+  '@pnpm/exe.linux-riscv64@12.29.0':
     optional: true
 
-  '@pnpm/exe.linux-s390x@12.28.0':
+  '@pnpm/exe.linux-s390x@12.29.0':
     optional: true
 
-  '@pnpm/exe.linux-x64-musl@12.28.0':
+  '@pnpm/exe.linux-x64-musl@12.29.0':
     optional: true
 
-  '@pnpm/exe.linux-x64@12.28.0':
+  '@pnpm/exe.linux-x64@12.29.0':
     optional: true
 
-  '@pnpm/exe.netbsd-x64@12.28.0':
+  '@pnpm/exe.netbsd-x64@12.29.0':
     optional: true
 
-  '@pnpm/exe.win32-arm64@12.28.0':
+  '@pnpm/exe.win32-arm64@12.29.0':
     optional: true
 
-  '@pnpm/exe.win32-x64@12.28.0':
+  '@pnpm/exe.win32-x64@12.29.0':
     optional: true
 
-  pnpm@12.28.0:
+  pnpm@12.29.0:
     optionalDependencies:
-      '@pnpm/exe.android-arm64': 12.28.0
-      '@pnpm/exe.android-x64': 12.28.0
-      '@pnpm/exe.darwin-arm64': 12.28.0
-      '@pnpm/exe.darwin-x64': 12.28.0
-      '@pnpm/exe.freebsd-x64': 12.28.0
-      '@pnpm/exe.linux-arm64': 12.28.0
-      '@pnpm/exe.linux-arm64-musl': 12.28.0
-      '@pnpm/exe.linux-loong64': 12.28.0
-      '@pnpm/exe.linux-ppc64': 12.28.0
-      '@pnpm/exe.linux-riscv64': 12.28.0
-      '@pnpm/exe.linux-s390x': 12.28.0
-      '@pnpm/exe.linux-x64': 12.28.0
-      '@pnpm/exe.linux-x64-musl': 12.28.0
-      '@pnpm/exe.netbsd-x64': 12.28.0
-      '@pnpm/exe.win32-arm64': 12.28.0
-      '@pnpm/exe.win32-x64': 12.28.0
+      '@pnpm/exe.android-arm64': 12.29.0
+      '@pnpm/exe.android-x64': 12.29.0
+      '@pnpm/exe.darwin-arm64': 12.29.0
+      '@pnpm/exe.darwin-x64': 12.29.0
+      '@pnpm/exe.freebsd-x64': 12.29.0
+      '@pnpm/exe.linux-arm64': 12.29.0
+      '@pnpm/exe.linux-arm64-musl': 12.29.0
+      '@pnpm/exe.linux-loong64': 12.29.0
+      '@pnpm/exe.linux-ppc64': 12.29.0
+      '@pnpm/exe.linux-riscv64': 12.29.0
+      '@pnpm/exe.linux-s390x': 12.29.0
+      '@pnpm/exe.linux-x64': 12.29.0
+      '@pnpm/exe.linux-x64-musl': 12.29.0
+      '@pnpm/exe.netbsd-x64': 12.29.0
+      '@pnpm/exe.win32-arm64': 12.29.0
+      '@pnpm/exe.win32-x64': 12.29.0
 
 ---
 lockfileVersion: '9.0'
@@ -184,8 +184,8 @@ settings:
 catalogs:
   default:
     '@fast-check/vitest':
-      specifier: ^0.6.1
-      version: 0.6.1
+      specifier: ^0.6.2
+      version: 0.6.2
     '@types/node':
       specifier: ^24.19.4
       version: 24.19.4
@@ -230,7 +230,7 @@ importers:
         version: 3.1.0
       '@fast-check/vitest':
         specifier: 'catalog:'
-        version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
+        version: 0.6.2(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       '@size-limit/file':
         specifier: ^14.3.0
         version: 14.3.0(size-limit@14.3.0)
@@ -265,8 +265,8 @@ importers:
         specifier: ^6.10.2
         version: 6.10.2(eslint@10.16.0(jiti@2.7.0))
       fallow:
-        specifier: ^3.54.0
-        version: 3.54.0
+        specifier: ^3.56.0
+        version: 3.56.0
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
@@ -277,8 +277,8 @@ importers:
         specifier: ^21.0.4
         version: 21.0.4
       knip:
-        specifier: ^6.53.0
-        version: 6.53.0(@clack/prompts@1.9.0)
+        specifier: ^6.55.0
+        version: 6.55.0(@clack/prompts@1.9.0)
       lefthook:
         specifier: ^2.3.2
         version: 2.3.2
@@ -324,7 +324,7 @@ importers:
     devDependencies:
       '@fast-check/vitest':
         specifier: 'catalog:'
-        version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
+        version: 0.6.2(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -349,7 +349,7 @@ importers:
     devDependencies:
       '@fast-check/vitest':
         specifier: 'catalog:'
-        version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
+        version: 0.6.2(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -382,7 +382,7 @@ importers:
     devDependencies:
       '@fast-check/vitest':
         specifier: 'catalog:'
-        version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
+        version: 0.6.2(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -400,7 +400,7 @@ importers:
     devDependencies:
       '@fast-check/vitest':
         specifier: 'catalog:'
-        version: 0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
+        version: 0.6.2(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
@@ -1161,52 +1161,52 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fallow-cli/darwin-arm64@3.54.0':
-    resolution: {integrity: sha512-7enfUjXOTQhnJhB+JjfK54+n2hma1y9EHiSr47DzWM7K1o9AWR8xRLK9BIdpEwe+25GOrH7cdVi1p3MgI5PQPQ==}
+  '@fallow-cli/darwin-arm64@3.56.0':
+    resolution: {integrity: sha512-W05YDwl/mC0+4riyEVjkwkZ5yvg9sxTXk5fiKvW6z/sVgeqnb1e7P/XMYYDb7vBlNj/cXDKmgHF9df3RMdJGVQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@fallow-cli/darwin-x64@3.54.0':
-    resolution: {integrity: sha512-mCsGxaSCUZelt3tTRzPk1vTT9EyPWz0c/xOv+gT4VRiMxrmHxfsZ7Wf/IjmFXG/j4XavMhWoeQiIIE2Gz3SIgg==}
+  '@fallow-cli/darwin-x64@3.56.0':
+    resolution: {integrity: sha512-FwotlKqdJfCpzyKVHmHR9ZsN3FzDfux6gFs+N7OejeweMsh3lh28R9+6jNlJr6psSdpuBTYcmq/Ns/ZZbSHqbw==}
     cpu: [x64]
     os: [darwin]
 
-  '@fallow-cli/linux-arm64-gnu@3.54.0':
-    resolution: {integrity: sha512-QQfWS++5Z24XLG6APs2cOsgdYZOuhlJFREI+m2mv+f4g4RB2xPd7pf2Me+VWyQFjlEriFJocWvlD0tSM5r7BNg==}
+  '@fallow-cli/linux-arm64-gnu@3.56.0':
+    resolution: {integrity: sha512-vnw/vWPtEkijxv+KKAfFi/eY0r+Geh3NXRQzfBFaRz5+JUjJGm0aIWrOUxciTdzxYOa3z7FbpNsnxrHPGOfNsg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@fallow-cli/linux-arm64-musl@3.54.0':
-    resolution: {integrity: sha512-ws3jTBx/6jPovazjt0T4woYjqs6RKQAQP/9azR8ABh7BFxiJMWv09ieJCtYR1EWxTS5WzgFFuvzRCOQR072qhA==}
+  '@fallow-cli/linux-arm64-musl@3.56.0':
+    resolution: {integrity: sha512-y7EchfIP3X1tm2rJKTO5W3bdmDiDIoGPUZ0FzJqTISEzjNJ42ip65ccsjZCwmTF2UvhLve7iEsBfY0CeiTKOCA==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@fallow-cli/linux-x64-gnu@3.54.0':
-    resolution: {integrity: sha512-s9vod7pgeTPdQ7jgrG0MpICVRUst1o12hjrfiO5A+Ct0qPfx9pspJcHDlML1iwgMbIjNbFX/NxL6r2J8GTSnmg==}
+  '@fallow-cli/linux-x64-gnu@3.56.0':
+    resolution: {integrity: sha512-F6AxFB2M7KeyaNklk6BGX2DZMLLpQpV4048CAfSghgmnnGq47LfRTU7rVHHkT04yWUSa0RvTLHnNti7CZcsBQw==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@fallow-cli/linux-x64-musl@3.54.0':
-    resolution: {integrity: sha512-F4/XCS5GiTx878/hkJ+JKkArFV4gIb8hy9ogDNpCbhz9tcRP8/MV8PExxXYQyeHZhojhcEjRNkvlJTFgsx8Hxg==}
+  '@fallow-cli/linux-x64-musl@3.56.0':
+    resolution: {integrity: sha512-n1cXVIY4ykahqWmGS9w2QPKkJCmS8f0c2Fcfc1cDb6rl7+irhFmW2MuoFfPF3TnpiJWy4t+1/+xfZCMQ1p4jaQ==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@fallow-cli/win32-arm64-msvc@3.54.0':
-    resolution: {integrity: sha512-u2JyxDcVWyzwfXQD2gvz0vOlkCQzDTu3L1dXawK0VFO4f8kLEOctGahgnRx52r5DSyJu+VBh4D/pEVEi3YTTiw==}
+  '@fallow-cli/win32-arm64-msvc@3.56.0':
+    resolution: {integrity: sha512-rLQm+naJ45KVTP7WAZrdXgtlYw2rdr2AIPLIyeb0SsnQr1mXS6XlFEXq8TLT2qmtkYSHRXmFTAoz+VCPUZzuww==}
     cpu: [arm64]
     os: [win32]
 
-  '@fallow-cli/win32-x64-msvc@3.54.0':
-    resolution: {integrity: sha512-p/0mW2PXIqZ/esLtqk5k+j3d/O7T15JoJiOSzn7v4kQ+GigF6eJVmk4O2R64saedzI5Wm58p2fTOIuJsj2uerg==}
+  '@fallow-cli/win32-x64-msvc@3.56.0':
+    resolution: {integrity: sha512-YFrIRcb1gceI7JrYYj8kHYtylmyLET3aDBMAUm4ph34a9Z8nWwaprP6/Nt1x7ducTVYqV0UbiCyHB4pE5u7xhw==}
     cpu: [x64]
     os: [win32]
 
-  '@fast-check/vitest@0.6.1':
-    resolution: {integrity: sha512-lwv+s3tsXbmttfGS3LSEDH4OI2dGugJReJY+8DZyP4sJP+ysZ0UZO3bhWFhEMANqaHB0H5n6hnQBfVf2OjAi7w==}
+  '@fast-check/vitest@0.6.2':
+    resolution: {integrity: sha512-lk0e3xjMAZOJsuh9wO+wpmdgGJD+pc/JOZEs+NAWmNFazWeMooz/Vruyhtucj0fYc+rI9mF7DDu0051Ba6dXpw==}
     peerDependencies:
       vitest: ^4.1.0 || ^5.0.0
 
@@ -3005,8 +3005,8 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
 
-  fallow@3.54.0:
-    resolution: {integrity: sha512-+r35uXB7SjcCOmK6SiEWgizGmnXM7rB7ujVuf6x0ypHUKT7zEQUDW9fIFTX5s1RVlv6TSUbDsx33XqrRtnmdHw==}
+  fallow@3.56.0:
+    resolution: {integrity: sha512-Abd9zCIPpWCS0h98aJUTueWnzRl1bEtwyKPklSyQrRti/g2ZNwZlhIMgSaUBemYBlEtUMd5mR3lNg2sLNQPUoQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -3145,8 +3145,8 @@ packages:
     resolution: {integrity: sha512-w9UMqWwJxHNOvoNzSJ2oPF5wvYcvP7jUvYzhp67yEhTi17ZDBBC1z9pTdGuzjD+EFIqLSYRweZjqfiPzQ06Ebg==}
     engines: {node: '>= 0.4'}
 
-  get-tsconfig@4.14.3:
-    resolution: {integrity: sha512-++QEw4DIY7WGoukz+/+A/8dGYPT9l9yIadnmSgZ8Rjr3YVSVDipQSO9CdnJo9ePqFqUUqh+wk9uIaoiAwsiPkA==}
+  get-tsconfig@4.14.6:
+    resolution: {integrity: sha512-rAoS+bjL3OtXp9TsB5FQZc3qPh01/82Ymqn1/VQUvtp5f+rKIfxyKLm9ZcT5/lj5j1VAndqJUzMdxjjXe7GC+A==}
 
   get-tsconfig@5.0.0-beta.6:
     resolution: {integrity: sha512-X6fBC0pmImC70gvX2zm56go9hx0MyoGVdG0tUCkg/D+Xnh5TJsOZ7iDbOdI3PvmtrDxnu1YdDufpK2QJX1Meqw==}
@@ -3487,8 +3487,8 @@ packages:
     resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
 
-  knip@6.53.0:
-    resolution: {integrity: sha512-wCShzCQnYAH6Xdpbv8KZfMxTla4E3MbsUUrAPQ7uRuA8FOSklbj6REjfuyrBwNM19W3MxuEh8WiIQZ4Jl2sylg==}
+  knip@6.55.0:
+    resolution: {integrity: sha512-in9W70/o85y4Ogy060DARmwvzVkvqfurrVX0yOyOFyMV2qlqVXIAt9GumiG5pIH1WfK5ZjUZllLNQ253N5HxXQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -5723,31 +5723,31 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fallow-cli/darwin-arm64@3.54.0':
+  '@fallow-cli/darwin-arm64@3.56.0':
     optional: true
 
-  '@fallow-cli/darwin-x64@3.54.0':
+  '@fallow-cli/darwin-x64@3.56.0':
     optional: true
 
-  '@fallow-cli/linux-arm64-gnu@3.54.0':
+  '@fallow-cli/linux-arm64-gnu@3.56.0':
     optional: true
 
-  '@fallow-cli/linux-arm64-musl@3.54.0':
+  '@fallow-cli/linux-arm64-musl@3.56.0':
     optional: true
 
-  '@fallow-cli/linux-x64-gnu@3.54.0':
+  '@fallow-cli/linux-x64-gnu@3.56.0':
     optional: true
 
-  '@fallow-cli/linux-x64-musl@3.54.0':
+  '@fallow-cli/linux-x64-musl@3.56.0':
     optional: true
 
-  '@fallow-cli/win32-arm64-msvc@3.54.0':
+  '@fallow-cli/win32-arm64-msvc@3.56.0':
     optional: true
 
-  '@fallow-cli/win32-x64-msvc@3.54.0':
+  '@fallow-cli/win32-x64-msvc@3.56.0':
     optional: true
 
-  '@fast-check/vitest@0.6.1(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))':
+  '@fast-check/vitest@0.6.2(vitest@5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       fast-check: 4.11.0
       vitest: 5.1.2(@types/node@24.19.4)(happy-dom@21.0.4)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
@@ -7552,18 +7552,18 @@ snapshots:
 
   extend@3.0.2: {}
 
-  fallow@3.54.0:
+  fallow@3.56.0:
     dependencies:
       detect-libc: 2.1.2
     optionalDependencies:
-      '@fallow-cli/darwin-arm64': 3.54.0
-      '@fallow-cli/darwin-x64': 3.54.0
-      '@fallow-cli/linux-arm64-gnu': 3.54.0
-      '@fallow-cli/linux-arm64-musl': 3.54.0
-      '@fallow-cli/linux-x64-gnu': 3.54.0
-      '@fallow-cli/linux-x64-musl': 3.54.0
-      '@fallow-cli/win32-arm64-msvc': 3.54.0
-      '@fallow-cli/win32-x64-msvc': 3.54.0
+      '@fallow-cli/darwin-arm64': 3.56.0
+      '@fallow-cli/darwin-x64': 3.56.0
+      '@fallow-cli/linux-arm64-gnu': 3.56.0
+      '@fallow-cli/linux-arm64-musl': 3.56.0
+      '@fallow-cli/linux-x64-gnu': 3.56.0
+      '@fallow-cli/linux-x64-musl': 3.56.0
+      '@fallow-cli/win32-arm64-msvc': 3.56.0
+      '@fallow-cli/win32-x64-msvc': 3.56.0
 
   fast-check@4.11.0:
     dependencies:
@@ -7641,7 +7641,7 @@ snapshots:
       fd-package-json: 2.0.0
       package-manager-detector: 1.9.0
       parse-standard-args: 0.3.0(@clack/prompts@1.9.0)
-      tinyexec: 1.4.0
+      tinyexec: 1.5.1
       zod: 4.6.7
     transitivePeerDependencies:
       - '@clack/prompts'
@@ -7704,7 +7704,7 @@ snapshots:
       es-errors: 1.3.0
       get-intrinsic: 1.3.0
 
-  get-tsconfig@4.14.3:
+  get-tsconfig@4.14.6:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
@@ -8032,10 +8032,10 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  knip@6.53.0(@clack/prompts@1.9.0):
+  knip@6.55.0(@clack/prompts@1.9.0):
     dependencies:
       formatly: 0.12.3(@clack/prompts@1.9.0)
-      get-tsconfig: 4.14.3
+      get-tsconfig: 4.14.6
       globster: 1.0.1
       jiti: 2.7.0
       oxc-parser: 0.161.0

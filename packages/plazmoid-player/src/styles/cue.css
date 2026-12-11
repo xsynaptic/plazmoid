@@ -35,8 +35,7 @@
 	color: var(--pzm-clock);
 }
 
-/* fallow-ignore-next-line css-selector-complexity -- the separator needs the time and a later part both filled */
-.pzm-cue-time:not(:empty):has(~ :not(:empty))::after {
+.pzm-cue-time[data-separated]::after {
 	padding-inline: 0.3em;
 	color: var(--pzm-cue-title);
 	content: '-';

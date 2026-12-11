@@ -11,11 +11,6 @@
 		--_pzm-segmented-size: var(--pzm-segmented-size, 2rem);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-segmented):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-segmented:not(:defined, [hidden]) {
 		display: block;
 		visibility: hidden;

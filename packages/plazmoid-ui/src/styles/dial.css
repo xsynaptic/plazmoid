@@ -23,11 +23,6 @@
 		--_pzm-dial-size: var(--pzm-dial-size, 2.5rem);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-dial):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-dial:not(:defined, [hidden]) {
 		display: block;
 		visibility: hidden;
@@ -93,11 +88,15 @@
 	}
 
 	[notched] > .pzm-dial {
+		--_pzm-dial-notches-display: block;
 		--_pzm-dial-notch-band: calc(var(--_pzm-dial-size) * var(--_pzm-dial-notch-ratio));
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- gates on the consumer's value labels, which may sit on either side of the drawn control */
-	.pzm-dial:is([data-pzm-value] ~ *, :has(~ [data-pzm-value])) {
+	[modulation] > .pzm-dial {
+		--_pzm-dial-modulation-display: block;
+	}
+
+	.pzm-dial[data-scale] {
 		--_pzm-dial-scale-band: calc(var(--_pzm-dial-size) * var(--_pzm-dial-scale-ratio));
 	}
 
@@ -120,6 +119,7 @@
 
 		position: absolute;
 		inset: var(--_pzm-dial-scale-band);
+		display: var(--_pzm-dial-notches-display, none);
 		background: repeating-conic-gradient(
 			from calc(var(--_pzm-dial-start) - var(--_pzm-dial-notch-width) / 2),
 			var(--_pzm-etch) 0 var(--_pzm-dial-notch-width),
@@ -192,28 +192,26 @@
 
 		background:
 			var(--_pzm-arc-shade),
-			conic-gradient(
-				from var(--_pzm-dial-start),
-				var(--_pzm-unlit) var(--_pzm-dial-lit-from),
-				var(--_pzm-dial-lit) 0 var(--_pzm-dial-lit-to),
-				var(--_pzm-unlit) 0 var(--_pzm-dial-sweep),
-				transparent 0
+			var(
+				--_pzm-dial-ring-fill,
+				conic-gradient(
+					from var(--_pzm-dial-start),
+					var(--_pzm-unlit) var(--_pzm-dial-lit-from),
+					var(--_pzm-dial-lit) 0 var(--_pzm-dial-lit-to),
+					var(--_pzm-unlit) 0 var(--_pzm-dial-sweep),
+					transparent 0
+				)
 			);
 	}
 
 	[endless] > .pzm-dial {
 		--_pzm-dial-sweep: 1turn;
 		--_pzm-dial-notch-ends: 0;
-
-		& > .pzm-dial-ring {
-			background:
-				var(--_pzm-arc-shade),
-				conic-gradient(
-					from calc(var(--_pzm-dial-start) + var(--_pzm-dial-angle) - var(--_pzm-dial-dot) / 2),
-					var(--_pzm-dial-lit) var(--_pzm-dial-dot),
-					var(--_pzm-unlit) 0
-				);
-		}
+		--_pzm-dial-ring-fill: conic-gradient(
+			from calc(var(--_pzm-dial-start) + var(--_pzm-dial-angle) - var(--_pzm-dial-dot) / 2),
+			var(--_pzm-dial-lit) var(--_pzm-dial-dot),
+			var(--_pzm-unlit) 0
+		);
 	}
 
 	.pzm-dial-modulation {
@@ -223,24 +221,13 @@
 		);
 		--_pzm-arc-inset: calc(var(--_pzm-dial-ring-width) * 0.55);
 
+		display: var(--_pzm-dial-modulation-display, none);
 		background: conic-gradient(
 			from var(--_pzm-dial-start),
 			transparent calc(var(--_pzm-dial-modulation-from, 0) * var(--_pzm-dial-sweep)),
 			var(--_pzm-dial-modulation) 0 calc(var(--_pzm-dial-modulation-to, 0) * var(--_pzm-dial-sweep)),
 			transparent 0
 		);
-	}
-
-	:not([notched]) > .pzm-dial {
-		& > .pzm-dial-notches {
-			display: none;
-		}
-	}
-
-	:not([modulation]) > .pzm-dial {
-		& > .pzm-dial-modulation {
-			display: none;
-		}
 	}
 
 	.pzm-dial[data-pzm-modulated] > .pzm-dial-modulation {
@@ -253,46 +240,45 @@
 			var(--pzm-modulation, var(--_pzm-dial-lit)) 55%,
 			#fff
 		);
+		--_pzm-dial-modulated-display: block;
 
 		display: block;
 		background: none;
 		mask: none;
+	}
 
-		&::before,
-		&::after {
-			position: absolute;
-			inset: 0;
-			content: '';
-			border-radius: 50%;
-		}
+	.pzm-dial-modulation::before,
+	.pzm-dial-modulation::after {
+		position: absolute;
+		inset: 0;
+		display: var(--_pzm-dial-modulated-display, none);
+		content: '';
+		border-radius: 50%;
+	}
 
-		&::before {
-			background:
-				conic-gradient(
-					from var(--_pzm-dial-start),
-					transparent min(var(--_pzm-dial-angle), var(--_pzm-dial-modulation-value-angle)),
-					var(--_pzm-dial-modulation) 0
-						max(var(--_pzm-dial-angle), var(--_pzm-dial-modulation-value-angle)),
-					transparent 0
-				),
-				conic-gradient(
-					from var(--_pzm-dial-start),
-					transparent calc(var(--_pzm-dial-modulation-from, 0) * var(--_pzm-dial-sweep)),
-					var(--_pzm-dial-modulation-range) 0
-						calc(var(--_pzm-dial-modulation-to, 0) * var(--_pzm-dial-sweep)),
-					transparent 0
-				);
-			mask: var(--_pzm-arc-mask);
-		}
+	.pzm-dial-modulation::before {
+		background:
+			conic-gradient(
+				from var(--_pzm-dial-start),
+				transparent min(var(--_pzm-dial-angle), var(--_pzm-dial-modulation-value-angle)),
+				var(--_pzm-dial-modulation) 0
+					max(var(--_pzm-dial-angle), var(--_pzm-dial-modulation-value-angle)),
+				transparent 0
+			),
+			conic-gradient(
+				from var(--_pzm-dial-start),
+				transparent calc(var(--_pzm-dial-modulation-from, 0) * var(--_pzm-dial-sweep)),
+				var(--_pzm-dial-modulation-range) 0
+					calc(var(--_pzm-dial-modulation-to, 0) * var(--_pzm-dial-sweep)),
+				transparent 0
+			);
+		mask: var(--_pzm-arc-mask);
+	}
 
-		&::after {
-			background: linear-gradient(
-					var(--_pzm-dial-modulation-tick),
-					var(--_pzm-dial-modulation-tick)
-				)
-				50% 0 / var(--_pzm-hairline) var(--_pzm-dial-ring-width) no-repeat;
-			rotate: calc(var(--_pzm-dial-start) + var(--_pzm-dial-modulation-value-angle));
-		}
+	.pzm-dial-modulation::after {
+		background: linear-gradient(var(--_pzm-dial-modulation-tick), var(--_pzm-dial-modulation-tick))
+			50% 0 / var(--_pzm-hairline) var(--_pzm-dial-ring-width) no-repeat;
+		rotate: calc(var(--_pzm-dial-start) + var(--_pzm-dial-modulation-value-angle));
 	}
 
 	.pzm-dial-cap {
@@ -391,7 +377,7 @@
 			inline-size: var(--_pzm-dial-indicator-width);
 			block-size: 34%;
 			content: '';
-			background: var(--_pzm-ink);
+			background: var(--_pzm-dial-indicator-ink, var(--_pzm-ink));
 			border-radius: calc(var(--_pzm-dial-indicator-width) / 2);
 			box-shadow: inset 0 0 calc(0.75 * var(--_pzm-unit))
 				color-mix(in srgb, var(--_pzm-shade) calc(55% * var(--_pzm-relief)), transparent);
@@ -409,14 +395,9 @@
 
 	:disabled > .pzm-dial {
 		--_pzm-dial-lit: var(--_pzm-lit-disabled);
+		--_pzm-dial-indicator-ink: var(--_pzm-ink-disabled);
 
 		cursor: default;
-
-		& > .pzm-dial-indicator {
-			&::before {
-				background: var(--_pzm-ink-disabled);
-			}
-		}
 	}
 
 	@media (forced-colors: active) {

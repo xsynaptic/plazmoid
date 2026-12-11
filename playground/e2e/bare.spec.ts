@@ -165,8 +165,8 @@ test('the edge follows a legend added or removed later, and lights at full stren
 		.toMatchObject({ edge: expect.stringMatching(clear) });
 	await expect(button.locator('.pzm-button-cap > span')).toHaveText('M');
 
-	await button.locator('.pzm-button-cap > span').evaluate((legend) => {
-		legend.remove();
+	await host.evaluate((element) => {
+		element.querySelector(':scope > span')?.remove();
 	});
 
 	await expect.poll(() => isEdged(button, 'faint')).toBe(true);

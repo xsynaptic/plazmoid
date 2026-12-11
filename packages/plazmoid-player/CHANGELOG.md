@@ -1,5 +1,13 @@
 # @xsynaptic/plazmoid-player
 
+## 0.24.4
+
+### Patch Changes
+
+- The bar's panel features `pzm-bar-panel` to distinguish it from the overlay; the close element in the overlay head features `pzm-overlay-head-close` to distinguish it from the sheet.
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.46.0
+
 ## 0.24.3
 
 ### Patch Changes

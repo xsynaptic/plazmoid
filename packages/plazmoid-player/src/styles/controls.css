@@ -51,6 +51,12 @@ pzm-root .pzm-tray-handle {
 	--_pzm-icon-shift: calc(var(--pzm-icon-shift) * var(--pzm-icon-px) / 16 * 1rem);
 }
 
+/* A host sets either flag, and the margin resolves here against the button's own glyph */
+pzm-root .pzm-button {
+	margin-inline: calc(var(--_pzm-glyph-start, 0) * var(--_pzm-icon-margin))
+		calc(var(--_pzm-glyph-end, 0) * var(--_pzm-icon-margin));
+}
+
 pzm-root [data-pzm-icon] {
 	translate: var(--_pzm-icon-shift);
 }
@@ -96,14 +102,20 @@ pzm-root [data-pzm-icon] {
 }
 
 /* Takes back the step glyph's room, so step to seek sits as close as seek to play */
-/* fallow-ignore-next-line css-selector-complexity -- the margin depends on the next host, two hosts above the drawn button */
-pzm-step-button:has(+ pzm-seek-button) > .pzm-step-button > .pzm-button {
-	margin-inline-end: var(--_pzm-icon-margin);
+pzm-step-button[data-seek='after'] {
+	--_pzm-glyph-end: 1;
 }
 
-/* fallow-ignore-next-line css-selector-complexity -- the margin depends on the previous host, two hosts above the drawn button */
-pzm-seek-button + pzm-step-button > .pzm-step-button > .pzm-button {
-	margin-inline-start: var(--_pzm-icon-margin);
+pzm-step-button[data-seek='before'] {
+	--_pzm-glyph-start: 1;
+}
+
+.pzm-transport > :first-child {
+	--_pzm-glyph-start: var(--_pzm-transport-lead, 0);
+}
+
+pzm-queue-actions + .pzm-overlay-close {
+	--_pzm-glyph-start: 1;
 }
 
 :is(.pzm-progress-strip, .pzm-panel) {

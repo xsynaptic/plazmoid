@@ -297,6 +297,36 @@ test('a toggle with no positions and no value reports `on`, and a click with no 
 	expect(changes).toEqual(['on']);
 });
 
+test('a toggle takes its lit word from the chosen legend, and lights only while that legend is chosen', async () => {
+	const { control, group } = await mountToggle(
+		'value="a"',
+		'<span data-pzm-lit="ok" data-pzm-value="a">A</span><span data-pzm-value="b">B</span>',
+	);
+
+	expect([group.dataset.lit, group.dataset.on !== undefined]).toEqual(['ok', true]);
+
+	control.value = 'b';
+
+	expect([group.dataset.lit, group.dataset.on !== undefined]).toEqual([undefined, false]);
+});
+
+test('a toggle with no positions takes its lit word from the host, and lights only while on', async () => {
+	const { control, group } = await mountToggle('data-pzm-lit="warning"', '');
+
+	expect([group.dataset.lit, group.dataset.on !== undefined]).toEqual(['warning', false]);
+
+	control.checked = true;
+
+	expect([group.dataset.on !== undefined, group.dataset.checked !== undefined]).toEqual([
+		true,
+		true,
+	]);
+
+	control.dataset.pzmLit = 'danger';
+
+	expect(group.dataset.lit).toBe('danger');
+});
+
 test('a drag across halfway turns a toggle with no positions on, and back across turns it off', async () => {
 	const { control, group, positions } = await mountToggle('', '');
 	const changes: Array<boolean> = [];

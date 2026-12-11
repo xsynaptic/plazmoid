@@ -23,7 +23,7 @@ const hosts = [
 
 // Zero specificity, so a test's own rules win
 const standIn = `
-	:where(${hosts.map((host) => `:has(> .pzm-${host})`).join(', ')}) { display: contents; }
+	:where([data-pzm-element]) { display: contents; }
 	:where(${hosts.map((host) => `.pzm-${host}`).join(', ')}) { --_pzm-unit: 1px; --_pzm-unlit: #000; }
 	:where(.pzm-led) { --_pzm-led-lens-ratio: 1; }
 	:where(.pzm-ticker) { --_pzm-ticker-fade: 12px; }

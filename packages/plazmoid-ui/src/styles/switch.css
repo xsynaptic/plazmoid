@@ -23,11 +23,6 @@
 		--_pzm-switch-size: var(--pzm-switch-size, 2rem);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-switch):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-switch:not(:defined, [hidden]) {
 		display: block;
 		visibility: hidden;

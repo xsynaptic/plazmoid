@@ -265,4 +265,8 @@ function writeReadout(
 	writeText(artist, cuePoint?.artistLine ?? '');
 	writeText(time, hasClock ? formatClock(seconds) : '');
 	writeText(title, cuePoint?.title ?? '');
+	time.toggleAttribute(
+		'data-separated',
+		time.textContent !== '' && (artist.textContent !== '' || title.textContent !== ''),
+	);
 }

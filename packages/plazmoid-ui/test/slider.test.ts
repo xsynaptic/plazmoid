@@ -85,7 +85,7 @@ test('changing the modulation re-renders without touching the value', () => {
 	expect(events).toEqual([]);
 });
 
-test('closing the entry restores the orientation with the slider role', () => {
+test('the entry drops the orientation from the slider role but keeps the vertical layout, and closing it restores both', () => {
 	const { control } = mountSlider('orientation="vertical" value="40"');
 	const entry = control.querySelector('input');
 	assert(entry, 'The slider has no entry');
@@ -99,6 +99,7 @@ test('closing the entry restores the orientation with the slider role', () => {
 
 	expect(entry.hidden).toBe(false);
 	expect(control.hasAttribute('aria-orientation')).toBe(false);
+	expect(control.dataset.vertical).toBe('');
 
 	entry.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
 	expect(control.getAttribute('role')).toBe('slider');

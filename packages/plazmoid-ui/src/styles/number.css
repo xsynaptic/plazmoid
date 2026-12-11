@@ -18,11 +18,6 @@
 		--_pzm-number-aspect-ratio: var(--pzm-number-aspect-ratio, 3);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-number):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-number:not(:defined, [hidden]) {
 		display: block;
 		flex-shrink: 0;
@@ -35,11 +30,6 @@
 		--_pzm-number-travel: var(--pzm-number-travel, 160px);
 		--_pzm-unit: calc(var(--_pzm-number-size) / 32);
 
-		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
-		position: relative;
-		display: grid;
-		flex-shrink: 0;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
 		inline-size: calc(var(--_pzm-number-size) * var(--_pzm-number-aspect-ratio));
 		block-size: var(--_pzm-number-size);

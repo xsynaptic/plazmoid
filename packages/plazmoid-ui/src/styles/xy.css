@@ -30,11 +30,6 @@
 		--_pzm-xy-aspect-ratio: var(--pzm-xy-aspect-ratio, 1);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-xy):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-xy:not(:defined, [hidden]) {
 		display: block;
 		flex-shrink: 0;
@@ -52,11 +47,6 @@
 		--_pzm-xy-travel-x: calc(100cqi - var(--_pzm-xy-puck));
 		--_pzm-xy-travel-y: calc(100cqb - var(--_pzm-xy-puck));
 
-		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
-		position: relative;
-		display: grid;
-		flex-shrink: 0;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		inline-size: calc(var(--_pzm-xy-size) * var(--_pzm-xy-aspect-ratio));
 		block-size: var(--_pzm-xy-size);
 		container-type: size;
@@ -189,17 +179,18 @@
 		}
 	}
 
+	:disabled > .pzm-xy,
+	.pzm-xy[data-pzm-dragging] {
+		--_pzm-xy-puck-hover: var(--_pzm-xy-puck-core);
+	}
+
 	@media (hover: hover) {
-		:not(:disabled) > .pzm-xy {
-			&:where(:not([data-pzm-dragging])) {
-				& > .pzm-xy-puck:hover {
-					--_pzm-xy-puck-fill: var(--_pzm-xy-puck-lift);
-				}
-			}
+		.pzm-xy-puck:hover {
+			--_pzm-xy-puck-fill: var(--_pzm-xy-puck-hover, var(--_pzm-xy-puck-lift));
 		}
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the puck lights while one of its axis parts has keyboard focus, which only `:has()` sees */
+	/* fallow-ignore-next-line css-selector-complexity -- the puck lights while an axis part inside it has keyboard focus, and focus reaches no ancestor but through `:has()`, short of the control repeating `:focus-visible` in script */
 	.pzm-xy-puck:has(> :focus-visible:not([data-pzm-pointer-focus])) {
 		--_pzm-xy-puck-fill: var(--_pzm-xy-puck-lift);
 		--_pzm-xy-puck-ring: var(--_pzm-focus);
@@ -233,6 +224,7 @@
 		.pzm-xy-puck {
 			--_pzm-xy-puck-fill: CanvasText;
 			--_pzm-xy-puck-lift: CanvasText;
+			--_pzm-xy-puck-hover: CanvasText;
 			--_pzm-xy-puck-glow: transparent;
 
 			forced-color-adjust: none;

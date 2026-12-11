@@ -210,11 +210,6 @@
 		--_pzm-wavestrip-length: var(--pzm-wavestrip-length, 16rem);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-wavestrip):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-wavestrip:not(:defined, [hidden]) {
 		display: block;
 		visibility: hidden;
@@ -274,11 +269,6 @@
 			var(--_pzm-wavestrip-size) * var(--pzm-wavestrip-tick-gap-ratio, 0.125)
 		);
 
-		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
-		position: relative;
-		display: grid;
-		flex-shrink: 0;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		inline-size: var(--_pzm-wavestrip-length);
 		block-size: var(--_pzm-wavestrip-size);
 		container-type: size;
@@ -287,9 +277,8 @@
 		user-select: none;
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- before the definition loads no script has run, so the host is known only by its tag and the consumer's markup */
 	[fill] > .pzm-wavestrip,
-	pzm-wavestrip[fill]:not(:defined, [hidden]) {
+	pzm-wavestrip[fill]:not(:defined) {
 		block-size: 100%;
 	}
 

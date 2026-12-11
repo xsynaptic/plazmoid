@@ -37,8 +37,7 @@
 }
 
 @layer pzm.control {
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-ticker):not([hidden]) {
+	[data-pzm-element='ticker']:not([hidden]) {
 		display: contents;
 	}
 
@@ -57,31 +56,32 @@
 		--_pzm-ticker-hold: var(--pzm-ticker-hold, 2s);
 		--_pzm-ticker-fade: var(--pzm-ticker-fade, 0.75rem);
 		--_pzm-ticker-cancel-zone: var(--pzm-cancel-zone, 48px);
+		--_pzm-ticker-fade-mask: linear-gradient(
+			to right,
+			transparent,
+			#000 var(--_pzm-ticker-fade-start),
+			#000 calc(100% - var(--_pzm-ticker-fade-end)),
+			transparent
+		);
 
 		user-select: none;
 	}
 
-	:not([disabled]) > .pzm-ticker {
-		&[data-pzm-overflowing] {
-			text-overflow: clip;
-			touch-action: var(--pzm-touch-action, pan-y);
-			mask: linear-gradient(
-				to right,
-				transparent,
-				#000 var(--_pzm-ticker-fade-start),
-				#000 calc(100% - var(--_pzm-ticker-fade-end)),
-				transparent
-			);
-
-			& > .pzm-ticker-tape {
-				display: inline-block;
-			}
-		}
+	.pzm-ticker-tape {
+		display: var(--_pzm-ticker-tape-display, inline);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- gates on the consumer's link around the ticker as well as the host's disabled state */
-	.pzm-ticker[data-pzm-overflowing]:not(:any-link *, [disabled] > *) {
+	.pzm-ticker[data-pzm-overflowing] {
+		--_pzm-ticker-tape-display: inline-block;
+
+		text-overflow: clip;
+		touch-action: var(--pzm-touch-action, pan-y);
 		cursor: grab;
+		mask: var(--_pzm-ticker-fade-mask);
+	}
+
+	:any-link .pzm-ticker {
+		cursor: inherit;
 	}
 
 	.pzm-ticker[data-pzm-overflowing][data-pzm-dragging],
@@ -91,18 +91,27 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.pzm-ticker[data-pzm-overflowing] {
-			&:not([data-pzm-clipped~='start'], [data-pzm-dragging]) {
-				text-overflow: ellipsis;
-				mask: none;
+			--_pzm-ticker-tape-display: inline;
 
-				& > .pzm-ticker-tape {
-					display: inline;
-				}
-			}
+			text-overflow: ellipsis;
+			mask: none;
+		}
+
+		.pzm-ticker[data-pzm-clipped~='start'],
+		.pzm-ticker[data-pzm-dragging] {
+			--_pzm-ticker-tape-display: inline-block;
+
+			text-overflow: clip;
+			mask: var(--_pzm-ticker-fade-mask);
 		}
 	}
 
-	.pzm-ticker:focus-within {
+	[disabled] > .pzm-ticker {
+		--_pzm-ticker-tape-display: inline;
+
+		text-overflow: ellipsis;
+		touch-action: auto;
+		cursor: inherit;
 		mask: none;
 	}
 }

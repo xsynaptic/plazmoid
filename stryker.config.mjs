@@ -17,6 +17,7 @@ export default {
 		'!vitest.config.ts',
 		'!stryker-seed.ts',
 		'!vitest.project.ts',
+		'!vitest.*.ts',
 		`!packages/${packageName}/**`,
 		`packages/${packageName}/node_modules/**`,
 	],

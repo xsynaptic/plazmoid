@@ -1,4 +1,4 @@
-import { PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
+import { PzmBaseElement, requireChild, template } from '@xsynaptic/plazmoid-ui/element';
 
 import { playerContext } from '#elements/player-context.ts';
 import { shapeParts } from '#elements/shape-parts.ts';
@@ -29,6 +29,12 @@ const renderBar = template(
 	HTMLElement,
 );
 
+const optionalParts = [
+	['data-menu', 'pzm-track-menu-button'],
+	['data-overlay', 'pzm-overlay-toggle'],
+	['data-scope', 'pzm-scope'],
+] as const;
+
 // The root's options shape the bar once, as it is first placed, so a host sets them before the bar connects
 export class PlayerBar extends PzmBaseElement {
 	readonly #bar = renderBar();
@@ -41,6 +47,12 @@ export class PlayerBar extends PzmBaseElement {
 
 		bar.setAttribute('aria-label', context.labels.nowPlaying);
 		shapeParts(bar, context);
+
+		const grid = requireChild(bar, '.pzm-bar-grid', HTMLDivElement);
+
+		for (const [name, part] of optionalParts) {
+			grid.toggleAttribute(name, grid.querySelector(`:scope > ${part}`) !== null);
+		}
 		this.append(bar);
 	}
 }

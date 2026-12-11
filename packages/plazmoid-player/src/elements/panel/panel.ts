@@ -13,7 +13,8 @@ const renderPanel = template('<div aria-hidden="true" class="pzm-panel"></div>',
 export class PlayerPanel extends PzmBaseElement {
 	protected connect(signal: AbortSignal): void {
 		const context = playerContext(this);
-		const isShown = this.closest('pzm-overlay-content') === null ? isShownInBar : isPanelOpen;
+		const isInBar = this.closest('pzm-overlay-content') === null;
+		const isShown = isInBar ? isShownInBar : isPanelOpen;
 		const opened = supersede(signal);
 
 		const close = (): void => {
@@ -30,6 +31,8 @@ export class PlayerPanel extends PzmBaseElement {
 				if (!isOpen) return;
 
 				const panel = renderPanel();
+
+				panel.classList.toggle('pzm-bar-panel', isInBar);
 				const panelSignal = opened.next();
 
 				this.append(panel);

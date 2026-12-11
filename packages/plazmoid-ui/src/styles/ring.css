@@ -59,19 +59,13 @@
 		}
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the ring sizes only the button its own child draws, not one wrapped deeper */
 	.pzm-ring > :not(:defined),
-	.pzm-ring > * > .pzm-button {
+	.pzm-ring > [data-pzm-element='button'] {
 		--_pzm-button-size: calc(
 			var(--_pzm-ring-size) * (1 - 2 * (var(--_pzm-ring-ratio) + var(--_pzm-ring-gap-ratio)))
 		);
 		--_pzm-button-aspect-ratio: 1;
-	}
-
-	/* fallow-ignore-next-line css-selector-complexity -- the ring sizes only the button its own child draws, not one wrapped deeper */
-	.pzm-ring > * > .pzm-button {
-		--_pzm-button-radius-own: calc(var(--_pzm-button-size) / 2);
-
-		inline-size: var(--_pzm-button-size);
+		--_pzm-button-round: 0.5;
+		--_pzm-button-fit: var(--_pzm-button-size);
 	}
 }

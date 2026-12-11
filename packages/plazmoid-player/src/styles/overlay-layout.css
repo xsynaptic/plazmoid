@@ -84,14 +84,8 @@
 		}
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the sheet's Close takes the margin only where the queue actions sit directly before it */
-	pzm-queue-actions + .pzm-overlay-close > .pzm-button {
-		margin-inline-start: var(--_pzm-icon-margin);
-	}
-
-	/* fallow-ignore-next-line css-selector-complexity -- the head's Close shares its class with the sheet's and differs only by its parent */
-	.pzm-overlay-head > .pzm-overlay-close > .pzm-button {
-		inset-inline-end: 0;
+	.pzm-overlay-head-close {
+		--_pzm-overlay-close-end: 0px;
 	}
 
 	.pzm-overlay-head {
@@ -263,13 +257,10 @@
 	/* The first glyph's ink, not its box, lines up with the deck's edge */
 	.pzm-overlay-controls {
 		.pzm-transport {
+			--_pzm-transport-lead: 1;
+
 			margin-inline-end: auto;
 		}
-	}
-
-	/* fallow-ignore-next-line css-selector-complexity -- the first glyph is two hosts below the transport's first child */
-	.pzm-overlay-controls .pzm-transport > :first-child > pzm-button > .pzm-button {
-		margin-inline-start: var(--_pzm-icon-margin);
 	}
 
 	@container pzm-overlay-deck (width < 22.5rem) {

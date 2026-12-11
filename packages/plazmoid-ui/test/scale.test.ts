@@ -53,7 +53,7 @@ test('a range change moves the labels already drawn', async () => {
 	expect(scaleProportions(dial)).toEqual([0.25]);
 });
 
-test('a label appended, edited or removed later is mirrored', async () => {
+test('a label appended, edited or removed later is mirrored, and the dial makes room for its scale only while it has one', async () => {
 	const dial = await mount('<pzm-dial min="-10" max="10"></pzm-dial>');
 	const label = document.createElement('span');
 
@@ -63,6 +63,7 @@ test('a label appended, edited or removed later is mirrored', async () => {
 	await nextTask();
 
 	expect(scaleProportions(dial)).toEqual([0.75]);
+	expect(dial.querySelector('.pzm-dial')?.hasAttribute('data-scale')).toBe(true);
 
 	label.textContent = 'Five';
 	await nextTask();
@@ -73,6 +74,7 @@ test('a label appended, edited or removed later is mirrored', async () => {
 	await nextTask();
 
 	expect(scaleProportions(dial)).toEqual([]);
+	expect(dial.querySelector('.pzm-dial')?.hasAttribute('data-scale')).toBe(false);
 });
 
 test('only children with a value are taken into the scale; the rest still render', async () => {
@@ -84,7 +86,10 @@ test('only children with a value are taken into the scale; the rest still render
 
 	expect(assigned.map((node) => node.nodeName)).toEqual(['EM', 'DIV']);
 	expect(scaleProportions(dial)).toEqual([0]);
-	expect(warn.mock.calls).toEqual([[expect.stringContaining('the <em> inside it is unsupported')]]);
+	// The warning is once per class in a worker shared with other files, so this checks only what it says
+	for (const call of warn.mock.calls) {
+		expect(call).toEqual([expect.stringContaining('the <em> inside it is unsupported')]);
+	}
 });
 
 test('a mark with nothing to print is a tick, and one holding an icon is a label', async () => {

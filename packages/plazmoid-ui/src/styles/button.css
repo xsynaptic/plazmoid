@@ -125,14 +125,10 @@
 }
 
 @layer pzm.control {
-	:is(pzm-button, .pzm-button) {
+	pzm-button,
+	[data-pzm-element='button'] {
 		--_pzm-button-size: var(--pzm-button-size, 2rem);
 		--_pzm-button-aspect-ratio: var(--pzm-button-aspect-ratio, 1);
-	}
-
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-button):not([hidden]) {
-		display: contents;
 	}
 
 	pzm-button:not(:defined, [hidden]) {
@@ -145,14 +141,14 @@
 	}
 
 	/* fallow-ignore-next-line css-selector-complexity -- sizes a button before it is defined, from children only a relational check can read */
-	pzm-button:not(:defined, [hidden]):has(> :not(.pzm-led)) {
+	pzm-button:not(:defined):has(> :not(.pzm-led)) {
 		inline-size: max-content;
 		min-inline-size: calc(var(--_pzm-button-size) * var(--_pzm-button-aspect-ratio));
 		white-space: nowrap;
 	}
 
 	/* fallow-ignore-next-line css-selector-complexity -- pads a text legend before the button is defined, from children only a relational check can read */
-	pzm-button:not(:defined, [hidden]):has(> :not(svg, .pzm-led, [data-pzm-stacked])) {
+	pzm-button:not(:defined):has(> :not(svg, .pzm-led, [data-pzm-stacked])) {
 		padding-inline: calc(var(--_pzm-button-size) * var(--pzm-button-padding-ratio, 0.25));
 	}
 
@@ -189,7 +185,8 @@
 		/* The ratio measures the cap, so a well grows around the cap rather than into its corner */
 		--_pzm-button-cap-height: calc(var(--_pzm-button-size) - 2 * var(--_pzm-button-gap));
 		--_pzm-button-radius-own: calc(
-			var(--_pzm-button-cap-height) * var(--pzm-button-radius-ratio) + var(--_pzm-button-gap)
+			var(--_pzm-button-cap-height) * var(--_pzm-button-round, var(--pzm-button-radius-ratio)) +
+				var(--_pzm-button-gap)
 		);
 		--_pzm-button-corner: var(
 			--_pzm-button-radius-own,
@@ -201,6 +198,15 @@
 			)
 		);
 		--_pzm-keycap-depth: calc(var(--_pzm-button-size) * var(--_pzm-button-depth-ratio));
+		--_pzm-keycap-shift: var(
+			--_pzm-button-active-shift,
+			var(--_pzm-button-pressed-shift, var(--_pzm-keycap-rest-shift))
+		);
+		--_pzm-keycap-scale: var(--_pzm-button-active-scale, var(--_pzm-button-pressed-scale, 1));
+		--_pzm-keycap-drop: var(
+			--_pzm-button-active-drop,
+			var(--_pzm-button-pressed-drop, var(--_pzm-keycap-rest-drop))
+		);
 
 		/* Invalid while `--pzm-button-spinner` is unset, which is what leaves a busy button to pulse */
 		--_pzm-button-spinner: var(--pzm-button-spinner);
@@ -234,9 +240,8 @@
 
 	/* An `auto` width stretches in a column flex or grid parent */
 
-	/* fallow-ignore-next-line css-selector-complexity -- the width follows whether the legend is more than an LED, which only a relational check can read */
-	.pzm-button:where(:has(> .pzm-button-cap > :not(.pzm-led, .pzm-button-spinner))) {
-		inline-size: max-content;
+	.pzm-button:where(:not([data-blank])) {
+		inline-size: var(--_pzm-button-fit, max-content);
 		min-inline-size: calc(var(--_pzm-button-size) * var(--_pzm-button-aspect-ratio));
 	}
 
@@ -276,9 +281,9 @@
 	.pzm-button[aria-pressed='true'],
 	.pzm-button[aria-expanded='true'],
 	[momentary] > .pzm-button[data-pzm-pressed] {
-		--_pzm-keycap-shift: calc(var(--_pzm-keycap-depth) / 2);
-		--_pzm-keycap-scale: var(--_pzm-button-active-scale, var(--_pzm-button-latched-scale));
-		--_pzm-keycap-drop: var(--_pzm-press-drop);
+		--_pzm-button-pressed-shift: calc(var(--_pzm-keycap-depth) / 2);
+		--_pzm-button-pressed-scale: var(--_pzm-button-latched-scale);
+		--_pzm-button-pressed-drop: var(--_pzm-press-drop);
 		--_pzm-keycap-glow: var(--_pzm-keycap-lit-glow);
 		--_pzm-blank-edge-lit: currentcolor;
 		--_pzm-button-legend-glow: var(--_pzm-legend-glow);
@@ -306,11 +311,6 @@
 			--_pzm-button-latched-ink: var(--_pzm-button-latched-lift, var(--_pzm-lit));
 		}
 
-		/* fallow-ignore-next-line css-selector-complexity -- only the legends the button manages, its cap's direct children, swap on a press, and hiding them through a property would need a display value to restore */
-		& .pzm-button-cap > [data-pzm-when='released'] {
-			display: none;
-		}
-
 		@media (forced-colors: active) {
 			--_pzm-skirt: var(--_pzm-lit);
 			--_pzm-face: var(--_pzm-lit);
@@ -322,17 +322,20 @@
 		}
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- off an enabled button the cap keeps the keycap material's resting values, which no property here can name */
-	.pzm-button:is(:active, [data-pzm-active], :where([momentary]) > [data-pzm-pressed]):where(
-			:not(:disabled, [aria-disabled='true'])
-		) {
-		--_pzm-keycap-shift: calc(var(--_pzm-keycap-depth) / 2);
-		--_pzm-keycap-scale: var(--_pzm-button-press-scale);
-		--_pzm-keycap-drop: var(--_pzm-press-drop);
+	.pzm-button:active,
+	.pzm-button[data-pzm-active],
+	[momentary] > .pzm-button[data-pzm-pressed] {
+		--_pzm-button-active-shift: calc(var(--_pzm-keycap-depth) / 2);
 		--_pzm-button-active-scale: var(--_pzm-button-press-scale);
+		--_pzm-button-active-drop: var(--_pzm-press-drop);
 	}
 
-	.pzm-button:is(:disabled, [aria-disabled='true']) {
+	.pzm-button:is(:disabled, [aria-disabled='true']),
+	.pzm-button[data-pzm-pressed]:disabled,
+	.pzm-button[data-pzm-pressed][aria-disabled='true'] {
+		--_pzm-button-active-shift: initial;
+		--_pzm-button-active-scale: initial;
+		--_pzm-button-active-drop: initial;
 		--_pzm-lit: var(--_pzm-lit-disabled);
 		--_pzm-button-enabled: 0;
 		--_pzm-button-disabled-ink: var(--_pzm-ink-disabled);
@@ -358,8 +361,7 @@
 		}
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the blank edge draws only when the legend is no more than an LED, which only a relational check can read */
-	.pzm-button:not(:has(> .pzm-button-cap > :not(.pzm-led, .pzm-button-spinner))) {
+	.pzm-button[data-blank] {
 		/* Invalid with both tokens unset, which is the one case that draws */
 		--_pzm-blank-edge-off: color-mix(in oklab, var(--pzm-cap-edge, var(--pzm-cap)) 0%, transparent);
 		--_pzm-blank-edge: var(
@@ -392,13 +394,11 @@
 			);
 		}
 
-		/* fallow-ignore-next-line css-selector-complexity -- the legends are the cap's children other than its LED and the spinner */
-		& > :not(.pzm-led, .pzm-button-spinner) {
+		& > [data-legend] {
 			filter: var(--_pzm-engraving) var(--_pzm-button-legend-glow,);
 		}
 
-		/* fallow-ignore-next-line css-selector-complexity -- a text legend is whichever child is not an icon, an LED or a stacked legend */
-		& > :not(svg, .pzm-led, .pzm-button-spinner, [data-pzm-stacked]) {
+		& > [data-legend='text'] {
 			padding-inline: calc(var(--_pzm-button-size) * var(--_pzm-button-padding-ratio));
 			font-size: var(
 				--_pzm-button-font-own,
@@ -433,28 +433,15 @@
 		}
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the cap joins the flow only when its legend is more than an LED, which only a relational check can read */
-	.pzm-button-cap:has(> :not(.pzm-led, .pzm-button-spinner)) {
+	:not([data-blank]) > .pzm-button-cap {
 		position: relative;
 		inset: auto;
 		block-size: calc(var(--_pzm-button-size) - 2 * var(--_pzm-button-gap));
 		margin: var(--_pzm-button-gap);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- an icon shrinks when it shares the cap with an LED on either side */
-	.pzm-button-cap > svg:is(.pzm-led ~ *, :has(~ .pzm-led)) {
+	.pzm-button-cap[data-led] > svg {
 		block-size: calc(var(--_pzm-button-size) * var(--_pzm-button-led-icon-ratio));
-	}
-
-	/* fallow-ignore-next-line css-selector-complexity -- hiding through a property would need a shown value, and a latched button's legend keeps its own display */
-	.pzm-button:not(
-			[aria-pressed='true'],
-			[aria-expanded='true'],
-			:where([momentary]) > [data-pzm-pressed]
-		)
-		.pzm-button-cap
-		> [data-pzm-when='pressed'] {
-		display: none;
 	}
 
 	.pzm-button-cap > [data-pzm-hidden] {
@@ -463,11 +450,11 @@
 
 	/* A colour is no keyframes name, so with the spinner set this declaration fails and nothing pulses */
 
-	/* fallow-ignore-next-line css-selector-complexity -- declared outside these states the pulse would override a legend's own animation, and it gates on the consumer's children */
+	/* fallow-ignore-next-line css-selector-complexity -- only a busy, enabled button may set its legends' animation, since one declared in any wider state would replace an animation a legend brings from a lower layer */
 	[busy]
 		> .pzm-button:not(:disabled, [aria-disabled='true'])
-		> .pzm-button-cap
-		> :where(:not(.pzm-led, .pzm-led ~ *, :has(~ .pzm-led), .pzm-button-spinner)),
+		> .pzm-button-cap:where(:not([data-led]))
+		> :where([data-legend]),
 	[busy] > .pzm-button:not(:disabled, [aria-disabled='true']) .pzm-led::after {
 		animation: var(--_pzm-button-spinner, pzm-button-busy) 500ms ease-in-out
 			var(--pzm-button-busy-delay, 0s) infinite alternate;

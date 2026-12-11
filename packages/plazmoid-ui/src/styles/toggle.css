@@ -35,11 +35,6 @@
 		--_pzm-toggle-size: var(--pzm-toggle-size, 2rem);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-toggle):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-toggle:not(:defined, [hidden]) {
 		display: block;
 		visibility: hidden;
@@ -141,27 +136,19 @@
 		transition: --_pzm-toggle-sink var(--_pzm-press-duration) var(--_pzm-ease);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the colour comes from the host's or the chosen legend's `data-pzm-lit` */
-	:where([data-pzm-lit='ok']) > .pzm-toggle:has(> [role='switch']),
-	.pzm-toggle:has(> :where([aria-checked='true']) [data-pzm-lit='ok']) {
+	.pzm-toggle[data-lit='ok'] {
 		--_pzm-lit: var(--_pzm-lit-ok);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the colour comes from the host's or the chosen legend's `data-pzm-lit` */
-	:where([data-pzm-lit='warning']) > .pzm-toggle:has(> [role='switch']),
-	.pzm-toggle:has(> :where([aria-checked='true']) [data-pzm-lit='warning']) {
+	.pzm-toggle[data-lit='warning'] {
 		--_pzm-lit: var(--_pzm-lit-warning);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the colour comes from the host's or the chosen legend's `data-pzm-lit` */
-	:where([data-pzm-lit='danger']) > .pzm-toggle:has(> [role='switch']),
-	.pzm-toggle:has(> :where([aria-checked='true']) [data-pzm-lit='danger']) {
+	.pzm-toggle[data-lit='danger'] {
 		--_pzm-lit: var(--_pzm-lit-danger);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the colour comes from the host's or the chosen legend's `data-pzm-lit` */
-	:where([data-pzm-lit]) > .pzm-toggle:has(> [role='switch']:where([aria-checked='true'])),
-	.pzm-toggle:has(> :where([aria-checked='true']) [data-pzm-lit]) {
+	.pzm-toggle[data-on] {
 		--_pzm-toggle-disc: var(--_pzm-lit);
 		--_pzm-toggle-well-fill: var(--_pzm-toggle-well-lit);
 		--_pzm-toggle-well-forced: var(--_pzm-lit);
@@ -186,12 +173,9 @@
 	}
 
 	/* `--pzm-well-lit` holds a theme's one lit colour, so a coloured position takes only whether it is set */
-	/* fallow-ignore-next-line css-selector-complexity -- the colour comes from the host's or the chosen legend's `data-pzm-lit` */
-	[data-pzm-lit]:where(:not([data-pzm-lit=''], [data-pzm-lit='idle']))
-		> .pzm-toggle:has(> [role='switch']),
-	.pzm-toggle:has(
-		> [aria-checked='true'] [data-pzm-lit]:where(:not([data-pzm-lit=''], [data-pzm-lit='idle']))
-	) {
+	.pzm-toggle[data-lit='ok'],
+	.pzm-toggle[data-lit='warning'],
+	.pzm-toggle[data-lit='danger'] {
 		--_pzm-toggle-well-lit-set: color-mix(in oklab, var(--pzm-well-lit) 0%, var(--_pzm-lit));
 		--_pzm-toggle-well-lit: var(--_pzm-toggle-well-lit-set, var(--_pzm-toggle-well-glow));
 	}
@@ -429,7 +413,7 @@
 	}
 
 	/* Held, never resting: the chosen position's cap stands as proud as any other */
-	/* fallow-ignore-next-line css-selector-complexity -- needs a held position and an enabled one */
+	/* fallow-ignore-next-line css-selector-complexity -- a press marks the position it lands on, from the pointer or the shared key handling, and the cap that sinks comes before the positions, so only `:has()` sees it; a press on the cap may mark a disabled position and still move the cap, so the group checks only that some position is enabled */
 	.pzm-toggle:has(> .pzm-toggle-position[data-pzm-active]):has(
 			> .pzm-toggle-position:not(:disabled)
 		) {

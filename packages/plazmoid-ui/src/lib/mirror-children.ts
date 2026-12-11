@@ -1,8 +1,7 @@
 import type { MirrorSlots } from '#element/render.ts';
 
-import { appendOnce } from '#element/append-once.ts';
 import { attachSlots } from '#element/render.ts';
-import { checkChildren } from '#lib/owned-control.ts';
+import { attachControl, checkChildren, hostWatch } from '#lib/owned-control.ts';
 
 declare const __DEV__: boolean;
 
@@ -87,7 +86,7 @@ export function mirrorChildren(
 
 	hostSlots.set(host, slots);
 	const mirror = (touched?: Set<Node | undefined>): void => {
-		appendOnce(host, control);
+		attachControl(host, control);
 
 		const children = [...host.childNodes].filter((child) => child !== control);
 		const slotted = children.filter(
@@ -118,7 +117,7 @@ export function mirrorChildren(
 	// Each child is watched, never the control, so a value write wakes nothing
 	const watch = (): void => {
 		observer.disconnect();
-		observer.observe(host, { childList: true });
+		observer.observe(host, hostWatch);
 		for (const child of host.childNodes) {
 			if (child === control) continue;
 
@@ -131,6 +130,10 @@ export function mirrorChildren(
 		}
 	};
 	const observer = new MutationObserver((records) => {
+		if (records.some((record) => record.type === 'attributes' && record.target === host)) {
+			attachControl(host, control);
+		}
+
 		const changes = records.filter((record) => isCopiedChange(host, record, { control, isCopied }));
 		if (changes.length === 0) return;
 

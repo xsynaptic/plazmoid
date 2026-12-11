@@ -125,6 +125,22 @@
 		--_pzm-reveal-delay: var(--pzm-reveal-delay, 250ms);
 	}
 
+	[data-pzm-element]:not([hidden]) {
+		display: contents;
+	}
+
+	.pzm-envelope,
+	.pzm-number,
+	.pzm-spectrum,
+	.pzm-waveform,
+	.pzm-wavestrip,
+	.pzm-xy {
+		position: relative;
+		display: grid;
+		flex-shrink: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	}
+
 	/* Logical insets would mirror under a right-to-left page while translates and pointer maths stay physical */
 	.pzm-dial,
 	.pzm-envelope,

@@ -42,11 +42,6 @@
 		--_pzm-slider-length: var(--pzm-slider-length, 8rem);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-slider):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-slider:not(:defined, [hidden]) {
 		display: block;
 		visibility: hidden;
@@ -56,8 +51,7 @@
 		overflow: hidden;
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- before the definition loads no script has run, so the host is known only by its tag and the consumer's markup */
-	pzm-slider[orientation='vertical']:not(:defined, [hidden]) {
+	pzm-slider[orientation='vertical']:not(:defined) {
 		inline-size: var(--_pzm-slider-size);
 		block-size: var(--_pzm-slider-length);
 	}
@@ -203,8 +197,7 @@
 		}
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- gates on the consumer's value labels, which may sit on either side of the drawn control */
-	.pzm-slider:is([data-pzm-value] ~ *, :has(~ [data-pzm-value])) {
+	.pzm-slider[data-scale] {
 		--_pzm-slider-scale-band: calc(var(--_pzm-slider-size) * var(--_pzm-slider-scale-ratio));
 	}
 
@@ -217,6 +210,7 @@
 
 		position: absolute;
 		inset: var(--_pzm-slider-scale-band) calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) 0;
+		display: var(--_pzm-slider-notches-display, none);
 		background: repeating-linear-gradient(
 			var(--_pzm-slider-toward),
 			var(--_pzm-etch) 0 var(--_pzm-hairline),
@@ -232,10 +226,8 @@
 		);
 	}
 
-	:not([notched]) > .pzm-slider {
-		& > .pzm-slider-notches {
-			display: none;
-		}
+	[notched] > .pzm-slider {
+		--_pzm-slider-notches-display: block;
 	}
 
 	.pzm-slider-scale {
@@ -246,15 +238,27 @@
 				var(--_pzm-slider-cap) / 2 + var(--_pzm-scale-at, 0) * var(--_pzm-slider-travel)
 			);
 			--_pzm-slider-scale-edge: calc(100% - var(--_pzm-slider-scale-band) + var(--_pzm-unit));
+			--_pzm-slider-mark-upright: var(--_pzm-slider-vertical) auto var(--_pzm-slider-scale-edge)
+				var(--_pzm-slider-scale-along) auto;
 
-			inset: auto auto var(--_pzm-slider-scale-edge) var(--_pzm-slider-scale-along);
-			translate: -50% 0;
+			inset: var(
+				--_pzm-slider-mark-upright,
+				auto auto var(--_pzm-slider-scale-edge) var(--_pzm-slider-scale-along)
+			);
+			translate: var(--_pzm-slider-mark-shift, -50% 0);
 		}
 
 		& > .pzm-scale-tick {
-			inset-inline-start: calc(var(--_pzm-slider-scale-along) - var(--_pzm-hairline) / 2);
-			inline-size: var(--_pzm-hairline);
-			block-size: calc(var(--_pzm-slider-scale-band) * 0.4);
+			--_pzm-slider-tick-at: calc(var(--_pzm-slider-scale-along) - var(--_pzm-hairline) / 2);
+			--_pzm-slider-tick-upright: var(--_pzm-slider-vertical) auto var(--_pzm-slider-scale-edge)
+				var(--_pzm-slider-tick-at) auto;
+
+			inset: var(
+				--_pzm-slider-tick-upright,
+				auto auto var(--_pzm-slider-scale-edge) var(--_pzm-slider-tick-at)
+			);
+			inline-size: var(--_pzm-slider-tick-inline, var(--_pzm-hairline));
+			block-size: var(--_pzm-slider-tick-block, calc(var(--_pzm-slider-scale-band) * 0.4));
 			translate: none;
 		}
 	}
@@ -263,6 +267,11 @@
 		--_pzm-slider-lit-to: var(--_pzm-slider-played, var(--_pzm-slider-value, 0));
 		--_pzm-slider-lit-low: min(var(--_pzm-slider-origin, 0), var(--_pzm-slider-lit-to));
 		--_pzm-slider-lit-high: max(var(--_pzm-slider-origin, 0), var(--_pzm-slider-lit-to));
+
+		/* Invalid while `--pzm-slider-groove-edge` is unset, which leaves the groove's own shadows */
+		--_pzm-slider-groove-edge-line: 0 -1px 0 var(--pzm-slider-groove-edge);
+		--_pzm-slider-groove-edged:
+			var(--_pzm-slider-groove-edge-line), var(--_pzm-groove), var(--_pzm-focus-shadow);
 
 		position: absolute;
 		inset: calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2)
@@ -287,7 +296,7 @@
 			),
 			var(--_pzm-slider-buffered-regions, none), var(--_pzm-unlit);
 		border-radius: var(--_pzm-slider-groove-end);
-		box-shadow: var(--_pzm-groove), var(--_pzm-focus-shadow);
+		box-shadow: var(--_pzm-slider-groove-edged, var(--_pzm-groove), var(--_pzm-focus-shadow));
 	}
 
 	.pzm-slider-modulation {
@@ -307,16 +316,15 @@
 		position: absolute;
 		inset: calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-modulation-band) / 2) auto auto
 			var(--_pzm-slider-modulation-start);
+		display: var(--_pzm-slider-modulation-display, none);
 		inline-size: var(--_pzm-slider-modulation-length);
 		block-size: var(--_pzm-slider-modulation-band);
 		background: var(--_pzm-slider-modulation);
 		border-radius: calc(var(--_pzm-slider-modulation-band) / 2);
 	}
 
-	:not([modulation]) > .pzm-slider {
-		& > .pzm-slider-modulation {
-			display: none;
-		}
+	[modulation] > .pzm-slider {
+		--_pzm-slider-modulation-display: block;
 	}
 
 	.pzm-slider[data-pzm-modulated] > .pzm-slider-modulation {
@@ -347,45 +355,36 @@
 			var(--pzm-modulation, var(--_pzm-slider-lit)) 55%,
 			#fff
 		);
+		--_pzm-slider-modulated-display: block;
 
 		display: block;
 		background: color-mix(in oklab, var(--_pzm-slider-modulation) 50%, transparent);
-
-		&::before,
-		&::after {
-			position: absolute;
-			content: '';
-		}
-
-		&::before {
-			inset: 0 auto 0 var(--_pzm-slider-live-start);
-			inline-size: var(--_pzm-slider-live-length);
-			background: var(--_pzm-slider-modulation);
-			border-radius: inherit;
-		}
-
-		&::after {
-			inset: var(--_pzm-slider-tick-overhang) auto var(--_pzm-slider-tick-overhang)
-				var(--_pzm-slider-tick-start);
-			inline-size: var(--_pzm-hairline);
-			background: var(--_pzm-slider-modulation-tick);
-		}
 	}
 
-	:where([orientation='vertical']) > .pzm-slider {
-		&[data-pzm-modulated] > .pzm-slider-modulation {
-			&::before {
-				inset: auto 0 var(--_pzm-slider-live-start);
-				inline-size: auto;
-				block-size: var(--_pzm-slider-live-length);
-			}
+	.pzm-slider-modulation::before,
+	.pzm-slider-modulation::after {
+		position: absolute;
+		display: var(--_pzm-slider-modulated-display, none);
+		content: '';
+	}
 
-			&::after {
-				inset: auto var(--_pzm-slider-tick-overhang) var(--_pzm-slider-tick-start);
-				inline-size: auto;
-				block-size: var(--_pzm-hairline);
-			}
-		}
+	.pzm-slider-modulation::before {
+		inset: var(--_pzm-slider-live-inset, 0 auto 0 var(--_pzm-slider-live-start));
+		inline-size: var(--_pzm-slider-live-inline, var(--_pzm-slider-live-length));
+		block-size: var(--_pzm-slider-live-block, auto);
+		background: var(--_pzm-slider-modulation);
+		border-radius: inherit;
+	}
+
+	.pzm-slider-modulation::after {
+		inset: var(
+			--_pzm-slider-tick-inset,
+			var(--_pzm-slider-tick-overhang) auto var(--_pzm-slider-tick-overhang)
+				var(--_pzm-slider-tick-start)
+		);
+		inline-size: var(--_pzm-slider-tick-inline, var(--_pzm-hairline));
+		block-size: var(--_pzm-slider-tick-block, auto);
+		background: var(--_pzm-slider-modulation-tick);
 	}
 
 	.pzm-slider-cap {
@@ -405,6 +404,7 @@
 		position: absolute;
 		inset: var(--_pzm-slider-scale-band) auto 0 0;
 		inline-size: var(--_pzm-slider-cap);
+		cursor: var(--_pzm-slider-cursor);
 		background: var(--_pzm-skirt);
 		border-radius: var(--_pzm-slider-corner);
 		box-shadow:
@@ -428,7 +428,10 @@
 		}
 
 		&::after {
-			inset: var(--_pzm-slider-indicator-inset) calc(50% - var(--_pzm-slider-indicator-width) / 2);
+			inset: var(
+				--_pzm-slider-indicator-span,
+				var(--_pzm-slider-indicator-inset) calc(50% - var(--_pzm-slider-indicator-width) / 2)
+			);
 			background: var(--_pzm-slider-indicator);
 			border-radius: calc(var(--_pzm-slider-indicator-width) / 2);
 			box-shadow: inset 0 0 calc(0.75 * var(--_pzm-unit))
@@ -436,7 +439,12 @@
 		}
 	}
 
-	[orientation='vertical'] > .pzm-slider {
+	/* `--_pzm-slider-vertical` is empty here and unset otherwise, so a value built on it is invalid and falls back unless the slider is vertical */
+	.pzm-slider[data-vertical] {
+		--_pzm-slider-vertical: ;
+		--_pzm-slider-mark-shift: 0 50%;
+		--_pzm-slider-tick-inline: calc(var(--_pzm-slider-scale-band) * 0.4);
+		--_pzm-slider-tick-block: var(--_pzm-hairline);
 		--_pzm-slider-toward: to top;
 		--_pzm-slider-across: to right;
 		--_pzm-slider-cursor: ns-resize;
@@ -446,50 +454,43 @@
 		inline-size: var(--_pzm-slider-size);
 		block-size: var(--_pzm-slider-length);
 		touch-action: var(--pzm-touch-action, pan-x);
+	}
 
-		& > .pzm-slider-notches {
-			inset: calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) 0
-				calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) var(--_pzm-slider-scale-band);
-		}
+	.pzm-slider[data-vertical] > .pzm-slider-notches {
+		inset: calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) 0
+			calc((var(--_pzm-slider-cap) - var(--_pzm-unit)) / 2) var(--_pzm-slider-scale-band);
+	}
 
-		& > .pzm-slider-scale {
-			& > * {
-				inset: auto var(--_pzm-slider-scale-edge) var(--_pzm-slider-scale-along) auto;
-				translate: 0 50%;
-			}
+	.pzm-slider[data-vertical] > .pzm-slider-groove {
+		inset: calc(var(--_pzm-slider-cap) / 2 - var(--_pzm-slider-groove-end))
+			calc(100% - var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2)
+			calc(var(--_pzm-slider-cap) / 2 - var(--_pzm-slider-groove-end))
+			calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2);
+	}
 
-			& > .pzm-scale-tick {
-				inset-block-end: calc(var(--_pzm-slider-scale-along) - var(--_pzm-hairline) / 2);
-				inline-size: calc(var(--_pzm-slider-scale-band) * 0.4);
-				block-size: var(--_pzm-hairline);
-				translate: none;
-			}
-		}
+	.pzm-slider[data-vertical] > .pzm-slider-modulation {
+		inset: auto auto var(--_pzm-slider-modulation-start)
+			calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-modulation-band) / 2);
 
-		& > .pzm-slider-groove {
-			inset: calc(var(--_pzm-slider-cap) / 2 - var(--_pzm-slider-groove-end))
-				calc(100% - var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2)
-				calc(var(--_pzm-slider-cap) / 2 - var(--_pzm-slider-groove-end))
-				calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-groove) / 2);
-		}
+		--_pzm-slider-live-inset: auto 0 var(--_pzm-slider-live-start);
+		--_pzm-slider-live-inline: auto;
+		--_pzm-slider-live-block: var(--_pzm-slider-live-length);
+		--_pzm-slider-tick-inset: auto var(--_pzm-slider-tick-overhang) var(--_pzm-slider-tick-start);
+		--_pzm-slider-tick-inline: auto;
+		--_pzm-slider-tick-block: var(--_pzm-hairline);
 
-		& > .pzm-slider-modulation {
-			inset: auto auto var(--_pzm-slider-modulation-start)
-				calc(var(--_pzm-slider-groove-mid) - var(--_pzm-slider-modulation-band) / 2);
-			inline-size: var(--_pzm-slider-modulation-band);
-			block-size: var(--_pzm-slider-modulation-length);
-		}
+		inline-size: var(--_pzm-slider-modulation-band);
+		block-size: var(--_pzm-slider-modulation-length);
+	}
 
-		& > .pzm-slider-cap {
-			inset: auto 0 0 var(--_pzm-slider-scale-band);
-			inline-size: auto;
-			block-size: var(--_pzm-slider-cap);
-			translate: 0 calc(-1 * var(--_pzm-slider-offset));
+	.pzm-slider[data-vertical] > .pzm-slider-cap {
+		--_pzm-slider-indicator-span: calc(50% - var(--_pzm-slider-indicator-width) / 2)
+			var(--_pzm-slider-indicator-inset);
 
-			&::after {
-				inset: calc(50% - var(--_pzm-slider-indicator-width) / 2) var(--_pzm-slider-indicator-inset);
-			}
-		}
+		inset: auto 0 0 var(--_pzm-slider-scale-band);
+		inline-size: auto;
+		block-size: var(--_pzm-slider-cap);
+		translate: 0 calc(-1 * var(--_pzm-slider-offset));
 	}
 
 	[dimmed] > .pzm-slider {
@@ -498,40 +499,31 @@
 
 	:disabled > .pzm-slider {
 		--_pzm-slider-lit: var(--_pzm-lit-disabled);
+		--_pzm-slider-indicator: var(--_pzm-ink-disabled);
 		--_pzm-slider-cursor: default;
 		--_pzm-slider-groove-held: 0;
 		--_pzm-slider-groove-hovered: 0;
 		--_pzm-slider-groove-hover-delay: 0s;
-
-		& > .pzm-slider-cap {
-			&::after {
-				background: var(--_pzm-ink-disabled);
-			}
-		}
 	}
 
 	[groove-press='none'] > .pzm-slider {
-		&:not([data-pzm-dragging]) {
-			cursor: default;
-		}
+		--_pzm-slider-rest-cursor: default;
+	}
 
-		& > .pzm-slider-cap {
-			cursor: var(--_pzm-slider-cursor);
-		}
+	.pzm-slider:not([data-pzm-dragging]) {
+		cursor: var(--_pzm-slider-rest-cursor, var(--_pzm-slider-cursor));
 	}
 
 	/* Bare `block-start` spans the viewport; `translate` belongs to the open transition */
-	:not([orientation='vertical']) > .pzm-slider {
-		& > .pzm-slider-readout {
-			--_pzm-slider-readout-at: calc(
-				var(--_pzm-slider-cap) / 2 + var(--_pzm-slider-readout-value, var(--_pzm-slider-value, 0)) *
-					var(--_pzm-slider-travel)
-			);
+	:not([data-vertical]) > .pzm-slider-readout {
+		--_pzm-slider-readout-at: calc(
+			var(--_pzm-slider-cap) / 2 + var(--_pzm-slider-readout-value, var(--_pzm-slider-value, 0)) *
+				var(--_pzm-slider-travel)
+		);
 
-			inset-inline: var(--_pzm-slider-readout-at) calc(100cqi - var(--_pzm-slider-readout-at));
-			justify-self: center;
-			position-area: block-start center;
-		}
+		inset-inline: var(--_pzm-slider-readout-at) calc(100cqi - var(--_pzm-slider-readout-at));
+		justify-self: center;
+		position-area: block-start center;
 	}
 
 	@media (forced-colors: active) {
@@ -556,7 +548,7 @@
 		}
 
 		.pzm-slider-groove {
-			box-shadow: none;
+			box-shadow: var(--_pzm-slider-groove-edge-line, none);
 		}
 
 		.pzm-slider-cap::after {

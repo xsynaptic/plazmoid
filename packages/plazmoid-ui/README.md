@@ -38,9 +38,9 @@ import '@xsynaptic/plazmoid-ui/define';
 
 ## Contracts
 
-- The host is `display: contents` and the control is an element inside it. A width, margin or transform on the host does nothing: size a control with its token (`--pzm-dial-size`, `--pzm-slider-length`), set on the host or any ancestor, and place it with its parent's layout.
+- The host is `display: contents` and the control is an element inside it. Each host that draws a control writes `data-pzm-element` as it connects, naming its control (`dial`, `meter`), so a style can find a host whatever its tag. A width, margin or transform on the host does nothing: size a control with its token (`--pzm-dial-size`, `--pzm-slider-length`), set on the host or any ancestor, and place it with its parent's layout.
 - The split is the one host with a box: `<pzm-split>` is inline until given a display, and laying it out is yours.
-- Register the classes under their stock tag names (`pzm-dial`, `pzm-split`). The sheets and the split key on them, so a split under another tag finds no members.
+- Register the classes under their stock tag names (`pzm-dial`, `pzm-split`). The split finds its members by them, so a split under another tag finds none, and the sheets size a control by its tag until it is defined.
 - Name every control with `aria-label` or `aria-labelledby` on the host, or with a `<label>` for a form-associated one.
 - Every control that holds a value the user sets is form-associated, as a native input is, and that is deliberate: given a `name` it submits, a form reset returns it to its attributes, a disabled `<fieldset>` disables it, and a `<label>` names it. With no `name` it submits nothing. A value control submits its number and a segmented control its value; a latching button, and a switch or toggle with two positions, submit their `value` only while on, as a checkbox does; an XY pad and a region submit two fields (`name.x` and `name.y`, `name.start` and `name.end`). A momentary button and the keyboard are form-associated only so a disabled `<fieldset>` and a `<label>` reach them, and submit nothing; neither do the displays, the envelope or the split.
 - A boolean attribute is on when present, whatever its value, so `pressed="false"` latches a button. From a framework pass `undefined`, never `false`.

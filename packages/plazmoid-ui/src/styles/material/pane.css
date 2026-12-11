@@ -17,6 +17,7 @@
 		--_pzm-glass-depth: var(--pzm-glass-depth, var(--_pzm-relief));
 		--_pzm-glass-texture: var(--pzm-glass-texture, var(--_pzm-relief));
 		--_pzm-glass-pitch: max(2px, round(2 * var(--_pzm-unit), 1px));
+		--_pzm-glass-breath: none;
 
 		position: relative;
 		box-sizing: border-box;
@@ -75,19 +76,19 @@
 						0 0 / 128px 128px repeat;
 				border-radius: inherit;
 				opacity: min(1, var(--_pzm-glass-texture));
+				animation: var(--_pzm-glass-breath) 3s ease-in-out infinite alternate;
 			}
 
 			@media (prefers-reduced-motion: no-preference) {
-				/* fallow-ignore-next-line css-selector-complexity -- the glass breathes while a control inside it is dragged, which only `:has()` sees */
-				&:has([data-pzm-dragging])::before,
-				&:focus-visible::before,
-				&:focus-within::before {
-					animation: pzm-glass-breathe 3s ease-in-out infinite alternate;
+				&:has([data-pzm-dragging]),
+				&:focus-visible,
+				&:focus-within {
+					--_pzm-glass-breath: pzm-glass-breathe;
 				}
 
 				@media (hover: hover) {
-					&:hover::before {
-						animation: pzm-glass-breathe 3s ease-in-out infinite alternate;
+					&:hover {
+						--_pzm-glass-breath: pzm-glass-breathe;
 					}
 				}
 			}

@@ -54,6 +54,7 @@ export function bindScale(
 			isPassed: (child) => child instanceof Element && child.matches('.pzm-led'),
 			place: (copies) => {
 				placeChildren(marks, copies);
+				control.toggleAttribute('data-scale', copies.length > 0);
 				render();
 			},
 		},

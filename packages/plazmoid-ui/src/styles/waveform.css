@@ -300,11 +300,6 @@
 		--_pzm-waveform-length: var(--pzm-waveform-length, 20rem);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-waveform):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-waveform:not(:defined, [hidden]) {
 		display: block;
 		visibility: hidden;
@@ -380,11 +375,6 @@
 			var(--_pzm-waveform-label-inset)
 		);
 
-		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
-		position: relative;
-		display: grid;
-		flex-shrink: 0;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		inline-size: var(--_pzm-waveform-length);
 		block-size: var(--_pzm-waveform-size);
 		container-type: size;
@@ -397,9 +387,8 @@
 		box-shadow: var(--_pzm-focus-shadow);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- before the definition loads no script has run, so the host is known only by its tag and the consumer's markup */
 	[fill] > .pzm-waveform,
-	pzm-waveform[fill]:not(:defined, [hidden]) {
+	pzm-waveform[fill]:not(:defined) {
 		block-size: 100%;
 	}
 

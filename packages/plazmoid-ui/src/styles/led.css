@@ -7,24 +7,47 @@
 }
 
 @layer pzm.control {
+	/* `--_pzm-led-lit` and `--_pzm-led-idle` are empty when on and `initial` when off, so a value built on one is either itself or invalid, and its `var()` falls back */
 	.pzm-led {
 		--_pzm-led-size: var(--pzm-led-size, 0.5rem);
 		--_pzm-led-lens-ratio: var(--pzm-led-lens-ratio, calc(0.8 - 0.175 * var(--_pzm-relief)));
 		--_pzm-unit: calc(var(--_pzm-led-size) / 8);
+		--_pzm-led-halo:
+			var(--_pzm-led-lit)
+				radial-gradient(
+					closest-side,
+					color-mix(in oklab, var(--_pzm-lit) calc(40% * var(--_pzm-relief)), transparent)
+						calc(var(--_pzm-led-lens-ratio) * 100%),
+					transparent
+				),
+			var(--_pzm-lens-bezel);
+		--_pzm-led-lit-lens: var(--_pzm-led-lit)
+			radial-gradient(
+				closest-side,
+				color-mix(
+					in oklab,
+					var(--_pzm-lit) calc(100% - 45% * var(--_pzm-relief)),
+					var(--_pzm-shine)
+				),
+				var(--_pzm-lit)
+			);
+		--_pzm-led-idle-lens:
+			var(--_pzm-led-idle) var(--_pzm-lens-glint),
+			color-mix(in oklab, var(--_pzm-lit) 35%, var(--_pzm-lens-glass));
 
 		position: relative;
 		display: inline-block;
 		flex-shrink: 0;
 		inline-size: var(--_pzm-led-size);
 		block-size: var(--_pzm-led-size);
-		background: var(--_pzm-lens-bezel);
+		background: var(--_pzm-led-halo, var(--_pzm-lens-bezel));
 		border-radius: 50%;
 
 		&::after {
 			position: absolute;
 			inset: calc(var(--_pzm-led-size) * (1 - var(--_pzm-led-lens-ratio)) / 2);
 			content: '';
-			background: var(--_pzm-lens);
+			background: var(--_pzm-led-lit-lens, var(--_pzm-led-idle-lens, var(--_pzm-lens)));
 			border-radius: inherit;
 		}
 
@@ -32,13 +55,17 @@
 			--_pzm-lit-ok: Mark;
 			--_pzm-lit-warning: Highlight;
 			--_pzm-lit-danger: Mark;
+			--_pzm-led-forced-lens: var(--_pzm-led-lit) var(--_pzm-lit);
+			--_pzm-led-forced-lit-edge: var(--_pzm-led-lit) CanvasText;
+			--_pzm-led-forced-idle-edge: var(--_pzm-led-idle) var(--_pzm-lit);
 
 			forced-color-adjust: none;
 			background: none;
 
 			&::after {
-				background: GrayText;
-				box-shadow: 0 0 0 1px CanvasText;
+				background: var(--_pzm-led-forced-lens, GrayText);
+				box-shadow: 0 0 0 1px
+					var(--_pzm-led-forced-lit-edge, var(--_pzm-led-forced-idle-edge, CanvasText));
 			}
 		}
 	}
@@ -55,74 +82,34 @@
 		--_pzm-lit: var(--_pzm-lit-danger);
 	}
 
-	/* Before the lit rule, which a latched button's LED also matches */
-
-	/* fallow-ignore-next-line css-selector-complexity -- an LED reads idle from its own state or from an armed or busy enabled button around it */
-	.pzm-led:is(
-		[data-pzm-lit='idle'],
-		:where(:is([armed], [busy]) > .pzm-button:not(:disabled, [aria-disabled='true'])) *
-	) {
-		&::after {
-			background:
-				var(--_pzm-lens-glint), color-mix(in oklab, var(--_pzm-lit) 35%, var(--_pzm-lens-glass));
-		}
-
-		@media (forced-colors: active) {
-			&::after {
-				background: GrayText;
-				box-shadow: 0 0 0 1px var(--_pzm-lit);
-			}
-		}
+	.pzm-led[data-pzm-lit='idle'],
+	[armed] > .pzm-button,
+	[busy] > .pzm-button {
+		--_pzm-led-idle: ;
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- an LED reads lit from its own state, a latched button or option, a toggle position, or sitting beside a control at its origin */
-	.pzm-led:is(
-		[data-pzm-lit]:where(:not([data-pzm-lit='idle'])),
-		:where(
-				.pzm-button:is([aria-pressed='true'], [aria-expanded='true']),
-				[momentary] > .pzm-button[data-pzm-pressed],
-				.pzm-segmented-option[aria-checked='true']
-			)
-			*,
-		:where(:not(:disabled) > :is([data-pzm-at-origin] ~ *, :has(~ [data-pzm-at-origin])))
-	),
-	:where(
-			.pzm-toggle:has(
-				> [role='switch'][aria-checked='true'],
-				> [aria-checked='true'] [data-pzm-lit]
-			)
-		)
-		> .pzm-toggle-cap
-		> .pzm-led {
-		background:
-			radial-gradient(
-				closest-side,
-				color-mix(in oklab, var(--_pzm-lit) calc(40% * var(--_pzm-relief)), transparent)
-					calc(var(--_pzm-led-lens-ratio) * 100%),
-				transparent
-			),
-			var(--_pzm-lens-bezel);
+	.pzm-button:is(:disabled, [aria-disabled='true']) {
+		--_pzm-led-idle: initial;
+	}
 
-		&::after {
-			background: radial-gradient(
-				closest-side,
-				color-mix(
-					in oklab,
-					var(--_pzm-lit) calc(100% - 45% * var(--_pzm-relief)),
-					var(--_pzm-shine)
-				),
-				var(--_pzm-lit)
-			);
-		}
+	.pzm-led[data-pzm-lit]:not([data-pzm-lit='idle']),
+	.pzm-button[aria-pressed='true'],
+	.pzm-button[aria-expanded='true'],
+	[momentary] > .pzm-button[data-pzm-pressed],
+	.pzm-segmented-option[aria-checked='true'],
+	[data-checked] > .pzm-toggle-cap,
+	[data-on] > .pzm-toggle-cap,
+	[data-pzm-at-origin] ~ .pzm-led {
+		--_pzm-led-lit: ;
+	}
 
-		@media (forced-colors: active) {
-			background: none;
+	/* fallow-ignore-next-line css-selector-complexity -- an LED written before its control is lit by the at-origin state on the control's drawn part, which comes after it, so only `:has()` reaches back; carrying the state on the host instead would add a public host attribute for this one case */
+	.pzm-led:has(~ [data-pzm-at-origin]) {
+		--_pzm-led-lit: ;
+	}
 
-			&::after {
-				background: var(--_pzm-lit);
-				box-shadow: 0 0 0 1px CanvasText;
-			}
-		}
+	:disabled > .pzm-led {
+		--_pzm-led-lit: initial;
 	}
 
 	.pzm-button:disabled .pzm-led,

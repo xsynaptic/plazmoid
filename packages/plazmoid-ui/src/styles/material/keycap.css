@@ -33,10 +33,12 @@
 	:is(.pzm-button, .pzm-segmented-option, .pzm-toggle) {
 		--_pzm-press-drop: calc(0.5 * var(--_pzm-cast-x)) calc(0.5 * var(--_pzm-cast-y))
 			var(--_pzm-unit) var(--_pzm-drop-shade);
-		--_pzm-keycap-shift: calc(var(--_pzm-keycap-depth) / -2);
-		--_pzm-keycap-scale: 1;
-		--_pzm-keycap-drop: calc(1.5 * var(--_pzm-cast-x)) calc(1.5 * var(--_pzm-cast-y))
+		--_pzm-keycap-rest-shift: calc(var(--_pzm-keycap-depth) / -2);
+		--_pzm-keycap-rest-drop: calc(1.5 * var(--_pzm-cast-x)) calc(1.5 * var(--_pzm-cast-y))
 			calc(2 * var(--_pzm-unit)) var(--_pzm-drop-shade);
+		--_pzm-keycap-shift: var(--_pzm-keycap-rest-shift);
+		--_pzm-keycap-scale: 1;
+		--_pzm-keycap-drop: var(--_pzm-keycap-rest-drop);
 		--_pzm-keycap-glow: transparent;
 		--_pzm-keycap-lit-glow: color-mix(
 			in oklab,

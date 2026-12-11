@@ -57,6 +57,30 @@ const popupAttributes = {
 
 const pressWhens = new Set(['pressed', 'released']);
 
+function legendKind(part: Element): 'icon' | 'stacked' | 'text' | undefined {
+	if (part.matches('.pzm-led, .pzm-button-spinner')) return undefined;
+	if (part.matches('[data-pzm-stacked]')) return 'stacked';
+
+	return part.localName === 'svg' ? 'icon' : 'text';
+}
+
+function markLegends(button: HTMLElement, cap: HTMLElement): void {
+	const parts = [...cap.children];
+	let isBlank = true;
+
+	for (const part of parts) {
+		const kind = legendKind(part);
+
+		if (kind) isBlank = false;
+		writeAttribute(part, 'data-legend', kind);
+	}
+	button.toggleAttribute('data-blank', isBlank);
+	cap.toggleAttribute(
+		'data-led',
+		parts.some((part) => part.classList.contains('pzm-led')),
+	);
+}
+
 export class PzmButton extends PzmFormElement {
 	static override readonly observedAttributes = [
 		...PzmFormElement.observedAttributes,
@@ -149,7 +173,7 @@ export class PzmButton extends PzmFormElement {
 	protected override readonly boxProbe: BoxProbe = {
 		property: 'padding-inline-start',
 		ratio: '--_pzm-button-padding-ratio',
-		selector: '.pzm-button-cap > :not(svg, .pzm-led, .pzm-button-spinner, [data-pzm-stacked])',
+		selector: ".pzm-button-cap > [data-legend='text']",
 	};
 
 	protected override readonly control = renderButton();
@@ -200,6 +224,7 @@ export class PzmButton extends PzmFormElement {
 				copy: copyNode,
 				place: (copies) => {
 					placeChildren(cap, this.#spinner ? [...copies, this.#spinner] : copies);
+					markLegends(button, cap);
 					this.#showLegend();
 				},
 			},
@@ -318,6 +343,14 @@ export class PzmButton extends PzmFormElement {
 		return this.momentary && !this.latching;
 	}
 
+	#isOn(button: HTMLButtonElement): boolean {
+		return (
+			button.getAttribute('aria-pressed') === 'true' ||
+			button.getAttribute('aria-expanded') === 'true' ||
+			(this.momentary && this.pressed)
+		);
+	}
+
 	#isSoftDisabled(): boolean {
 		return this.softDisabled && !this.isDisabled();
 	}
@@ -328,14 +361,17 @@ export class PzmButton extends PzmFormElement {
 	}
 
 	#showLegend(): void {
+		const button = this.control;
 		const legend = this.legend;
+		const pressed = this.#isOn(button) ? 'pressed' : 'released';
 
-		for (const part of this.control.querySelectorAll<HTMLElement | SVGElement>(
+		for (const part of button.querySelectorAll<HTMLElement | SVGElement>(
 			':scope > .pzm-button-cap > [data-pzm-when]',
 		)) {
 			const when = part.dataset.pzmWhen ?? '';
+			const isShown = pressWhens.has(when) ? when === pressed : when === legend;
 
-			part.toggleAttribute('data-pzm-hidden', !pressWhens.has(when) && when !== legend);
+			part.toggleAttribute('data-pzm-hidden', !isShown);
 		}
 	}
 }

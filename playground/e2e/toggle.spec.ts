@@ -49,7 +49,7 @@ test(
 
 		expect(ok).not.toBe(unlit);
 
-		await route.locator('.pzm-toggle [data-pzm-lit="ok"]').evaluate((legend) => {
+		await route.locator(':scope > [data-pzm-lit="ok"]').evaluate((legend) => {
 			legend.dataset.pzmLit = 'danger';
 		});
 

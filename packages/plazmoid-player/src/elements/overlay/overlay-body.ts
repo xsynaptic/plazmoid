@@ -69,7 +69,7 @@ const renderBody = template(
 							<pzm-scrub-readout></pzm-scrub-readout>
 						</div>
 						<pzm-track-menu-button></pzm-track-menu-button>
-						<pzm-button class="pzm-overlay-close"></pzm-button>
+						<pzm-button class="pzm-overlay-close pzm-overlay-head-close"></pzm-button>
 					</div>
 					<div class="pzm-overlay-scrub">
 						<pzm-time-slider></pzm-time-slider><pzm-status></pzm-status>
@@ -116,6 +116,13 @@ export function connectOverlayBody(
 	const placedTabs = supersede(signal);
 
 	shapeParts(parts.body, context);
+
+	const menu = parts.close.previousElementSibling;
+
+	if (menu instanceof HTMLElement && menu.localName === 'pzm-track-menu-button') {
+		menu.dataset.headRow = '';
+		parts.close.dataset.headRow = '';
+	}
 
 	parts.close.setAttribute('aria-label', labels.close);
 	parts.close.append(cloneIcon(icons, 'close'));

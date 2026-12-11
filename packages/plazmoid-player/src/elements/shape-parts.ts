@@ -19,17 +19,19 @@ export function shapeParts(fragment: Element, context: PlayerContext): void {
 
 	if (!context.openTrackMenu) fragment.querySelector('pzm-track-menu-button')?.remove();
 
-	const [previous, next] = [...fragment.querySelectorAll('pzm-step-button')];
+	const [previous, next] = [...fragment.querySelectorAll<HTMLElement>('pzm-step-button')];
 
 	if (previous && next) placeSeekButtons(previous, next, context.store.getState().seekSeconds);
 }
 
-function placeSeekButtons(previous: Element, next: Element, seconds: number): void {
+function placeSeekButtons(previous: HTMLElement, next: HTMLElement, seconds: number): void {
 	const back = document.createElement('pzm-seek-button');
 	const forward = document.createElement('pzm-seek-button');
 
 	back.setAttribute('seconds', String(-seconds));
 	forward.setAttribute('seconds', String(seconds));
+	previous.dataset.seek = 'after';
+	next.dataset.seek = 'before';
 	previous.after(back);
 	next.before(forward);
 }

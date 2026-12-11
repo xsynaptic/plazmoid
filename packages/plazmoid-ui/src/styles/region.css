@@ -13,7 +13,11 @@
 
 	.pzm-region {
 		--_pzm-region-paint: var(--pzm-region-bracket, var(--_pzm-marker, var(--_pzm-ink)));
-		--_pzm-region-colour: var(--_pzm-region-paint);
+		--_pzm-region-colour: color-mix(
+			in oklab,
+			var(--_pzm-region-paint) var(--_pzm-region-strength, 100%),
+			transparent
+		);
 		--_pzm-region-bracket-width: var(
 			--pzm-region-bracket-width,
 			max(var(--_pzm-snap), round(var(--_pzm-unit), var(--_pzm-snap)))
@@ -29,14 +33,9 @@
 		box-shadow: var(--_pzm-focus-shadow);
 	}
 
-	.pzm-region[aria-disabled='true'] {
-		--_pzm-region-colour: color-mix(in oklab, var(--_pzm-region-paint) 45%, transparent);
-	}
-
+	.pzm-region[aria-disabled='true'],
 	[dimmed] > .pzm-wavestrip {
-		& .pzm-region {
-			--_pzm-region-colour: color-mix(in oklab, var(--_pzm-region-paint) 45%, transparent);
-		}
+		--_pzm-region-strength: 45%;
 	}
 
 	.pzm-region-bracket {
@@ -68,7 +67,7 @@
 
 	@media (forced-colors: active) {
 		.pzm-region {
-			--_pzm-region-colour: CanvasText;
+			--_pzm-region-colour: var(--_pzm-region-forced, CanvasText);
 		}
 
 		.pzm-region[aria-disabled='true'] {
@@ -76,9 +75,7 @@
 		}
 
 		[dimmed] > .pzm-wavestrip {
-			& .pzm-region {
-				--_pzm-region-colour: GrayText;
-			}
+			--_pzm-region-forced: GrayText;
 		}
 
 		.pzm-region-bracket {

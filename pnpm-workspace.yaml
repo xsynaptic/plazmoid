@@ -8,7 +8,7 @@ verifyDepsBeforeRun: error
 strictDepBuilds: true
 
 catalog:
-  '@fast-check/vitest': ^0.6.1
+  '@fast-check/vitest': ^0.6.2
   '@types/node': ^24.19.4
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0

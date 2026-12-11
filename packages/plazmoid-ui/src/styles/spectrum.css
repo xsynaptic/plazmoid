@@ -54,11 +54,6 @@
 		--_pzm-spectrum-length: var(--pzm-spectrum-length, 20rem);
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- the host's tag is not fixed and `[hidden]` must still hide it, so the rule needs both tests */
-	:has(> .pzm-spectrum):not([hidden]) {
-		display: contents;
-	}
-
 	pzm-spectrum:not(:defined, [hidden]) {
 		display: block;
 		visibility: hidden;
@@ -76,11 +71,6 @@
 		--_pzm-spectrum-hot-from: var(--pzm-spectrum-hot-from, -12);
 		--_pzm-spectrum-clip-from: var(--pzm-spectrum-clip-from, -3);
 
-		/* fallow-ignore-next-line code-duplication -- a plain box restated, since sheets never import each other */
-		position: relative;
-		display: grid;
-		flex-shrink: 0;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		inline-size: var(--_pzm-spectrum-length);
 		block-size: var(--_pzm-spectrum-size);
 
@@ -89,9 +79,8 @@
 		user-select: none;
 	}
 
-	/* fallow-ignore-next-line css-selector-complexity -- before the definition loads no script has run, so the host is known only by its tag and the consumer's markup */
 	[fill] > .pzm-spectrum,
-	pzm-spectrum[fill]:not(:defined, [hidden]) {
+	pzm-spectrum[fill]:not(:defined) {
 		block-size: 100%;
 	}
 
