@@ -2,7 +2,6 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { systemColour } from './colour.ts';
 import { boxOf, centerOf, mouseOnly } from './pointer.ts';
 import { readState, stillTransitions } from './state.ts';
 
@@ -10,12 +9,83 @@ test.beforeEach(async ({ page }) => {
 	await page.goto('/fixtures/');
 });
 
+interface Point {
+	x: number;
+	y: number;
+}
+
+interface Light {
+	cap: { corner: number; height: number; inset: number; width: number };
+	points: Array<Point>;
+}
+
+function expectNear(actual: Point | undefined, expected: Point): void {
+	expect(actual?.x).toBeCloseTo(expected.x, 0);
+	expect(actual?.y).toBeCloseTo(expected.y, 0);
+}
+
+// A pseudo-element has no box, so a probe placed where the glow's `::before` is drawn is measured instead
+function lightAt(
+	host: Locator,
+	shares: Array<number>,
+	glow: 'head' | 'tail' = 'head',
+): Promise<Light> {
+	return host.evaluate(
+		(element, { laps, position }) => {
+			const cap = element.querySelector('.pzm-button-cap');
+			const head = element.querySelector(`.pzm-button-spinner-glow:${position}`);
+
+			if (!cap || !head?.parentElement) throw new Error('No spinner to measure');
+
+			const probe = document.createElement('span');
+			const animations = element.getAnimations({ subtree: true });
+
+			head.append(probe);
+
+			const points = laps.map((share) => {
+				for (const animation of animations) {
+					animation.pause();
+					animation.currentTime = share * 1500;
+				}
+
+				const drawn = getComputedStyle(head, '::before');
+				const half = Number(drawn.width.replace('px', '')) / 2;
+				const [, rise = '0px'] = drawn.translate.split(' ', 2);
+
+				probe.style.cssText = `position: absolute; top: ${String(Number(drawn.top.replace('px', '')) + half + Number(rise.replace('px', '')))}px; left: ${String(Number(drawn.left.replace('px', '')) + half)}px`;
+
+				const capBox = cap.getBoundingClientRect();
+				const probeBox = probe.getBoundingClientRect();
+
+				return { x: probeBox.left - capBox.left, y: probeBox.top - capBox.top };
+			});
+
+			for (const animation of animations) animation.play();
+			probe.remove();
+
+			const capBox = cap.getBoundingClientRect();
+			const inset = Number(getComputedStyle(head.parentElement).top.replace('px', ''));
+
+			return {
+				cap: {
+					corner: Number(getComputedStyle(cap).borderTopLeftRadius.replace('px', '')) - inset,
+					height: capBox.height,
+					inset,
+					width: capBox.width,
+				},
+				points,
+			};
+		},
+		{ laps: shares, position: glow === 'head' ? 'last-child' : 'first-child' },
+	);
+}
+
 function readInk(page: Page, id: string): Promise<string> {
 	return page.locator(`#${id} .pzm-button`).evaluate((button) => getComputedStyle(button).color);
 }
 
 test(
-	'a button inks apart when armed, latched, expanded or disabled, and a busy one pulses its legend or spins its spinner after its delay',
+	'a button inks apart when armed, latched, expanded or disabled, and a busy one pulses its legend or runs its spinner',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		await stillTransitions(page);
@@ -76,46 +146,163 @@ test(
 			await page.emulateMedia({ reducedMotion: 'no-preference' });
 		});
 
-		await test.step('a busy button with a spinner spins it after its delay, keeps its legend still and inked, and fades it under reduced motion through a host reset that exempts its marker', async () => {
+		await test.step('a busy button with a spinner runs its light round a square cap with two translates and a round cap with one rotate, keeping its legend still and inked and itself through a change of legend', async () => {
 			const host = page.locator('#loading-spinner');
-			const spinner = (): Promise<Record<string, string>> =>
-				host.locator('.pzm-button-cap').evaluate((cap) => {
-					const style = getComputedStyle(cap, '::after');
+			const part = host.locator('.pzm-button-spinner');
 
-					return {
-						delay: style.animationDelay,
-						lit: style.borderTopColor,
-						name: style.animationName,
-						unlit: style.borderBottomColor,
-					};
-				});
-
-			expect(await spinner()).toStrictEqual({
-				delay: '0.4s, 0s',
-				lit: 'rgb(1, 2, 3)',
-				name: 'pzm-button-spinner-appear, pzm-button-spinner-spin',
-				unlit: await systemColour(page, 'color-mix(in oklab, rgb(1, 2, 3) 0%, rgb(4, 5, 6))'),
-			});
+			await expect(page.locator('#loading .pzm-button-spinner')).toHaveCSS('display', 'none');
+			await expect(part).toHaveCSS('display', 'block');
+			await expect(part).toHaveCSS('animation-delay', '0.4s');
 			await expect(host.locator('.pzm-button-cap > svg')).toHaveCSS('animation-name', 'none');
+			await expect(part).toHaveCSS('filter', 'none');
+			await expect(part).toHaveCSS('padding-inline-start', '0px');
+
+			const square = await lightAt(host, [0, 0.25, 0.2127, 0.5, 0.01]);
+			const { corner, height, inset, width } = square.cap;
+			const [start, right, corned, bottom, early] = square.points;
+
+			if (!corned) throw new Error('No point in the corner');
+
+			expectNear(start, { x: inset + corner, y: inset });
+			expectNear(right, { x: width - inset, y: inset + corner });
+			expectNear(bottom, { x: width - inset - corner, y: height - inset });
+			expect(
+				Math.hypot(corned.x - (width - inset - corner), corned.y - (inset + corner)),
+			).toBeCloseTo(corner, 0);
+
+			const squareTail = await lightAt(host, [0.25], 'tail');
+
+			expectNear(squareTail.points[0], early ?? { x: 0, y: 0 });
+
+			await host.evaluate((element) => {
+				element.style.setProperty('--pzm-button-radius-ratio', '0.5');
+			});
+
+			const round = await lightAt(host, [0, 0.25, 0.375, 0.01]);
+			const radius = round.cap.height / 2 - round.cap.inset;
+			const center = { x: round.cap.width / 2, y: round.cap.height / 2 };
+
+			for (const [index, share] of [0, 0.25, 0.375].entries()) {
+				const angle = 2 * Math.PI * share;
+
+				expectNear(round.points[index], {
+					x: center.x + radius * Math.sin(angle),
+					y: center.y - radius * Math.cos(angle),
+				});
+			}
+
+			const roundTail = await lightAt(host, [0.25], 'tail');
+
+			expectNear(roundTail.points[0], round.points[3] ?? { x: 0, y: 0 });
+
+			await host.evaluate((element) => {
+				element.style.removeProperty('--pzm-button-radius-ratio');
+			});
+
+			await host.evaluate((element) => {
+				element.append(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+			});
+			await expect(host.locator('.pzm-button-cap > svg')).toHaveCount(2);
+			await expect(part).toHaveCSS('display', 'block');
+			await host.evaluate((element) => {
+				element.lastElementChild?.remove();
+			});
+
+			for (const state of ['disabled', 'soft-disabled']) {
+				await host.evaluate((element, name) => {
+					element.setAttribute(name, '');
+				}, state);
+				await expect(part).toHaveCSS('display', 'none');
+				await host.evaluate((element, name) => {
+					element.removeAttribute(name);
+				}, state);
+				await expect(part).toHaveCSS('display', 'block');
+			}
+
 			const busyInk = await readInk(page, 'loading-spinner');
 
 			await host.evaluate((element) => {
 				element.removeAttribute('busy');
 			});
+			await expect(part).toHaveCSS('display', 'none');
 			expect(busyInk).toBe(await readInk(page, 'loading-spinner'));
 			await host.evaluate((element) => {
 				element.setAttribute('busy', '');
 			});
+		});
+
+		await test.step('under reduced motion the head rests at the top and breathes through a host reset that exempts its marker, with no trail', async () => {
+			const host = page.locator('#loading-spinner');
+			const part = host.locator('.pzm-button-spinner');
 
 			await page.addStyleTag({
 				content:
-					'@media (prefers-reduced-motion: reduce) { *:not([data-pzm-essential-motion]), *:not([data-pzm-essential-motion])::after { animation: none !important; } }',
+					'@media (prefers-reduced-motion: reduce) { *:not([data-pzm-essential-motion]) { animation: none !important; } }',
 			});
 			await page.emulateMedia({ reducedMotion: 'reduce' });
-			const reduced = await spinner();
 
-			expect(reduced.name).toBe('pzm-button-spinner-appear, pzm-button-spinner-fade');
+			await expect(part).toHaveCSS('animation-name', 'pzm-button-spinner-appear, pzm-button-busy');
+			expect(
+				await part.evaluate(
+					(element) =>
+						[...(element.firstElementChild?.children ?? [])].filter(
+							(glow) => getComputedStyle(glow).display !== 'none',
+						).length,
+				),
+			).toBe(1);
+
+			const rest = await lightAt(host, [0.3]);
+
+			expectNear(rest.points[0], { x: rest.cap.width / 2, y: rest.cap.inset });
+
+			await host.evaluate((element) => {
+				element.style.setProperty('--pzm-button-radius-ratio', '0.5');
+			});
+
+			const roundRest = await lightAt(host, [0.3]);
+
+			expectNear(roundRest.points[0], { x: roundRest.cap.width / 2, y: roundRest.cap.inset });
+			await host.evaluate((element) => {
+				element.style.removeProperty('--pzm-button-radius-ratio');
+			});
 			await page.emulateMedia({ reducedMotion: 'no-preference' });
+		});
+
+		await test.step('a busy spinner stays inside its cap, so a scrolling container around it gains no scroll anywhere in its lap', async () => {
+			await page.locator('main').evaluate((main) => {
+				main.insertAdjacentHTML(
+					'beforeend',
+					'<div id="spinner-scroller" style="overflow: auto; inline-size: 40px; block-size: 40px"><pzm-button aria-label="Wide" busy id="loading-wide" style="--pzm-button-spinner: rgb(1 2 3)"><span>Queue all</span></pzm-button></div>',
+				);
+			});
+
+			const host = page.locator('#loading-wide');
+
+			await expect(host.locator('.pzm-button-spinner')).toHaveCSS('display', 'block');
+
+			const overflow = await host.evaluate((element) => {
+				const scroller = element.parentElement;
+				const part = element.querySelector('.pzm-button-spinner');
+
+				if (!scroller || !part) throw new Error('No scroller to measure');
+
+				const animations = part.getAnimations({ subtree: true });
+				const resting = scroller.scrollWidth;
+				const grown = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875].map((share) => {
+					for (const animation of animations) {
+						animation.pause();
+						animation.currentTime = share * 1500;
+					}
+
+					return scroller.scrollWidth - resting;
+				});
+
+				element.removeAttribute('busy');
+
+				return { grown, resting: resting - scroller.scrollWidth };
+			});
+
+			expect(overflow).toStrictEqual({ grown: [0, 0, 0, 0, 0, 0, 0, 0], resting: 0 });
 		});
 
 		await test.step('a busy button with an LED pulses the LED and keeps its legend, whichever comes first', async () => {
@@ -132,19 +319,17 @@ test(
 				);
 			});
 			await expect.poll(ledPulse).toBe('pzm-button-busy');
-			await expect(host.locator('.pzm-button-cap > span:not(.pzm-led)')).toHaveCSS(
-				'animation-name',
-				'none',
-			);
+			await expect(
+				host.locator('.pzm-button-cap > span:not(.pzm-led, .pzm-button-spinner)'),
+			).toHaveCSS('animation-name', 'none');
 
 			await host.evaluate((element) => {
 				element.append(element.querySelector(':scope > .pzm-led') ?? '');
 			});
 			await expect.poll(ledPulse).toBe('pzm-button-busy');
-			await expect(host.locator('.pzm-button-cap > span:not(.pzm-led)')).toHaveCSS(
-				'animation-name',
-				'none',
-			);
+			await expect(
+				host.locator('.pzm-button-cap > span:not(.pzm-led, .pzm-button-spinner)'),
+			).toHaveCSS('animation-name', 'none');
 		});
 	},
 );

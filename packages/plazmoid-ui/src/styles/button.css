@@ -24,13 +24,99 @@
 	}
 }
 
-@keyframes pzm-button-spinner-fade {
-	from {
-		border-top-color: var(--_pzm-button-spinner-unlit, transparent);
+/*
+ * Keyframe offsets cannot take a custom property, so these fit the default cap
+ * Another corner stays on the outline but runs at an uneven speed
+ */
+@keyframes pzm-button-spinner-cross {
+	0% {
+		translate: var(--_pzm-button-spinner-corner) 0;
+		animation-timing-function: linear;
 	}
 
-	to {
-		border-top-color: var(--_pzm-button-spinner, transparent);
+	17.537% {
+		translate: calc(100% - var(--_pzm-button-spinner-corner)) 0;
+		animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+	}
+
+	25% {
+		translate: 100% 0;
+		animation-timing-function: linear;
+	}
+
+	42.537% {
+		translate: 100% 0;
+		animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+	}
+
+	50% {
+		translate: calc(100% - var(--_pzm-button-spinner-corner)) 0;
+		animation-timing-function: linear;
+	}
+
+	67.537% {
+		translate: var(--_pzm-button-spinner-corner) 0;
+		animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+	}
+
+	75% {
+		translate: 0 0;
+		animation-timing-function: linear;
+	}
+
+	92.537% {
+		translate: 0 0;
+		animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+	}
+
+	100% {
+		translate: var(--_pzm-button-spinner-corner) 0;
+	}
+}
+
+@keyframes pzm-button-spinner-rise {
+	0% {
+		translate: 0 0;
+		animation-timing-function: linear;
+	}
+
+	17.537% {
+		translate: 0 0;
+		animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+	}
+
+	25% {
+		translate: 0 var(--_pzm-button-spinner-corner);
+		animation-timing-function: linear;
+	}
+
+	42.537% {
+		translate: 0 calc(var(--_pzm-button-spinner-height) - var(--_pzm-button-spinner-corner));
+		animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+	}
+
+	50% {
+		translate: 0 var(--_pzm-button-spinner-height);
+		animation-timing-function: linear;
+	}
+
+	67.537% {
+		translate: 0 var(--_pzm-button-spinner-height);
+		animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+	}
+
+	75% {
+		translate: 0 calc(var(--_pzm-button-spinner-height) - var(--_pzm-button-spinner-corner));
+		animation-timing-function: linear;
+	}
+
+	92.537% {
+		translate: 0 var(--_pzm-button-spinner-corner);
+		animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+	}
+
+	100% {
+		translate: 0 0;
 	}
 }
 
@@ -112,13 +198,8 @@
 		);
 		--_pzm-keycap-depth: calc(var(--_pzm-button-size) * var(--_pzm-button-depth-ratio));
 
-		/* Both stay invalid while `--pzm-button-spinner` is unset, which is what leaves a busy button to pulse */
+		/* Invalid while `--pzm-button-spinner` is unset, which is what leaves a busy button to pulse */
 		--_pzm-button-spinner: var(--pzm-button-spinner);
-		--_pzm-button-spinner-unlit: color-mix(
-			in oklab,
-			var(--pzm-button-spinner) 0%,
-			var(--pzm-button-spinner-unlit, transparent)
-		);
 
 		position: relative;
 		flex-shrink: 0;
@@ -150,7 +231,7 @@
 	/* An `auto` width stretches in a column flex or grid parent */
 
 	/* fallow-ignore-next-line css-selector-complexity -- the width follows whether the legend is more than an LED, which only a relational check can read */
-	.pzm-button:where(:has(> .pzm-button-cap > :not(.pzm-led))) {
+	.pzm-button:where(:has(> .pzm-button-cap > :not(.pzm-led, .pzm-button-spinner))) {
 		inline-size: max-content;
 		min-inline-size: calc(var(--_pzm-button-size) * var(--_pzm-button-aspect-ratio));
 	}
@@ -274,7 +355,7 @@
 	}
 
 	/* fallow-ignore-next-line css-selector-complexity -- the blank edge draws only when the legend is no more than an LED, which only a relational check can read */
-	.pzm-button:not(:has(> .pzm-button-cap > :not(.pzm-led))) {
+	.pzm-button:not(:has(> .pzm-button-cap > :not(.pzm-led, .pzm-button-spinner))) {
 		/* Invalid with both tokens unset, which is the one case that draws */
 		--_pzm-blank-edge-off: color-mix(in oklab, var(--pzm-cap-edge, var(--pzm-cap)) 0%, transparent);
 		--_pzm-blank-edge: var(
@@ -288,14 +369,17 @@
 	}
 
 	.pzm-button-cap {
-		--_pzm-keycap-corner: max(0px, var(--_pzm-button-corner) - var(--_pzm-button-gap));
-		--_pzm-keycap-bevel: calc(var(--_pzm-button-size) * var(--_pzm-button-bevel-ratio));
-		--_pzm-keycap-face-corner: max(0px, var(--_pzm-keycap-corner) - var(--_pzm-keycap-bevel));
-
 		position: absolute;
 		inset: var(--_pzm-button-gap);
 		gap: calc(var(--_pzm-button-size) * var(--_pzm-button-led-ratio) / 2);
 		place-content: center;
+
+		/* The spinner's `z-index: -1` needs the cap to be a stacking context */
+		isolation: isolate;
+
+		--_pzm-keycap-corner: max(0px, var(--_pzm-button-corner) - var(--_pzm-button-gap));
+		--_pzm-keycap-bevel: calc(var(--_pzm-button-size) * var(--_pzm-button-bevel-ratio));
+		--_pzm-keycap-face-corner: max(0px, var(--_pzm-keycap-corner) - var(--_pzm-keycap-bevel));
 
 		& > .pzm-led {
 			--_pzm-led-size: var(
@@ -304,12 +388,13 @@
 			);
 		}
 
-		& > :not(.pzm-led) {
+		/* fallow-ignore-next-line css-selector-complexity -- the legends are the cap's children other than its LED and the spinner */
+		& > :not(.pzm-led, .pzm-button-spinner) {
 			filter: var(--_pzm-engraving) var(--_pzm-button-legend-glow,);
 		}
 
 		/* fallow-ignore-next-line css-selector-complexity -- a text legend is whichever child is not an icon, an LED or a stacked legend */
-		& > :not(svg, .pzm-led, [data-pzm-button-stacked]) {
+		& > :not(svg, .pzm-led, .pzm-button-spinner, [data-pzm-button-stacked]) {
 			padding-inline: calc(var(--_pzm-button-size) * var(--_pzm-button-padding-ratio));
 			font-size: var(
 				--_pzm-button-font-own,
@@ -345,7 +430,7 @@
 	}
 
 	/* fallow-ignore-next-line css-selector-complexity -- the cap joins the flow only when its legend is more than an LED, which only a relational check can read */
-	.pzm-button-cap:has(> :not(.pzm-led)) {
+	.pzm-button-cap:has(> :not(.pzm-led, .pzm-button-spinner)) {
 		position: relative;
 		inset: auto;
 		block-size: calc(var(--_pzm-button-size) - 2 * var(--_pzm-button-gap));
@@ -378,7 +463,7 @@
 	[busy]
 		> .pzm-button:not(:disabled, [aria-disabled='true'])
 		> .pzm-button-cap
-		> :where(:not(.pzm-led, .pzm-led ~ *, :has(~ .pzm-led))),
+		> :where(:not(.pzm-led, .pzm-led ~ *, :has(~ .pzm-led), .pzm-button-spinner)),
 	[busy] > .pzm-button:not(:disabled, [aria-disabled='true']) .pzm-led::after {
 		animation: var(--_pzm-button-spinner, pzm-button-busy) 500ms ease-in-out
 			var(--pzm-button-busy-delay, 0s) infinite alternate;
@@ -388,30 +473,148 @@
 		}
 	}
 
-	/* On the cap, since the button's own `::after` is its target */
+	/*
+	 * The unused path's animations last no time, so they never tick. The clip keeps moved glows out of the scroll area
+	 * around the button and the head's halo inside the cap
+	 */
+	.pzm-button-spinner {
+		--_pzm-button-spinner-lap: 1500ms;
+		--_pzm-button-spinner-round: clamp(0, (var(--_pzm-button-radius-ratio) - 0.5) * 1000 + 1, 1);
+		--_pzm-button-spinner-inset: calc(0.5 * var(--_pzm-keycap-bevel));
+		--_pzm-button-spinner-height: calc(
+			var(--_pzm-button-cap-height) - 2 * var(--_pzm-button-spinner-inset)
+		);
+		--_pzm-button-spinner-corner: clamp(
+			0px,
+			var(--_pzm-keycap-corner) - var(--_pzm-button-spinner-inset),
+			var(--_pzm-button-spinner-height) / 2
+		);
+		--_pzm-button-spinner-core: calc(0.25 * var(--_pzm-keycap-bevel));
+		--_pzm-button-spinner-light: color-mix(in oklab, var(--_pzm-button-spinner) 80%, transparent);
 
-	.pzm-button-cap[data-pzm-essential-motion]::after {
+		/* Percent of a lap between one glow and the next */
+		--_pzm-button-spinner-step: 2.4;
+		--_pzm-button-spinner-glows: 11;
+
 		position: absolute;
 		inset: 0;
-		pointer-events: none;
-		content: '';
-		border: calc(2 * var(--_pzm-unit)) solid var(--_pzm-button-spinner-unlit, transparent);
-		border-top-color: var(--_pzm-button-spinner, transparent);
-		border-radius: inherit;
-		animation:
-			pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) both,
-			pzm-button-spinner-spin 900ms linear infinite;
+		z-index: -1;
 
+		/* A colour is no display value, so with the token set this fails and the part shows */
+		display: var(--_pzm-button-spinner, none);
+		overflow: clip;
+		pointer-events: none;
+		border-radius: inherit;
+
+		/* Not held once run: a held opacity animation drew the part offscreen every frame */
+		animation: pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) backwards;
+
+		/* Starts at full strength as the fade ends, so the head never jumps */
 		@media (prefers-reduced-motion: reduce) {
 			animation:
-				pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) both,
-				pzm-button-spinner-fade 1.6s ease-in-out var(--pzm-button-busy-delay, 0s) infinite alternate;
+				pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) backwards,
+				pzm-button-busy 1.6s ease-in-out calc(var(--pzm-button-busy-delay, 0s) + 150ms) infinite
+					alternate-reverse;
+		}
+
+		& > span {
+			position: absolute;
+			inset: var(--_pzm-button-spinner-inset);
+			animation: pzm-button-spinner-spin
+				calc(var(--_pzm-button-spinner-lap) * var(--_pzm-button-spinner-round)) linear infinite;
+
+			@media (prefers-reduced-motion: reduce) {
+				animation: none;
+			}
 		}
 
 		@media (forced-colors: active) {
 			--_pzm-button-spinner: color-mix(in oklab, var(--pzm-button-spinner) 0%, Highlight);
-			--_pzm-button-spinner-unlit: color-mix(in oklab, var(--pzm-button-spinner) 0%, GrayText);
 		}
+	}
+
+	/* Spans the path, so a percentage `translate` crosses it at any width */
+	.pzm-button-spinner-glow {
+		--_pzm-button-spinner-motion: calc(
+				var(--_pzm-button-spinner-lap) * (1 - var(--_pzm-button-spinner-round))
+			)
+			linear
+			calc(
+				(var(--_pzm-button-spinner-index) * var(--_pzm-button-spinner-step) / 100 - 1) *
+					var(--_pzm-button-spinner-lap)
+			)
+			infinite;
+		--_pzm-button-spinner-size: calc(
+			(2 * var(--_pzm-button-spinner-core) + 1.8 * var(--_pzm-keycap-bevel)) *
+				(1 - 0.6 * var(--_pzm-button-spinner-index) / var(--_pzm-button-spinner-glows))
+		);
+
+		position: absolute;
+		inset: 0;
+		rotate: calc(
+			var(--_pzm-button-spinner-round) * var(--_pzm-button-spinner-index) *
+				var(--_pzm-button-spinner-step) * -3.6deg
+		);
+		animation: pzm-button-spinner-cross var(--_pzm-button-spinner-motion);
+
+		&::before {
+			position: absolute;
+			top: calc(var(--_pzm-button-spinner-size) / -2);
+			left: calc(var(--_pzm-button-spinner-round) * 50% - var(--_pzm-button-spinner-size) / 2);
+			inline-size: var(--_pzm-button-spinner-size);
+			block-size: var(--_pzm-button-spinner-size);
+			content: '';
+			background: radial-gradient(
+				closest-side,
+				color-mix(in oklab, var(--_pzm-button-spinner-light) 70%, transparent),
+				color-mix(in oklab, var(--_pzm-button-spinner-light) 25%, transparent) 55%,
+				transparent
+			);
+			border-radius: 50%;
+			opacity: calc(
+				(1 - var(--_pzm-button-spinner-index) / var(--_pzm-button-spinner-glows)) * 0.75
+			);
+			animation: pzm-button-spinner-rise var(--_pzm-button-spinner-motion);
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			translate: calc((1 - var(--_pzm-button-spinner-round)) * 50%) 0;
+			animation: none;
+
+			&::before {
+				animation: none;
+			}
+
+			&:not(:last-child) {
+				display: none;
+			}
+		}
+	}
+
+	.pzm-button-spinner-glow:last-child {
+		--_pzm-button-spinner-size: calc(
+			2 * var(--_pzm-button-spinner-core) + 2.4 * var(--_pzm-keycap-bevel)
+		);
+
+		&::before {
+			background:
+				radial-gradient(
+					closest-side,
+					var(--_pzm-button-spinner-light) calc(var(--_pzm-button-spinner-core) - 0.25px),
+					transparent calc(var(--_pzm-button-spinner-core) + 0.5px)
+				),
+				radial-gradient(
+					closest-side,
+					color-mix(in oklab, var(--_pzm-button-spinner-light) 55%, transparent),
+					color-mix(in oklab, var(--_pzm-button-spinner-light) 18%, transparent) 50%,
+					transparent
+				);
+			opacity: 1;
+		}
+	}
+
+	.pzm-button-spinner:not([data-pzm-essential-motion]) {
+		display: none;
 	}
 
 	@media (forced-colors: active) {

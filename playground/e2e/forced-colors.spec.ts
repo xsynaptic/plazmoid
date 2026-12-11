@@ -356,17 +356,14 @@ test('each part at rest paints in its system colours', async ({ page }) => {
 		expect.soft(button).toBe('auto');
 	});
 
-	await test.step('a busy spinner turns in Highlight over GrayText', async () => {
-		const spinner = await page.locator('#loading-spinner .pzm-button-cap').evaluate((cap) => {
-			const style = getComputedStyle(cap, '::after');
+	await test.step('a busy spinner runs its light in Highlight', async () => {
+		const head = await page
+			.locator('#loading-spinner .pzm-button-spinner-glow:last-child')
+			.evaluate((head) => getComputedStyle(head, '::before').backgroundImage);
 
-			return { lit: style.borderTopColor, unlit: style.borderBottomColor };
-		});
-
-		expect.soft(spinner).toStrictEqual({
-			lit: await systemColour(page, 'color-mix(in oklab, rgb(1, 2, 3) 0%, Highlight)'),
-			unlit: await systemColour(page, 'color-mix(in oklab, rgb(1, 2, 3) 0%, GrayText)'),
-		});
+		expect
+			.soft(head)
+			.toContain(await systemColour(page, 'color-mix(in oklab, Highlight 80%, transparent)'));
 	});
 
 	await test.step('a switch draws its bat in CanvasText and a plate keeps its edge', async () => {

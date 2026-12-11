@@ -52,7 +52,7 @@ Import each sheet into one of your layers. The stock tokens go at the bottom, so
 - Sizes are unitless px that scale as rem: `--pzm-button-px`, `--pzm-icon-px` and a `--pzm-icon-px-<role>` per icon role.
 - Buttons sit `--pzm-control-gap` apart, measured between their ink. `--pzm-icon-inset` is how much of the viewBox an icon set leaves empty on each side, and a glyph that differs sets its own on its button. `--pzm-icon-shift`, also a share of the viewBox, nudges a glyph whose ink sits off center to the right, taking any count with it. `icons.css` shows both.
 - `<pzm-root>` reflects state as `data-*` attributes, such as `data-status` and `data-paused`.
-- The play button's loading spinner is plazmoid-ui's busy spinner, so a reduced-motion reset exempts `[data-pzm-essential-motion]` and its `::after`.
+- The play button's loading spinner is plazmoid-ui's busy spinner, so a reduced-motion reset exempts `[data-pzm-essential-motion]`.
 - The panel's waveform takes plazmoid-ui's own `--pzm-waveform-*` tokens, set beside the player's; the scope sets its own colours over them. `--pzm-waveform-tint-palette` takes any number of colours, bass end first.
 - A waveform theme is a set of token overrides the listener can switch to. `view.getState().setWaveformTheme('magma')` sets `data-waveform-theme="magma"` on `<pzm-root>` and remembers it. Declare each theme on `[data-waveform-theme='…']` with a `--pzm-waveform-tint-palette`. With a `waveformThemes` list, the first is the default and the panel gets a switcher.
 

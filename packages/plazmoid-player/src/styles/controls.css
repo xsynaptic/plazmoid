@@ -64,7 +64,6 @@ pzm-root [data-pzm-icon] {
 	--pzm-button-busy-delay: 400ms;
 	--pzm-button-radius-ratio: 0.5;
 	--pzm-button-spinner: var(--pzm-loader);
-	--pzm-button-spinner-unlit: var(--pzm-loader-track);
 	--pzm-cap: var(--pzm-play-fill);
 	--pzm-cap-edge: transparent;
 	--pzm-cap-hover: var(--pzm-play-fill-hover);

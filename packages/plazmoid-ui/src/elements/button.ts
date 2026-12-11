@@ -25,6 +25,28 @@ const renderButton = template(
 
 const holdKeys = new Set([' ', 'Enter']);
 
+const spinnerGlows = 11;
+
+// The head is index 0 and goes last, so it paints over its trail
+function renderSpinner(): HTMLSpanElement {
+	const spinner = document.createElement('span');
+	const path = document.createElement('span');
+
+	spinner.className = 'pzm-button-spinner';
+	spinner.setAttribute('aria-hidden', 'true');
+	spinner.append(path);
+
+	for (let index = spinnerGlows - 1; index >= 0; index -= 1) {
+		const glow = document.createElement('span');
+
+		glow.className = 'pzm-button-spinner-glow';
+		glow.style.setProperty('--_pzm-button-spinner-index', String(index));
+		path.append(glow);
+	}
+
+	return spinner;
+}
+
 const popupAttributes = {
 	controls: 'aria-controls',
 	expanded: 'aria-expanded',
@@ -125,7 +147,8 @@ export class PzmButton extends PzmFormElement {
 	protected override readonly boxProbe: BoxProbe = {
 		property: 'padding-inline-start',
 		ratio: '--_pzm-button-padding-ratio',
-		selector: '.pzm-button-cap > :not(svg, .pzm-led, [data-pzm-button-stacked])',
+		selector:
+			'.pzm-button-cap > :not(svg, .pzm-led, .pzm-button-spinner, [data-pzm-button-stacked])',
 	};
 
 	protected override readonly control = renderButton();
@@ -137,6 +160,8 @@ export class PzmButton extends PzmFormElement {
 	#isDirty = false;
 
 	#pressed = false;
+
+	#spinner: HTMLSpanElement | undefined;
 
 	attributeChangedCallback(name: string): void {
 		if (name === 'pressed') this.#isDirty = false;
@@ -173,7 +198,7 @@ export class PzmButton extends PzmFormElement {
 				control: button,
 				copy: copyNode,
 				place: (copies) => {
-					placeChildren(cap, copies);
+					placeChildren(cap, this.#spinner ? [...copies, this.#spinner] : copies);
 					this.#showLegend();
 				},
 			},
@@ -213,7 +238,7 @@ export class PzmButton extends PzmFormElement {
 		writeAttribute(button, 'disabled', this.isDisabled() ? '' : undefined);
 		writeAttribute(button, 'aria-disabled', this.#isSoftDisabled() ? 'true' : undefined);
 		writeAttribute(button, 'aria-busy', this.busy ? 'true' : undefined);
-		this.#markEssentialMotion(button);
+		this.#drawSpinner(button);
 		writeAttribute(button, 'aria-pressed', this.latching ? String(this.pressed) : undefined);
 		this.toggleState('pressed', this.pressed);
 		this.forwardNaming(button, true);
@@ -269,6 +294,19 @@ export class PzmButton extends PzmFormElement {
 		);
 	}
 
+	#drawSpinner(button: HTMLButtonElement): void {
+		const isLoading = this.busy && !this.isDisabled() && !this.#isSoftDisabled();
+
+		if (!isLoading && !this.#spinner) return;
+
+		if (!this.#spinner) {
+			this.#spinner = renderSpinner();
+			requireChild(button, '.pzm-button-cap', HTMLSpanElement).append(this.#spinner);
+		}
+
+		this.#spinner.toggleAttribute('data-pzm-essential-motion', isLoading);
+	}
+
 	#forwardPopup(button: HTMLButtonElement): void {
 		for (const [name, aria] of Object.entries(popupAttributes)) {
 			writeAttribute(button, aria, this.getAttribute(name) ?? undefined);
@@ -281,13 +319,6 @@ export class PzmButton extends PzmFormElement {
 
 	#isSoftDisabled(): boolean {
 		return this.softDisabled && !this.isDisabled();
-	}
-
-	#markEssentialMotion(button: HTMLButtonElement): void {
-		requireChild(button, '.pzm-button-cap', HTMLSpanElement).toggleAttribute(
-			'data-pzm-essential-motion',
-			this.busy && !this.isDisabled() && !this.#isSoftDisabled(),
-		);
 	}
 
 	#press(isPressed: boolean): void {

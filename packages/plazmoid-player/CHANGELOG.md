@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.24.0
+
+### Minor Changes
+
+- The play button's loading spinner is plazmoid-ui's new running light; `--pzm-loader-track` is removed.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.44.0
+
 ## 0.23.0
 
 ### Minor Changes

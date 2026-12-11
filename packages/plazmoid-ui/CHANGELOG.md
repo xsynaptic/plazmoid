@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.44.0
+
+### Minor Changes
+
+- A busy button's spinner is now a point of light with a trail that runs round the cap under its face, drawn in a `.pzm-button-spinner` part. `--pzm-button-spinner-unlit` is removed, and `data-pzm-essential-motion` moves from the cap to that part, so a reduced-motion reset exempts `[data-pzm-essential-motion]` alone.
+
 ## 0.43.0
 
 ### Minor Changes
