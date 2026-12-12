@@ -18,7 +18,7 @@
 }
 
 .pzm-overlay-deck:has(.pzm-progress-strip.pzm-screen) {
-	--_pzm-strip-room: calc(2 * (var(--_pzm-strip-inset) + var(--_pzm-screen-edge)));
+	--_pzm-strip-room: calc(2 * (var(--_pzm-strip-inset) + var(--_pzm-screen-edge-width)));
 }
 
 /* The well under the cover, which is square, so `100cqi` is its bottom edge */

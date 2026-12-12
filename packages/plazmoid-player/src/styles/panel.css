@@ -48,7 +48,7 @@
 		var(--pzm-screen-glass),
 		transparent calc(var(--pzm-line-height) + 2 * var(--pzm-waveform-label-inset-block))
 	);
-	--pzm-waveform-size: calc(var(--pzm-panel-height) - 2 * var(--_pzm-screen-edge));
+	--pzm-waveform-size: calc(var(--pzm-panel-height) - 2 * var(--_pzm-screen-edge-width));
 }
 
 @keyframes pzm-panel-in {

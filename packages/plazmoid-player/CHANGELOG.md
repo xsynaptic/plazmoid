@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.28.0
+
+### Minor Changes
+
+- New `--pzm-screen-edge` colours every screen's edge from the root; unset, each surface still derives its own.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.49.1
+
 ## 0.27.0
 
 ### Minor Changes

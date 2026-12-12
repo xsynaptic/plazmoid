@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.49.1
+
+### Patch Changes
+
+- A region defined before its wavestrip is drawn when the strip connects. `--pzm-corner-shape` leaves a round button round.
+
 ## 0.49.0
 
 ### Minor Changes

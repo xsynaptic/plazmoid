@@ -224,3 +224,22 @@ test('the corner shape reaches a screen, its glass and a button’s cap', async 
 		),
 	).toBe('superellipse(2)');
 });
+
+test('a round button, by its ratio or in a ring, keeps its corners when the corner shape is set', async ({
+	browserName,
+	page,
+}) => {
+	test.skip(browserName !== 'chromium', 'Only Chromium draws `corner-shape`');
+
+	await setTokens(root(page), { '--pzm-corner-shape': 'superellipse(2)' });
+	await setTokens(page.locator('#kick'), { '--pzm-button-radius-ratio': '0.5' });
+
+	for (const host of ['#kick', '#ring-button']) {
+		for (const part of ['.pzm-button', '.pzm-button-cap']) {
+			await expect(page.locator(`${host} ${part}`), `${host} ${part}`).toHaveCSS(
+				'corner-shape',
+				'superellipse(1)',
+			);
+		}
+	}
+});

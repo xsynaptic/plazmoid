@@ -1,4 +1,4 @@
-@property --_pzm-screen-edge {
+@property --_pzm-screen-edge-width {
 	syntax: '<length>';
 	inherits: true;
 	initial-value: 1px;
@@ -7,11 +7,11 @@
 pzm-root,
 .pzm-overlay-body,
 .pzm-popover {
-	--pzm-glass-edge: var(--_pzm-border);
+	--pzm-glass-edge: var(--pzm-screen-edge, var(--_pzm-border));
 }
 
 pzm-root {
-	--_pzm-screen-edge: var(--pzm-glass-edge-width, 1px);
+	--_pzm-screen-edge-width: var(--pzm-glass-edge-width, 1px);
 	--_pzm-strip-inset: 0.25rem;
 	--_pzm-strip-room: 0px;
 	--pzm-entry-selection: var(--pzm-control-active);

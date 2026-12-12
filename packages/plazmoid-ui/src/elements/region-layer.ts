@@ -129,6 +129,7 @@ export class RegionLayer {
 			},
 			{ once: true },
 		);
+		this.render();
 	}
 
 	follow(): void {

@@ -31,6 +31,21 @@ function readStrip(strip: Locator): Promise<StripBox> {
 	});
 }
 
+function readEdge(strip: Locator, surface: string): Promise<{ derived: string; edge: string }> {
+	return strip.evaluate((element, colour) => {
+		const probe = document.createElement('span');
+
+		probe.style.color = `color-mix(in oklab, ${colour} 70%, #000)`;
+		element.append(probe);
+
+		const derived = getComputedStyle(probe).color;
+
+		probe.remove();
+
+		return { derived, edge: getComputedStyle(element).borderTopColor };
+	}, surface);
+}
+
 async function openPlaying(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'Play long' }).click();
 	await page.getByRole('button', { exact: true, name: defaultLabels.pause }).click();
@@ -277,4 +292,66 @@ test('a screened overlay panel is flush: its waveform fills the glass inside the
 		expect(box.padding).toBe('0px');
 		expect(box.canvasHeight).toBeCloseTo(box.clientHeight, 0);
 	}
+});
+
+test("each screen's edge derives from its own surface until the root sets one for them all", async ({
+	harness,
+	page,
+}) => {
+	const { bar, overlay } = regions(page);
+	const strips = [
+		{ strip: bar.locator('.pzm-bar-grid .pzm-progress-strip'), surface: 'rgb(90 0 0)' },
+		{ strip: overlay.locator('.pzm-progress-strip'), surface: 'rgb(0 0 90)' },
+	];
+
+	await page.setViewportSize(columnsViewport);
+	await harness.open({ query: { stripScreen: 1 } });
+	await openPlaying(page);
+	await openOverlay(page);
+	await page.locator('pzm-root').evaluate((root) => {
+		root.style.setProperty('--pzm-surface', 'rgb(90 0 0)');
+		root.style.setProperty('--pzm-overlay-surface', 'rgb(0 0 90)');
+	});
+
+	for (const { strip, surface } of strips) {
+		const { derived, edge } = await readEdge(strip, surface);
+
+		expect(edge).toBe(derived);
+	}
+
+	await page.locator('pzm-root').evaluate((root) => {
+		root.style.setProperty('--pzm-screen-edge', 'rgb(1 2 3)');
+	});
+
+	for (const { strip } of strips) {
+		await expect(strip).toHaveCSS('border-top-color', 'rgb(1, 2, 3)');
+	}
+});
+
+test("a screen's corner shape leaves the panel's round buttons round", async ({
+	browserName,
+	harness,
+	page,
+}) => {
+	test.skip(browserName !== 'chromium', 'Only Chromium draws `corner-shape`');
+
+	const { overlay } = regions(page);
+	const panel = overlay.locator('.pzm-panel');
+	const button = panel.locator('.pzm-button-pill .pzm-button').first();
+
+	await page.setViewportSize(columnsViewport);
+	await harness.open({ query: { panelScreen: 1, waveform: 1 } });
+	await openPlaying(page);
+	await openOverlay(page);
+	await page.evaluate(() => window.playerPage?.view.getState().setPanelOpen(true));
+	await expect(button).toBeVisible();
+	await panel.evaluate((element) => {
+		if (!(element instanceof HTMLElement)) throw new TypeError('The panel is no element');
+
+		element.style.setProperty('--pzm-corner-shape', 'superellipse(1.5)');
+	});
+
+	await expect(panel).toHaveCSS('corner-shape', 'superellipse(1.5)');
+	await expect(button).toHaveCSS('corner-shape', 'superellipse(1)');
+	await expect(button.locator('.pzm-button-cap')).toHaveCSS('corner-shape', 'superellipse(1)');
 });

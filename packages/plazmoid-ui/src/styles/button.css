@@ -6,6 +6,12 @@
 	initial-value: 32px;
 }
 
+@property --_pzm-button-is-round {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
 @keyframes pzm-button-busy {
 	from {
 		opacity: 0.35;
@@ -129,6 +135,11 @@
 	[data-pzm-element='button'] {
 		--_pzm-button-size: var(--pzm-button-size, 2rem);
 		--_pzm-button-aspect-ratio: var(--pzm-button-aspect-ratio, 1);
+		--_pzm-button-is-round: clamp(
+			0,
+			(var(--_pzm-button-round, var(--pzm-button-radius-ratio, 0)) - 0.5) * 1000 + 1,
+			1
+		);
 	}
 
 	pzm-button:not(:defined, [hidden]) {
@@ -239,6 +250,12 @@
 		transition:
 			color var(--_pzm-fade-duration) ease-out var(--_pzm-button-busy-delay, 0s),
 			--_pzm-cap var(--_pzm-fade-duration) ease-out;
+	}
+
+	@container style(--_pzm-button-is-round: 1) {
+		.pzm-button {
+			--_pzm-corner-shape: round;
+		}
 	}
 
 	/* An `auto` width stretches in a column flex or grid parent */
@@ -472,7 +489,6 @@
 	 */
 	.pzm-button-spinner {
 		--_pzm-button-spinner-lap: 1500ms;
-		--_pzm-button-spinner-round: clamp(0, (var(--_pzm-button-radius-ratio) - 0.5) * 1000 + 1, 1);
 		--_pzm-button-spinner-inset: calc(0.5 * var(--_pzm-keycap-bevel));
 		--_pzm-button-spinner-height: calc(
 			var(--_pzm-button-cap-height) - 2 * var(--_pzm-button-spinner-inset)
@@ -507,7 +523,7 @@
 			position: absolute;
 			inset: var(--_pzm-button-spinner-inset);
 			animation: pzm-button-spinner-spin
-				calc(var(--_pzm-button-spinner-lap) * var(--_pzm-button-spinner-round)) linear infinite;
+				calc(var(--_pzm-button-spinner-lap) * var(--_pzm-button-is-round)) linear infinite;
 
 			/*
 			 * On the child, because Chrome runs two opacity animations on one element on the main thread. It starts at
@@ -527,7 +543,7 @@
 	/* Spans the path, so a percentage `translate` crosses it at any width */
 	.pzm-button-spinner-glow {
 		--_pzm-button-spinner-motion: calc(
-				var(--_pzm-button-spinner-lap) * (1 - var(--_pzm-button-spinner-round))
+				var(--_pzm-button-spinner-lap) * (1 - var(--_pzm-button-is-round))
 			)
 			linear
 			calc(
@@ -543,7 +559,7 @@
 		position: absolute;
 		inset: 0;
 		rotate: calc(
-			var(--_pzm-button-spinner-round) * var(--_pzm-button-spinner-index) *
+			var(--_pzm-button-is-round) * var(--_pzm-button-spinner-index) *
 				var(--_pzm-button-spinner-step) * -3.6deg
 		);
 
@@ -555,7 +571,7 @@
 		&::before {
 			position: absolute;
 			top: calc(var(--_pzm-button-spinner-size) / -2);
-			left: calc(var(--_pzm-button-spinner-round) * 50% - var(--_pzm-button-spinner-size) / 2);
+			left: calc(var(--_pzm-button-is-round) * 50% - var(--_pzm-button-spinner-size) / 2);
 			inline-size: var(--_pzm-button-spinner-size);
 			block-size: var(--_pzm-button-spinner-size);
 			content: '';
@@ -572,7 +588,7 @@
 		}
 
 		@media (prefers-reduced-motion: reduce) {
-			translate: calc((1 - var(--_pzm-button-spinner-round)) * 50%) 0;
+			translate: calc((1 - var(--_pzm-button-is-round)) * 50%) 0;
 			animation: none;
 
 			&:not(:last-child) {
