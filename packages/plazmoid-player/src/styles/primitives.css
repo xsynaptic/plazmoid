@@ -1,6 +1,7 @@
 .pzm-bar::before,
 .pzm-overlay-deck::before,
-.pzm-overlay-art::before {
+.pzm-overlay-art::before,
+.pzm-queue-popover::before {
 	position: absolute;
 	inset: 0;
 	z-index: -1;
@@ -30,7 +31,7 @@
 
 .pzm-popover {
 	background-color: var(--pzm-popover);
-	border: 1px solid var(--pzm-border);
+	border: 1px solid var(--_pzm-border);
 	border-radius: var(--pzm-surface-radius-large);
 	box-shadow: var(--pzm-shadow-popover);
 	animation-name: pzm-popover-in;
@@ -55,9 +56,9 @@
 .pzm-button-pill {
 	--pzm-button-bevel-ratio: 0;
 	--pzm-button-radius-ratio: 0.5;
-	--pzm-cap: var(--pzm-pill);
-	--pzm-cap-disabled: var(--pzm-pill-inert);
-	--pzm-cap-hover: var(--pzm-pill-hover);
+	--pzm-cap: var(--_pzm-pill);
+	--pzm-cap-disabled: var(--_pzm-pill-inert);
+	--pzm-cap-hover: var(--_pzm-pill-hover);
 	--pzm-cap-lit: var(--pzm-pill-active);
 	--pzm-cap-lit-hover: var(--pzm-pill-active-hover);
 	--pzm-ink: var(--pzm-pill-text);
@@ -71,7 +72,7 @@
 	align-items: center;
 	min-block-size: var(--pzm-hit-target);
 	padding-inline: var(--_pzm-row-inset);
-	border-bottom: 1px solid var(--pzm-border);
+	border-bottom: 1px solid var(--_pzm-border);
 }
 
 .pzm-header-title {
@@ -101,13 +102,13 @@
 @media (hover: hover) {
 	.pzm-tray-track:hover,
 	.pzm-overlay-cue:enabled:hover {
-		background-color: color-mix(in oklab, var(--pzm-hover) 60%, transparent);
+		background-color: color-mix(in oklab, var(--_pzm-hover) 60%, transparent);
 	}
 }
 
 .pzm-tray-track:focus-within,
 .pzm-overlay-cue:focus-visible {
-	background-color: color-mix(in oklab, var(--pzm-hover) 60%, transparent);
+	background-color: color-mix(in oklab, var(--_pzm-hover) 60%, transparent);
 }
 
 .pzm-row-playing {

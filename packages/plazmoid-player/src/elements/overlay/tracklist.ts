@@ -7,7 +7,6 @@ import {
 	displayedTrack,
 	isLoaded,
 } from '@xsynaptic/plazmoid-core';
-import { formatClock } from '@xsynaptic/plazmoid-ui';
 import {
 	appendOnce,
 	PzmBaseElement,
@@ -56,7 +55,7 @@ export class PlayerTracklist extends PzmBaseElement {
 	readonly #list = renderList();
 
 	protected connect(signal: AbortSignal): void {
-		const { icons, renderCueMetadata, store } = playerContext(this);
+		const { formatClock, icons, renderCueMetadata, store } = playerContext(this);
 		const list = this.#list;
 		let rows: Array<CueRow> = [];
 
@@ -75,7 +74,7 @@ export class PlayerTracklist extends PzmBaseElement {
 			store,
 			selectCuePoints,
 			(cuePoints) => {
-				rows = (cuePoints ?? []).map((cue) => renderCue(cue, icons));
+				rows = (cuePoints ?? []).map((cue) => renderCue(cue, icons, formatClock));
 				list.replaceChildren(...rows.map(({ node }) => node));
 				applyMarks(rows, selectMarks(store.getState()));
 				if (renderCueMetadata) {
@@ -127,7 +126,11 @@ function applyMetadata(
 	}
 }
 
-function renderCue(cue: CuePoint, icons: PlayerIcons): CueRow {
+function renderCue(
+	cue: CuePoint,
+	icons: PlayerIcons,
+	formatClock: (seconds: number) => string,
+): CueRow {
 	const node = renderRow();
 	const button = requireChild(node, 'button', HTMLButtonElement);
 	const [time, , title, artist] = requireChildren(node, 'span', 4, HTMLSpanElement);

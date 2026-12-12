@@ -3,21 +3,16 @@ pzm-root {
 	--pzm-panel-surface: #171717;
 	--pzm-panel-well: #000;
 	--pzm-artwork-well: #000;
-	--pzm-list-well: #000;
 	--pzm-texture: transparent;
 	--pzm-texture-image: none;
 	--pzm-texture-size: auto;
 	--pzm-texture-reach: 80% 50%;
 	--pzm-texture-reach-bar: 60% 200%;
 	--pzm-popover: #171717;
-	--pzm-hover: #262626;
-	--pzm-border: #262626;
-	--pzm-pill: #171717;
-	--pzm-pill-hover: #262626;
+	--pzm-screen-glass: #171717;
 	--pzm-pill-text: #d4d4d4;
 	--pzm-pill-active: #064e3b;
 	--pzm-pill-active-hover: #065f46;
-	--pzm-pill-inert: #0a0a0a;
 
 	/* Darker than the surface, so the bar reads as a lip over the page rather than a panel edge */
 	--pzm-bar-border: #000;
@@ -104,6 +99,7 @@ pzm-root {
 	--pzm-button-px: 32;
 	--pzm-button-px-small: 24;
 	--pzm-button-px-primary: 36;
+	--pzm-button-px-overlay: 40;
 	--pzm-button-px-hero: 56;
 	--pzm-button-px-hero-narrow: 48;
 	--pzm-button-px-panel: 16;
@@ -120,11 +116,6 @@ pzm-root {
 	--pzm-icon-px-queue: 18;
 	--pzm-icon-px-seek: 25;
 	--pzm-icon-px-tracklist: 16;
-	--pzm-seek-count-weight: 700;
-
-	/* Shares of the seek icon's height, so the count keeps its place as the icon resizes */
-	--pzm-seek-count-ratio: calc(7 / 24);
-	--pzm-seek-count-offset: 0;
 	--pzm-control-gap: 1rem;
 	--pzm-hit-target: 2.75rem;
 	--pzm-focus-width: 2px;

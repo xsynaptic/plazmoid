@@ -90,7 +90,7 @@
 	inline-size: calc(var(--pzm-swatch-px-inline) / 16 * 1rem);
 	block-size: calc(var(--pzm-swatch-px-block) / 16 * 1rem);
 	cursor: pointer;
-	background-color: var(--pzm-pill);
+	background-color: var(--_pzm-pill);
 	border-radius: var(--pzm-surface-radius);
 }
 

@@ -26,17 +26,10 @@ export const PlayerSeekButton = buttonPart((element) => {
 			state.seekBy(seconds);
 		},
 		render: ({ icons }) => {
-			const button = renderPzmButton({
+			return renderPzmButton({
 				className: 'pzm-seek-button',
 				icons: [cloneIcon(icons, seconds < 0 ? 'seekBack' : 'seekForward')],
 			});
-			const count = document.createElement('span');
-
-			count.dataset.pzmStacked = '';
-			count.textContent = String(Math.abs(seconds));
-			button.append(count);
-
-			return button;
 		},
 		select: isLoaded,
 		store: playbackStore,

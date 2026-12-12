@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.25.0
+
+### Minor Changes
+
+- The bar's track box is a screen glazed by `--pzm-screen-glass`, surface colours derive from the surface they sit on, and the `is*Enabled` options apply live. New `formatClock` option and track metadata cell. Removed: the seek count with `--pzm-seek-count-*`.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.47.0
+
 ## 0.24.4
 
 ### Patch Changes

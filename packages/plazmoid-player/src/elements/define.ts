@@ -29,6 +29,7 @@ import { PlayerTimeSlider } from '#elements/time-slider/time-slider.ts';
 import { PlayerTime } from '#elements/time.ts';
 import { PlayerTitle } from '#elements/title.ts';
 import { PlayerTrackMenuButton } from '#elements/track-menu-button.ts';
+import { PlayerTrackMetadata } from '#elements/track-metadata.ts';
 import { PlayerVolume } from '#elements/volume.ts';
 
 declare global {
@@ -57,6 +58,7 @@ declare global {
 		'pzm-time-slider': PlayerTimeSlider;
 		'pzm-title': PlayerTitle;
 		'pzm-track-menu-button': PlayerButtonPart;
+		'pzm-track-metadata': PlayerTrackMetadata;
 		'pzm-tray': PlayerTray;
 		'pzm-volume': PlayerVolume;
 	}
@@ -88,6 +90,7 @@ const playerElements = [
 	['pzm-scope', PlayerScope],
 	['pzm-scrub-readout', PlayerScrubReadout],
 	['pzm-time-slider', PlayerTimeSlider],
+	['pzm-track-metadata', PlayerTrackMetadata],
 	['pzm-panel', PlayerPanel],
 	['pzm-overlay', PlayerOverlay],
 	['pzm-overlay-content', PlayerOverlayContent],

@@ -8,7 +8,7 @@ import {
 	isLoaded,
 	toDurationSeconds,
 } from '@xsynaptic/plazmoid-core';
-import { formatClock, PzmWavestrip } from '@xsynaptic/plazmoid-ui';
+import { PzmWavestrip } from '@xsynaptic/plazmoid-ui';
 import {
 	appendOnce,
 	observeResize,
@@ -100,7 +100,7 @@ export class PlayerTimeSlider extends PzmBaseElement {
 	readonly #frame = renderFrame();
 
 	protected connect(signal: AbortSignal): void {
-		const { labels, store, view } = playerContext(this);
+		const { formatClock, labels, store, view } = playerContext(this);
 		let shown: StripView | undefined;
 		let geometry: StripGeometry | undefined;
 
@@ -110,6 +110,7 @@ export class PlayerTimeSlider extends PzmBaseElement {
 		const { strip } = parts;
 
 		strip.setAttribute('aria-label', labels.seek);
+		strip.formatClock = formatClock;
 		bind(
 			store,
 			selectStrip,
@@ -253,7 +254,7 @@ function showStrip(strip: PzmWavestrip, view: StripView, labels: PlayerLabels): 
 }
 
 function writeReadout(
-	{ artist, label, time, title }: StripParts,
+	{ artist, label, strip, time, title }: StripParts,
 	{ cuePoint, hasClock, isAbove, seconds }: Readout,
 	{ room, side, x, y }: LabelPosition,
 ): void {
@@ -263,7 +264,7 @@ function writeReadout(
 	label.style.setProperty('--_pzm-cue-x', `${String(x)}px`);
 	label.style.setProperty('--_pzm-cue-y', `${String(y)}px`);
 	writeText(artist, cuePoint?.artistLine ?? '');
-	writeText(time, hasClock ? formatClock(seconds) : '');
+	writeText(time, hasClock ? strip.formatClock(seconds) : '');
 	writeText(title, cuePoint?.title ?? '');
 	time.toggleAttribute(
 		'data-separated',

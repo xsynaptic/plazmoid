@@ -65,7 +65,8 @@ const renderBody = template(
 						<div class="pzm-track pzm-overlay-track">
 							<pzm-title></pzm-title>
 							<div class="pzm-track-meta">
-								<pzm-artist-line></pzm-artist-line><pzm-time></pzm-time>
+								<pzm-artist-line></pzm-artist-line><pzm-track-metadata></pzm-track-metadata
+								><pzm-time></pzm-time>
 							</div>
 							<pzm-scrub-readout></pzm-scrub-readout>
 						</div>

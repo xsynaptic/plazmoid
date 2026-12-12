@@ -656,7 +656,7 @@ test("a marker the host draws paints no fill or edge of its own, and its text co
 	const drawn = await hostDrawnMarker(page);
 
 	expect(drawn.fill).toMatch(clear);
-	expect(drawn.drop).toMatch(clear);
+	expect(drawn.drop).toBe('none');
 	expect(drawn.colour).toBe('rgb(10, 20, 30)');
 });
 
@@ -672,4 +672,46 @@ test('in forced colours a marker the host draws takes the system text colour', a
 	expect(drawn.fill).toMatch(clear);
 	expect(drawn.drop).toMatch(clear);
 	expect(drawn.colour).toBe(await systemColour(page, 'CanvasText'));
+});
+
+test("a paint token on the root paints each marker in its own kind's colour, and a dimmed one in its faded colour", async ({
+	page,
+}) => {
+	const { wavestrip } = await openWavestrip(page);
+
+	await page.addStyleTag({
+		content: `:root {
+			--pzm-marker-cue: rgb(200 0 0);
+			--pzm-marker-drop: rgb(0 0 200);
+			--pzm-wavestrip-marker-paint: radial-gradient(currentcolor, currentcolor);
+			--pzm-wavestrip-marker-shadow: 0 0 0 1px currentcolor;
+		}`,
+	});
+	await wavestrip.evaluate((element) => {
+		Object.assign(element, {
+			markers: [
+				{ kind: 'cue', start: 60 },
+				{ kind: 'drop', start: 150 },
+				{ dimmed: true, kind: 'cue', start: 240 },
+			],
+		});
+	});
+
+	const painted = await wavestrip.locator('.pzm-wavestrip-marker').evaluateAll((markers) =>
+		markers.map((marker) => {
+			const style = getComputedStyle(marker);
+
+			return { image: style.backgroundImage, shadow: style.boxShadow };
+		}),
+	);
+
+	expect(painted).toHaveLength(3);
+
+	const [cue, drop, dimmed] = painted;
+
+	expect.soft(cue?.image).toContain('rgb(200, 0, 0)');
+	expect.soft(drop?.image).toContain('rgb(0, 0, 200)');
+	expect.soft(cue?.shadow).toContain('rgb(200, 0, 0)');
+	expect.soft(dimmed?.image).not.toBe(cue?.image);
+	expect.soft(dimmed?.image).toMatch(/0\.45\)/);
 });

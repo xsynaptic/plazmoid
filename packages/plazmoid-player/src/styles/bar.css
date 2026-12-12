@@ -140,6 +140,11 @@
 
 .pzm-bar-grid .pzm-track {
 	grid-area: info;
+	grid-template: none / minmax(0, 1fr);
+	place-items: normal;
+	align-content: center;
+	align-self: stretch;
+	padding-inline: var(--pzm-gap);
 }
 
 .pzm-bar-grid .pzm-progress-strip {
@@ -243,11 +248,20 @@
 	}
 
 	.pzm-bar-grid .pzm-track {
-		position: relative;
+		min-block-size: 0;
+		padding: 0;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.pzm-track::before,
+	.pzm-track::after {
+		content: none;
 	}
 
 	.pzm-bar-grid .pzm-scrub-readout {
-		display: block;
+		display: grid;
 	}
 
 	.pzm-bar-grid pzm-time {
@@ -255,7 +269,8 @@
 	}
 
 	.pzm-bar-grid pzm-title,
-	.pzm-bar-grid pzm-artist-line {
+	.pzm-bar-grid pzm-artist-line,
+	.pzm-bar-grid pzm-track-metadata {
 		visibility: var(--_pzm-held-cue-visibility);
 	}
 

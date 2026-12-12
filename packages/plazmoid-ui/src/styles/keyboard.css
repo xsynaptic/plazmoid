@@ -200,6 +200,7 @@
 			pointer-events: none;
 			content: '';
 			border-radius: 0 0 var(--_pzm-keyboard-corner) var(--_pzm-keyboard-corner);
+			corner-shape: var(--_pzm-corner-shape);
 			box-shadow:
 				calc(0.4 * var(--_pzm-keyboard-cast) * var(--_pzm-cast-x))
 					calc(0.4 * var(--_pzm-keyboard-cast) * var(--_pzm-cast-y))
@@ -281,6 +282,7 @@
 			)
 		);
 		border-radius: 0 0 var(--_pzm-keyboard-corner) var(--_pzm-keyboard-corner);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow:
 			inset 0 0 0 var(--_pzm-hairline) var(--_pzm-keyboard-edge),
 			var(--_pzm-focus-shadow);
@@ -304,7 +306,8 @@
 				),
 				linear-gradient(transparent 40%, var(--_pzm-keyboard-shade)), var(--_pzm-sheen),
 				var(--_pzm-face);
-			border-radius: 0 0 var(--_pzm-keyboard-corner) var(--_pzm-keyboard-corner);
+			border-radius: inherit;
+			corner-shape: inherit;
 			box-shadow:
 				inset 0 0 0 var(--_pzm-hairline) var(--_pzm-keyboard-edge),
 				inset 0 calc(-1 * var(--_pzm-unit)) var(--_pzm-unit)

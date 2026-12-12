@@ -13,7 +13,7 @@
 
 	/* Focused only from script, never by Tab */
 	outline: none;
-	background-color: var(--pzm-surface);
+	background-color: var(--pzm-overlay-surface, var(--pzm-surface));
 	border: 0;
 	transition: translate var(--_pzm-transition-slow);
 }
@@ -65,7 +65,7 @@
 	block-size: 100%;
 	container: pzm-overlay / size;
 	overflow: hidden;
-	background-color: var(--pzm-surface);
+	background-color: var(--_pzm-surface);
 }
 
 .pzm-overlay-layout {
@@ -168,6 +168,8 @@ pzm-track-menu-button[data-head-row] .pzm-button,
 }
 
 .pzm-overlay-controls .pzm-transport {
+	--pzm-button-px: var(--pzm-button-px-overlay);
+
 	gap: 1rem;
 }
 
@@ -230,8 +232,8 @@ pzm-track-menu-button[data-head-row] .pzm-button,
 	color: var(--pzm-meta-hover);
 }
 
-.pzm-overlay-tab:disabled {
-	color: var(--pzm-hint);
+.pzm-overlay-tab[hidden] {
+	display: none;
 }
 
 .pzm-overlay-tab[aria-selected='true'] {
@@ -252,6 +254,8 @@ pzm-track-menu-button[data-head-row] .pzm-button,
 	min-block-size: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
+	scrollbar-color: var(--pzm-scrollbar, var(--pzm-meta)) transparent;
+	scrollbar-width: thin;
 }
 
 .pzm-overlay-sheet[open] {
@@ -282,7 +286,7 @@ pzm-track-menu-button[data-head-row] .pzm-button,
 
 .pzm-overlay-cue:has(.pzm-row-metadata) {
 	grid-template:
-		'time title metadata' auto
+		'time title title' auto
 		'time artist metadata' auto / var(--pzm-clock-width) minmax(0, 1fr) fit-content(40%);
 }
 

@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.47.0
+
+### Minor Changes
+
+- Screens gain curve, scan, bloom and sheen tokens and keep their glass under their content. New `--pzm-corner-shape`, wavestrip marker paint tokens and a `formatClock` property on the wave controls.
+
 ## 0.46.1
 
 ### Patch Changes

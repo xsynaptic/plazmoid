@@ -26,6 +26,7 @@
 		background: var(--pzm-plate, color-mix(in oklab, currentcolor 3%, transparent));
 		border: 1px solid var(--_pzm-plate-line);
 		border-radius: var(--_pzm-plate-radius);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow:
 			inset var(--_pzm-cast-x) var(--_pzm-cast-y)
 				max(var(--_pzm-plate-depth), -1 * var(--_pzm-plate-depth))

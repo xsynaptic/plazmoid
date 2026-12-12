@@ -8,15 +8,19 @@
 				color-mix(in srgb, var(--_pzm-shine) calc(8% * var(--_pzm-relief)), transparent);
 	}
 
-	.pzm-screen {
+	.pzm-screen,
+	.pzm-screen::after {
 		--_pzm-well-depth: var(--_pzm-glass-depth, 1);
-		--_pzm-well:
-			inset calc(var(--_pzm-well-depth) * var(--_pzm-cast-x))
-				calc(var(--_pzm-well-depth) * var(--_pzm-cast-y))
-				calc(2 * var(--_pzm-well-depth) * var(--_pzm-unit))
-				color-mix(in srgb, var(--_pzm-shade) calc(60% * var(--_pzm-relief)), transparent),
-			calc(0.5 * var(--_pzm-well-depth) * var(--_pzm-cast-x))
-				calc(0.5 * var(--_pzm-well-depth) * var(--_pzm-cast-y)) 0
-				color-mix(in srgb, var(--_pzm-shine) calc(6% * var(--_pzm-relief)), transparent);
+		--_pzm-well: inset calc(var(--_pzm-well-depth) * var(--_pzm-cast-x))
+			calc(var(--_pzm-well-depth) * var(--_pzm-cast-y))
+			calc(2 * var(--_pzm-well-depth) * var(--_pzm-unit))
+			color-mix(
+				in srgb,
+				var(--_pzm-shade) calc(60% * var(--_pzm-relief) * var(--_pzm-glass-inset, 1)),
+				transparent
+			);
+		--_pzm-well-lip: calc(0.5 * var(--_pzm-well-depth) * var(--_pzm-cast-x))
+			calc(0.5 * var(--_pzm-well-depth) * var(--_pzm-cast-y)) 0
+			color-mix(in srgb, var(--_pzm-shine) calc(6% * var(--_pzm-relief)), transparent);
 	}
 }

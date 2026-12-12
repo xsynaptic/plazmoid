@@ -16,6 +16,26 @@ pzm-root {
 	--_pzm-volume-lit: var(--pzm-volume-lit, var(--pzm-control-active));
 	--_pzm-volume-size: var(--pzm-volume-size, var(--pzm-button-size));
 	--_pzm-row-inset: var(--pzm-gap-tight);
+	--_pzm-surface: var(--pzm-surface);
 	--_pzm-transition: var(--pzm-transition, var(--pzm-fade-duration) var(--pzm-ease));
 	--_pzm-transition-slow: var(--pzm-transition-slow, var(--pzm-duration-slow) var(--pzm-ease));
+}
+
+pzm-root,
+.pzm-overlay-body,
+.pzm-popover {
+	--_pzm-border: var(--pzm-border, color-mix(in oklab, var(--_pzm-surface) 70%, #000));
+	--_pzm-hover: var(--pzm-hover, color-mix(in oklab, var(--_pzm-surface) 90%, #fff));
+	--_pzm-list-well: var(--pzm-list-well, color-mix(in oklab, var(--_pzm-surface) 70%, #000));
+	--_pzm-pill: var(--pzm-pill, color-mix(in oklab, var(--_pzm-surface) 95%, #fff));
+	--_pzm-pill-hover: var(--pzm-pill-hover, color-mix(in oklab, var(--_pzm-surface) 90%, #fff));
+	--_pzm-pill-inert: var(--pzm-pill-inert, var(--_pzm-surface));
+}
+
+.pzm-overlay-body {
+	--_pzm-surface: var(--pzm-overlay-surface, var(--pzm-surface));
+}
+
+.pzm-popover {
+	--_pzm-surface: var(--pzm-popover);
 }

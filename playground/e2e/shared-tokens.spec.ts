@@ -70,6 +70,26 @@ test('the legend font size reaches the text of each press control, and a control
 	}
 });
 
+test('a button’s text legend takes the case and tracking of the text around it', async ({
+	page,
+}) => {
+	const host = page.locator('#kick');
+
+	await host.evaluate((button) => {
+		const legend = document.createElement('span');
+
+		legend.textContent = 'Kick';
+		button.replaceChildren(legend);
+		button.style.textTransform = 'uppercase';
+		button.style.letterSpacing = '2px';
+	});
+
+	const legend = host.locator('.pzm-button-cap > span');
+
+	await expect(legend).toHaveCSS('text-transform', 'uppercase');
+	await expect(legend).toHaveCSS('letter-spacing', '2px');
+});
+
 const corners = [
 	{ host: '#kick', part: '.pzm-button', size: '--pzm-button-size' },
 	{ host: '#mode', part: '.pzm-segmented', size: '--pzm-segmented-size' },
@@ -184,4 +204,23 @@ test('the shared radius reaches a readout, and the readout’s own ratio overrid
 
 	await setTokens(page.locator('#level'), { '--pzm-readout-radius-ratio': '0.5' });
 	await expect(readout).toHaveCSS('border-top-left-radius', '12px');
+});
+
+test('the corner shape reaches a screen, its glass and a button’s cap', async ({
+	browserName,
+	page,
+}) => {
+	test.skip(browserName !== 'chromium', 'Only Chromium draws `corner-shape`');
+
+	await setTokens(root(page), { '--pzm-corner-shape': 'superellipse(2)' });
+
+	const screen = page.locator('#screen');
+
+	await expect(screen).toHaveCSS('corner-shape', 'superellipse(2)');
+	await expect(page.locator('#kick .pzm-button-cap')).toHaveCSS('corner-shape', 'superellipse(2)');
+	expect(
+		await screen.evaluate((element) =>
+			getComputedStyle(element, '::after').getPropertyValue('corner-shape'),
+		),
+	).toBe('superellipse(2)');
 });

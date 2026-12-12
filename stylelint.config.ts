@@ -30,8 +30,12 @@ const aboveFloor = {
 		'/^mask(-composite|-image|-repeat)?$/': anyValue,
 		// A readout stays shut without anchor positioning, and typed entry with it
 		'/^position-(area|try-fallbacks)$/': anyValue,
+		// Safari keeps the platform scrollbar on the queue and overlay lists
+		'/^scrollbar-(color|width)$/': anyValue,
 		// Off-screen queue rows and cue rows render in full, so a long list costs more to lay out
 		'content-visibility': ['auto'],
+		// Corners keep their radius and lose only the smoothing
+		'corner-shape': anyValue,
 		// Nothing is lost; the number box only undoes the value sheet's guarded `content`
 		'field-sizing': ['fixed'],
 		// A button's stacked legend centers on its line box rather than its ink, a little off its characters

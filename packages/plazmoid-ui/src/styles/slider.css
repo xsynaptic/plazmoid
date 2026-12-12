@@ -296,6 +296,7 @@
 			),
 			var(--_pzm-slider-buffered-regions, none), var(--_pzm-unlit);
 		border-radius: var(--_pzm-slider-groove-end);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow: var(--_pzm-slider-groove-edged, var(--_pzm-groove), var(--_pzm-focus-shadow));
 	}
 
@@ -407,6 +408,7 @@
 		cursor: var(--_pzm-slider-cursor);
 		background: var(--_pzm-skirt);
 		border-radius: var(--_pzm-slider-corner);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow:
 			calc(2 * var(--_pzm-cast-x)) calc(2 * var(--_pzm-cast-y)) calc(3 * var(--_pzm-unit))
 				var(--_pzm-drop-shade),
@@ -424,6 +426,7 @@
 			inset: var(--_pzm-slider-bevel);
 			background: var(--_pzm-sheen), var(--_pzm-face);
 			border-radius: max(0px, var(--_pzm-slider-corner) - var(--_pzm-slider-bevel));
+			corner-shape: var(--_pzm-corner-shape);
 			box-shadow: var(--_pzm-face-shadow);
 		}
 

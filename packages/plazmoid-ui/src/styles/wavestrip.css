@@ -330,10 +330,20 @@
 		inline-size: var(--_pzm-marker-size);
 		block-size: var(--_pzm-marker-size);
 		color: var(--_pzm-marker-colour);
-		background: var(--_pzm-marker-paint, var(--_pzm-marker-colour));
+		background: var(
+			--_pzm-marker-paint,
+			var(--pzm-wavestrip-marker-paint, var(--_pzm-marker-colour))
+		);
 		border-radius: 50%;
-		box-shadow: 0 0 0 var(--_pzm-marker-edge)
-			var(--_pzm-marker-paint, var(--pzm-wavestrip-marker-edge, transparent));
+
+		/* A drawn marker sets its paint to a colour, which is not a valid shadow, so its shadow falls back to none */
+		box-shadow: var(
+			--_pzm-marker-paint,
+			var(
+				--pzm-wavestrip-marker-shadow,
+				0 0 0 var(--_pzm-marker-edge) var(--pzm-wavestrip-marker-edge, transparent)
+			)
+		);
 	}
 
 	.pzm-wavestrip-region {

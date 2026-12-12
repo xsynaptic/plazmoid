@@ -45,9 +45,11 @@ export class PlayerScrubReadout extends PzmBaseElement {
 
 	protected connect(signal: AbortSignal): void {
 		appendOnce(this, this.#layer);
+		const context = playerContext(this);
+
 		bindPlayer(
-			playerContext(this),
-			selectReadout,
+			context,
+			(state, view) => selectReadout(state, view, context.formatClock),
 			(view) => {
 				this.#apply(view);
 			},
@@ -68,7 +70,11 @@ export class PlayerScrubReadout extends PzmBaseElement {
 	}
 }
 
-function selectReadout(state: PlayerStore, view: ViewStore): ReadoutView | undefined {
+function selectReadout(
+	state: PlayerStore,
+	view: ViewStore,
+	format: (seconds: number) => string,
+): ReadoutView | undefined {
 	const seconds = view.scrubPreviewSeconds;
 	const track = loadedTrack(state);
 	if (seconds === undefined || track === undefined) return undefined;
@@ -77,6 +83,7 @@ function selectReadout(state: PlayerStore, view: ViewStore): ReadoutView | undef
 	const cuePoint = cuePoints[cueIndexAt(cuePoints, seconds)];
 	const clock = formatModeClock(seconds, {
 		durationSeconds: state.durationSeconds,
+		format,
 		timeMode: view.timeMode,
 	});
 

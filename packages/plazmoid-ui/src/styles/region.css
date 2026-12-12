@@ -30,6 +30,7 @@
 		min-inline-size: calc(2 * var(--_pzm-region-bracket-width));
 		pointer-events: none;
 		border-radius: var(--pzm-region-bracket-radius, calc(2 * var(--_pzm-unit)));
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow: var(--_pzm-focus-shadow);
 	}
 
@@ -45,6 +46,7 @@
 		background: var(--pzm-region-fill, transparent);
 		border: var(--_pzm-region-bracket-width) solid var(--_pzm-region-colour);
 		border-radius: inherit;
+		corner-shape: inherit;
 	}
 
 	.pzm-region[data-pzm-clipped~='start'] {

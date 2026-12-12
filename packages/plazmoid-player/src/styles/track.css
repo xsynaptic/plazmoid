@@ -3,7 +3,6 @@
 }
 
 .pzm-track-meta {
-	position: relative;
 	display: flex;
 	gap: var(--pzm-gap-tight);
 	align-items: baseline;
@@ -11,7 +10,6 @@
 
 	/* The artist's line, held open when there is none, so the clock keeps its row */
 	min-block-size: var(--pzm-line-height-small);
-	padding-inline-end: var(--pzm-clock-width);
 }
 
 .pzm-track-empty {
@@ -49,7 +47,8 @@ pzm-title[data-idle] {
 	color: var(--pzm-current);
 }
 
-.pzm-track-artist {
+.pzm-track-artist,
+.pzm-track-metadata {
 	font-size: var(--pzm-font-size-small);
 	line-height: var(--pzm-line-height-small);
 	color: var(--pzm-meta);
@@ -58,6 +57,13 @@ pzm-title[data-idle] {
 .pzm-track-meta .pzm-track-artist {
 	flex: 1 1 auto;
 	min-width: 0;
+}
+
+.pzm-track-metadata {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .pzm-scrub-readout > span {
@@ -72,6 +78,11 @@ pzm-title[data-idle] {
 	inset: 0;
 	display: none;
 	visibility: hidden;
+	grid-template:
+		'title title' auto
+		'meta clock' auto / minmax(0, 1fr) auto;
+	column-gap: var(--pzm-gap-tight);
+	align-content: start;
 	pointer-events: none;
 	opacity: 0;
 	transition:
@@ -104,6 +115,7 @@ pzm-scrub-readout:not([data-cue]) {
 
 .pzm-scrub-readout-title {
 	visibility: var(--_pzm-readout-label-visibility);
+	grid-area: title;
 	font-size: var(--pzm-font-size);
 	font-weight: var(--pzm-font-weight-strong);
 	line-height: var(--pzm-line-height);
@@ -112,7 +124,7 @@ pzm-scrub-readout:not([data-cue]) {
 
 .pzm-scrub-readout-meta {
 	visibility: var(--_pzm-readout-label-visibility);
-	margin-inline-end: var(--pzm-clock-width);
+	grid-area: meta;
 	font-size: var(--pzm-font-size-small);
 	line-height: var(--pzm-line-height-small);
 	color: var(--pzm-cue-title);
@@ -120,10 +132,7 @@ pzm-scrub-readout:not([data-cue]) {
 
 .pzm-time,
 .pzm-scrub-readout-clock {
-	position: absolute;
-	inset-block-end: 0;
-	inset-inline-end: 0;
-	width: var(--pzm-clock-width);
+	flex: none;
 	font-family: var(--pzm-font-mono);
 	font-size: var(--pzm-font-size-small);
 	font-variant-numeric: tabular-nums;
@@ -146,6 +155,7 @@ pzm-scrub-readout:not([data-cue]) {
 }
 
 .pzm-scrub-readout-clock {
+	grid-area: clock;
 	color: var(--pzm-clock-hover);
 }
 

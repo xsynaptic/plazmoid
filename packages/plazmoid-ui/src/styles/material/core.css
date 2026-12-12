@@ -47,6 +47,7 @@
 		);
 		--_pzm-shade: var(--pzm-shade, #000);
 		--_pzm-shine: var(--pzm-shine, #fff);
+		--_pzm-corner-shape: var(--pzm-corner-shape, round);
 		--_pzm-press-duration: var(--pzm-press-duration, 60ms);
 		--_pzm-fade-duration: var(--pzm-fade-duration, 120ms);
 		--_pzm-ease: cubic-bezier(0.4, 0, 0.2, 1);

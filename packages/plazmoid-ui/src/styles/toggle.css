@@ -191,6 +191,7 @@
 			linear-gradient(var(--_pzm-toggle-well-tint), var(--_pzm-toggle-well-tint)),
 			var(--_pzm-well-floor);
 		border-radius: var(--_pzm-toggle-corner);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow:
 			var(--_pzm-well),
 			inset 0 0 0 calc(1px * (1 - var(--_pzm-relief))) var(--_pzm-toggle-well-edge);
@@ -252,6 +253,7 @@
 		outline: var(--_pzm-focus-outline);
 		outline-offset: var(--_pzm-focus-offset);
 		border-radius: var(--_pzm-toggle-corner);
+		corner-shape: var(--_pzm-corner-shape);
 	}
 
 	.pzm-toggle-position:disabled {

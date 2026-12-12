@@ -227,11 +227,14 @@
 				)
 			)
 		);
+		text-transform: inherit;
+		letter-spacing: inherit;
 		cursor: pointer;
 		user-select: none;
 		background: var(--_pzm-well-floor);
 		border: 0;
 		border-radius: var(--_pzm-button-corner);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow: var(--_pzm-well);
 		transition:
 			color var(--_pzm-fade-duration) ease-out var(--_pzm-button-busy-delay, 0s),
@@ -495,6 +498,7 @@
 		overflow: clip;
 		pointer-events: none;
 		border-radius: inherit;
+		corner-shape: inherit;
 
 		/* Not held once run: a held opacity animation drew the part offscreen every frame */
 		animation: pzm-button-spinner-appear 150ms var(--pzm-button-busy-delay, 0s) backwards;

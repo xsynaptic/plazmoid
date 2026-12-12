@@ -13,9 +13,12 @@ const renderBar = template(
 					<pzm-step-button direction="previous"></pzm-step-button><pzm-play-button></pzm-play-button
 					><pzm-step-button direction="next"></pzm-step-button>
 				</div>
-				<div class="pzm-track">
+				<div class="pzm-track pzm-screen">
 					<pzm-title></pzm-title>
-					<div class="pzm-track-meta"><pzm-artist-line></pzm-artist-line><pzm-time></pzm-time></div>
+					<div class="pzm-track-meta">
+						<pzm-artist-line></pzm-artist-line><pzm-track-metadata></pzm-track-metadata
+						><pzm-time></pzm-time>
+					</div>
 					<pzm-scrub-readout></pzm-scrub-readout>
 				</div>
 				<pzm-time-slider></pzm-time-slider><pzm-status></pzm-status><pzm-scope></pzm-scope
@@ -35,9 +38,16 @@ const optionalParts = [
 	['data-scope', 'pzm-scope'],
 ] as const;
 
-// The root's options shape the bar once, as it is first placed, so a host sets them before the bar connects
 export class PlayerBar extends PzmBaseElement {
-	readonly #bar = renderBar();
+	#bar = renderBar();
+
+	reshape(): void {
+		if (this.#bar.parentNode !== this) return;
+
+		this.#bar.remove();
+		this.#bar = renderBar();
+		this.connect();
+	}
 
 	protected connect(): void {
 		const bar = this.#bar;

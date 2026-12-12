@@ -1,6 +1,7 @@
 import type { PlayerContext } from '#elements/player-context.ts';
 
-type PartOption = 'isArtworkEnabled' | 'isOverlayEnabled' | 'isPanelEnabled' | 'isScopeEnabled';
+export type PartOption =
+	'isArtworkEnabled' | 'isOverlayEnabled' | 'isPanelEnabled' | 'isScopeEnabled';
 
 // The overlay wraps its artwork, so the wrapper goes with it
 const optionalParts: ReadonlyArray<[option: PartOption, selector: string]> = [

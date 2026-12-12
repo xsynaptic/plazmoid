@@ -56,6 +56,15 @@ export abstract class PzmWaveElement<
 		this.reflect('fill', isFilling);
 	}
 
+	get formatClock(): (seconds: Seconds) => string {
+		return this.#formatClock;
+	}
+
+	set formatClock(format: (seconds: Seconds) => string) {
+		this.#formatClock = format;
+		this.render();
+	}
+
 	get markers(): Array<WaveMarker> {
 		return this.#markers.map((marker) => ({ ...marker }));
 	}
@@ -90,7 +99,7 @@ export abstract class PzmWaveElement<
 	protected abstract readonly lengths: Record<Length, `--_pzm-${string}`>;
 
 	protected override readonly notation: ValueNotation = {
-		format: formatClock,
+		format: (seconds) => this.#formatClock(seconds),
 		parse: parseClock,
 		speak: (seconds) => spokenDuration(seconds, this.closest<HTMLElement>('[lang]')?.lang),
 	};
@@ -104,6 +113,8 @@ export abstract class PzmWaveElement<
 	protected abstract readonly times: Record<Time, `--_pzm-${string}`>;
 
 	#current: undefined | WaveMarker;
+
+	#formatClock: (seconds: Seconds) => string = formatClock;
 
 	#inRange: undefined | { high: number; list: Array<WaveMarker>; low: number };
 
@@ -121,7 +132,7 @@ export abstract class PzmWaveElement<
 	abstract clientXOf(value: Seconds): number;
 
 	override connectedCallback(): void {
-		this.upgradeProperties('fill', 'markers');
+		this.upgradeProperties('fill', 'formatClock', 'markers');
 		super.connectedCallback();
 	}
 

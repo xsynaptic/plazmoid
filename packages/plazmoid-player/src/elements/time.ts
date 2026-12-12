@@ -32,7 +32,7 @@ export const PlayerTime = buttonPart(() => ({
 		);
 		bindPlayer(
 			context,
-			selectClock,
+			(state, view) => selectClock(state, view, context.formatClock),
 			(text) => {
 				writeText(button, text);
 			},
@@ -61,10 +61,11 @@ function isDurationUnknown(state: PlayerStore): boolean {
 function selectClock(
 	{ currentTimeSeconds, durationSeconds }: PlayerStore,
 	view: ViewStore,
+	format: (seconds: number) => string,
 ): string {
 	if (durationSeconds === undefined) return emptyClock;
 
-	return formatModeClock(currentTimeSeconds, { durationSeconds, timeMode: view.timeMode });
+	return formatModeClock(currentTimeSeconds, { durationSeconds, format, timeMode: view.timeMode });
 }
 
 function selectTimeMode(view: ViewStore): PlayerTimeMode {

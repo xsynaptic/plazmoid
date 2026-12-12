@@ -26,7 +26,7 @@ document.body.append(
 );
 ```
 
-`createPlayer` reads its options once, when the root is first added to the page. The stylesheets need to be loaded by then. Core's README covers `urls` and play buttons on the page.
+`createPlayer` reads its options once, when the root is first added to the page, except the `is*Enabled` options, which apply whenever they are set. The stylesheets need to be loaded by then. Core's README covers `urls` and play buttons on the page.
 
 ## Icons and labels
 
@@ -101,7 +101,7 @@ Light dismiss closes a popover before the click on its button lands, so a second
 
 ## Site metadata
 
-Tracks and cue points can carry a `metadata` record of your own, such as a BPM; core's README covers its type and parser. `renderTrackMetadata(track)` and `renderCueMetadata(cue, track)` return text or a node to show at the end of each queue row and tracklist row, or `undefined` to show nothing. The cell sits inside the row's button and is read out with it, so keep it to text or non-interactive elements such as `<abbr>`. Style it as `.pzm-row-metadata`.
+Tracks and cue points can carry a `metadata` record of your own, such as a BPM; core's README covers its type and parser. `renderTrackMetadata(track, origin)` and `renderCueMetadata(cue, track)` return text or a node to show on each queue row, tracklist row and now-playing line, or `undefined` to show nothing. The cell sits inside the row's button and is read out with it, so keep it to text or non-interactive elements such as `<abbr>`. Style it as `.pzm-row-metadata`.
 
 Under Astro the renderers come from `load()`, but the parsers come from your `startAstroPlayer` function, so the store never takes metadata unchecked. That function loads with the page, so a hand-written guard (about 130 B gzipped) suits it better than a schema library (`zod/mini` is about 5 kB).
 

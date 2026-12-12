@@ -22,5 +22,6 @@
 		min-block-size: var(--_pzm-screen-size);
 		padding: var(--_pzm-screen-inset);
 		border-radius: var(--_pzm-screen-radius);
+		corner-shape: var(--_pzm-corner-shape);
 	}
 }

@@ -113,6 +113,7 @@
 	.pzm-waveform,
 	.pzm-wavestrip-canvas {
 		border-radius: var(--pzm-focus-radius, 0);
+		corner-shape: var(--_pzm-corner-shape);
 	}
 
 	.pzm-dial,

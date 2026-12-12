@@ -1,7 +1,12 @@
+pzm-root,
+.pzm-overlay-body,
+.pzm-popover {
+	--pzm-glass-edge: var(--_pzm-border);
+}
+
 pzm-root {
 	--pzm-entry-selection: var(--pzm-control-active);
 	--pzm-glass: var(--pzm-popover);
-	--pzm-glass-edge: var(--pzm-border);
 	--pzm-glass-font: var(--pzm-font-mono);
 	--pzm-glass-text: var(--pzm-clock);
 	--pzm-ink-disabled: var(--pzm-control-inert);
@@ -9,6 +14,12 @@ pzm-root {
 	--pzm-lit: var(--pzm-control-active);
 	--pzm-lit-hover: var(--pzm-control-active-hover);
 	--pzm-readout-depth: 0;
+}
+
+:where(pzm-root) .pzm-screen {
+	--pzm-glass: var(--pzm-screen-glass);
+
+	font-family: inherit;
 }
 
 .pzm-volume {
@@ -88,17 +99,7 @@ pzm-root [data-pzm-icon] {
 
 .pzm-seek-button {
 	--pzm-icon-px: var(--pzm-icon-px-seek);
-	--pzm-button-stacked-font-ratio: calc(
-		var(--pzm-seek-count-ratio) * var(--pzm-icon-px) / var(--pzm-button-px)
-	);
-	--pzm-ink: color-mix(in oklab, var(--pzm-control) 80%, var(--pzm-surface));
-}
-
-/* plazmoid-ui trims the count to its digits, so the offset measures from their ink rather than the font's line box */
-.pzm-seek-button [data-pzm-stacked] {
-	font-weight: var(--pzm-seek-count-weight);
-	translate: var(--_pzm-icon-shift)
-		calc(var(--pzm-seek-count-offset) * var(--pzm-icon-px) / 16 * 1rem);
+	--pzm-ink: color-mix(in oklab, var(--pzm-control) 80%, var(--_pzm-surface));
 }
 
 /* Takes back the step glyph's room, so step to seek sits as close as seek to play */

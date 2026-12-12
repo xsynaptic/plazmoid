@@ -126,6 +126,66 @@ describe('<pzm-root>', () => {
 
 		expect(early.dataset.status).toBe('idle');
 	});
+
+	test('reshapes its bar when a part is switched after connect, keeping the view state', () => {
+		const { part, root, view } = mount('pzm-bar');
+		const grid = (): Element | null => part.querySelector(':scope .pzm-bar-grid');
+
+		view.getState().toggleTimeMode();
+		root.isScopeEnabled = true;
+
+		expect(grid()?.querySelector(':scope > pzm-scope')).not.toBeNull();
+		expect(grid()?.hasAttribute('data-scope')).toBe(true);
+		expect(part.querySelectorAll(':scope > .pzm-bar')).toHaveLength(1);
+		expect(view.getState().timeMode).toBe('remaining');
+
+		root.isScopeEnabled = false;
+
+		expect(grid()?.querySelector(':scope > pzm-scope')).toBeNull();
+		expect(grid()?.hasAttribute('data-scope')).toBe(false);
+	});
+
+	test('keeps its bar when a part is set to the value it holds', () => {
+		const { part, root } = mount('pzm-bar');
+		const bar = part.querySelector(':scope > .pzm-bar');
+
+		root.isScopeEnabled = undefined;
+		root.isOverlayEnabled = undefined;
+
+		expect(part.querySelector(':scope > .pzm-bar')).toBe(bar);
+	});
+
+	test('closes an open overlay when the overlay is switched off', () => {
+		const { root, view } = mount('pzm-bar');
+
+		view.getState().setOverlayOpen(true);
+		root.isOverlayEnabled = false;
+
+		expect(view.getState().isOverlayOpen).toBe(false);
+	});
+
+	test('applies a part switched while the root is detached once it is attached again', async () => {
+		const { part, root } = mount('pzm-bar');
+		const parent = root.parentElement;
+
+		root.remove();
+		await Promise.resolve();
+		root.isScopeEnabled = true;
+		parent?.append(root);
+
+		expect(part.querySelector(':scope .pzm-bar-grid > pzm-scope')).not.toBeNull();
+	});
+
+	test('takes a part option set before its tag was defined', () => {
+		const early = Object.assign(document.createElement('pzm-early-root'), {
+			isScopeEnabled: true,
+		});
+
+		defineEarlyRoot();
+
+		expect(early.isScopeEnabled).toBe(true);
+		expect(Object.hasOwn(early, 'isScopeEnabled')).toBe(false);
+	});
 });
 
 function rightClick(target: Element, pointerType: string): MouseEvent {

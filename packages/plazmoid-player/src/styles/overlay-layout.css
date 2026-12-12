@@ -126,7 +126,7 @@
 	}
 
 	.pzm-scrub-readout {
-		display: block;
+		display: grid;
 	}
 
 	pzm-time {
@@ -134,7 +134,8 @@
 	}
 
 	pzm-title,
-	pzm-artist-line {
+	pzm-artist-line,
+	pzm-track-metadata {
 		visibility: var(--_pzm-held-cue-visibility);
 	}
 
@@ -213,11 +214,11 @@
 	}
 
 	.pzm-overlay-tabs {
-		--pzm-border: var(--pzm-surface);
+		--_pzm-border: var(--_pzm-surface);
 		--_pzm-row-inset: var(--pzm-padding-inline);
 
 		margin-inline: 0;
-		background-color: var(--pzm-list-well);
+		background-color: var(--_pzm-list-well);
 		border-radius: 0.125rem;
 	}
 

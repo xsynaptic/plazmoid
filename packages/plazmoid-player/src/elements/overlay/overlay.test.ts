@@ -63,6 +63,22 @@ async function openOverlay({ dialog, toggle }: ReturnType<typeof mountOverlay>) 
 	});
 }
 
+test("the overlay's metadata cell tells the hook it is drawn in the overlay", async () => {
+	const renderTrackMetadata = vi.fn(() => 'meta');
+	const mounted = mountOverlayWith({ renderTrackMetadata });
+
+	mounted.store.getState().playQueue([sampleTrack('a')], 'a');
+	await openOverlay(mounted);
+
+	expect(renderTrackMetadata).toHaveBeenCalledWith(
+		expect.objectContaining({ trackId: 'a' }),
+		'overlay',
+	);
+	expect(
+		mounted.dialog.querySelector(':scope .pzm-overlay-track .pzm-track-metadata')?.textContent,
+	).toBe('meta');
+});
+
 type OnTrackMenu = Mock<(request: TrackMenuRequest) => void>;
 
 function lastRequest(onTrackMenu: OnTrackMenu): TrackMenuRequest {
@@ -278,7 +294,7 @@ describe('<pzm-overlay>', () => {
 		).toBe('false');
 	});
 
-	test('holds the Tracklist tab disabled for a track without cue points', async () => {
+	test('shows no Tracklist tab for a track without cue points', async () => {
 		const mounted = mountOverlay();
 
 		mounted.store.getState().playQueue([sampleTrack('a'), sampleTrack('b')], 'a');
@@ -287,13 +303,8 @@ describe('<pzm-overlay>', () => {
 		const queue = getByRole(mounted.dialog, 'tab', { name: defaultLabels.queue });
 
 		expect(getAllByRole(mounted.dialog, 'tab').map((tab) => tab.textContent)).toStrictEqual([
-			defaultLabels.tracklist,
 			defaultLabels.queue,
 		]);
-		expect(getByRole(mounted.dialog, 'tab', { name: defaultLabels.tracklist })).toHaveProperty(
-			'disabled',
-			true,
-		);
 		expect(queue.getAttribute('aria-selected')).toBe('true');
 		expect(getAllByRole(mounted.dialog, 'listitem')).toHaveLength(2);
 

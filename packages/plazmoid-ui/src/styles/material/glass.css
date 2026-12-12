@@ -20,7 +20,7 @@
 				closest-side,
 				color-mix(
 					in oklab,
-					var(--_pzm-glass) calc(100% - 12% * var(--_pzm-glass-depth, var(--_pzm-relief))),
+					var(--_pzm-glass) calc(100% - 12% * var(--_pzm-glass-bloom, var(--_pzm-relief))),
 					var(--_pzm-shine)
 				),
 				var(--_pzm-glass)

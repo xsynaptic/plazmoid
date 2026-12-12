@@ -170,7 +170,7 @@ function createRow(
 					'aria-label',
 					formatTemplate(labels.trackMenu, { title: entry.track.title }),
 				);
-			if (renderTrackMetadata) writeMetadataCell(pick, renderTrackMetadata(entry.track));
+			if (renderTrackMetadata) writeMetadataCell(pick, renderTrackMetadata(entry.track, 'tray'));
 		},
 	};
 }

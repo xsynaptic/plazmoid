@@ -23,6 +23,7 @@ pzm-step-button:not([hidden]),
 pzm-time:not([hidden]),
 pzm-time-slider:not([hidden]),
 pzm-title:not([hidden]),
+pzm-track-metadata:not([hidden]),
 pzm-cue-list:not([hidden]),
 pzm-tray:not([hidden]),
 pzm-volume:not([hidden]) {

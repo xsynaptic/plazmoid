@@ -74,6 +74,7 @@
 		place-items: center;
 		background: var(--_pzm-skirt);
 		border-radius: var(--_pzm-keycap-corner);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow:
 			var(--_pzm-keycap-drop),
 			var(--_pzm-rim),
@@ -91,6 +92,7 @@
 				radial-gradient(closest-side, var(--_pzm-keycap-glow), transparent), var(--_pzm-sheen),
 				var(--_pzm-face);
 			border-radius: var(--_pzm-keycap-face-corner);
+			corner-shape: var(--_pzm-corner-shape);
 			box-shadow: var(--_pzm-face-shadow);
 		}
 

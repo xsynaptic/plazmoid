@@ -22,13 +22,15 @@ describe('<pzm-seek-button>', () => {
 		expect(isDisabled()).toBe(true);
 	});
 
-	test('carries its seconds over the icon, for either direction', () => {
+	test('names its seconds in its label, for either direction, and draws no count over the icon', () => {
 		const back = mount('pzm-seek-button', { attributes: { seconds: '-15' } });
 		const forward = mount('pzm-seek-button', { attributes: { seconds: '45' } });
-		const counts = [back, forward].map(
-			({ part }) => part.querySelector('[data-pzm-stacked]')?.textContent,
-		);
+		const buttons = [back, forward].map(({ part }) => part.querySelector('button'));
 
-		expect(counts).toStrictEqual(['15', '45']);
+		expect(buttons.map((button) => button?.getAttribute('aria-label'))).toStrictEqual([
+			'Back 15 seconds',
+			'Forward 45 seconds',
+		]);
+		expect(back.part.querySelector('[data-pzm-stacked]')).toBeNull();
 	});
 });

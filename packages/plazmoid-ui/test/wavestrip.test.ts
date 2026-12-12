@@ -3,6 +3,7 @@ import { afterEach, assert, expect, test, vi } from 'vitest';
 import type { PzmWavestrip } from '#elements/wavestrip.ts';
 
 import '#define/wavestrip.ts';
+import { formatClock } from '#lib/clock.ts';
 
 import { FakeResizeObserver, installCanvasFakes } from './canvas-fakes.ts';
 import { mountControl, nextTask, pointerAt, recordEvents } from './helpers.ts';
@@ -1166,6 +1167,23 @@ test('with no formatter set, a strip shows, types and speaks a clock in the lang
 	expect(wavestrip.value).toBe(3725);
 	expect(events).toEqual(['input', 'change']);
 	expect(canvas.getAttribute('aria-valuetext')).toBe('1 hour, 2 minutes, 5 seconds');
+});
+
+test('a clock format set on a strip writes its readout and its entry, and the entry reads it back', () => {
+	installCanvasFakes();
+
+	const { control, wavestrip } = mountWavestrip('max="4000" step="0" value="83.47"');
+
+	wavestrip.formatClock = (seconds) => formatClock(seconds, { isPadded: true });
+
+	expect(wavestrip.valueText).toBe('01:23');
+
+	const entry = openEntry(control);
+
+	expect(entry.value).toBe('01:23');
+
+	commitEntry(entry, '02:05');
+	expect(wavestrip.value).toBe(125);
 });
 
 test.each(['', '1:', 'abc'])('an entry left as %j changes nothing', (typed) => {

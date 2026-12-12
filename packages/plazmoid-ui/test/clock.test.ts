@@ -14,6 +14,16 @@ test.each([
 	expect(formatClock(seconds)).toBe(text);
 });
 
+test.each([
+	[0, '00:00'],
+	[561, '09:21'],
+	[-185, '−03:05'],
+	[600, '10:00'],
+	[3618, '1:00:18'],
+])('%j seconds writes padded as %j', (seconds, text) => {
+	expect(formatClock(seconds, { isPadded: true })).toBe(text);
+});
+
 test.each([NaN, Infinity, -Infinity])('%j seconds writes as nothing', (seconds) => {
 	expect(formatClock(seconds)).toBe('');
 });
@@ -56,9 +66,9 @@ test.each([
 	expect(parseClock(text)).toBeNaN();
 });
 
-test.prop([fc.double({ max: 400_000, min: -400_000, noNaN: true })])(
+test.prop([fc.double({ max: 400_000, min: -400_000, noNaN: true }), fc.boolean()])(
 	'a time the clock writes reads back as its whole seconds',
-	(seconds) => {
-		expect(parseClock(formatClock(seconds))).toBeCloseTo(Math.trunc(seconds), 9);
+	(seconds, isPadded) => {
+		expect(parseClock(formatClock(seconds, { isPadded }))).toBeCloseTo(Math.trunc(seconds), 9);
 	},
 );

@@ -16,6 +16,7 @@ import {
 import { PzmBaseElement } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerOptions } from '#elements/create-player.ts';
+import type { PartOption } from '#elements/shape-parts.ts';
 
 import { bindTrackMenus } from '#elements/track-menu.ts';
 
@@ -47,11 +48,8 @@ const waveformSurfaces = 'pzm-waveform, pzm-wavestrip';
 
 // No initializers: a class field would wipe a property a host set before the tag was defined
 export class PlayerRoot extends PzmBaseElement {
+	declare formatClock: PlayerOptions['formatClock'];
 	declare icons: PlayerOptions['icons'] | undefined;
-	declare isArtworkEnabled: PlayerOptions['isArtworkEnabled'];
-	declare isOverlayEnabled: PlayerOptions['isOverlayEnabled'];
-	declare isPanelEnabled: PlayerOptions['isPanelEnabled'];
-	declare isScopeEnabled: PlayerOptions['isScopeEnabled'];
 	declare isWaveformTransportEnabled: PlayerOptions['isWaveformTransportEnabled'];
 	declare labels: PlayerOptions['labels'] | undefined;
 	declare onPress: PlayerOptions['onPress'];
@@ -62,6 +60,55 @@ export class PlayerRoot extends PzmBaseElement {
 	declare renderTrackMetadata: PlayerOptions['renderTrackMetadata'];
 	declare store: PlayerOptions['store'] | undefined;
 	declare view: PlayerOptions['view'] | undefined;
+
+	get isArtworkEnabled(): PlayerOptions['isArtworkEnabled'] {
+		return this.#parts.isArtworkEnabled;
+	}
+
+	set isArtworkEnabled(isEnabled: PlayerOptions['isArtworkEnabled']) {
+		this.#setPart('isArtworkEnabled', isEnabled);
+	}
+
+	get isOverlayEnabled(): PlayerOptions['isOverlayEnabled'] {
+		return this.#parts.isOverlayEnabled;
+	}
+
+	set isOverlayEnabled(isEnabled: PlayerOptions['isOverlayEnabled']) {
+		this.#setPart('isOverlayEnabled', isEnabled);
+	}
+
+	get isPanelEnabled(): PlayerOptions['isPanelEnabled'] {
+		return this.#parts.isPanelEnabled;
+	}
+
+	set isPanelEnabled(isEnabled: PlayerOptions['isPanelEnabled']) {
+		this.#setPart('isPanelEnabled', isEnabled);
+	}
+
+	get isScopeEnabled(): PlayerOptions['isScopeEnabled'] {
+		return this.#parts.isScopeEnabled;
+	}
+
+	set isScopeEnabled(isEnabled: PlayerOptions['isScopeEnabled']) {
+		this.#setPart('isScopeEnabled', isEnabled);
+	}
+
+	#parts: Record<PartOption, boolean | undefined> = {
+		isArtworkEnabled: undefined,
+		isOverlayEnabled: undefined,
+		isPanelEnabled: undefined,
+		isScopeEnabled: undefined,
+	};
+
+	override connectedCallback(): void {
+		this.upgradeProperties(
+			'isArtworkEnabled',
+			'isOverlayEnabled',
+			'isPanelEnabled',
+			'isScopeEnabled',
+		);
+		super.connectedCallback();
+	}
 
 	protected connect(signal: AbortSignal): void {
 		const { store, view } = this;
@@ -118,6 +165,19 @@ export class PlayerRoot extends PzmBaseElement {
 			},
 			{ signal },
 		);
+	}
+
+	#setPart(option: PartOption, isEnabled: boolean | undefined): void {
+		if (this.#parts[option] === isEnabled) return;
+
+		this.#parts[option] = isEnabled;
+		if (option === 'isOverlayEnabled' && isEnabled === false) {
+			this.view?.getState().setOverlayOpen(false);
+		}
+
+		if (!customElements.get('pzm-bar')) return;
+
+		for (const bar of this.querySelectorAll('pzm-bar')) bar.reshape();
 	}
 }
 

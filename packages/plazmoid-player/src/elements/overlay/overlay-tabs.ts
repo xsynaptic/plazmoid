@@ -101,7 +101,7 @@ function applyTabs(
 	lists: ReadonlyArray<OverlayList>,
 	shown: OverlayList,
 ): void {
-	buttons.tracklist.disabled = !lists.includes('tracklist');
+	buttons.tracklist.hidden = !lists.includes('tracklist');
 
 	for (const list of ['queue', 'tracklist'] as const) {
 		buttons[list].setAttribute('aria-selected', String(list === shown));

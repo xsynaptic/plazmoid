@@ -16,8 +16,14 @@
 	.pzm-screen {
 		--_pzm-glass-depth: var(--pzm-glass-depth, var(--_pzm-relief));
 		--_pzm-glass-texture: var(--pzm-glass-texture, var(--_pzm-relief));
+		--_pzm-glass-bloom: var(--pzm-glass-bloom, var(--_pzm-glass-depth));
+		--_pzm-glass-scan: var(--pzm-glass-scan, var(--_pzm-glass-texture));
+		--_pzm-glass-curve: var(--pzm-glass-curve, 0);
 		--_pzm-glass-pitch: max(2px, round(2 * var(--_pzm-unit), 1px));
 		--_pzm-glass-breath: none;
+		--_pzm-glass-padded: clamp(0, 1000 * var(--_pzm-screen-inset-ratio), 1);
+		--_pzm-glass-inset: var(--_pzm-glass-padded);
+		--_pzm-sheen-turn: var(--pzm-sheen-turn, 0deg);
 
 		position: relative;
 		box-sizing: border-box;
@@ -26,40 +32,64 @@
 		place-items: center;
 		font-family: var(--pzm-glass-font, inherit);
 		color: var(--_pzm-glass-text);
-		background: var(--_pzm-glass-fill);
+		background:
+			repeating-linear-gradient(
+				to bottom,
+				color-mix(in srgb, var(--_pzm-shade) calc(2.5% * var(--_pzm-glass-scan)), transparent) 0
+					calc(var(--_pzm-glass-pitch) / 2),
+				transparent 0 var(--_pzm-glass-pitch)
+			),
+			radial-gradient(
+				farthest-corner,
+				transparent 55%,
+				color-mix(in srgb, var(--_pzm-shade) calc(40% * var(--_pzm-glass-texture)), transparent)
+			),
+			linear-gradient(
+				calc(var(--_pzm-light-fall) + 180deg * clamp(0, -1000 * var(--_pzm-glass-curve), 1)),
+				color-mix(
+					in srgb,
+					var(--_pzm-shade) calc(30% * max(var(--_pzm-glass-curve), -1 * var(--_pzm-glass-curve))),
+					transparent
+				),
+				transparent 55%,
+				color-mix(
+					in srgb,
+					var(--_pzm-shine) calc(5% * max(var(--_pzm-glass-curve), -1 * var(--_pzm-glass-curve))),
+					transparent
+				)
+			),
+			var(--_pzm-glass-fill);
 		border: var(--_pzm-glass-edge);
+		box-shadow:
+			var(--_pzm-well-lip),
+			var(--_pzm-well),
+			inset 0 0 calc(3 * var(--_pzm-glass-depth) * var(--_pzm-unit))
+				color-mix(in srgb, var(--_pzm-shade) calc(45% * var(--_pzm-glass-inset)), transparent);
+		isolation: isolate;
 
 		@media (forced-colors: active) {
 			--_pzm-glass-texture: 0;
+			--_pzm-glass-curve: 0;
 		}
 
 		&::after {
+			--_pzm-glass-inset: calc(1 - var(--_pzm-glass-padded));
+
 			position: absolute;
 			inset: 0;
 			pointer-events: none;
 			content: '';
-			background:
-				linear-gradient(
-					var(--_pzm-light-fall),
-					color-mix(in srgb, var(--_pzm-shine) calc(7% * var(--_pzm-glass-depth)), transparent),
-					transparent 45%
-				),
-				radial-gradient(
-					farthest-corner,
-					transparent 55%,
-					color-mix(in srgb, var(--_pzm-shade) calc(40% * var(--_pzm-glass-texture)), transparent)
-				),
-				repeating-linear-gradient(
-					to bottom,
-					color-mix(in srgb, var(--_pzm-shade) calc(2.5% * var(--_pzm-glass-texture)), transparent)
-						0 calc(var(--_pzm-glass-pitch) / 2),
-					transparent 0 var(--_pzm-glass-pitch)
-				);
+			background: linear-gradient(
+				calc(var(--_pzm-light-fall) + var(--_pzm-sheen-turn)),
+				color-mix(in srgb, var(--_pzm-shine) calc(7% * var(--_pzm-glass-depth)), transparent),
+				transparent 45%
+			);
 			border-radius: inherit;
+			corner-shape: inherit;
 			box-shadow:
 				var(--_pzm-well),
 				inset 0 0 calc(3 * var(--_pzm-glass-depth) * var(--_pzm-unit))
-					color-mix(in srgb, var(--_pzm-shade) 45%, transparent);
+					color-mix(in srgb, var(--_pzm-shade) calc(45% * var(--_pzm-glass-inset)), transparent);
 		}
 
 		@media (forced-colors: none) {
@@ -67,6 +97,7 @@
 			&::before {
 				position: absolute;
 				inset: 0;
+				z-index: -1;
 				color: color-mix(in oklab, var(--_pzm-glass-text) 7.5%, transparent);
 				pointer-events: none;
 				content: '';
@@ -75,6 +106,7 @@
 					url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.056 -0.01925'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
 						0 0 / 128px 128px repeat;
 				border-radius: inherit;
+				corner-shape: inherit;
 				opacity: min(1, var(--_pzm-glass-texture));
 				animation: var(--_pzm-glass-breath) 3s ease-in-out infinite alternate;
 			}

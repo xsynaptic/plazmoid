@@ -61,6 +61,7 @@ export function connectPanelSurface(
 	const now = requireChild(panel, '.pzm-panel-now', HTMLParagraphElement);
 
 	waveform.setAttribute('aria-label', labels.waveformSeek);
+	waveform.formatClock = context.formatClock;
 	// A `max` of 0 is a length nobody knows yet
 	waveform.formatSpokenValue = (seconds) =>
 		formatSpokenPosition(labels.seekPosition, waveform, {

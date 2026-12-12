@@ -461,6 +461,7 @@
 		pointer-events: none;
 		background: var(--pzm-waveform-label-scrim, none);
 		border-radius: 0.2em;
+		corner-shape: var(--_pzm-corner-shape);
 	}
 
 	.pzm-waveform-label[data-pzm-dimmed] {

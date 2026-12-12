@@ -7,6 +7,13 @@ const screens = [
 	{ id: 'screen-frequency', label: 'Frequency', text: '440 Hz' },
 	{ id: 'screen-gain', label: 'Gain', text: '−6.0 dB' },
 ];
+
+const glasses = [
+	{ className: 'recessed', id: 'screen-recessed', label: 'Recessed', text: '128 BPM' },
+	{ className: 'level', id: 'screen-level', label: 'Flat', text: '128 BPM' },
+	{ className: 'domed', id: 'screen-domed', label: 'Domed', text: '128 BPM' },
+	{ className: 'turned', id: 'screen-turned', label: 'Turned sheen', text: '128 BPM' },
+];
 ---
 
 <Section title="Text">
@@ -28,12 +35,45 @@ const screens = [
 	</SpecimenGrid>
 </Section>
 
+<Section title="Glass">
+	<SpecimenGrid>
+		{glasses.map((glass) => (
+			<Cell id={glass.id} label={glass.label} span="wide">
+				<div
+					aria-labelledby={glass.id}
+					class:list={['pzm-screen', 'reading', glass.className]}
+					role="group"
+				>
+					{glass.text}
+				</div>
+			</Cell>
+		))}
+	</SpecimenGrid>
+</Section>
+
 <style>
 	.reading {
 		min-inline-size: 7.5rem;
 		font-family: var(--font-mono);
 		font-size: 0.875rem;
 		line-height: 1.25rem;
+	}
+
+	.recessed {
+		--pzm-glass-curve: 1;
+	}
+
+	.level {
+		--pzm-glass-curve: 0;
+	}
+
+	.domed {
+		--pzm-glass-curve: -1;
+	}
+
+	.turned {
+		--pzm-glass-curve: 1;
+		--pzm-sheen-turn: -40deg;
 	}
 
 	.note {

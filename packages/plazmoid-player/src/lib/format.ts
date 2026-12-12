@@ -1,16 +1,22 @@
-import { formatClock } from '@xsynaptic/plazmoid-ui';
-
 import type { PlayerTimeMode } from '#types.ts';
 
 export function formatModeClock(
 	seconds: number,
-	{ durationSeconds, timeMode }: { durationSeconds: number | undefined; timeMode: PlayerTimeMode },
+	{
+		durationSeconds,
+		format,
+		timeMode,
+	}: {
+		durationSeconds: number | undefined;
+		format: (seconds: number) => string;
+		timeMode: PlayerTimeMode;
+	},
 ): string {
 	if (timeMode === 'remaining' && durationSeconds !== undefined) {
-		return formatClock(Math.min(0, Math.floor(seconds) - Math.floor(durationSeconds)));
+		return format(Math.min(0, Math.floor(seconds) - Math.floor(durationSeconds)));
 	}
 
-	return formatClock(seconds);
+	return format(seconds);
 }
 
 export function formatTemplate(template: string, values: Record<string, number | string>): string {

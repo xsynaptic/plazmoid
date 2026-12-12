@@ -371,10 +371,19 @@ describe('<pzm-tray> metadata cells', () => {
 	];
 
 	test('draws text inside the pick button, so it joins the row name, and leaves no cell for nothing', async () => {
+		const origins = new Set<string>();
 		const { part } = await mountTray({
-			root: { renderTrackMetadata: (track) => bpmOf(track) },
+			root: {
+				renderTrackMetadata: (track, origin) => {
+					origins.add(origin);
+
+					return bpmOf(track);
+				},
+			},
 			tracks: bpmTracks,
 		});
+
+		expect([...origins]).toEqual(['tray']);
 		const [first, second, third] = picks(part);
 
 		expect(first?.querySelector(':scope > .pzm-row-metadata')?.textContent).toBe('128');
@@ -467,6 +476,19 @@ describe('the queue header', () => {
 
 		return { ...opened, actions };
 	}
+
+	test('owns the whole header row, so the stock title goes, and comes back without a renderer', async () => {
+		const queueHeader: QueueHeader = vi.fn(({ clear, shuffle }) => [shuffle, clear]);
+		const { part } = await openHeader(queueHeader);
+
+		expect(part.querySelector('.pzm-header-title')).toBeNull();
+
+		document.body.replaceChildren();
+
+		const stock = await openQueue();
+
+		expect(stock.part.querySelector('.pzm-header-title')?.textContent).toBe(defaultLabels.queue);
+	});
 
 	test('draws what the renderer returns, in its order, handed the popover and the store', async () => {
 		const sort = siteButton('Sort');

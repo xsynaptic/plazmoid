@@ -59,6 +59,7 @@
 		user-select: none;
 		background: var(--_pzm-well-floor);
 		border-radius: var(--_pzm-segmented-corner);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow: var(--_pzm-well);
 	}
 
@@ -86,6 +87,7 @@
 		background: transparent;
 		border: 0;
 		border-radius: var(--_pzm-segmented-inner-corner);
+		corner-shape: var(--_pzm-corner-shape);
 		transition:
 			color var(--_pzm-fade-duration) ease-out,
 			--_pzm-cap var(--_pzm-fade-duration) ease-out;

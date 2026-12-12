@@ -30,6 +30,7 @@
 		--_pzm-readout-radius-own: calc(var(--_pzm-readout-size) * var(--pzm-readout-radius-ratio));
 		--_pzm-readout-depth: var(--pzm-readout-depth, var(--_pzm-relief));
 		--_pzm-glass-depth: var(--_pzm-readout-depth);
+		--_pzm-glass-bloom: var(--_pzm-readout-depth);
 		--_pzm-glass-own: var(--pzm-readout-glass);
 		--_pzm-glass-edge-colour-own: var(--pzm-readout-edge);
 		--_pzm-glass-edge-width-own: var(--pzm-readout-edge-width);
@@ -61,6 +62,7 @@
 			--_pzm-readout-radius-own,
 			var(--pzm-radius, calc(0.25 * var(--_pzm-readout-size)))
 		);
+		corner-shape: var(--_pzm-corner-shape);
 		box-shadow:
 			calc(2 * var(--_pzm-cast-x)) calc(2 * var(--_pzm-cast-y)) calc(6 * var(--_pzm-unit))
 				color-mix(in srgb, var(--_pzm-shade) calc(55% * var(--_pzm-readout-depth)), transparent),

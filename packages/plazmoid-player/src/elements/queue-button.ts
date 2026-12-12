@@ -41,7 +41,7 @@ export class PlayerQueueButton extends PzmBaseElement {
 	#parts: QueueParts | undefined;
 
 	protected connect(signal: AbortSignal): void {
-		const { icons, labels, report, store, view } = playerContext(this);
+		const { icons, labels, queueHeader, report, store, view } = playerContext(this);
 
 		if (!this.#parts) this.#parts = renderQueueParts(icons);
 
@@ -77,7 +77,7 @@ export class PlayerQueueButton extends PzmBaseElement {
 							view.getState().setTrayOpen(false);
 						},
 						onOpen: () => {
-							showTray(control, labels.queue, traySignal);
+							showTray(control, queueHeader ? undefined : labels.queue, traySignal);
 						},
 						signal: traySignal,
 					});
@@ -101,10 +101,12 @@ function isTrayOpen(state: ViewStore): boolean {
 	return state.isTrayOpen;
 }
 
-function showTray(control: HTMLElement, title: string, signal: AbortSignal): void {
+function showTray(control: HTMLElement, title: string | undefined, signal: AbortSignal): void {
 	const popover = renderPopover();
+	const heading = requireChild(popover, '.pzm-header-title', HTMLElement);
 
-	requireChild(popover, '.pzm-header-title', HTMLElement).textContent = title;
+	if (title === undefined) heading.remove();
+	else heading.textContent = title;
 	holdMenuSurface(popover, signal);
 	control.prepend(popover);
 	signal.addEventListener(

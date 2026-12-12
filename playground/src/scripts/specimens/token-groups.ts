@@ -364,6 +364,9 @@ export const tokenGroups: Array<TokenGroup> = [
 			range('inset', '--pzm-screen-inset-ratio', [0, 0.3, 0.01]),
 			range('glass depth', '--pzm-glass-depth', [0, 1, 0.05]),
 			range('glass texture', '--pzm-glass-texture', [0, 1, 0.25]),
+			range('glass scan', '--pzm-glass-scan', [0, 6, 0.25]),
+			range('glass bloom', '--pzm-glass-bloom', [0, 1, 0.05]),
+			range('glass curve', '--pzm-glass-curve', [-1, 1, 0.05]),
 		],
 	},
 	{

@@ -6,6 +6,7 @@ import type {
 	PlayerIcons,
 	PlayerLabels,
 	QueueHeaderParts,
+	TrackMenuOrigin,
 	TrackMenuRequest,
 } from '#types.ts';
 import type { ViewStoreApi } from '#view/view-store.ts';
@@ -13,6 +14,7 @@ import type { ViewStoreApi } from '#view/view-store.ts';
 import { definePlayerElements } from '#elements/define.ts';
 
 export interface PlayerOptions {
+	formatClock?: (seconds: number) => string;
 	icons: PlayerIcons;
 	isArtworkEnabled?: boolean;
 	isOverlayEnabled?: boolean;
@@ -27,7 +29,7 @@ export interface PlayerOptions {
 	queueHeader?: (parts: QueueHeaderParts) => ReadonlyArray<Node>;
 	// Non-interactive phrasing content, since the cell sits inside the row's button
 	renderCueMetadata?: (cue: CuePoint, track: QueuedTrack) => Node | string | undefined;
-	renderTrackMetadata?: (track: QueuedTrack) => Node | string | undefined;
+	renderTrackMetadata?: (track: QueuedTrack, origin: TrackMenuOrigin) => Node | string | undefined;
 	store: PlayerStoreApi;
 	view: ViewStoreApi;
 }

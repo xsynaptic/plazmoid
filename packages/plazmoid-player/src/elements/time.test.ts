@@ -1,5 +1,5 @@
 import { getByRole } from '@testing-library/dom';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { defaultLabels } from '#labels.ts';
 import { mount, sampleTrack } from '#test/mount.ts';
@@ -43,5 +43,45 @@ describe('<pzm-time>', () => {
 		expect(clock.textContent).toBe('−1:56');
 		expect(clock.dataset.mode).toBe('remaining');
 		expect(clock.getAttribute('aria-pressed')).toBe('true');
+	});
+
+	test("writes with the root's clock format, in remaining time too", () => {
+		const { fake, part, store } = mount('pzm-time', {
+			root: { formatClock: (seconds: number) => `<${String(Math.trunc(seconds))}>` },
+		});
+
+		store.getState().playQueue([sampleTrack('a', { durationMs: 180_000 })], 'a');
+		fake.callbacks.current?.onTime(64);
+
+		const clock = getByRole(part, 'button', { name: defaultLabels.toggleTimeMode });
+
+		expect(clock.textContent).toBe('<64>');
+
+		clock.click();
+
+		expect(clock.textContent).toBe('<-116>');
+	});
+
+	test('writes the stock clock and reports the error when the clock format throws', () => {
+		const failure = new Error('format');
+		const reportError = vi.fn();
+
+		vi.stubGlobal('reportError', reportError);
+
+		const { fake, part, store } = mount('pzm-time', {
+			root: {
+				formatClock: () => {
+					throw failure;
+				},
+			},
+		});
+
+		store.getState().playQueue([sampleTrack('a', { durationMs: 180_000 })], 'a');
+		fake.callbacks.current?.onTime(64);
+
+		expect(getByRole(part, 'button', { name: defaultLabels.toggleTimeMode }).textContent).toBe(
+			'1:04',
+		);
+		expect(reportError).toHaveBeenCalledWith(failure);
 	});
 });

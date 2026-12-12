@@ -1,7 +1,11 @@
 const sign = /^[-−]/;
 
+interface ClockOptions {
+	isPadded?: boolean;
+}
+
 // A time not yet known writes as nothing, the text `parseClock` reads back as NaN
-export function formatClock(seconds: number): string {
+export function formatClock(seconds: number, { isPadded = false }: ClockOptions = {}): string {
 	if (!Number.isFinite(seconds)) return '';
 
 	const total = Math.floor(Math.abs(seconds));
@@ -10,7 +14,9 @@ export function formatClock(seconds: number): string {
 	const rest = String(total % 60).padStart(2, '0');
 	const prefix = seconds < 0 ? '−' : '';
 
-	if (hours === 0) return `${prefix}${String(minutes)}:${rest}`;
+	if (hours === 0) {
+		return `${prefix}${String(minutes).padStart(isPadded ? 2 : 1, '0')}:${rest}`;
+	}
 
 	return `${prefix}${String(hours)}:${String(minutes).padStart(2, '0')}:${rest}`;
 }

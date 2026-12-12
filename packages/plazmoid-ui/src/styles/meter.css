@@ -62,6 +62,7 @@
 		container-type: size;
 		background: var(--_pzm-lens-bezel);
 		border-radius: calc(var(--_pzm-meter-size) * var(--_pzm-meter-radius-ratio));
+		corner-shape: var(--_pzm-corner-shape);
 
 		&::after {
 			position: absolute;
@@ -69,6 +70,7 @@
 			pointer-events: none;
 			content: '';
 			border-radius: inherit;
+			corner-shape: inherit;
 			box-shadow: var(--_pzm-groove);
 		}
 	}

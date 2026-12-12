@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 import { readFileSync } from 'node:fs';
 
+import { columnsViewport, openOverlay } from './surfaces.ts';
 import { expect, test } from './test.ts';
 
 interface Observed {
@@ -181,4 +182,18 @@ test.describe('the phone sheet', () => {
 		await expect(readout).toBeHidden();
 		await expect(overlay.getByText('Long fixture')).toBeVisible();
 	});
+});
+
+test('a track with no cue points shows no Tracklist tab', async ({ harness, isMobile, page }) => {
+	test.skip(isMobile, 'The phone overlay keeps its lists in a sheet');
+
+	const overlay = page.getByRole('dialog', { name: defaultLabels.nowPlaying });
+
+	await page.setViewportSize(columnsViewport);
+	await harness.open();
+	await page.getByRole('button', { name: 'Play long' }).click();
+	await openOverlay(page);
+
+	await expect(overlay.getByRole('tab', { name: defaultLabels.queue })).toBeVisible();
+	await expect(overlay.getByRole('tab', { name: defaultLabels.tracklist })).toHaveCount(0);
 });

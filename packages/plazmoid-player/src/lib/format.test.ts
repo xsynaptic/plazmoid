@@ -1,5 +1,5 @@
 import { fc, test } from '@fast-check/vitest';
-import { parseClock } from '@xsynaptic/plazmoid-ui';
+import { formatClock, parseClock } from '@xsynaptic/plazmoid-ui';
 import { describe, expect } from 'vitest';
 
 import { formatModeClock, formatTemplate } from '#lib/format.ts';
@@ -25,8 +25,16 @@ const durationWithNonNegativeMediaPosition = finiteDurationFromTheEngineUpToThre
 
 function readouts(seconds: number, durationSeconds: number) {
 	return {
-		elapsed: formatModeClock(seconds, { durationSeconds, timeMode: 'elapsed' }),
-		remaining: formatModeClock(seconds, { durationSeconds, timeMode: 'remaining' }),
+		elapsed: formatModeClock(seconds, {
+			durationSeconds,
+			format: formatClock,
+			timeMode: 'elapsed',
+		}),
+		remaining: formatModeClock(seconds, {
+			durationSeconds,
+			format: formatClock,
+			timeMode: 'remaining',
+		}),
 	};
 }
 
@@ -36,7 +44,11 @@ describe('formatModeClock', () => {
 		({ durationSeconds, seconds }) => {
 			const { elapsed, remaining } = readouts(seconds, durationSeconds);
 			const shownLength = parseClock(
-				formatModeClock(durationSeconds, { durationSeconds, timeMode: 'elapsed' }),
+				formatModeClock(durationSeconds, {
+					durationSeconds,
+					format: formatClock,
+					timeMode: 'elapsed',
+				}),
 			);
 
 			expect(parseClock(remaining)).toBeLessThanOrEqual(0);
