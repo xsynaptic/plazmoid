@@ -546,3 +546,18 @@ test('putting the switch straight back mid-hold springs it back and reports it',
 
 	expect(changes).toEqual(['duck', 'off']);
 });
+
+test('a second pointer during a momentary hold starts nothing, and the hold ends with its own', async () => {
+	const { control, group, positions } = await mountSwitch('value="off"');
+	const changes = recordChanges(control);
+
+	pointer(positionAt(positions, 0), 'pointerdown', 1);
+	pointer(positionAt(positions, 2), 'pointerdown', 2);
+	expect(positionAt(positions, 2).dataset.pzmActive).toBeUndefined();
+
+	pointer(group, 'pointerup', 2);
+	expect(changes).toEqual(['duck']);
+
+	pointer(group, 'pointerup', 1);
+	expect(changes).toEqual(['duck', 'off']);
+});

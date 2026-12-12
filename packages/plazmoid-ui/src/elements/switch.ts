@@ -1,9 +1,9 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
+import type { PressOwner } from '#lib/press-arbiter.ts';
 
 import { requireChild, template } from '#element/render.ts';
 import { PzmPositionGroupElement } from '#elements/position-group.ts';
 import { isUnder } from '#elements/radio-group.ts';
-import { bindDrag, capturePointer } from '#lib/pointer-drag.ts';
 import { soleStep } from '#lib/positions.ts';
 
 declare global {
@@ -42,6 +42,11 @@ interface BatPress {
 	width: number;
 }
 
+interface MomentaryPress {
+	index: number;
+	pointerId: number;
+}
+
 const pressCenterZone = 0.08;
 
 export class PzmSwitch extends PzmPositionGroupElement {
@@ -62,23 +67,15 @@ export class PzmSwitch extends PzmPositionGroupElement {
 
 	#isClickSwallowed = false;
 
-	protected override claimPress(index: number, event: PointerEvent): boolean {
-		if (this.#isOnBat(event)) return true;
-
-		const target = this.pressTarget(index);
-		if (this.isOptionDisabled(target) || !this.isMomentary(target)) return false;
-
-		capturePointer(this.control, event.pointerId);
-		this.hold(target, event.pointerId);
-
-		return true;
-	}
-
 	protected override connect(signal: AbortSignal): void {
-		const group = this.control;
-
 		super.connect(signal);
-
+		this.bare.addEventListener(
+			'pointerdown',
+			() => {
+				this.#isClickSwallowed = false;
+			},
+			{ signal },
+		);
 		this.bare.addEventListener(
 			'click',
 			(event) => {
@@ -90,14 +87,10 @@ export class PzmSwitch extends PzmPositionGroupElement {
 			},
 			{ signal },
 		);
-		this.bare.addEventListener(
-			'pointerdown',
-			() => {
-				this.#isClickSwallowed = false;
-			},
-			{ signal },
-		);
-		this.#bindBat(group, signal);
+	}
+
+	protected override pressOwners(): Array<PressOwner<unknown>> {
+		return [this.#batOwner(), this.#momentaryOwner()];
 	}
 
 	protected override releaseTarget(index: number): number | undefined {
@@ -117,40 +110,36 @@ export class PzmSwitch extends PzmPositionGroupElement {
 		return renderPosition();
 	}
 
-	#bindBat(group: HTMLElement, signal: AbortSignal): void {
-		bindDrag<BatPress>(
-			group,
-			{
-				grab: (event) => {
-					const isOnPosition = this.pressedIndex(event.target) >= 0;
-					if (!isOnPosition || this.isDisabled() || !this.#isOnBat(event)) return;
+	#batOwner(): PressOwner<BatPress> {
+		return {
+			grab: (event) => {
+				if (this.pressedIndex(event.target) < 0 || this.isDisabled()) return;
 
-					return {
-						hasMoved: false,
-						last: this.along(event),
-						width: this.#bat.getBoundingClientRect().width,
-					};
-				},
-				lift: (press, event) => {
-					this.#isClickSwallowed = true;
-					if (press.hasMoved || this.isDisabled()) return;
-					if (!isUnder(this.control, event.clientX, event.clientY)) return;
-
-					this.#pressBat(event);
-				},
-				move: (press, event) => {
-					if (this.isDisabled()) return;
-
-					const delta = this.along(event) - press.last;
-					if (Math.abs(delta) < press.width / 4) return;
-
-					press.hasMoved = true;
-					press.last = this.along(event);
-					this.#throwBy(Math.sign(delta), event.pointerId);
-				},
+				return {
+					hasMoved: false,
+					last: this.along(event),
+					width: this.#bat.getBoundingClientRect().width,
+				};
 			},
-			signal,
-		);
+			lift: (press, event) => {
+				this.#isClickSwallowed = true;
+				if (press.hasMoved || this.isDisabled()) return;
+				if (!isUnder(this.control, event.clientX, event.clientY)) return;
+
+				this.#pressBat(event);
+			},
+			move: (press, event) => {
+				if (this.isDisabled()) return;
+
+				const delta = this.along(event) - press.last;
+				if (Math.abs(delta) < press.width / 4) return;
+
+				press.hasMoved = true;
+				press.last = this.along(event);
+				this.#throwBy(Math.sign(delta), event.pointerId);
+			},
+			owns: (event) => this.#isOnBat(event),
+		};
 	}
 
 	#hasSprungFrom(index: number): boolean {
@@ -163,6 +152,23 @@ export class PzmSwitch extends PzmPositionGroupElement {
 
 	#isOnBat(event: PointerEvent): boolean {
 		return isUnder(this.#bat, event.clientX, event.clientY);
+	}
+
+	#momentaryOwner(): PressOwner<MomentaryPress> {
+		return {
+			grab: ({ pointerId, target }) => {
+				const index = this.indexOf(target);
+				if (index === -1 || this.isDisabled() || this.isOptionDisabled(index)) return;
+
+				const held = this.pressTarget(index);
+				if (this.isOptionDisabled(held) || !this.isMomentary(held)) return;
+
+				return { index: held, pointerId };
+			},
+			start: ({ index, pointerId }) => {
+				this.hold(index, pointerId);
+			},
+		};
 	}
 
 	#pressBat(event: PointerEvent): void {

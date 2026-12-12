@@ -98,7 +98,7 @@ export class PzmDial extends PzmValueElement {
 			signal,
 		);
 		this.render();
-		this.bindGestures(signal, () => this.upwardAxis('--_pzm-dial-travel'));
+		this.bindGestures(signal, () => this.upwardTravel('--_pzm-dial-travel'));
 	}
 
 	protected draw(): void {

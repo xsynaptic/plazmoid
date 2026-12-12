@@ -466,3 +466,52 @@ test('putting the pad straight back mid-drag ends the drag with its change, and 
 	expect(xy.x).toBe(10);
 	expect(events).toEqual(['input', 'change']);
 });
+
+test('x-key-step sets how far an arrow moves x, and y keeps its own step', () => {
+	const { box, xy } = mountXy(`${offset} x-key-step="5"`);
+
+	pressKey(box, 'ArrowRight');
+	pressKey(box, 'ArrowUp');
+
+	expect([xy.x, xy.y]).toEqual([5, 152]);
+});
+
+test('x-spoken-step rounds what is spoken and leaves the value and the readout their precision', () => {
+	const { box, xy } = mountXy(`${offset} readout x-spoken-step="10"`);
+	const part = requireChild(box, '[data-pzm-axis="x"]', HTMLDivElement);
+
+	xy.x = 13.5;
+	pressKey(box, 'ArrowUp');
+
+	expect(xy.x).toBe(13.5);
+	expect(part.getAttribute('aria-valuenow')).toBe('10');
+	expect(part.getAttribute('aria-valuetext')).toBe('X 10, Y 152');
+	expect(box.querySelector('.pzm-xy-readout')?.textContent).toBe('X 13.5, Y 152');
+});
+
+test('a pad drawn again words both values afresh, for a formatter that reads a unit of its own', () => {
+	const { box, xy } = mountXy(`${offset} readout`);
+	const part = requireChild(box, '[data-pzm-axis="x"]', HTMLDivElement);
+	let unit = 'Hz';
+
+	xy.formatValue = (value) => `${String(value)} ${unit}`;
+	unit = 'kHz';
+	xy.y = 160;
+
+	expect(part.getAttribute('aria-valuetext')).toBe('X 0 kHz, Y 160 kHz');
+});
+
+test('a press on the field that disables the pad as it reports ends there', () => {
+	const { box, xy } = mountXy('x-max="100" y-max="100"');
+	const events = recordEvents(xy);
+
+	xy.addEventListener('input', () => {
+		xy.disabled = true;
+	});
+	pointerAt(box, 'pointerdown', { clientX: 110, clientY: 60 });
+	pointerAt(box, 'pointermove', { clientX: 160, clientY: 60 });
+	pointerAt(box, 'pointerup', { clientX: 160, clientY: 60 });
+
+	expect([xy.x, xy.y, xy.dragging]).toEqual([50, 50, false]);
+	expect(events).toEqual(['input', 'change']);
+});

@@ -1,5 +1,3 @@
-import { createDoublePress } from '#lib/double-press.ts';
-
 interface ValueEntryOptions {
 	commit: (text: string) => void;
 	text: () => string;
@@ -10,8 +8,6 @@ export class ValueEntry {
 	get isOpen(): boolean {
 		return this.#isOpen;
 	}
-
-	readonly #doublePress = createDoublePress();
 
 	readonly #input: HTMLInputElement;
 
@@ -76,10 +72,6 @@ export class ValueEntry {
 			this.#options.commit(this.#input.value);
 	}
 
-	forgetPress(): void {
-		this.#doublePress.forget();
-	}
-
 	open(): void {
 		const input = this.#input;
 
@@ -90,9 +82,5 @@ export class ValueEntry {
 		this.#options.toggle(true);
 		input.focus();
 		input.select();
-	}
-
-	press(event: PointerEvent): boolean {
-		return this.#doublePress.press(event);
 	}
 }

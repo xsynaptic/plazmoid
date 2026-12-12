@@ -8,7 +8,7 @@ import { copyNode } from '#lib/copy-node.ts';
 import { dirtyBoolean } from '#lib/dirty-boolean.ts';
 import { bindHold } from '#lib/hold.ts';
 import { bindKeyPress } from '#lib/key-press.ts';
-import { capturePointer } from '#lib/pointer-drag.ts';
+import { capturePointer } from '#lib/pointer.ts';
 
 declare global {
 	interface HTMLElementTagNameMap {

@@ -1,20 +1,25 @@
+import type { Reveal } from '#elements/reveal.ts';
+import type { DragGrab, DragTravel, Held, LineTravel } from '#elements/value-drag.ts';
 import type { ValueReason } from '#elements/value-event.ts';
-import type { ValueAxis } from '#elements/value-gestures.ts';
 import type { HoverPreview } from '#lib/hover-preview.ts';
+import type { PressArbiter, PressOwner } from '#lib/press-arbiter.ts';
 import type { ScrubState } from '#lib/scrub.ts';
-import type { ValueMapping, ValueSpec } from '#lib/value-mapping.ts';
+import type { ValueMapping } from '#lib/value-mapping.ts';
 import type { ValueModel } from '#lib/value-model.ts';
 
 import { readPxProperty } from '#element/read-px-property.ts';
 import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { isUnanchored, Readout } from '#elements/readout.ts';
+import { createReveal } from '#elements/reveal.ts';
+import { axisAttributes, valueAxis, writeSliderAria } from '#elements/value-axis.ts';
+import { createValueDrag, lineGrab } from '#elements/value-drag.ts';
 import { PzmValueEvent, valueEvent } from '#elements/value-event.ts';
 import { ValueGestures } from '#elements/value-gestures.ts';
 import { bindHoverPreview } from '#lib/hover-preview.ts';
-import { toNumber, trimFloat } from '#lib/math.ts';
+import { toNumber } from '#lib/math.ts';
 import { parseNumberList } from '#lib/number-list.ts';
-import { createValueModel } from '#lib/value-model.ts';
+import { bindPresses } from '#lib/press-arbiter.ts';
 
 declare const __DEV__: boolean;
 
@@ -80,19 +85,14 @@ export function linkValue(element: PzmValueElement): ValueLink {
 export abstract class PzmValueElement extends PzmFormElement {
 	static override readonly observedAttributes = [
 		...PzmFormElement.observedAttributes,
+		...axisAttributes(''),
 		'detent',
-		'max',
-		'midpoint',
-		'min',
 		'notched',
 		'origin',
 		'readout',
-		'spoken-step',
-		'step',
-		'tabindex',
-		'taper',
-		'value',
 		'positions',
+		'tabindex',
+		'value',
 	];
 
 	static {
@@ -248,7 +248,9 @@ export abstract class PzmValueElement extends PzmFormElement {
 	}
 
 	get pointerType(): string | undefined {
-		return this.#gestures?.pointerType();
+		const pointer = this.#pointer;
+
+		return pointer?.presses.pointerType(pointer.drag);
 	}
 
 	/** The values a stepped control stops at, spaced evenly along the travel whatever their spacing */
@@ -334,6 +336,21 @@ export abstract class PzmValueElement extends PzmFormElement {
 	// `Number.parseFloat`, as `Number('')` is 0; an emptied field should leave the value alone
 	protected readonly notation: ValueNotation = { format: String, parse: Number.parseFloat };
 
+	// A subclass adding an input to `isWrapping()` has to observe it
+	readonly #axis = valueAxis(this, '', {
+		isWrapping: () => this.isWrapping(),
+		speak: () => this.#formatSpokenValue ?? this.#formatValue ?? this.notation.speak,
+		stops: () => {
+			const { detent, positions } = this;
+
+			return {
+				...(detent === undefined ? {} : { detent }),
+				isNotched: this.notched,
+				...(positions ? { positions } : {}),
+			};
+		},
+	});
+
 	#formatEntry: ((value: number) => string) | undefined;
 
 	#formatSpokenValue: ((value: number) => string) | undefined;
@@ -348,25 +365,24 @@ export abstract class PzmValueElement extends PzmFormElement {
 
 	readonly #instance = String((instanceCount += 1));
 
-	// A subclass adding an input to `isWrapping()` has to observe it
-	readonly #model = createValueModel(() => this.#spec());
+	readonly #model = this.#axis.model;
 
 	#parseValue: ((text: string) => number) | undefined;
+
+	#pointer: undefined | { drag: PressOwner<Held<DragGrab>>; presses: PressArbiter };
 
 	#readout: undefined | { anchor: HTMLElement; bubble: Readout };
 
 	#readoutAnnounced: ReadoutShown = { isOpen: false, value: undefined };
 
-	#said:
-		| undefined
-		| { format: ((value: number) => string) | undefined; text: string | undefined; value: number };
+	#reveal: Reveal | undefined;
 
 	attributeChangedCallback(name: string): void {
 		if (name === 'value') {
 			this.reset();
 			return;
 		}
-		if (name === 'disabled' && this.isDisabled()) this.#gestures?.end();
+		if (name === 'disabled' && this.isDisabled()) this.#endHolds();
 
 		this.#model.respec(this.numberAttribute('value', this.min));
 		if (proportionAttributes.has(name) && this.isBound()) this.proportionsChanged();
@@ -400,36 +416,44 @@ export abstract class PzmValueElement extends PzmFormElement {
 		super.connectedCallback();
 	}
 
-	protected abandonHold(): void {
-		this.#gestures?.abandon();
-	}
+	protected arrowOwners(
+		arrows: Array<[part: HTMLElement, key: 'ArrowDown' | 'ArrowUp']>,
+	): Array<PressOwner<unknown>> {
+		const gestures = this.#gestures;
+		if (!gestures) return [];
 
-	protected bindArrow(part: HTMLElement, key: 'ArrowDown' | 'ArrowUp', signal: AbortSignal): void {
-		this.#gestures?.bindArrow(
-			part,
-			{ isAccelerating: () => this.positions === undefined, key },
-			signal,
+		return arrows.map(([part, key]) =>
+			gestures.arrow(part, { isAccelerating: () => this.positions === undefined, key }),
 		);
 	}
 
 	protected bindGestures(
 		signal: AbortSignal,
-		grab: (event: PointerEvent) => undefined | ValueAxis,
+		grab: (event: PointerEvent) => LineTravel | undefined,
 	): void {
 		const control = this.control;
 		const bubble = control.querySelector<HTMLElement>('[popover]');
+		const toggleState = (state: string, isOn: boolean): void => {
+			this.toggleState(state, isOn);
+			// A mouse press under a hover keeps the readout up even when no value moves
+			if (state === 'dragging') this.renderReadout();
+		};
+		const change = (reason: ValueReason): void => {
+			this.dispatchEvent(new PzmValueEvent('change', reason));
+		};
 
 		if (bubble) this.#readout = { anchor: control, bubble: new Readout(bubble) };
-		this.#gestures = new ValueGestures(
+
+		const reveal = createReveal(this, control, {
+			changed: () => {
+				this.#renderHold();
+			},
+			toggleState,
+		});
+		const gestures = new ValueGestures(
 			{
-				change: (reason) => {
-					this.dispatchEvent(new PzmValueEvent('change', reason));
-				},
-				default: () => this.default,
-				detent: () => this.detent,
-				dispatch: (type) => {
-					this.dispatchEvent(new Event(type, { bubbles: true }));
-				},
+				axis: this.#axis,
+				change,
 				doublePress: () => this.doublePress,
 				entryId: `pzm-entry-${this.#instance}`,
 				entryText: () => this.#entryText(),
@@ -439,28 +463,56 @@ export abstract class PzmValueElement extends PzmFormElement {
 				hasEntry: () => !isUnanchored && this.entry !== 'none',
 				input: (next, reason) => this.input(next, reason),
 				isDisabled: () => this.isDisabled(),
-				keyStep: () => this.keyStep,
-				model: this.#model,
+				isDragging: () => this.#held() !== undefined,
 				parse: (text) => (this.#parseValue ?? this.notation.parse)(text),
 				render: () => {
 					this.render();
 				},
+				reveal,
 				scrubChanged: () => {
 					this.#renderHold();
 				},
 				scrubsKeyRepeat: () => this.scrubsKeyRepeat(),
 				springTarget: () => this.springTarget(),
 				tapTarget: () => this.tapTarget(),
-				toggleState: (state, isOn) => {
-					this.toggleState(state, isOn);
-					// A mouse press under a hover keeps the readout up even when no value moves
-					if (state === 'dragging') this.renderReadout();
-				},
+				toggleState,
 			},
-			control,
-			this.focusTarget(),
+			{ control, focus: this.focusTarget() },
+			signal,
 		);
-		this.#gestures.bind(signal, grab);
+
+		this.#reveal = reveal;
+		this.#gestures = gestures;
+
+		const drag = createValueDrag<DragGrab>({
+			doublePress: gestures.doublePress,
+			grab: (event) => {
+				const travel = grab(event);
+
+				return travel && lineGrab(travel, { axis: this.#axis, control });
+			},
+			input: (_grab, { value = NaN }) => {
+				this.input(value, 'drag');
+			},
+			lift: (event, { isEngaged }) => {
+				gestures.lift(event, isEngaged);
+			},
+			release: (_grab, moved) => {
+				if (moved.length > 0) change('drag');
+				gestures.springBack();
+			},
+			reveal,
+			toggleState,
+		});
+
+		this.#pointer = {
+			drag,
+			presses: bindPresses(
+				control,
+				{ admit: (event) => gestures.admit(event), owners: [...this.pressOwners(), drag] },
+				signal,
+			),
+		};
 		control.addEventListener(
 			'pointerup',
 			(event) => {
@@ -509,7 +561,7 @@ export abstract class PzmValueElement extends PzmFormElement {
 	}
 
 	protected override disabledChanged(): void {
-		if (this.isDisabled()) this.#gestures?.end();
+		if (this.isDisabled()) this.#endHolds();
 		this.render();
 	}
 
@@ -534,12 +586,24 @@ export abstract class PzmValueElement extends PzmFormElement {
 		return false;
 	}
 
+	protected keyTarget(key: string, from: number): number | undefined {
+		return this.#axis.keyTarget(key, from);
+	}
+
 	protected mapping(): ValueMapping {
 		return this.#model.mapping();
 	}
 
 	protected originValue(): number {
 		return this.origin ?? this.mapping().bounds[0];
+	}
+
+	protected presses(): PressArbiter | undefined {
+		return this.#pointer?.presses;
+	}
+
+	protected pressOwners(): Array<PressOwner<unknown>> {
+		return [];
 	}
 
 	protected proportionsChanged(): void {
@@ -593,7 +657,7 @@ export abstract class PzmValueElement extends PzmFormElement {
 	}
 
 	protected scrubState(): ScrubState {
-		const from = this.#gestures?.scrubFrom();
+		const from = this.#scrubFrom();
 
 		return {
 			from,
@@ -614,7 +678,7 @@ export abstract class PzmValueElement extends PzmFormElement {
 		return undefined;
 	}
 
-	protected upwardAxis(travelProperty: `--_pzm-${string}`): ValueAxis {
+	protected upwardTravel(travelProperty: `--_pzm-${string}`): DragTravel {
 		const styles = getComputedStyle(this.control);
 
 		return {
@@ -630,6 +694,11 @@ export abstract class PzmValueElement extends PzmFormElement {
 
 		this.#readoutAnnounced = shown;
 		this.dispatchEvent(new Event('pzm-readout', { bubbles: true }));
+	}
+
+	#endHolds(): void {
+		this.#pointer?.presses.end();
+		this.#gestures?.end();
 	}
 
 	#entryText(): string {
@@ -651,23 +720,31 @@ export abstract class PzmValueElement extends PzmFormElement {
 		return text;
 	}
 
+	#held(): Held<DragGrab> | undefined {
+		const pointer = this.#pointer;
+
+		return pointer?.presses.current(pointer.drag);
+	}
+
 	#isEditing(): boolean {
 		return this.#gestures?.isEditing() === true;
 	}
 
 	#isHeld(): boolean {
-		return this.#gestures?.isHeld() === true;
+		return this.#held() !== undefined || this.#gestures?.isHeld() === true;
 	}
 
 	#isRevealed(): boolean {
-		return this.#gestures?.isRevealed() === true;
+		return this.#reveal?.isRevealed === true;
 	}
 
 	// A press shows nothing new until reveal, so a double press never flashes it; one under a hover keeps it up
 	#isShownHeld(): boolean {
 		if (this.#isRevealed()) return true;
 
-		return this.#gestures?.isMouseHeld() === true && this.#hover?.pressedWhileShown() === true;
+		const isMouseHeld = this.#held()?.isOutside === false && this.pointerType === 'mouse';
+
+		return isMouseHeld && this.#hover?.pressedWhileShown() === true;
 	}
 
 	#renderAria(control: HTMLElement, orientation?: 'horizontal' | 'vertical'): void {
@@ -679,16 +756,16 @@ export abstract class PzmValueElement extends PzmFormElement {
 			return;
 		}
 
-		const [low, high] = this.mapping().bounds;
-
 		writeAttribute(control, 'role', this.controlRole());
-		writeAttribute(control, 'aria-valuemin', String(low));
-		writeAttribute(control, 'aria-valuemax', String(high));
-		writeAttribute(control, 'aria-valuenow', String(this.#spokenNow()));
-		if (orientation) writeAttribute(control, 'aria-orientation', orientation);
-		writeAttribute(control, 'aria-valuetext', this.#spokenValueText());
+		writeSliderAria(control, {
+			bounds: this.mapping().bounds,
+			isDisabled: this.isDisabled(),
+			orientation,
+			spoken: this.#axis.spoken(),
+			// The host is `display: contents`, so its tab stop is the control's
+			tabStop: this.getAttribute('tabindex') === '-1' ? '-1' : '0',
+		});
 		this.forwardNaming(control, true);
-		this.#renderDisabled(control);
 		this.renderReadout();
 	}
 
@@ -703,21 +780,15 @@ export abstract class PzmValueElement extends PzmFormElement {
 		this.#renderAria(this.focusTarget(), this.controlOrientation());
 	}
 
-	#renderDisabled(control: HTMLElement): void {
-		const isDisabled = this.isDisabled();
-
-		writeAttribute(control, 'aria-disabled', isDisabled ? 'true' : undefined);
-		// The host is `display: contents`, so its tab stop is the control's
-		const stop = this.getAttribute('tabindex') === '-1' ? '-1' : '0';
-
-		writeAttribute(control, 'tabindex', isDisabled ? undefined : stop);
-	}
-
 	#renderHold(): void {
-		if (this.#gestures?.scrubFrom() === undefined) this.#heldAt = undefined;
+		if (this.#scrubFrom() === undefined) this.#heldAt = undefined;
 		this.#hover?.restore();
 		this.renderReadout();
 		this.scrubChanged();
+	}
+
+	#scrubFrom(): number | undefined {
+		return this.#held()?.from.value ?? this.#gestures?.scrubFrom();
 	}
 
 	#shown(): ReadoutShown {
@@ -732,49 +803,12 @@ export abstract class PzmValueElement extends PzmFormElement {
 		};
 	}
 
-	#spec(): ValueSpec {
-		const { detent, midpoint, positions } = this;
-
-		return {
-			...(detent === undefined ? {} : { detent }),
-			...(positions ? { positions } : {}),
-			max: this.max,
-			...(midpoint === undefined ? {} : { midpoint }),
-			isNotched: this.notched,
-			isWrapping: this.isWrapping(),
-			min: this.min,
-			step: this.step,
-			taper: this.taper,
-		};
-	}
-
-	#spokenNow(): number {
-		const step = this.spokenStep;
-
-		return step !== undefined && step > 0
-			? trimFloat(Math.round(this.#model.value / step) * step)
-			: this.#model.value;
-	}
-
-	#spokenValueText(): string | undefined {
-		const format = this.#formatSpokenValue ?? this.#formatValue ?? this.notation.speak;
-		const value = this.#spokenNow();
-		const said = this.#said;
-		if (said && said.format === format && said.value === value) return said.text;
-
-		const text = format?.(value);
-
-		this.#said = { format, text, value };
-
-		return text;
-	}
-
 	#textFor(value: number): string {
 		return (this.#formatValue ?? this.notation.format)(value);
 	}
 
 	#writeHeld(next: number): void {
-		if (this.#gestures?.scrubFrom() === undefined) return;
+		if (this.#scrubFrom() === undefined) return;
 
 		this.#heldAt = next;
 		this.scrubChanged();

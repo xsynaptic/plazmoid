@@ -1,5 +1,5 @@
+import { numberAttribute } from '#element/number-attribute.ts';
 import { letGo } from '#lib/let-go.ts';
-import { toNumber } from '#lib/math.ts';
 
 // eslint-disable-next-line wc/define-tag-after-class-definition -- abstract; only subclasses are defined
 export abstract class PzmBaseElement extends HTMLElement {
@@ -54,15 +54,11 @@ export abstract class PzmBaseElement extends HTMLElement {
 	}
 
 	protected numberAttribute(name: string, fallback: number): number {
-		const parsed = toNumber(this.getAttribute(name));
-
-		return Number.isFinite(parsed) ? parsed : fallback;
+		return numberAttribute(this, name) ?? fallback;
 	}
 
 	protected optionalNumberAttribute(name: string): number | undefined {
-		const value = this.numberAttribute(name, NaN);
-
-		return Number.isNaN(value) ? undefined : value;
+		return numberAttribute(this, name);
 	}
 
 	// Never compared; a host attribute set again resets the value a gesture left dirty

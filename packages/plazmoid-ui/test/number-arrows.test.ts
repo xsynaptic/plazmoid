@@ -307,3 +307,18 @@ test('arrows turned on and off after connecting show and hide on the drawn part'
 	host.removeAttribute('arrows');
 	expect(control.dataset.arrows !== undefined).toBe(false);
 });
+
+test('a second pointer on the digits leaves a held arrow repeating and drags nothing', () => {
+	const { control, increment, number } = mountArrows('min="0" max="100" value="10"');
+	const events = recordEvents(document.body);
+
+	pointerAt(increment, 'pointerdown');
+	pointerAt(control, 'pointerdown', { clientY: 100, pointerId: 2 });
+	pointerAt(control, 'pointermove', { clientY: 20, pointerId: 2 });
+	expect(number.value).toBe(11);
+	expect(number.dragging).toBe(false);
+
+	vi.advanceTimersByTime(400);
+	expect(number.value).toBe(12);
+	expect(events).toEqual(['input', 'input']);
+});

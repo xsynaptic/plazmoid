@@ -1,3 +1,4 @@
+import type { PressArbiter, PressOwner } from '#lib/press-arbiter.ts';
 import type { TickerDeparture, TickerHeading, TickerLeg, TickerTravel } from '#lib/ticker-leg.ts';
 
 import { readMsProperty } from '#element/read-ms-property.ts';
@@ -9,7 +10,8 @@ import { outsideCancelZone } from '#lib/cancel-zone.ts';
 import { copyNode } from '#lib/copy-node.ts';
 import { dragThresholdPx } from '#lib/drag-step.ts';
 import { clamp } from '#lib/math.ts';
-import { bindDrag, capturePointer } from '#lib/pointer-drag.ts';
+import { capturePointer } from '#lib/pointer.ts';
+import { bindPresses } from '#lib/press-arbiter.ts';
 import {
 	clippedEnds,
 	fadeWidth,
@@ -95,7 +97,7 @@ export class PzmTicker extends PzmElement {
 		copy: copyNode,
 		place: (copies: Array<Node>) => {
 			placeChildren(this.#tape, copies);
-			this.#drag?.end();
+			this.#presses?.end();
 			if (this.#isLaidOut) this.#measure(this.#tape, startOver);
 		},
 	};
@@ -103,8 +105,6 @@ export class PzmTicker extends PzmElement {
 	protected override readonly sheet = 'ticker.css';
 
 	protected override readonly sheetToken = '--_pzm-ticker-fade';
-
-	#drag: undefined | { end: () => void };
 
 	#fade = fadePx;
 
@@ -128,6 +128,8 @@ export class PzmTicker extends PzmElement {
 
 	#position = 0;
 
+	#presses: PressArbiter | undefined;
+
 	readonly #reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 	#running: Running | undefined;
@@ -138,7 +140,7 @@ export class PzmTicker extends PzmElement {
 
 	attributeChangedCallback(name: string): void {
 		if (name === 'disabled' && this.isBound()) {
-			this.#drag?.end();
+			this.#presses?.end();
 			this.#run(this.#tape, startOver);
 		}
 
@@ -154,10 +156,9 @@ export class PzmTicker extends PzmElement {
 			this.#measure(tape, this.#isLaidOut ? undefined : startOver);
 			this.#isLaidOut = true;
 		});
-		const drag = this.#bindDrag(tape, signal);
 
-		this.#drag = drag;
-
+		this.#bindClicks(signal);
+		this.#presses = bindPresses(control, { owners: [this.#tapeOwner(tape)] }, signal);
 		this.upgradeProperties('cancellable', 'paused', 'text');
 		this.render();
 
@@ -198,7 +199,7 @@ export class PzmTicker extends PzmElement {
 		this.#syncPause();
 	}
 
-	#bindDrag(tape: HTMLElement, signal: AbortSignal): { end: () => void } {
+	#bindClicks(signal: AbortSignal): void {
 		const control = this.control;
 
 		control.addEventListener(
@@ -219,64 +220,6 @@ export class PzmTicker extends PzmElement {
 				if (this.#isPressed) event.preventDefault();
 			},
 			{ signal },
-		);
-
-		return bindDrag<TapeDrag>(
-			control,
-			{
-				grab: (event) => {
-					if (this.#travel.distance <= 0 || this.isDisabled()) return;
-
-					return {
-						from: 0,
-						isDragging: false,
-						outside: undefined,
-						thresholdPx: dragThresholdPx(event.pointerType),
-						x: event.clientX,
-					};
-				},
-				isCaptureLate: true,
-				move: (held, event) => {
-					if (!held.isDragging) {
-						if (Math.abs(event.clientX - held.x) < held.thresholdPx) return;
-
-						const { from, heading } = this.#where();
-
-						held.isDragging = true;
-						held.from = from;
-						held.outside = this.cancellable
-							? outsideCancelZone(control, '--_pzm-ticker-cancel-zone')
-							: undefined;
-						held.x = event.clientX;
-						capturePointer(control, event.pointerId);
-						this.toggleState('dragging', true);
-						this.#stop();
-						this.#heading = heading;
-					}
-
-					const isOutside = held.outside?.(event) === true;
-
-					this.toggleState('cancelling', isOutside);
-					this.#place(tape, isOutside ? held.from : held.from - (event.clientX - held.x));
-				},
-				release: (held) => {
-					if (!held.isDragging) return;
-
-					// Safari sends no click after a drag, so the flag is cleared on a timer or it would cancel the next real click
-					this.#isClickSwallowed = true;
-					setTimeout(() => {
-						this.#isClickSwallowed = false;
-					}, 0);
-					this.toggleState('dragging', false);
-					this.toggleState('cancelling', false);
-					this.#run(tape);
-				},
-				toggle: (isPressed) => {
-					this.#isPressed = isPressed;
-					this.#syncPause();
-				},
-			},
-			signal,
 		);
 	}
 
@@ -479,6 +422,66 @@ export class PzmTicker extends PzmElement {
 		this.#mark = setTimeout(() => {
 			writeAttribute(this.control, 'data-pzm-clipped', 'start end');
 		}, leg.hold - elapsed);
+	}
+
+	#tapeOwner(tape: HTMLElement): PressOwner<TapeDrag> {
+		const control = this.control;
+
+		return {
+			grab: (event) => {
+				if (this.#travel.distance <= 0 || this.isDisabled()) return;
+
+				return {
+					from: 0,
+					isDragging: false,
+					outside: undefined,
+					thresholdPx: dragThresholdPx(event.pointerType),
+					x: event.clientX,
+				};
+			},
+			isCaptureLate: true,
+			move: (held, event) => {
+				if (!held.isDragging) {
+					if (Math.abs(event.clientX - held.x) < held.thresholdPx) return;
+
+					const { from, heading } = this.#where();
+
+					held.isDragging = true;
+					held.from = from;
+					held.outside = this.cancellable
+						? outsideCancelZone(control, '--_pzm-ticker-cancel-zone')
+						: undefined;
+					held.x = event.clientX;
+					capturePointer(control, event.pointerId);
+					this.toggleState('dragging', true);
+					this.#stop();
+					this.#heading = heading;
+				}
+
+				const isOutside = held.outside?.(event) === true;
+
+				this.toggleState('cancelling', isOutside);
+				this.#place(tape, isOutside ? held.from : held.from - (event.clientX - held.x));
+			},
+			release: (held) => {
+				this.#isPressed = false;
+				this.#syncPause();
+				if (!held.isDragging) return;
+
+				// Safari sends no click after a drag, so the flag is cleared on a timer or it would cancel the next real click
+				this.#isClickSwallowed = true;
+				setTimeout(() => {
+					this.#isClickSwallowed = false;
+				}, 0);
+				this.toggleState('dragging', false);
+				this.toggleState('cancelling', false);
+				this.#run(tape);
+			},
+			start: () => {
+				this.#isPressed = true;
+				this.#syncPause();
+			},
+		};
 	}
 
 	#where(): TickerDeparture {

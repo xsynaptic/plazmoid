@@ -1300,3 +1300,23 @@ test('the spoken formatter runs once per spoken value, and never for a region la
 	wavestrip.formatSpokenValue = (seconds) => `${String(seconds)} s`;
 	expect(canvas.getAttribute('aria-valuetext')).toBe('25 s');
 });
+
+test('a drag that comes back from the cancel zone to a strip disabled by its input stays concealed', () => {
+	installCanvasFakes();
+
+	const { control, wavestrip } = mountWavestrip(
+		'cancellable min="30" max="330" step="0" value="50"',
+	);
+
+	midPointerAt(control, 'pointerdown', { clientX: 150 });
+	midPointerAt(control, 'pointermove', { clientX: 100 });
+	midPointerAt(control, 'pointermove', { clientX: 100, clientY: -60 });
+	wavestrip.addEventListener('input', () => {
+		wavestrip.disabled = true;
+	});
+	midPointerAt(control, 'pointermove', { clientX: 100 });
+	expect(wavestrip.revealed).toBe(false);
+
+	wavestrip.disabled = false;
+	expect(wavestrip.revealed).toBe(false);
+});

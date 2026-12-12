@@ -1,5 +1,5 @@
 import { clamp } from '#lib/math.ts';
-import { capturePointer } from '#lib/pointer-drag.ts';
+import { capturePointer } from '#lib/pointer.ts';
 
 interface Pinch {
 	pointerIds: [number, number];

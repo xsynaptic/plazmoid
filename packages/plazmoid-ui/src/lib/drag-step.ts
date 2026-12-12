@@ -1,6 +1,6 @@
 import type { ValueMapping } from '#lib/value-mapping.ts';
 
-import { clampProportion, wrapProportion } from '#lib/math.ts';
+import { clamp, clampProportion, wrapProportion } from '#lib/math.ts';
 
 interface DetentHold {
 	proportion: number;
@@ -129,4 +129,23 @@ export function stepDrag(mapping: ValueMapping, state: DragState, move: DragMove
 	}
 
 	return land(mapping, held, passed.proportion);
+}
+
+export function clampToLimit(
+	mapping: ValueMapping,
+	state: DragState,
+	limit: [number, number] | undefined,
+): DragState {
+	if (!limit || mapping.isWrapping) return state;
+
+	const [low, high] = limit;
+
+	return {
+		...state,
+		rawProportion: clamp(
+			state.rawProportion,
+			mapping.proportionOf(low),
+			mapping.proportionOf(high),
+		),
+	};
 }

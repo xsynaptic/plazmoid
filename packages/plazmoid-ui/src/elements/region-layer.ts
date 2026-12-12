@@ -1,4 +1,6 @@
 import type { RegionLink } from '#elements/region.ts';
+import type { KeyScrub } from '#lib/key-scrub.ts';
+import type { PressArbiter, PressOwner } from '#lib/press-arbiter.ts';
 import type { RegionDragState, RegionSpan } from '#lib/region-drag.ts';
 import type { ValueMapping } from '#lib/value-mapping.ts';
 
@@ -6,11 +8,11 @@ import { readPxProperty } from '#element/read-px-property.ts';
 import { placeChildren, template } from '#element/render.ts';
 import { writeAttribute } from '#element/write-attribute.ts';
 import { linkRegion, ownRegions, PzmRegion } from '#elements/region.ts';
+import { writeSliderAria } from '#elements/value-axis.ts';
 import { dragThresholdPx } from '#lib/drag-step.ts';
 import { focusByPointer } from '#lib/focus-by-pointer.ts';
-import { onLetGo } from '#lib/let-go.ts';
+import { createKeyScrub } from '#lib/key-scrub.ts';
 import { writeKind } from '#lib/marker-band.ts';
-import { capturePointer } from '#lib/pointer-drag.ts';
 import {
 	moveRegionTo,
 	regionAt,
@@ -20,13 +22,17 @@ import {
 } from '#lib/region-drag.ts';
 
 interface LayerHost {
-	axis: () => { startPx: number; travelPx: number };
-	control: HTMLElement;
 	element: HTMLElement;
 	isDisabled: () => boolean;
+	keyTarget: (key: string, from: number) => number | undefined;
 	layer: HTMLElement;
 	mapping: () => ValueMapping;
 	outside: () => ((event: PointerEvent) => boolean) | undefined;
+	pressAt: (event: PointerEvent) => {
+		marker: number | undefined;
+		travel: { startPx: number; travelPx: number };
+	};
+	presses: () => PressArbiter | undefined;
 	seek: (event: PointerEvent) => void;
 	speak: (span: RegionSpan) => string;
 }
@@ -38,24 +44,17 @@ interface Drawn {
 	region: PzmRegion;
 }
 
-interface KeyScrub {
-	drawn: Drawn;
-	from: RegionSpan;
-	key: string;
-}
-
-interface PointerHold {
+interface RegionPress {
 	drawn: Drawn;
 	from: RegionSpan;
 	outside: ((event: PointerEvent) => boolean) | undefined;
-	pointerId: number;
 	press: PointerEvent;
 	state: RegionDragState;
 }
 
 const renderPart = template(
 	/* HTML */ `
-		<div class="pzm-region" role="slider" aria-orientation="horizontal">
+		<div class="pzm-region" role="slider">
 			<div class="pzm-region-bracket"></div>
 		</div>
 	`,
@@ -80,24 +79,40 @@ function writeProperty(part: HTMLElement, name: string, value: string): void {
 }
 
 export class RegionLayer {
-	#drawn: Array<Drawn> = [];
+	readonly owner: PressOwner<RegionPress> = {
+		cancel: ({ drawn, from }) => {
+			drawn.link.input(from);
+		},
+		grab: (event) => this.#grab(event),
+		lift: ({ press, state }) => {
+			if (!state.isEngaged) this.#host.seek(press);
+		},
+		move: (press, event) => {
+			this.#dragTo(press, event);
+		},
+		release: ({ drawn, from }) => {
+			this.#letGo(drawn, from);
+		},
+		secondPress: 'abandon',
+	};
 
-	#held: PointerHold | undefined;
+	#drawn: Array<Drawn> = [];
 
 	readonly #host: LayerHost;
 
 	#key: string | undefined;
 
-	#keyScrub: KeyScrub | undefined;
+	readonly #keyScrub: KeyScrub<Drawn, RegionSpan>;
 
 	constructor(host: LayerHost, signal: AbortSignal) {
-		const render = (): void => {
+		const observer = new MutationObserver(() => {
 			this.render();
-		};
-		const observer = new MutationObserver(render);
+		});
 
 		this.#host = host;
-		this.#bindPointer(signal);
+		this.#keyScrub = createKeyScrub(({ from, source }) => {
+			this.#letGo(source, from);
+		}, signal);
 		this.#bindKeys(signal);
 		observer.observe(host.element, { childList: true });
 		ownRegions(
@@ -111,28 +126,14 @@ export class RegionLayer {
 			'abort',
 			() => {
 				observer.disconnect();
-				this.#release();
-				this.#endKeyScrub();
 			},
 			{ once: true },
 		);
-		onLetGo(signal, () => {
-			this.#release();
-			this.#endKeyScrub();
-		});
-	}
-
-	abandon(): void {
-		this.#release(true);
 	}
 
 	follow(): void {
 		if (this.#drawn.length === 0) return;
 		if (this.#stripKey() !== this.#key) this.render();
-	}
-
-	isHeld(): boolean {
-		return this.#held !== undefined;
 	}
 
 	render(): void {
@@ -149,12 +150,105 @@ export class RegionLayer {
 		this.#dropGone();
 	}
 
-	take(event: PointerEvent): boolean {
+	#bindKeys(signal: AbortSignal): void {
+		const { layer } = this.#host;
+
+		layer.addEventListener(
+			'keydown',
+			(event) => {
+				const entry = this.#drawn.find(({ part }) => part === event.target);
+				if (!entry || event.defaultPrevented || this.#pressed()) return;
+
+				if (this.#isEnabled(entry)) this.#keyTo(entry, event);
+			},
+			{ signal },
+		);
+		layer.addEventListener(
+			'keyup',
+			(event) => {
+				this.#keyScrub.lift(event);
+			},
+			{ signal },
+		);
+		// No event fires when a label arrives, so focus picks it up
+		layer.addEventListener(
+			'focusin',
+			() => {
+				this.render();
+			},
+			{ signal },
+		);
+		layer.addEventListener('focusout', this.#keyScrub.end, { signal });
+	}
+
+	#dragTo(press: RegionPress, event: PointerEvent): void {
+		const { drawn, from, outside } = press;
+		const wasEngaged = press.state.isEngaged;
+		const { span, state } = stepRegionDrag(this.#host.mapping(), press.state, {
+			isFine: event.shiftKey,
+			position: event.clientX,
+		});
+
+		press.state = state;
+		if (!span) return;
+
+		if (!wasEngaged) focusByPointer(drawn.part);
+		drawn.link.input(outside?.(event) === true ? from : span);
+	}
+
+	#draw(region: PzmRegion): Drawn {
+		const host = this.#host;
+		const known = this.#drawn.find((entry) => entry.region === region);
+		const entry = known ?? {
+			kind: undefined,
+			link: linkRegion(region),
+			part: renderPart(),
+			region,
+		};
+		const { link, part } = entry;
+		const mapping = host.mapping();
+		const span = link.span();
+
+		writeProperty(part, '--_pzm-region-from', String(mapping.proportionOf(span.start)));
+		writeProperty(part, '--_pzm-region-to', String(mapping.proportionOf(span.end)));
+		if (!known || entry.kind !== region.kind) {
+			entry.kind = region.kind;
+			writeKind(part, region.kind, '--_pzm-ink');
+		}
+		writeAttribute(part, 'data-pzm-clipped', clippedEnds(region, mapping.bounds));
+		writeSliderAria(part, {
+			bounds: regionTravel(span, mapping.bounds),
+			isDisabled: !this.#isEnabled(entry),
+			orientation: 'horizontal',
+			spoken: { now: span.start, text: host.speak(span) },
+			tabStop: region.getAttribute('tabindex') === '-1' ? '-1' : '0',
+		});
+		link.draw(part);
+
+		return entry;
+	}
+
+	#dropGone(): void {
+		const isGone = (entry: Drawn): boolean =>
+			!this.#drawn.includes(entry) || !this.#isEnabled(entry);
+		const press = this.#pressed();
+		const scrub = this.#keyScrub.current();
+
+		if (press && isGone(press.drawn)) this.#host.presses()?.end();
+		if (scrub && isGone(scrub.source)) this.#keyScrub.end();
+	}
+
+	#grab(event: PointerEvent): RegionPress | undefined {
 		const [first] = this.#drawn;
-		if (!first) return false;
+		if (!first) return undefined;
 
 		const host = this.#host;
-		const { startPx, travelPx } = host.axis();
+		const {
+			marker,
+			travel: { startPx, travelPx },
+		} = host.pressAt(event);
+		if (marker !== undefined) return undefined;
+
 		const mapping = host.mapping();
 		// A short region is drawn at least its two bracket sides wide, and takes a press across them
 		const leastPx =
@@ -170,18 +264,19 @@ export class RegionLayer {
 			}),
 			event.clientX - startPx,
 		);
-		const pressed = index === undefined ? undefined : this.#drawn[index];
-		if (!pressed) return false;
+		const drawn = index === undefined ? undefined : this.#drawn[index];
+		if (!drawn) return undefined;
 
-		this.#endKeyScrub();
+		this.#keyScrub.end();
 
-		const from = pressed.link.span();
+		const from = drawn.link.span();
 
-		this.#held = {
-			drawn: pressed,
+		drawn.link.hold('pointer');
+
+		return {
+			drawn,
 			from,
 			outside: host.outside(),
-			pointerId: event.pointerId,
 			press: event,
 			state: startRegionDrag({
 				from,
@@ -190,150 +285,6 @@ export class RegionLayer {
 				widthPx: travelPx,
 			}),
 		};
-		pressed.link.hold('pointer');
-		capturePointer(host.control, event.pointerId);
-
-		return true;
-	}
-
-	#bindKeys(signal: AbortSignal): void {
-		const { layer } = this.#host;
-
-		layer.addEventListener(
-			'keydown',
-			(event) => {
-				const entry = this.#drawn.find(({ part }) => part === event.target);
-				if (!entry || event.defaultPrevented || this.#held) return;
-
-				if (this.#isEnabled(entry)) this.#keyTo(entry, event);
-			},
-			{ signal },
-		);
-		layer.addEventListener(
-			'keyup',
-			(event) => {
-				// macOS sends no `keyup` for a key let go while Cmd is down
-				if (event.key === 'Meta' || event.key === this.#keyScrub?.key) this.#endKeyScrub();
-			},
-			{ signal },
-		);
-		// No event fires when a label arrives, so focus picks it up
-		layer.addEventListener(
-			'focusin',
-			() => {
-				this.render();
-			},
-			{ signal },
-		);
-		layer.addEventListener(
-			'focusout',
-			() => {
-				this.#endKeyScrub();
-			},
-			{ signal },
-		);
-	}
-
-	#bindPointer(signal: AbortSignal): void {
-		const whileHeld = (
-			type: string,
-			handle: (hold: PointerHold, event: PointerEvent) => void,
-		): void => {
-			this.#host.control.addEventListener(
-				type,
-				(event) => {
-					const held = this.#held;
-
-					if (held && event instanceof PointerEvent && held.pointerId === event.pointerId) {
-						handle(held, event);
-					}
-				},
-				{ signal },
-			);
-		};
-
-		whileHeld('pointermove', (hold, event) => {
-			this.#dragTo(hold, event);
-		});
-		whileHeld('pointerup', (hold) => {
-			const isPress = !hold.state.isEngaged;
-
-			this.#release();
-			if (isPress) this.#host.seek(hold.press);
-		});
-		whileHeld('pointercancel', () => {
-			this.#release(true);
-		});
-		whileHeld('lostpointercapture', () => {
-			this.#release();
-		});
-	}
-
-	#dragTo(hold: PointerHold, event: PointerEvent): void {
-		const wasEngaged = hold.state.isEngaged;
-		const { span, state } = stepRegionDrag(this.#host.mapping(), hold.state, {
-			isFine: event.shiftKey,
-			position: event.clientX,
-		});
-
-		hold.state = state;
-		if (!span) return;
-
-		if (!wasEngaged) focusByPointer(hold.drawn.part);
-		hold.drawn.link.input(hold.outside?.(event) === true ? hold.from : span);
-	}
-
-	#draw(region: PzmRegion): Drawn {
-		const host = this.#host;
-		const known = this.#drawn.find((entry) => entry.region === region);
-		const entry = known ?? {
-			kind: undefined,
-			link: linkRegion(region),
-			part: renderPart(),
-			region,
-		};
-		const { link, part } = entry;
-		const mapping = host.mapping();
-		const span = link.span();
-		const [low, high] = regionTravel(span, mapping.bounds);
-		const canMove = this.#isEnabled(entry);
-		const stop = region.getAttribute('tabindex') === '-1' ? '-1' : '0';
-
-		writeProperty(part, '--_pzm-region-from', String(mapping.proportionOf(span.start)));
-		writeProperty(part, '--_pzm-region-to', String(mapping.proportionOf(span.end)));
-		if (!known || entry.kind !== region.kind) {
-			entry.kind = region.kind;
-			writeKind(part, region.kind, '--_pzm-ink');
-		}
-		writeAttribute(part, 'data-pzm-clipped', clippedEnds(region, mapping.bounds));
-		writeAttribute(part, 'aria-valuemin', String(low));
-		writeAttribute(part, 'aria-valuemax', String(high));
-		writeAttribute(part, 'aria-valuenow', String(span.start));
-		writeAttribute(part, 'aria-valuetext', host.speak(span));
-		writeAttribute(part, 'aria-disabled', canMove ? undefined : 'true');
-		writeAttribute(part, 'tabindex', canMove ? stop : undefined);
-		link.draw(part);
-
-		return entry;
-	}
-
-	#dropGone(): void {
-		const isGone = (entry: Drawn): boolean =>
-			!this.#drawn.includes(entry) || !this.#isEnabled(entry);
-
-		if (this.#held && isGone(this.#held.drawn)) this.#release();
-		if (this.#keyScrub && isGone(this.#keyScrub.drawn)) this.#endKeyScrub();
-	}
-
-	#endKeyScrub(): void {
-		const scrub = this.#keyScrub;
-		if (!scrub) return;
-
-		const { link } = scrub.drawn;
-
-		this.#keyScrub = undefined;
-		link.hold(undefined);
-		if (hasMoved(scrub.from, link.span())) link.change();
 	}
 
 	#isEnabled({ link }: Drawn): boolean {
@@ -341,27 +292,32 @@ export class RegionLayer {
 	}
 
 	#keyTo(entry: Drawn, event: KeyboardEvent): void {
-		const mapping = this.#host.mapping();
 		const from = entry.link.span();
-		const start = mapping.keyTarget(event.key, from.start);
+		const start = this.#host.keyTarget(event.key, from.start);
 		if (start === undefined) return;
 
 		event.preventDefault();
 
-		const next = moveRegionTo(mapping, from, start);
+		const next = moveRegionTo(this.#host.mapping(), from, start);
 
 		if (!event.repeat) {
-			this.#endKeyScrub();
+			this.#keyScrub.end();
 			if (entry.link.input(next)) entry.link.change();
 			return;
 		}
 
-		if (this.#keyScrub?.drawn !== entry || this.#keyScrub.key !== event.key) {
-			this.#endKeyScrub();
-			this.#keyScrub = { drawn: entry, from, key: event.key };
-			entry.link.hold('keys');
-		}
+		this.#keyScrub.repeat(event, entry, from);
+		entry.link.hold('keys');
 		entry.link.input(next);
+	}
+
+	#letGo({ link }: Drawn, from: RegionSpan): void {
+		link.hold(undefined);
+		if (hasMoved(from, link.span())) link.change();
+	}
+
+	#pressed(): RegionPress | undefined {
+		return this.#host.presses()?.current(this.owner);
 	}
 
 	#redraw(region: PzmRegion): void {
@@ -372,18 +328,6 @@ export class RegionLayer {
 
 		this.#draw(region);
 		this.#dropGone();
-	}
-
-	#release(isRestored = false): void {
-		const hold = this.#held;
-		if (!hold) return;
-
-		const { link } = hold.drawn;
-
-		this.#held = undefined;
-		if (isRestored) link.input(hold.from);
-		link.hold(undefined);
-		if (hasMoved(hold.from, link.span())) link.change();
 	}
 
 	// A changed value formatter is told by what it says of one time

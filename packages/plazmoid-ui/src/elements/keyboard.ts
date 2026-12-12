@@ -7,7 +7,7 @@ import { focusByPointer } from '#lib/focus-by-pointer.ts';
 import { bindHold } from '#lib/hold.ts';
 import { onLetGo } from '#lib/let-go.ts';
 import { clamp } from '#lib/math.ts';
-import { capturePointer, isInside } from '#lib/pointer-drag.ts';
+import { capturePointer, isInside } from '#lib/pointer.ts';
 import { rovingIndex } from '#lib/roving-grid.ts';
 
 declare global {

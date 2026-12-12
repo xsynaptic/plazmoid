@@ -1,9 +1,10 @@
-import type { ValueAxis } from '#elements/value-gestures.ts';
+import type { DragTravel, LineTravel } from '#elements/value-drag.ts';
 import type { WaveKeyword, WaveMarker } from '#elements/wave-element.ts';
 import type { StripTint, WaveTint } from '#elements/wave-tint-slot.ts';
 import type { BandLevels } from '#lib/band-levels.ts';
 import type { SurfaceFrame } from '#lib/canvas-surface.ts';
 import type { Point } from '#lib/marker-band.ts';
+import type { PressOwner } from '#lib/press-arbiter.ts';
 import type { StripRegions } from '#lib/strip-scene.ts';
 import type { TimeRegions } from '#lib/time-regions.ts';
 import type { Seconds } from '#lib/units.ts';
@@ -45,9 +46,15 @@ interface StripShapes {
 	ticks: Array<{ colour: 'tickMajor' | 'tickMinor'; path: Path2D }>;
 }
 
-interface StripAxis extends ValueAxis {
+interface StripTravel extends DragTravel {
 	startPx: number;
 	topPx: number;
+}
+
+interface StripPress {
+	event: PointerEvent;
+	marker: Seconds | undefined;
+	travel: StripTravel;
 }
 
 export type MarkerRender = (marker: WaveMarker, element: HTMLElement) => void;
@@ -238,8 +245,6 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 
 	#formatSpokenRegion: ((start: Seconds, end: Seconds) => string) | undefined;
 
-	#heldAxis: StripAxis | undefined;
-
 	#laidMarkerStep: number | undefined;
 
 	readonly #markerBand = createMarkerBand<WaveMarker>(
@@ -251,6 +256,8 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 	#peaks: ArrayLike<number> | undefined;
 
 	#peaksRange: readonly [number, number] | undefined;
+
+	#press: StripPress | undefined;
 
 	#preview: Seconds | undefined;
 
@@ -264,7 +271,7 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 
 	/** Viewport x of a time, clamped to the strip */
 	clientXOf(value: Seconds): number {
-		const { startPx, travelPx } = this.#axis();
+		const { startPx, travelPx } = this.#travel();
 
 		return startPx + this.mapping().proportionOf(value) * travelPx;
 	}
@@ -289,7 +296,7 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 	}
 
 	valueFromPoint(clientX: number, _clientY: number): Seconds {
-		const { startPx, travelPx } = this.#axis();
+		const { startPx, travelPx } = this.#travel();
 		const mapping = this.mapping();
 
 		return clamp(
@@ -303,13 +310,14 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 
 		this.#regions = new RegionLayer(
 			{
-				axis: () => this.#axis(),
-				control,
 				element: this,
 				isDisabled: () => this.isDisabled(),
+				keyTarget: (key, from) => this.keyTarget(key, from),
 				layer: requireChild(control, '.pzm-wavestrip-regions', HTMLDivElement),
 				mapping: () => this.mapping(),
 				outside: () => this.#outside(),
+				pressAt: (event) => this.#pressAt(event),
+				presses: () => this.presses(),
 				seek: (event) => {
 					if (this.input(this.valueFromPoint(event.clientX, event.clientY), 'tap')) {
 						this.dispatchEvent(new PzmValueEvent('change', 'tap'));
@@ -331,7 +339,7 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 				this.#placeReadout();
 			},
 			valueAt: (event) =>
-				this.#markerStartAt(event, this.#axis()) ??
+				this.#markerStartAt(event, this.#travel()) ??
 				this.mapping().snap(this.valueFromPoint(event.clientX, event.clientY)),
 		});
 		this.bindGestures(signal, (event) => this.#grab(event));
@@ -382,6 +390,10 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 		}
 	}
 
+	protected override pressOwners(): Array<PressOwner<unknown>> {
+		return this.#regions ? [this.#regions.owner] : [];
+	}
+
 	protected override proportionsChanged(): void {
 		super.proportionsChanged();
 		this.surface()?.invalidate();
@@ -399,14 +411,6 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 
 	protected override usesChild(child: Node): boolean {
 		return child instanceof Element && child.localName === 'pzm-region';
-	}
-
-	// Measured at the press and kept through the drag, since the strip writes before `input` and a read there forces a restyle
-	// The pointer is captured for the drag, so the canvas cannot move under it
-	#axis(): StripAxis {
-		if (this.#heldAxis && this.hasState('dragging')) return this.#heldAxis;
-
-		return this.#measureAxis();
 	}
 
 	#barsPath({ computed, size }: StripFrame): Path2D | undefined {
@@ -432,30 +436,17 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 		if (laid !== undefined && laid !== step) this.renderMarkers();
 	}
 
-	#grab(event: PointerEvent): undefined | ValueAxis {
-		const axis = this.#measureAxis();
-		const marker = this.#markerStartAt(event, axis);
-		const regions = this.#regions;
-
-		this.#heldAxis = axis;
-
-		if (regions?.isHeld() === true) {
-			regions.abandon();
-			return undefined;
-		}
-		if (marker === undefined && regions?.take(event) === true) return undefined;
-
-		const at = (event.clientX - axis.startPx) / axis.travelPx;
+	#grab(event: PointerEvent): LineTravel {
+		const { marker, travel } = this.#pressAt(event);
 		const outside = this.#outside();
-		const grabbed = {
-			fromProportion: clampProportion(at),
-			position: axis.position,
-			travelPx: axis.travelPx,
+
+		return {
+			fromProportion: clampProportion((event.clientX - travel.startPx) / travel.travelPx),
+			jump: marker ?? this.valueFromPoint(event.clientX, event.clientY),
+			...(outside ? { outside } : {}),
+			position: travel.position,
+			travelPx: travel.travelPx,
 		};
-
-		this.input(marker ?? this.valueFromPoint(event.clientX, event.clientY), 'drag');
-
-		return outside ? { ...grabbed, outside } : grabbed;
 	}
 
 	#markerStartAt(
@@ -470,7 +461,7 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 		return index === undefined ? undefined : this.markerList()[index]?.start;
 	}
 
-	#measureAxis(): StripAxis {
+	#measureTravel(): StripTravel {
 		const box = this.canvas.getBoundingClientRect();
 
 		return {
@@ -518,6 +509,17 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 		const at = this.mapping().proportionOf(this.readoutValue());
 
 		this.control.style.setProperty('--_pzm-wavestrip-readout-at', String(at));
+	}
+
+	#pressAt(event: PointerEvent): StripPress {
+		if (this.#press?.event === event) return this.#press;
+
+		const travel = this.#measureTravel();
+		const press = { event, marker: this.#markerStartAt(event, travel), travel };
+
+		this.#press = press;
+
+		return press;
 	}
 
 	#shapesFor(frame: StripFrame): StripShapes {
@@ -582,5 +584,13 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 			peaks: this.#peaks,
 			peaksRange: this.#peaksRange,
 		});
+	}
+
+	// Measured at the press and kept through the drag, since the strip writes before `input` and a read there forces a restyle
+	// The pointer is captured for the drag, so the canvas cannot move under it
+	#travel(): StripTravel {
+		if (this.#press && this.hasState('dragging')) return this.#press.travel;
+
+		return this.#measureTravel();
 	}
 }

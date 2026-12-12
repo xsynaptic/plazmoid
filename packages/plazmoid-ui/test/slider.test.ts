@@ -510,3 +510,43 @@ test('a mouse press keeps a hover readout up until release, shows none it did no
 	pointerAt(control, 'pointerup', { clientX: 130, pointerId: 2, pointerType: 'touch' });
 	expect(slider.value).toBe(40);
 });
+
+test('a press on the groove that disables the slider as it reports ends there', () => {
+	const { control, slider } = mountSlider('min="0" max="300" value="60"');
+	const events = recordEvents(slider);
+
+	layOut(control, new DOMRect(0, 0, 320, 32), new DOMRect(60, 0, 20, 32));
+	slider.addEventListener('input', () => {
+		slider.disabled = true;
+	});
+	pointerAt(control, 'pointerdown', { clientX: 160 });
+	expect([slider.value, slider.dragging]).toEqual([150, false]);
+
+	pointerAt(control, 'pointermove', { clientX: 250 });
+	pointerAt(control, 'pointerup', { clientX: 250 });
+	expect(slider.value).toBe(150);
+	expect(events).toEqual(['input', 'change']);
+});
+
+test('a reveal is reported after the readout it opens or closes', () => {
+	const { control, slider } = mountSlider('min="0" max="300" value="60"');
+	const events: Array<string> = [];
+
+	layOut(control, new DOMRect(0, 0, 320, 32), new DOMRect(60, 0, 20, 32));
+	pointerAt(control, 'pointerdown', { clientX: 70 });
+	for (const type of ['pzm-readout', 'pzm-reveal']) {
+		slider.addEventListener(type, () => {
+			events.push(`${type} ${String(slider.readoutShown.isOpen)}`);
+		});
+	}
+	pointerAt(control, 'pointermove', { clientX: 81 });
+	pointerAt(control, 'pointerup', { clientX: 81 });
+
+	expect(events.filter((event, index) => event !== events[index - 1])).toEqual([
+		'pzm-readout true',
+		'pzm-reveal true',
+		'pzm-readout true',
+		'pzm-readout false',
+		'pzm-reveal false',
+	]);
+});

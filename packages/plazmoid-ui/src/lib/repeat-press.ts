@@ -1,4 +1,4 @@
-import { bindDrag } from '#lib/pointer-drag.ts';
+import type { PressOwner } from '#lib/press-arbiter.ts';
 
 interface RepeatHandlers {
 	press: (event: PointerEvent) => boolean;
@@ -6,12 +6,9 @@ interface RepeatHandlers {
 	step: (steps: number) => boolean;
 }
 
-interface Hold {
+interface RepeatHold {
+	isOver: boolean;
 	timer: ReturnType<typeof setTimeout> | undefined;
-}
-
-export interface RepeatPress {
-	end: () => void;
 }
 
 const repeatDelayMs = 400;
@@ -30,13 +27,13 @@ function repeatMultiplier(heldMs: number): number {
 	return steps;
 }
 
-export function bindRepeatPress(
-	target: HTMLElement,
+export function repeatPress(
+	part: HTMLElement,
 	handlers: RepeatHandlers,
 	signal: AbortSignal,
-): RepeatPress {
-	const repeatAfter = (hold: Hold, delayMs: number, heldMs: number): void => {
-		if (drag.current() !== hold) return;
+): PressOwner<RepeatHold> {
+	const repeatAfter = (hold: RepeatHold, delayMs: number, heldMs: number): void => {
+		if (hold.isOver) return;
 
 		hold.timer = setTimeout(() => {
 			if (handlers.step(repeatMultiplier(heldMs))) {
@@ -44,26 +41,9 @@ export function bindRepeatPress(
 			}
 		}, delayMs);
 	};
-	const drag = bindDrag<Hold>(
-		target,
-		{
-			grab: (event) => (handlers.press(event) ? { timer: undefined } : undefined),
-			release: (hold) => {
-				clearTimeout(hold.timer);
-				handlers.release();
-			},
-			// After the hold is registered, so a step whose `input` disables the control can end it
-			toggle: (isHeld) => {
-				const hold = drag.current();
-
-				if (isHeld && hold && handlers.step(1)) repeatAfter(hold, repeatDelayMs, repeatDelayMs);
-			},
-		},
-		signal,
-	);
 
 	// A long touch would open the callout or the menu over a hold
-	target.addEventListener(
+	part.addEventListener(
 		'contextmenu',
 		(event) => {
 			event.preventDefault();
@@ -71,5 +51,17 @@ export function bindRepeatPress(
 		{ signal },
 	);
 
-	return { end: drag.end };
+	return {
+		grab: (event) => (handlers.press(event) ? { isOver: false, timer: undefined } : undefined),
+		owns: ({ target }) => target instanceof Node && part.contains(target),
+		release: (hold) => {
+			hold.isOver = true;
+			clearTimeout(hold.timer);
+			handlers.release();
+		},
+		// Not in `grab`, so a step whose `input` disables the control finds a registered hold to end
+		start: (hold) => {
+			if (handlers.step(1)) repeatAfter(hold, repeatDelayMs, repeatDelayMs);
+		},
+	};
 }

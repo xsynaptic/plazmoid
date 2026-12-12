@@ -1,4 +1,5 @@
 import type { BoxProbe } from '#lib/check-styles.ts';
+import type { PressOwner } from '#lib/press-arbiter.ts';
 import type { ToggleTravel } from '#lib/toggle-travel.ts';
 
 import { placeChildren, requireChild, template } from '#element/render.ts';
@@ -6,7 +7,6 @@ import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmPositionGroupElement } from '#elements/position-group.ts';
 import { isUnder } from '#elements/radio-group.ts';
 import { dragThresholdPx } from '#lib/drag-step.ts';
-import { bindDrag } from '#lib/pointer-drag.ts';
 import { enabledEnds } from '#lib/positions.ts';
 import { positionAt, travelFrom } from '#lib/toggle-travel.ts';
 
@@ -84,11 +84,6 @@ export class PzmToggle extends PzmPositionGroupElement {
 
 	readonly #well = requireChild(this.control, '.pzm-toggle-well', HTMLSpanElement);
 
-	// Every press is the toggle's own, so the base's slide-off never starts
-	protected override claimPress(): boolean {
-		return true;
-	}
-
 	protected override connect(signal: AbortSignal): void {
 		super.connect(signal);
 		this.bare.addEventListener(
@@ -101,7 +96,6 @@ export class PzmToggle extends PzmPositionGroupElement {
 			},
 			{ signal },
 		);
-		this.#bindCap(signal);
 	}
 
 	protected override isMirrored(child: Node): boolean {
@@ -116,6 +110,10 @@ export class PzmToggle extends PzmPositionGroupElement {
 			copies.filter((copy) => !positions.includes(copy)),
 		);
 		super.placeCopies(positions);
+	}
+
+	protected override pressOwners(): Array<PressOwner<unknown>> {
+		return [this.#capOwner()];
 	}
 
 	protected override render(): void {
@@ -140,39 +138,35 @@ export class PzmToggle extends PzmPositionGroupElement {
 		return renderPosition();
 	}
 
-	#bindCap(signal: AbortSignal): void {
-		bindDrag<CapDrag>(
-			this.control,
-			{
-				grab: (event) => this.#grab(event),
-				lift: (drag, event) => {
-					if (!drag.isPress || drag.isHolding || this.isDisabled()) return;
-					if (!isUnder(this.control, event.clientX, event.clientY)) return;
+	#capOwner(): PressOwner<CapDrag> {
+		return {
+			grab: (event) => this.#grab(event),
+			lift: (drag, event) => {
+				if (!drag.isPress || drag.isHolding || this.isDisabled()) return;
+				if (!isUnder(this.control, event.clientX, event.clientY)) return;
 
-					this.#press(drag.position);
-				},
-				move: (drag, event) => {
-					// A held finger wobbles, and a drag back across halfway would let go
-					if (drag.isHolding || this.isDisabled()) return;
-					const pointer = this.along(event);
-					const moved = Math.abs(pointer - drag.start);
-					if (!drag.hasMoved && moved < drag.thresholdPx) return;
-
-					drag.hasMoved = true;
-					this.toggleState('dragging', true);
-					if (moved >= pressTolerance * drag.thresholdPx) drag.isPress = false;
-					if (this.#slideTo(positionAt(drag.travel, pointer), event.pointerId))
-						drag.isPress = false;
-				},
-				release: (drag) => {
-					delete drag.marked.dataset.pzmActive;
-					this.#draggedTo = undefined;
-					this.toggleState('dragging', false);
-					this.render();
-				},
+				this.#press(drag.position);
 			},
-			signal,
-		);
+			move: (drag, event) => {
+				// A held finger wobbles, and a drag back across halfway would let go
+				if (drag.isHolding || this.isDisabled()) return;
+				const pointer = this.along(event);
+				const moved = Math.abs(pointer - drag.start);
+				if (!drag.hasMoved && moved < drag.thresholdPx) return;
+
+				drag.hasMoved = true;
+				this.toggleState('dragging', true);
+				if (moved >= pressTolerance * drag.thresholdPx) drag.isPress = false;
+				if (this.#slideTo(positionAt(drag.travel, pointer), event.pointerId)) drag.isPress = false;
+			},
+			owns: () => true,
+			release: (drag) => {
+				delete drag.marked.dataset.pzmActive;
+				this.#draggedTo = undefined;
+				this.toggleState('dragging', false);
+				this.render();
+			},
+		};
 	}
 
 	#checkLegends(): void {

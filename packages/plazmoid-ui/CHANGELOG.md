@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.48.0
+
+### Minor Changes
+
+- The XY pad takes `x-key-step`, `y-key-step`, `x-spoken-step` and `y-spoken-step`, and a wavestrip region's keys follow the strip's `key-step`. A second pointer starts nothing while a switch's momentary position or a number box's arrow is held.
+
 ## 0.47.0
 
 ### Minor Changes

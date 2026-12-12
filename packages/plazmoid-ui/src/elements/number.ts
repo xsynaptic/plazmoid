@@ -1,3 +1,5 @@
+import type { PressOwner } from '#lib/press-arbiter.ts';
+
 import { requireChild, template } from '#element/render.ts';
 import { writeText } from '#element/write-text.ts';
 import { PzmValueElement } from '#elements/value-element.ts';
@@ -63,9 +65,7 @@ export class PzmNumber extends PzmValueElement {
 
 	protected connect(signal: AbortSignal): void {
 		this.render();
-		this.bindGestures(signal, () => this.upwardAxis('--_pzm-number-travel'));
-		this.bindArrow(this.#decrement, 'ArrowDown', signal);
-		this.bindArrow(this.#increment, 'ArrowUp', signal);
+		this.bindGestures(signal, () => this.upwardTravel('--_pzm-number-travel'));
 	}
 
 	protected override controlRole(): 'spinbutton' {
@@ -75,6 +75,13 @@ export class PzmNumber extends PzmValueElement {
 	protected draw(): void {
 		this.control.toggleAttribute('data-arrows', this.arrows);
 		writeText(this.#digits, this.valueText);
+	}
+
+	protected override pressOwners(): Array<PressOwner<unknown>> {
+		return this.arrowOwners([
+			[this.#decrement, 'ArrowDown'],
+			[this.#increment, 'ArrowUp'],
+		]);
 	}
 
 	protected override tapTarget(): number | undefined {

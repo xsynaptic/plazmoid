@@ -1,4 +1,4 @@
-import type { ValueAxis } from '#elements/value-gestures.ts';
+import type { LineTravel } from '#elements/value-drag.ts';
 import type { WaveKeyword, WaveMarker } from '#elements/wave-element.ts';
 import type { WaveTint } from '#elements/wave-tint-slot.ts';
 import type { WaveformBands } from '#lib/band-levels.ts';
@@ -465,7 +465,7 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 
 		const zoomTarget = {
 			claim: () => {
-				this.abandonHold();
+				this.presses()?.abandon();
 			},
 			isDisabled: () => this.isDisabled(),
 			isWheelZoom: () => this.wheelZoom,
@@ -664,7 +664,7 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		});
 	}
 
-	#grab(): undefined | ValueAxis {
+	#grab(): LineTravel | undefined {
 		if (this.#zoomGesture?.isPinching() === true) return undefined;
 
 		const drawn = this.#lastDrawn();

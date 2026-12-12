@@ -1,12 +1,14 @@
 import type { Position } from '#lib/positions.ts';
+import type { PressOwner } from '#lib/press-arbiter.ts';
 
 import { placeChildren } from '#element/render.ts';
 import { writeAttribute } from '#element/write-attribute.ts';
 import { PzmFormElement } from '#elements/form-element.ts';
 import { copyNode } from '#lib/copy-node.ts';
 import { bindKeyPress } from '#lib/key-press.ts';
-import { bindDrag, isInside } from '#lib/pointer-drag.ts';
+import { isInside } from '#lib/pointer.ts';
 import { keyTarget, stepFrom } from '#lib/positions.ts';
+import { bindPresses } from '#lib/press-arbiter.ts';
 
 interface Press {
 	boxes: Array<[number, DOMRect]>;
@@ -61,10 +63,6 @@ export abstract class PzmRadioGroupElement extends PzmFormElement {
 		this.options()[index]?.focus();
 	}
 
-	protected claimPress(_index: number, _event: PointerEvent): boolean {
-		return false;
-	}
-
 	protected connect(signal: AbortSignal): void {
 		const group = this.control;
 
@@ -80,7 +78,7 @@ export abstract class PzmRadioGroupElement extends PzmFormElement {
 			},
 			{ signal },
 		);
-		this.#bindPress(group, signal);
+		bindPresses(group, { owners: [...this.pressOwners(), this.#slideOff()] }, signal);
 		bindKeyPress(group, signal);
 		group.addEventListener(
 			'keydown',
@@ -151,6 +149,10 @@ export abstract class PzmRadioGroupElement extends PzmFormElement {
 		});
 	}
 
+	protected pressOwners(): Array<PressOwner<unknown>> {
+		return [];
+	}
+
 	protected refocusAt(index: number): void {
 		if (this.control.matches(':focus-within')) this.options()[index]?.focus();
 	}
@@ -204,44 +206,6 @@ export abstract class PzmRadioGroupElement extends PzmFormElement {
 		return stepFrom(this.positions(), from, { isWrapping: false, step });
 	}
 
-	#bindPress(group: HTMLElement, signal: AbortSignal): void {
-		bindDrag<Press>(
-			group,
-			{
-				grab: (event) => {
-					const index = this.indexOf(event.target);
-					if (index === -1 || this.isDisabled() || this.isOptionDisabled(index)) return;
-					if (this.claimPress(index, event)) return;
-
-					const boxes = this.#optionBoxes();
-
-					this.#markPressed(index);
-
-					return { boxes, index };
-				},
-				lift: (press) => {
-					if (press.index === undefined || this.isDisabled()) return;
-
-					const index = this.releaseTarget(press.index);
-					if (index === undefined) return;
-
-					this.select(index);
-					this.refocusAt(index);
-				},
-				move: (press, event) => {
-					press.index = press.boxes.find(([, box]) =>
-						isInside(box, event.clientX, event.clientY),
-					)?.[0];
-					this.#markPressed(press.index);
-				},
-				release: () => {
-					this.#markPressed(undefined);
-				},
-			},
-			signal,
-		);
-	}
-
 	#copyOptions(copies: Array<Node>): void {
 		const group = this.control;
 		const options = this.options();
@@ -285,5 +249,38 @@ export abstract class PzmRadioGroupElement extends PzmFormElement {
 			options.find((option) => option.tabIndex === 0);
 
 		if (next !== focused) next?.focus();
+	}
+
+	#slideOff(): PressOwner<Press> {
+		return {
+			grab: (event) => {
+				const index = this.indexOf(event.target);
+				if (index === -1 || this.isDisabled() || this.isOptionDisabled(index)) return;
+
+				const boxes = this.#optionBoxes();
+
+				this.#markPressed(index);
+
+				return { boxes, index };
+			},
+			lift: (press) => {
+				if (press.index === undefined || this.isDisabled()) return;
+
+				const index = this.releaseTarget(press.index);
+				if (index === undefined) return;
+
+				this.select(index);
+				this.refocusAt(index);
+			},
+			move: (press, event) => {
+				press.index = press.boxes.find(([, box]) =>
+					isInside(box, event.clientX, event.clientY),
+				)?.[0];
+				this.#markPressed(press.index);
+			},
+			release: () => {
+				this.#markPressed(undefined);
+			},
+		};
 	}
 }
