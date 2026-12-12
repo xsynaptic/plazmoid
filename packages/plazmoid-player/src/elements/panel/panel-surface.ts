@@ -11,7 +11,7 @@ import type { PlayerContext } from '#elements/player-context.ts';
 import { bindSeek } from '#elements/bind-seek.ts';
 import { PlayerPanelControls } from '#elements/panel/panel-controls.ts';
 import { formatSpokenPosition } from '#elements/time-slider/spoken-time.ts';
-import { panelZoomMax, panelZoomMin } from '#view/zoom-levels.ts';
+import { panelZoomLevels } from '#view/zoom-levels.ts';
 import { bindAdjacentWaves } from '#waveform/bind-adjacent-waves.ts';
 import { bindLoadedWaveform } from '#waveform/bind-loaded-waveform.ts';
 import { toPanelMarkers, withTrackStart } from '#waveform/cue-markers.ts';
@@ -32,6 +32,7 @@ const renderSurface = template(
 				spoken-step="1"
 				step="0"
 				wheel-zoom
+				zoom-steps="${panelZoomLevels.join(' ')}"
 				zoomable
 			></pzm-waveform>
 			<p class="pzm-panel-now"></p>
@@ -69,8 +70,6 @@ export function connectPanelSurface(
 			durationSeconds: waveform.max || undefined,
 		});
 	waveform.renderLabel = renderLabel;
-	waveform.zoomMax = panelZoomMax;
-	waveform.zoomMin = panelZoomMin;
 	waveform.addEventListener(
 		'pzm-zoom',
 		() => {
@@ -94,7 +93,7 @@ export function connectPanelSurface(
 		},
 		signal,
 	);
-	bindLoadedWaveform(waveform, store, signal, { showsPending: true });
+	bindLoadedWaveform(waveform, store, signal);
 	bindAdjacentWaves(waveform, store, signal);
 	bindSeek(waveform, store, signal);
 	bindPlayback(waveform, context, signal);

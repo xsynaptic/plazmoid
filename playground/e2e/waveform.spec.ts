@@ -50,11 +50,16 @@ function readPlayhead(waveform: Locator): Promise<string> {
 // Full-scale peaks fill every row but the margins, and half-scale RMS draws a body across about the middle half
 async function fillWaveform(waveform: Locator, rmsSeconds = 0): Promise<void> {
 	await waveform.evaluate((host: HTMLElementTagNameMap['pzm-waveform'], pairs) => {
+		if (!host.source) throw new Error('No source');
+
 		host.style.setProperty('--pzm-waveform-edge-shade', 'initial');
-		host.peaks = {
-			pairsPerSecond: 10,
-			...(pairs > 0 ? { rms: new Int8Array(pairs).fill(64) } : {}),
-			samples: Int8Array.from({ length: 6000 }, (_sample, index) => (index % 2 ? 127 : -128)),
+		host.source = {
+			...host.source,
+			peaks: {
+				pairsPerSecond: 10,
+				...(pairs > 0 ? { rms: new Int8Array(pairs).fill(64) } : {}),
+				samples: Int8Array.from({ length: 6000 }, (_sample, index) => (index % 2 ? 127 : -128)),
+			},
 		};
 	}, rmsSeconds * 10);
 }
@@ -72,18 +77,23 @@ function towardSurface(colour: string, [depth, surface]: [number, number]): stri
 async function bandWaveform(waveform: Locator, rmsSeconds = 0): Promise<void> {
 	await fillWaveform(waveform, rmsSeconds);
 	await waveform.evaluate((host: HTMLElementTagNameMap['pzm-waveform']) => {
+		if (!host.source) throw new Error('No source');
+
 		const levels = new Uint8Array(3000 * 2);
 
 		for (let bandFrame = 0; bandFrame < 3000; bandFrame += 1) {
 			if (bandFrame < 1485) levels[bandFrame * 2] = 250;
 			if (bandFrame >= 1495) levels[bandFrame * 2 + 1] = 250;
 		}
-		host.bands = {
-			bandCount: 2,
-			framesPerSecond: 10,
-			levels,
-			medians: [120, 120],
-			minDecibels: -48,
+		host.source = {
+			...host.source,
+			bands: {
+				bandCount: 2,
+				framesPerSecond: 10,
+				levels,
+				medians: [120, 120],
+				minDecibels: -48,
+			},
 		};
 	});
 }
@@ -197,10 +207,10 @@ test(
 		await test.step('a tint with no medians draws untinted, and draws once they arrive', async () => {
 			await tintWaveform(waveform);
 			await waveform.evaluate((host: HTMLElementTagNameMap['pzm-waveform']) => {
-				const { bands } = host;
-				if (!bands) throw new Error('No bands');
+				const { source } = host;
+				if (!source?.bands) throw new Error('No bands');
 
-				host.bands = { ...bands, medians: [] };
+				host.source = { ...source, bands: { ...source.bands, medians: [] } };
 			});
 
 			const column = await columnAt(canvas, 148.2);
@@ -212,10 +222,10 @@ test(
 				);
 			}).toPass();
 			await waveform.evaluate((host: HTMLElementTagNameMap['pzm-waveform']) => {
-				const { bands } = host;
-				if (!bands) throw new Error('No bands');
+				const { source } = host;
+				if (!source?.bands) throw new Error('No bands');
 
-				host.bands = { ...bands, medians: [120, 120] };
+				host.source = { ...source, bands: { ...source.bands, medians: [120, 120] } };
 			});
 			await expect(async () => {
 				expectPixel(await pixelAt(canvas, column), await layered(canvas, [[bassStop, 1]]));
@@ -368,11 +378,21 @@ test('a next wave tints from its own bands in the adjacent palette, faded by the
 			host.style.setProperty('--pzm-waveform-adjacent-base', 'rgb(128 128 128)');
 			host.style.setProperty('--pzm-waveform-adjacent-tint-palette', `${bass}, ${highs}`);
 			host.nextWave = {
-				bands: { bandCount: 2, framesPerSecond: 10, levels, medians: [120, 120], minDecibels: -48 },
 				durationSeconds: 60,
-				peaks: {
-					pairsPerSecond: 10,
-					samples: Int8Array.from({ length: 1200 }, (_sample, index) => (index % 2 ? 127 : -128)),
+				source: {
+					bands: {
+						bandCount: 2,
+						framesPerSecond: 10,
+						levels,
+						medians: [120, 120],
+						minDecibels: -48,
+					},
+					peaks: {
+						pairsPerSecond: 10,
+						samples: Int8Array.from({ length: 1200 }, (_sample, index) => (index % 2 ? 127 : -128)),
+					},
+					pending: () => [],
+					request: () => [],
 				},
 			};
 			host.value = 299;
@@ -597,16 +617,16 @@ async function openTwins(page: Page, style: string): Promise<void> {
 	);
 }
 
-// A new peaks object with the same seeded data, written in the task that moves the host, so its next frame builds afresh
+// A new source with the same seeded data, written in the task that moves the host, so its next frame builds afresh
 async function writeTwins(
 	page: Page,
 	{ ids, silentFrom = -10, value }: { ids: Array<string>; silentFrom?: number; value: number },
 ): Promise<void> {
 	await page.evaluate(
 		async ([hostIds, at, silent]) => {
-			const peaksFor = (
+			const sourceFor = (
 				seed: number,
-			): NonNullable<HTMLElementTagNameMap['pzm-waveform']['peaks']> => {
+			): NonNullable<HTMLElementTagNameMap['pzm-waveform']['source']> => {
 				let state = seed;
 				const random = (): number => {
 					state = (state * 1_103_515_245 + 12_345) % 2_147_483_648;
@@ -627,15 +647,19 @@ async function writeTwins(
 					rms[pair] = Math.round(level * 60);
 				}
 
-				return { pairsPerSecond: 100, rms, rmsRange: [8, 50], samples };
+				return {
+					peaks: { pairsPerSecond: 100, rms, rmsRange: [8, 50], samples },
+					pending: () => [],
+					request: () => [],
+				};
 			};
 
 			for (const id of hostIds) {
 				const host = document.querySelector<HTMLElementTagNameMap['pzm-waveform']>(`#${id}`);
 				if (!host) throw new Error('No twin');
 
-				host.peaks = peaksFor(7);
-				if (host.nextWave) host.nextWave = { durationSeconds: 60, peaks: peaksFor(11) };
+				host.source = { ...host.source, ...sourceFor(7) };
+				if (host.nextWave) host.nextWave = { durationSeconds: 60, source: sourceFor(11) };
 				host.value = at;
 			}
 			for (let frame = 0; frame < 4; frame += 1) {
@@ -749,8 +773,8 @@ test('kept outline paths follow an in-place write to the peaks, a zoom and an ad
 			const host = document.querySelector<HTMLElementTagNameMap['pzm-waveform']>(`#${id}`);
 			if (!host) throw new Error('No twin');
 
-			host.peaks?.samples.fill(0, 149 * 200, 151 * 200);
-			host.peaks?.rms?.fill(0, 149 * 100, 151 * 100);
+			host.source?.peaks?.samples.fill(0, 149 * 200, 151 * 200);
+			host.source?.peaks?.rms?.fill(0, 149 * 100, 151 * 100);
 			host.repaint();
 			for (let frame = 0; frame < 4; frame += 1) {
 				await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -858,13 +882,18 @@ test('a curved outline passes between the buckets, so a lone peak among lower on
 
 	// Pairs alternate full and a fifth of full scale, and 150 seconds falls on a full one
 	await waveform.evaluate((host: HTMLElementTagNameMap['pzm-waveform']) => {
-		host.peaks = {
-			pairsPerSecond: 10,
-			samples: Float32Array.from({ length: 6000 }, (_sample, index) => {
-				const level = Math.floor(index / 2) % 2 ? 0.2 : 1;
+		if (!host.source) throw new Error('No source');
 
-				return index % 2 ? level : -level;
-			}),
+		host.source = {
+			...host.source,
+			peaks: {
+				pairsPerSecond: 10,
+				samples: Float32Array.from({ length: 6000 }, (_sample, index) => {
+					const level = Math.floor(index / 2) % 2 ? 0.2 : 1;
+
+					return index % 2 ? level : -level;
+				}),
+			},
 		};
 	});
 
@@ -884,19 +913,22 @@ test(
 
 			await waveform.evaluate((host: HTMLElementTagNameMap['pzm-waveform'], rowFraction) => {
 				const canvasElement = host.querySelector('canvas');
-				if (!canvasElement) throw new Error('No canvas');
+				if (!canvasElement || !host.source) throw new Error('No canvas or source');
 
 				const center = canvasElement.height / 2;
 				const edge = Math.floor(canvasElement.height * rowFraction) + 0.25;
 				const amplitude = (center - edge) / (0.94 * center);
 
 				host.style.setProperty('--pzm-waveform-edge-shade', 'initial');
-				host.peaks = {
-					pairsPerSecond: 10,
-					rms: new Float32Array(1490).fill(amplitude),
-					samples: Float32Array.from({ length: 6000 }, (_sample, index) =>
-						index % 2 ? amplitude : -amplitude,
-					),
+				host.source = {
+					...host.source,
+					peaks: {
+						pairsPerSecond: 10,
+						rms: new Float32Array(1490).fill(amplitude),
+						samples: Float32Array.from({ length: 6000 }, (_sample, index) =>
+							index % 2 ? amplitude : -amplitude,
+						),
+					},
 				};
 			}, edgeRow);
 

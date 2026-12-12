@@ -70,11 +70,9 @@ export abstract class PzmWaveElement<
 	}
 
 	set markers(list: Iterable<WaveMarker> | undefined) {
-		this.#written = [...(list ?? [])].map((marker) =>
-			Number.isFinite(marker.start) ? { ...marker } : undefined,
-		);
-		this.#markers = this.#written
-			.filter((marker) => marker !== undefined)
+		this.#markers = [...(list ?? [])]
+			.filter(({ start }) => Number.isFinite(start))
+			.map((marker) => ({ ...marker }))
 			.toSorted((first, second) => first.start - second.start);
 		this.#inRange = undefined;
 		if (!this.isBound()) return;
@@ -121,8 +119,6 @@ export abstract class PzmWaveElement<
 	#markers: Array<WaveMarker> = [];
 
 	#surface: Surface | undefined;
-
-	#written: Array<undefined | WaveMarker> = [];
 
 	override attributeChangedCallback(name: string): void {
 		super.attributeChangedCallback(name);
@@ -189,6 +185,10 @@ export abstract class PzmWaveElement<
 
 	protected abstract isEmpty(): boolean;
 
+	protected markerIndexAt(seconds: Seconds): number {
+		return this.markerList().findLastIndex(({ start }) => start <= seconds);
+	}
+
 	protected markerList(): ReadonlyArray<WaveMarker> {
 		const [low, high] = this.mapping().bounds;
 		if (this.#inRange?.low !== low || this.#inRange.high !== high) {
@@ -203,12 +203,6 @@ export abstract class PzmWaveElement<
 		}
 
 		return this.#inRange.list;
-	}
-
-	protected markerListIndex(writtenIndex: number): number {
-		const marker = this.#written[writtenIndex];
-
-		return marker ? this.markerList().indexOf(marker) : -1;
 	}
 
 	protected markerProportions(): Array<[number, number]> {
@@ -244,7 +238,7 @@ export abstract class PzmWaveElement<
 	}
 
 	protected showCurrentMarker(seconds: number): void {
-		const current = this.markerList().findLast((marker) => marker.start <= seconds);
+		const current = this.markerList()[this.markerIndexAt(seconds)];
 		if (markerKey(current) === markerKey(this.#current)) return;
 
 		this.#current = current;

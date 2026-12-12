@@ -6,7 +6,7 @@ import { createStore } from 'zustand/vanilla';
 import type { PlayerTimeMode, WaveformTheme } from '#types.ts';
 
 import { bindViewPersistence, readStoredView } from '#view/view-persistence.ts';
-import { isPanelZoom, panelZoomDefault, stepPanelZoom } from '#view/zoom-levels.ts';
+import { isPanelZoom, panelZoomDefault } from '#view/zoom-levels.ts';
 
 // Property syntax so an element can select one action without tripping `unbound-method`
 interface ViewActions {
@@ -20,7 +20,6 @@ interface ViewActions {
 	togglePanel: () => void;
 	toggleTimeMode: () => void;
 	toggleTray: () => void;
-	zoomPanel: (steps: number) => void;
 }
 
 export interface ViewState {
@@ -61,12 +60,6 @@ const initialViewState: ViewState = {
 export function createViewStore(options: ViewStoreOptions): ViewStoreApi {
 	const waveformThemes = options.waveformThemes ?? [];
 	const store = createStore<ViewStore>()((set, get) => {
-		function applyPanelZoom(panelPxPerSecond: number): void {
-			if (get().panelPxPerSecond === panelPxPerSecond) return;
-
-			set({ panelPxPerSecond });
-		}
-
 		return {
 			...initialViewState,
 			...readStoredView(options.storage),
@@ -82,7 +75,9 @@ export function createViewStore(options: ViewStoreOptions): ViewStoreApi {
 				set({ isPanelOpen: isOpen });
 			},
 			setPanelZoom: (pxPerSecond) => {
-				if (isPanelZoom(pxPerSecond)) applyPanelZoom(pxPerSecond);
+				if (get().panelPxPerSecond === pxPerSecond || !isPanelZoom(pxPerSecond)) return;
+
+				set({ panelPxPerSecond: pxPerSecond });
 			},
 
 			// Unrounded, since a cue point can start inside a second
@@ -127,10 +122,6 @@ export function createViewStore(options: ViewStoreOptions): ViewStoreApi {
 			waveformTheme: listedTheme(options.waveformTheme, waveformThemes),
 
 			waveformThemes,
-
-			zoomPanel: (steps) => {
-				applyPanelZoom(stepPanelZoom(get().panelPxPerSecond, steps));
-			},
 		};
 	});
 

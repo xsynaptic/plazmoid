@@ -38,8 +38,12 @@
 	contain: var(--_pzm-overlay-scrub-contain, none);
 }
 
-.pzm-cue-label[data-above] {
+.pzm-wavestrip-readout[data-pzm-placement='above'] {
 	visibility: var(--_pzm-cue-above-visibility,);
+}
+
+.pzm-progress-strip [data-pzm-editing] {
+	--_pzm-cue-above-visibility: visible;
 }
 
 /* The deck takes its full height, the waveform at its cap; the cover gets the rest up to full width, spare height falls below */

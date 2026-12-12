@@ -1,4 +1,6 @@
-import type { PzmWaveform, PzmWavestrip } from '@xsynaptic/plazmoid-ui';
+import type { PzmWaveform, PzmWavestrip, StripReadout } from '@xsynaptic/plazmoid-ui';
+
+import { writeText } from '@xsynaptic/plazmoid-ui/element';
 
 type Marker = PzmWavestrip['markers'][number];
 
@@ -54,6 +56,24 @@ function drawHotCue(marker: Marker, element: HTMLElement): void {
 	element.replaceChildren(badge);
 }
 
+function drawCueReadout(
+	wavestrip: PzmWavestrip,
+	{ marker, seconds }: StripReadout,
+	element: HTMLElement,
+): void {
+	if (!element.hasChildNodes()) {
+		const name = document.createElement('span');
+
+		name.style.cssText = 'margin-inline-start: 0.6em; opacity: 0.65';
+		element.append(document.createElement('span'), name);
+	}
+
+	const [time, name] = element.children;
+
+	if (time) writeText(time, wavestrip.formatClock(seconds));
+	if (name) writeText(name, marker?.label ?? '');
+}
+
 for (const control of document.querySelectorAll<PzmWaveform | PzmWavestrip>(
 	':is(pzm-waveform, pzm-wavestrip)[data-markers]',
 )) {
@@ -68,4 +88,12 @@ for (const wavestrip of document.querySelectorAll<PzmWavestrip>(
 	'pzm-wavestrip[data-marker-shapes]',
 )) {
 	wavestrip.renderMarker = drawHotCue;
+}
+
+for (const wavestrip of document.querySelectorAll<PzmWavestrip>(
+	'pzm-wavestrip[data-lane-readout]',
+)) {
+	wavestrip.renderReadout = (shown, element) => {
+		drawCueReadout(wavestrip, shown, element);
+	};
 }

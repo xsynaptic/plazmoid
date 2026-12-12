@@ -86,9 +86,10 @@ describe('<pzm-scope>', () => {
 
 		const waveform = await traced(part);
 
-		expect(waveform.peaks?.pairsPerSecond).toBe(100);
-		expect(waveform.peaks?.rms).toHaveLength(20_000);
-		expect(waveform.bands?.medians).toEqual([180, 140, 100]);
+		expect(waveform.hidePending).toBe(true);
+		expect(waveform.source?.peaks?.pairsPerSecond).toBe(100);
+		expect(waveform.source?.peaks?.rms).toHaveLength(20_000);
+		expect(waveform.source?.bands?.medians).toEqual([180, 140, 100]);
 	});
 
 	test('a press stops the trace at once where the theme runs no fade', async () => {

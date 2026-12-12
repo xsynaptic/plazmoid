@@ -19,7 +19,9 @@ function strip(): void {
 			},
 		});
 	}
+}
 
+export function stripAnchors(): void {
 	const isSupported = CSS.supports.bind(CSS);
 
 	CSS.supports = (query: string, value?: string) =>
@@ -27,11 +29,20 @@ function strip(): void {
 		(value === undefined ? isSupported(query) : isSupported(query, value));
 }
 
+export function stripPopovers(): void {
+	for (const name of ['hidePopover', 'showPopover', 'togglePopover'] as const) {
+		Reflect.deleteProperty(HTMLElement.prototype, name);
+	}
+}
+
 // The stripped project loads every page without what the library's old-browser guards stand in for
 export const test = base.extend<{ stripped: undefined }>({
 	stripped: [
 		async ({ page }, use, testInfo) => {
-			if (testInfo.project.name === strippedProject) await page.addInitScript(strip);
+			if (testInfo.project.name === strippedProject) {
+				await page.addInitScript(strip);
+				await page.addInitScript(stripAnchors);
+			}
 			await use(undefined);
 		},
 		{ auto: true },

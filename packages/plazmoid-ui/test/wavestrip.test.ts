@@ -1,8 +1,9 @@
 import { afterEach, assert, expect, test, vi } from 'vitest';
 
-import type { PzmWavestrip } from '#elements/wavestrip.ts';
+import type { StripReadout } from '#elements/wavestrip.ts';
 
 import '#define/wavestrip.ts';
+import { PzmWavestrip } from '#elements/wavestrip.ts';
 import { formatClock } from '#lib/clock.ts';
 
 import { FakeResizeObserver, installCanvasFakes } from './canvas-fakes.ts';
@@ -176,7 +177,7 @@ test.each([
 	midPointerAt(control, 'pointermove', { clientX: 75, pointerType: 'mouse', ...init });
 
 	expect(readoutText(control)).toBe('');
-	expect(control.style.getPropertyValue('--_pzm-wavestrip-readout-at')).toBe('0');
+	expect(control.style.getPropertyValue('--_pzm-wavestrip-readout-at')).toBe('');
 });
 
 test('a disabled strip still reads out under a mouse, and a press moves nothing', () => {
@@ -295,12 +296,18 @@ test('a marker sits at its proportion between the bounds', async () => {
 	expect(region?.style.getPropertyValue('--_pzm-marker-to')).toBe('0.75');
 });
 
-test('the band holds one part per marker in the order `markers` reads back', async () => {
+test('the band holds one part per marker inside the bounds, in the order `markers` reads back', async () => {
 	installCanvasFakes();
 
 	const { control, wavestrip } = mountWavestrip('min="30" max="330" step="0" value="50"');
 
-	wavestrip.markers = [{ start: 200 }, { end: 150, start: 100 }, { start: 50 }];
+	wavestrip.markers = [
+		{ start: 200 },
+		{ start: NaN },
+		{ start: 10 },
+		{ end: 150, start: 100 },
+		{ start: 50 },
+	];
 	await nextTask();
 
 	expect(
@@ -313,37 +320,6 @@ test('the band holds one part per marker in the order `markers` reads back', asy
 		['pzm-wavestrip-region', 100],
 		['pzm-wavestrip-marker', 200],
 	]);
-});
-
-test('a marker part is found by its index in the list as written, and none is found outside the bounds', async () => {
-	installCanvasFakes();
-
-	const { wavestrip } = mountWavestrip('min="30" max="330" step="0" value="50"');
-
-	wavestrip.markers = [
-		{ start: 200 },
-		{ start: NaN },
-		{ start: 10 },
-		{ end: 150, start: 100 },
-		{ start: 50 },
-	];
-	await nextTask();
-
-	const fromOf = (index: number): number | undefined => {
-		const part = wavestrip.markerPart(index);
-
-		return part && Number(part.style.getPropertyValue('--_pzm-marker-from')) * 300 + 30;
-	};
-
-	expect([0, 1, 2, 3, 4, 5].map((index) => fromOf(index))).toEqual([
-		200,
-		undefined,
-		undefined,
-		100,
-		50,
-		undefined,
-	]);
-	expect(wavestrip.markerPart(3)?.className).toBe('pzm-wavestrip-region');
 });
 
 test('a value write leaves the marker parts as they were built', async () => {
@@ -753,6 +729,210 @@ test('typed entry drops a hover, and a pointer moving while it is open brings no
 	);
 
 	expect(readoutAt(control)).toBe('0.1');
+});
+
+function mountReadout(attributes = ''): {
+	bubble: HTMLElement;
+	control: HTMLElement;
+	hover: (clientX: number) => void;
+	isOpen: () => boolean;
+	shown: Array<StripReadout>;
+	text: HTMLElement;
+	wavestrip: PzmWavestrip;
+} {
+	const { control, wavestrip } = mountWavestrip(
+		`readout ${attributes} min="30" max="330" step="0" value="60"`,
+	);
+	const bubble = control.querySelector<HTMLElement>('.pzm-wavestrip-readout');
+	const text = bubble?.querySelector('span');
+	const shown: Array<StripReadout> = [];
+	assert(bubble && text, 'The wavestrip has no readout');
+
+	const didToggle = vi.spyOn(bubble, 'togglePopover');
+
+	wavestrip.renderReadout = (readout, element) => {
+		shown.push(readout);
+		element.textContent = `${String(readout.seconds)} ${readout.marker?.label ?? ''}`;
+	};
+
+	return {
+		bubble,
+		control,
+		hover: (clientX) => {
+			midPointerAt(control, 'pointermove', { clientX, pointerType: 'mouse' });
+		},
+		isOpen: () => didToggle.mock.lastCall?.[0] === true,
+		shown,
+		text,
+		wavestrip,
+	};
+}
+
+test('renderReadout draws the open readout in place of its text, once per change of time, marker or markers', () => {
+	installCanvasFakes();
+
+	const { control, hover, shown, text, wavestrip } = mountReadout();
+
+	wavestrip.value = 70;
+	expect(shown).toEqual([]);
+
+	hover(75);
+	wavestrip.value = 80;
+	expect(shown).toEqual([{ marker: undefined, seconds: 105 }]);
+	expect(text.textContent).toBe('105 ');
+
+	wavestrip.markers = [{ label: 'Intro', start: 90 }];
+	expect(text.textContent).toBe('105 Intro');
+	expect(shown).toHaveLength(2);
+
+	midPointerAt(control, 'pointerleave', { pointerType: 'mouse' });
+	wavestrip.value = 90;
+	expect(shown).toHaveLength(2);
+});
+
+test('renderReadout set before the tag upgrades draws the readout', () => {
+	installCanvasFakes();
+	document.body.innerHTML = '<pzm-late-strip readout max="300"></pzm-late-strip>';
+
+	const late = document.querySelector<PzmWavestrip>('pzm-late-strip');
+	assert(late, 'The element was not parsed');
+
+	late.renderReadout = (_shown, element) => {
+		element.textContent = 'Drawn';
+	};
+	customElements.define('pzm-late-strip', class extends PzmWavestrip {});
+
+	const control = late.querySelector<HTMLElement>('.pzm-wavestrip');
+	assert(control, 'The strip was not drawn');
+
+	midPointerAt(control, 'pointermove', { clientX: 0, pointerType: 'mouse' });
+	expect(readoutText(control)).toBe('Drawn');
+});
+
+test('the marker renderReadout is handed is a copy', () => {
+	installCanvasFakes();
+
+	const { hover, shown, wavestrip } = mountReadout();
+
+	wavestrip.markers = [{ label: 'Intro', start: 90 }];
+	hover(75);
+
+	const [readout] = shown;
+	assert(readout?.marker, 'No marker covers the time');
+	readout.marker.label = 'Changed';
+
+	expect(wavestrip.markers[0]?.label).toBe('Intro');
+});
+
+test('setting another renderReadout or none empties its element, and the same one again keeps it', () => {
+	installCanvasFakes();
+
+	const { hover, shown, text, wavestrip } = mountReadout();
+
+	hover(75);
+
+	const first = wavestrip.renderReadout;
+
+	wavestrip.renderReadout = first;
+	expect(text.textContent).toBe('105 ');
+	expect(shown).toHaveLength(1);
+
+	let found: string | undefined;
+
+	wavestrip.renderReadout = (_shown, element) => {
+		found = element.textContent;
+		element.append(document.createElement('b'), 'Drawn');
+	};
+	expect([found, text.textContent]).toEqual(['', 'Drawn']);
+
+	wavestrip.renderReadout = undefined;
+	expect(text.getHTML()).toBe('1:45');
+});
+
+test('a renderReadout that leaves its element without text shows no readout', () => {
+	installCanvasFakes();
+
+	const { hover, isOpen, wavestrip } = mountReadout();
+
+	wavestrip.renderReadout = ({ seconds }, element) => {
+		element.textContent = seconds > 120 ? 'Late' : '';
+	};
+	hover(75);
+	expect(isOpen()).toBe(false);
+
+	hover(150);
+	expect(isOpen()).toBe(true);
+});
+
+test('pzm-readout fires before renderReadout fills the element, and the readout opens after both', () => {
+	installCanvasFakes();
+
+	const { hover, isOpen, text, wavestrip } = mountReadout();
+	const order: Array<string> = [];
+	const note = (step: string): void => {
+		order.push(`${step} ${text.textContent} ${String(isOpen())}`);
+	};
+
+	wavestrip.addEventListener('pzm-readout', () => {
+		note('event');
+	});
+	wavestrip.renderReadout = (_shown, element) => {
+		note('draw');
+		element.textContent = 'Drawn';
+	};
+	hover(75);
+	note('after');
+
+	expect(order).toEqual(['event  false', 'draw  false', 'after Drawn true']);
+});
+
+test('in its lane the readout takes the lane of the covering marker, follows a markers write, and is at the top one over a region', async () => {
+	installCanvasFakes();
+
+	const { bubble, control, hover, wavestrip } = mountReadout('readout-placement="lane"');
+	const band = control.querySelector<HTMLElement>('.pzm-wavestrip-markers');
+	const lane = (): string => bubble.style.getPropertyValue('--_pzm-wavestrip-readout-lane');
+	assert(band, 'The wavestrip has no marker band');
+
+	vi.spyOn(band, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 300, 48));
+	band.style.setProperty('--_pzm-marker-step', '4px');
+	hover(75);
+	expect([bubble.dataset.pzmPlacement, lane()]).toEqual(['lane', '0']);
+
+	wavestrip.markers = [{ start: 90 }, { start: 91 }, { start: 200 }, { end: 260, start: 201 }];
+	await nextTask();
+	expect(lane()).toBe('1');
+
+	hover(180);
+	expect(lane()).toBe('0');
+});
+
+test("a touch's readout and typed entry stay above the strip whatever the placement, and nothing moves one that has closed", () => {
+	installCanvasFakes();
+
+	const { bubble, control, hover, shown, wavestrip } = mountReadout('readout-placement="lane"');
+	const canvas = control.querySelector('canvas');
+	assert(canvas, 'The wavestrip has no canvas');
+
+	midPointerAt(control, 'pointerdown', { clientX: 75, pointerType: 'touch' });
+	midPointerAt(control, 'pointermove', { clientX: 150, pointerType: 'touch' });
+	expect(bubble.dataset.pzmPlacement).toBe('above');
+
+	midPointerAt(control, 'pointerup', { clientX: 150, pointerType: 'touch' });
+	wavestrip.value = 300;
+	expect([readoutAt(control), bubble.dataset.pzmPlacement]).toEqual(['0.5', 'above']);
+
+	hover(75);
+	expect(bubble.dataset.pzmPlacement).toBe('lane');
+
+	const drawn = shown.length;
+
+	canvas.dispatchEvent(
+		new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }),
+	);
+	wavestrip.value = 90;
+	expect([readoutAt(control), bubble.dataset.pzmPlacement]).toEqual(['0.2', 'above']);
+	expect(shown).toHaveLength(drawn);
 });
 
 function scrubKey(target: HTMLElement, type: string, key: string): void {

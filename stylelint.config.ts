@@ -28,7 +28,7 @@ const aboveFloor = {
 		'/^contain-intrinsic-(block-)?size$/': anyValue,
 		// Prefixed at build
 		'/^mask(-composite|-image|-repeat)?$/': anyValue,
-		// A readout stays shut without anchor positioning, and typed entry with it
+		// Typed entry stays shut without anchor positioning, and every readout but the wavestrip's
 		'/^position-(area|try-fallbacks)$/': anyValue,
 		// Safari keeps the platform scrollbar on the queue and overlay lists
 		'/^scrollbar-(color|width)$/': anyValue,
@@ -44,7 +44,7 @@ const aboveFloor = {
 	ignoreSelectors: [
 		// Flattened at build
 		'nesting',
-		// A readout stays shut
+		// Every readout but the wavestrip's stays shut
 		'popover-open',
 	],
 };

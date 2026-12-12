@@ -1,3 +1,5 @@
+import type { PeaksSource } from '@xsynaptic/plazmoid-ui';
+
 import { getByRole } from '@testing-library/dom';
 import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 import { formatVersion } from '@xsynaptic/plazmoid-wavedata';
@@ -38,6 +40,13 @@ async function openPanel({ part, view }: ReturnType<typeof mountPanel>): Promise
 
 		return waveform;
 	});
+}
+
+function previousSource(waveform: PzmWaveform): PeaksSource {
+	const source = waveform.previousWave?.source;
+	assert(source, 'The previous wave has no source');
+
+	return source;
 }
 
 function nextLabel(waveform: PzmWaveform): string | undefined {
@@ -89,15 +98,15 @@ describe('<pzm-panel>', () => {
 		const { urls } = stubWavedataFetch(offline);
 		const mounted = mountPanel();
 		const waveform = await openPanel(mounted);
-		const { peaks } = waveform;
+		const peaks = waveform.source?.peaks;
 
-		mounted.view.getState().zoomPanel(1);
-		expect(waveform.peaks).toBe(peaks);
+		mounted.view.getState().setPanelZoom(105);
+		expect(waveform.source?.peaks).toBe(peaks);
 
 		mounted.store.getState().next();
-		expect(waveform.peaks).not.toBe(peaks);
+		expect(waveform.source?.peaks).not.toBe(peaks);
 
-		void waveform.requestPeaks?.(0, 1);
+		void waveform.source?.request(0, 1);
 		expect(urls()).toStrictEqual(['https://files.test/waveform/b.wavedata']);
 	});
 
@@ -141,7 +150,7 @@ describe('<pzm-panel>', () => {
 		expect(nextLabel(waveform)).toBe('Forest Signal - Mix queued-second');
 		expect(waveform.previousWave).toBeUndefined();
 
-		void waveform.nextWave?.requestPeaks?.(0, 1);
+		void waveform.nextWave?.source?.request(0, 1);
 		expect(urls()).toContain('https://files.test/waveform/queued-second.wavedata');
 
 		const [first = '', second = '', third = ''] = mounted.store
@@ -150,6 +159,31 @@ describe('<pzm-panel>', () => {
 
 		mounted.store.getState().setQueueOrder([first, third, second]);
 		expect(nextLabel(waveform)).toBe('Forest Signal - Mix queued-third');
+	});
+
+	test('draws the next track as pending until its detail arrives', async () => {
+		const { promise: unsettled } = Promise.withResolvers<never>();
+
+		stubWavedataFetch(offline);
+		const mounted = mount('pzm-panel');
+
+		mounted.store.getState().configure({
+			urls: {
+				detail: () => unsettled,
+				stream: () => unsettled,
+			},
+		});
+		mounted.store.getState().playQueue(
+			['waited-now', 'waited-next'].map((trackId) => sampleTrack(trackId, { durationMs: 200_000 })),
+			'waited-now',
+		);
+
+		const waveform = await openPanel(mounted);
+
+		expect(waveform.nextWave?.source?.pending(0, 10)).toEqual([[0, 200]]);
+
+		landDetail(mounted.store, 'waited-next', { waveform: sampleWaveform('waited-next') });
+		expect(waveform.nextWave?.source?.pending(0, 10)).toEqual([[0, 81.92]]);
 	});
 
 	test('names a cued track by its first cue when that cue starts at 0, not by the track', async () => {
@@ -212,13 +246,19 @@ describe('<pzm-panel>', () => {
 		}
 
 		const waveform = await openPanel(mounted);
-		const { peaks } = waveform;
+		const peaks = waveform.source?.peaks;
 
-		expect(waveform.previousWave?.peaks).toBeUndefined();
+		expect(waveform.previousWave?.source?.peaks).toBeUndefined();
 
 		mounted.store.getState().next();
-		expect(waveform.previousWave?.peaks).toBe(peaks);
-		expect(waveform.previousWave?.requestPeaks).toBeUndefined();
+
+		const source = previousSource(waveform);
+		const asked = urls();
+
+		expect(source.peaks).toBe(peaks);
+		void source.request(0, 200);
+		expect(urls()).toStrictEqual(asked);
+		expect(source.pending(0, 200)).toEqual([]);
 		expect(urls().filter((url) => url.includes('behind-unseen'))).toStrictEqual([]);
 	});
 
@@ -239,18 +279,19 @@ describe('<pzm-panel>', () => {
 
 		const waveform = await openPanel(mounted);
 
-		void waveform.requestPeaks?.(0, 10);
+		void waveform.source?.request(0, 10);
 		mounted.store.getState().next();
-		const crossed = waveform.previousWave;
 
-		expect(crossed?.pending).toBeUndefined();
+		const crossed = previousSource(waveform);
+		const landing = crossed.request(0, 10);
+
+		expect(landing).toBeInstanceOf(Promise);
+		expect(crossed.request(0, 10)).toBe(landing);
 
 		land(chunkOf(7));
-		await vi.waitFor(() => {
-			expect(waveform.previousWave).not.toBe(crossed);
-		});
-		expect(waveform.previousWave?.peaks?.samples[0]).toBe(7);
-		expect(waveform.previousWave?.pending).toBeUndefined();
+		await landing;
+		expect(crossed.peaks?.samples[0]).toBe(7);
+		expect(crossed.request(0, 10)).toBeUndefined();
 	});
 
 	test('tints both neighbours with their own bands', async () => {
@@ -273,9 +314,9 @@ describe('<pzm-panel>', () => {
 		const waveform = await openPanel(mounted);
 
 		mounted.store.getState().next();
-		expect(waveform.previousWave?.bands?.medians).toEqual([180, 140, 100]);
-		expect(waveform.nextWave?.bands?.medians).toEqual([170, 130, 90]);
-		expect(waveform.bands).toBeUndefined();
+		expect(waveform.previousWave?.source?.bands?.medians).toEqual([180, 140, 100]);
+		expect(waveform.nextWave?.source?.bands?.medians).toEqual([170, 130, 90]);
+		expect(waveform.source?.bands).toBeUndefined();
 	});
 
 	test('keeps the shown reader through two reorders, so the track behind still draws after the next', async () => {
@@ -292,14 +333,14 @@ describe('<pzm-panel>', () => {
 		}
 
 		const waveform = await openPanel(mounted);
-		const { peaks } = waveform;
+		const peaks = waveform.source?.peaks;
 		const [now, b, c, d] = mounted.store.getState().queue.map(({ queueId }) => queueId);
 		assert(now && b && c && d, 'The queue lost a track');
 
 		mounted.store.getState().setQueueOrder([now, c, b, d]);
 		mounted.store.getState().setQueueOrder([now, d, b, c]);
 		mounted.store.getState().next();
-		expect(waveform.previousWave?.peaks).toBe(peaks);
+		expect(waveform.previousWave?.source?.peaks).toBe(peaks);
 	});
 
 	test('opens no reader for a descriptor of a format version it does not know', async () => {
@@ -313,8 +354,7 @@ describe('<pzm-panel>', () => {
 
 		const waveform = await openPanel(mounted);
 
-		expect(waveform.peaks).toBeUndefined();
-		expect(waveform.requestPeaks).toBeUndefined();
+		expect(waveform.source).toBeUndefined();
 		expect(urls()).toStrictEqual([]);
 	});
 
@@ -328,8 +368,7 @@ describe('<pzm-panel>', () => {
 
 		const waveform = await openPanel(mounted);
 
-		expect(waveform.peaks).toBeUndefined();
-		expect(waveform.requestPeaks).toBeUndefined();
+		expect(waveform.source).toBeUndefined();
 		expect(urls()).toStrictEqual([]);
 	});
 
@@ -338,30 +377,30 @@ describe('<pzm-panel>', () => {
 		const { chunkRequests } = stubWavedataFetch(() => (responses.shift() ?? offline)());
 
 		const waveform = await openPanel(mountPanel());
-		const request = await vi.waitFor(() => {
-			if (!waveform.requestPeaks) throw new Error('The peaks have not opened yet');
+		const source = await vi.waitFor(() => {
+			if (!waveform.source) throw new Error('The peaks have not opened yet');
 
-			return waveform.requestPeaks;
+			return waveform.source;
 		});
 		const settled = vi.fn();
 
 		vi.useFakeTimers({ toFake: ['clearTimeout', 'setTimeout'] });
 
-		void Promise.resolve(request(0, 10)).then(settled);
+		void Promise.resolve(source.request(0, 10)).then(settled);
 		await vi.advanceTimersByTimeAsync(0);
 		expect(settled).not.toHaveBeenCalled();
-		expect(waveform.pending).toEqual([[0, 81.92]]);
+		expect(source.pending(0, 10)).toEqual([[0, 81.92]]);
 
 		await vi.runOnlyPendingTimersAsync();
 		expect(settled).toHaveBeenCalledOnce();
 		expect(chunkRequests()).toBe(1);
 
-		await request(0, 10);
+		await source.request(0, 10);
 		expect(chunkRequests()).toBe(2);
-		expect(waveform.peaks?.samples[0]).toBe(7);
+		expect(waveform.source?.peaks?.samples[0]).toBe(7);
 
-		void request(0, 10);
-		expect(waveform.pending).toEqual([]);
+		void source.request(0, 10);
+		expect(source.pending(0, 10)).toEqual([]);
 	});
 
 	test('closes and reports the failure when its surface fails to arrive', async () => {
@@ -397,10 +436,10 @@ describe('<pzm-panel>', () => {
 
 		const waveform = await openPanel(mounted);
 
-		expect(waveform.bands).toMatchObject({ bandCount: 3, framesPerSecond: 25 });
-		expect(waveform.bands?.medians).toEqual([180, 140, 100]);
-		expect(waveform.peaks?.rms).toHaveLength(20_000);
-		expect(waveform.peaks?.rmsRange).toEqual([0, 128]);
+		expect(waveform.source?.bands).toMatchObject({ bandCount: 3, framesPerSecond: 25 });
+		expect(waveform.source?.bands?.medians).toEqual([180, 140, 100]);
+		expect(waveform.source?.peaks?.rms).toHaveLength(20_000);
+		expect(waveform.source?.peaks?.rmsRange).toEqual([0, 128]);
 	});
 
 	test('seeks once to where the waveform commits, and names the group and its slider', async () => {

@@ -1,4 +1,4 @@
-import { clamp } from '#lib/math.ts';
+import { clamp, roundTo } from '#lib/math.ts';
 import { capturePointer } from '#lib/pointer.ts';
 
 interface Pinch {
@@ -10,13 +10,17 @@ interface Pinch {
 interface ZoomTarget {
 	isDisabled: () => boolean;
 	isZoomable: () => boolean;
-	zoom: () => number;
-	zoomTo: (target: number) => void;
 }
 
 interface ZoomOptions extends ZoomTarget {
 	claim: () => void;
 	isWheelZoom: () => boolean;
+	zoom: () => number;
+	zoomTo: (target: number) => void;
+}
+
+interface ZoomKeyOptions extends ZoomTarget {
+	stepZoom: (steps: number) => void;
 }
 
 interface Touches {
@@ -37,6 +41,8 @@ const wheelCapPx = 25;
 
 const minSpanPx = 16;
 
+const zoomPlaces = 2;
+
 const zoomKeys = new Map([
 	['+', 1],
 	['-', -1],
@@ -44,6 +50,32 @@ const zoomKeys = new Map([
 ]);
 
 export const zoomKeyFactor = Math.exp(wheelCapPx * wheelRate);
+
+export function settleZoom(target: number, [min, max]: [number, number]): number {
+	return roundTo(clamp(target, min, max), zoomPlaces);
+}
+
+export function steppedZoom(
+	zoom: number,
+	steps: number,
+	{ bounds, levels }: { bounds: [number, number]; levels?: ReadonlyArray<number> | undefined },
+): number | undefined {
+	const from = roundTo(zoom, zoomPlaces);
+	const target = levels ? nextLevel(from, steps, levels) : from * zoomKeyFactor ** steps;
+	const settled = settleZoom(target, bounds);
+
+	return (settled - from) * steps > 0 ? settled : undefined;
+}
+
+function nextLevel(from: number, steps: number, levels: ReadonlyArray<number>): number {
+	const rounded = levels.map((level) => roundTo(level, zoomPlaces));
+	const ahead =
+		steps > 0
+			? rounded.filter((level) => level > from)
+			: rounded.filter((level) => level < from).toReversed();
+
+	return ahead[Math.min(ahead.length, Math.abs(steps)) - 1] ?? from;
+}
 
 export function wheelFactor(deltaY: number, deltaMode: number): number {
 	const pixels = deltaMode === pixelMode ? deltaY : deltaY * linePx;
@@ -188,18 +220,22 @@ export function bindZoom(
 	return { isPinching, sync };
 }
 
-export function bindZoomKeys(control: HTMLElement, target: ZoomTarget, signal: AbortSignal): void {
+export function bindZoomKeys(
+	control: HTMLElement,
+	options: ZoomKeyOptions,
+	signal: AbortSignal,
+): void {
 	control.addEventListener(
 		'keydown',
 		(event) => {
-			if (!target.isZoomable() || target.isDisabled() || event.target !== control) return;
+			if (!options.isZoomable() || options.isDisabled() || event.target !== control) return;
 			if (event.ctrlKey || event.metaKey || event.altKey) return;
 
 			const direction = zoomKeys.get(event.key);
 			if (direction === undefined) return;
 
 			event.preventDefault();
-			target.zoomTo(target.zoom() * zoomKeyFactor ** direction);
+			options.stepZoom(direction);
 		},
 		{ signal },
 	);

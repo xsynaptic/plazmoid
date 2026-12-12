@@ -1,8 +1,9 @@
 import type { CuePoint } from '@xsynaptic/plazmoid-core';
+import type { MockInstance } from 'vitest';
 
 import { PzmWavestrip } from '@xsynaptic/plazmoid-ui';
 import { formatVersion } from '@xsynaptic/plazmoid-wavedata';
-import { afterEach, assert, describe, expect, test, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { landDetail, mount, sampleTrack } from '#test/mount.ts';
 import { sampleWaveform } from '#test/wavedata.ts';
@@ -36,21 +37,45 @@ function mountSlider(options: {
 	};
 }
 
-function show(strip: PzmWavestrip, seconds: number | undefined, pointerType?: string): void {
-	vi.spyOn(strip, 'pointerType', 'get').mockReturnValue(pointerType);
-	vi.spyOn(strip, 'readoutShown', 'get').mockReturnValue({
-		isOpen: seconds !== undefined,
-		value: seconds,
-	});
-	strip.dispatchEvent(new Event('pzm-readout'));
+function boxCanvas(strip: PzmWavestrip): HTMLElement {
+	const control = strip.querySelector<HTMLElement>('.pzm-wavestrip');
+	const canvas = strip.querySelector('canvas');
+	assert(control && canvas, 'The strip is not drawn');
+
+	vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(
+		DOMRect.fromRect({ height: 40, width: strip.max }),
+	);
+
+	return control;
 }
 
+function pointAt(
+	strip: PzmWavestrip,
+	[type, pointerType]: [string, 'mouse' | 'touch'],
+	seconds: number,
+): void {
+	boxCanvas(strip).dispatchEvent(
+		new PointerEvent(type, {
+			bubbles: true,
+			button: 0,
+			clientX: seconds,
+			clientY: 30,
+			pointerId: 1,
+			pointerType,
+		}),
+	);
+}
+
+let toggle: MockInstance<HTMLElement['togglePopover']>;
+
 function readout(part: HTMLElement): string | undefined {
-	const label = part.querySelector<HTMLSpanElement>('.pzm-cue-label');
+	const bubble = part.querySelector('.pzm-wavestrip-readout');
+	const { calls, contexts } = toggle.mock;
+	if (!bubble || calls[contexts.lastIndexOf(bubble)]?.[0] !== true) return undefined;
 
-	if (!label || label.hidden) return undefined;
-
-	return [...label.children].map((span) => span.textContent).join('|');
+	return [...(bubble.querySelector('span')?.children ?? [])]
+		.map((span) => span.textContent + (span.matches('[data-separated]') ? ' -' : ''))
+		.join('|');
 }
 
 function pressEnter(target: Element | null): void {
@@ -76,6 +101,10 @@ function requireStrip(part: HTMLElement): PzmWavestrip {
 
 	return strip;
 }
+
+beforeEach(() => {
+	toggle = vi.spyOn(HTMLElement.prototype, 'togglePopover');
+});
 
 afterEach(() => {
 	document.body.replaceChildren();
@@ -123,8 +152,8 @@ describe('<pzm-time-slider>', () => {
 		});
 
 		expect(strip.markers).toEqual([
-			{ label: 'Forest Signal - 30', start: 30 },
-			{ label: 'Forest Signal - 90', start: 90 },
+			{ artist: 'Forest Signal', label: 'Forest Signal - 30', start: 30, title: '30' },
+			{ artist: 'Forest Signal', label: 'Forest Signal - 90', start: 90, title: '90' },
 		]);
 	});
 
@@ -143,73 +172,32 @@ describe('<pzm-time-slider>', () => {
 
 		expect(readout(part)).toBeUndefined();
 
-		show(strip, 45, 'mouse');
-		expect(readout(part)).toBe('0:45|Forest Signal|30');
-		expect(part.querySelector('.pzm-cue-label')?.hasAttribute('data-above')).toBe(false);
+		pointAt(strip, ['pointermove', 'mouse'], 45);
+		expect(readout(part)).toBe('0:45 -|Forest Signal|30');
 
-		show(strip, 12);
+		pointAt(strip, ['pointermove', 'mouse'], 12);
 		expect(readout(part)).toBe('0:12||');
 
-		show(strip, undefined);
+		pointAt(strip, ['pointerleave', 'mouse'], 12);
 		expect(readout(part)).toBeUndefined();
 	});
 
-	test('places the readout on the row of the cue point covering the time, or the first before any, from inside the edge of its frame', () => {
-		const { part, strip } = mountSlider({
-			cuePoints: [cue(30), cue(90)],
-			currentTimeSeconds: 0,
-			durationSeconds: 200,
-		});
-		const frame = part.querySelector('.pzm-progress-strip');
+	test('previews under a held finger, and lets go when the hold ends', () => {
+		const { strip, view } = mountSlider({ currentTimeSeconds: 0, durationSeconds: 200 });
 
-		assert(frame instanceof HTMLElement);
+		pointAt(strip, ['pointerdown', 'touch'], 80);
+		pointAt(strip, ['pointermove', 'touch'], 100.5);
+		expect(view.getState().scrubPreviewSeconds).toBe(100.5);
 
-		const placed = (): Array<string | undefined> =>
-			['x', 'y', 'room'].map((name) =>
-				part
-					.querySelector<HTMLElement>('.pzm-cue-label')
-					?.style.getPropertyValue(`--_pzm-cue-${name}`),
-			);
-
-		vi.spyOn(frame, 'getBoundingClientRect').mockReturnValue(
-			DOMRect.fromRect({ width: 300, x: 50, y: 100 }),
-		);
-		vi.spyOn(frame, 'clientLeft', 'get').mockReturnValue(1);
-		vi.spyOn(frame, 'clientTop', 'get').mockReturnValue(1);
-		vi.spyOn(frame, 'clientWidth', 'get').mockReturnValue(298);
-		vi.spyOn(strip, 'clientXOf').mockImplementation((seconds) => 55 + seconds);
-		vi.spyOn(strip, 'markerPart').mockImplementation((index) => {
-			const dot = document.createElement('div');
-
-			vi.spyOn(dot, 'getBoundingClientRect').mockReturnValue(
-				DOMRect.fromRect({ height: 6, y: 105 + 20 * index }),
-			);
-
-			return dot;
-		});
-
-		show(strip, 100);
-		expect(placed()).toStrictEqual(['104px', '27px', '194px']);
-
-		show(strip, 12);
-		expect(placed()).toStrictEqual(['16px', '7px', '282px']);
-	});
-
-	test('previews and reads out above a held finger, and lets go when the hold ends', () => {
-		const { part, strip, view } = mountSlider({ currentTimeSeconds: 0, durationSeconds: 200 });
-
-		show(strip, 100.6, 'touch');
-		expect(view.getState().scrubPreviewSeconds).toBe(100.6);
-		expect(part.querySelector('.pzm-cue-label')?.hasAttribute('data-above')).toBe(true);
-
-		show(strip, undefined, 'touch');
+		pointAt(strip, ['pointerup', 'touch'], 100.5);
 		expect(view.getState().scrubPreviewSeconds).toBeUndefined();
 	});
 
 	test('never previews what a mouse shows', () => {
-		const { strip, view } = mountSlider({ currentTimeSeconds: 0, durationSeconds: 200 });
+		const { part, strip, view } = mountSlider({ currentTimeSeconds: 0, durationSeconds: 200 });
 
-		show(strip, 100, 'mouse');
+		pointAt(strip, ['pointermove', 'mouse'], 100);
+		expect(readout(part)).toBe('1:40||');
 		expect(view.getState().scrubPreviewSeconds).toBeUndefined();
 	});
 
@@ -225,10 +213,10 @@ describe('<pzm-time-slider>', () => {
 		expect(strip.getAttribute('aria-hidden')).toBe('true');
 		expect(strip.max).toBe(200);
 
-		show(strip, 80, 'mouse');
+		pointAt(strip, ['pointermove', 'mouse'], 80);
 		expect(readout(part)).toBeUndefined();
 
-		show(strip, 50, 'mouse');
+		pointAt(strip, ['pointermove', 'mouse'], 50);
 		expect(readout(part)).toBe('|Forest Signal|50');
 	});
 

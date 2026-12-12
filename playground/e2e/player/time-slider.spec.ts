@@ -10,7 +10,7 @@ test('a mouse drag reads out the held time, and one let go past the cancel zone 
 }) => {
 	const bar = page.getByRole('region', { name: defaultLabels.nowPlaying });
 	const slider = bar.getByRole('slider', { name: defaultLabels.seek });
-	const bubble = bar.locator('.pzm-cue-label');
+	const bubble = bar.locator('.pzm-progress-strip .pzm-wavestrip-readout > span');
 
 	await harness.open({ query: { cued: 1 } });
 	await page.getByRole('button', { name: 'Play long' }).click();

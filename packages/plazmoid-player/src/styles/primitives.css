@@ -18,7 +18,6 @@
 			no-repeat;
 }
 
-.pzm-cue-label,
 .pzm-status {
 	box-sizing: border-box;
 	block-size: var(--pzm-readout-size);

@@ -1,5 +1,16 @@
 # @xsynaptic/plazmoid-player
 
+## 0.27.0
+
+### Minor Changes
+
+- The panel's zoom keys step the same levels as its buttons, and the progress strip's hover label is now its readout. `zoomPanel` is removed from the view store.
+
+### Patch Changes
+
+- Updated dependencies
+  - @xsynaptic/plazmoid-ui@0.49.0
+
 ## 0.26.1
 
 ### Patch Changes

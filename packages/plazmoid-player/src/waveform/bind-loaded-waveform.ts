@@ -15,16 +15,10 @@ import type { PeaksReader } from '#waveform/waveform-peaks.ts';
 import { knownWaveform } from '#waveform/known-waveform.ts';
 import { keepPeaks, openPeaks } from '#waveform/waveform-peaks.ts';
 
-interface LoadedWaveformOptions {
-	showsPending: boolean;
-}
-
-// eslint-disable-next-line max-params -- control, store and lifetime read left to right as `bind` does, then the options
 export function bindLoadedWaveform(
 	waveform: PzmWaveform,
 	store: PlayerStoreApi,
 	signal: AbortSignal,
-	options: LoadedWaveformOptions,
 ): void {
 	let reader: PeaksReader | undefined;
 
@@ -44,7 +38,7 @@ export function bindLoadedWaveform(
 		(state) => knownWaveform(displayedDetail(state)),
 		(source) => {
 			reader = source?.url === undefined ? undefined : openPeaks(source.url, source);
-			feedReader(waveform, reader, options);
+			waveform.source = reader;
 			showDuration();
 		},
 		signal,
@@ -60,25 +54,6 @@ export function bindLoadedWaveform(
 		signal,
 	);
 	bind(store, keptWavedata, keepPeaks, signal);
-}
-
-function feedReader(
-	waveform: PzmWaveform,
-	reader: PeaksReader | undefined,
-	{ showsPending }: LoadedWaveformOptions,
-): void {
-	waveform.bands = reader?.bands;
-	waveform.peaks = reader?.peaks;
-	waveform.pending = undefined;
-	waveform.requestPeaks =
-		reader &&
-		((fromSeconds, toSeconds) => {
-			const changed = reader.request(fromSeconds, toSeconds);
-
-			if (showsPending) waveform.pending = reader.pending(fromSeconds, toSeconds);
-
-			return changed;
-		});
 }
 
 function keptWavedata(state: PlayerStore): Array<string | undefined> {

@@ -43,22 +43,6 @@ describe('panel state', () => {
 			).toBe(70);
 		},
 	);
-
-	test('steps from between two steps to the nearest one in that direction', () => {
-		const store = createViewStore({ storage: createMemoryStorage() });
-
-		store.getState().setPanelZoom(83.25);
-		store.getState().zoomPanel(1);
-		expect(store.getState().panelPxPerSecond).toBe(105);
-
-		store.getState().setPanelZoom(83.25);
-		store.getState().zoomPanel(-1);
-		expect(store.getState().panelPxPerSecond).toBe(70);
-
-		store.getState().setPanelZoom(239);
-		store.getState().zoomPanel(1);
-		expect(store.getState().panelPxPerSecond).toBe(240);
-	});
 });
 
 describe('waveform theme', () => {

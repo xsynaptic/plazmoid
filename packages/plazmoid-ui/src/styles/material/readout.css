@@ -76,8 +76,12 @@
 			display var(--_pzm-fade-duration) allow-discrete,
 			overlay var(--_pzm-fade-duration) allow-discrete;
 
+		&[data-pzm-open] {
+			position: absolute;
+		}
+
 		/* Grid only while open; engines keep the flip a closed readout took against a filtered ancestor */
-		&:popover-open {
+		&:is(:popover-open, [data-pzm-open]) {
 			display: grid;
 			opacity: 1;
 			translate: 0;
@@ -91,7 +95,7 @@
 		@media (prefers-reduced-motion: reduce) {
 			translate: 0;
 
-			&:popover-open {
+			&:is(:popover-open, [data-pzm-open]) {
 				@starting-style {
 					translate: 0;
 				}

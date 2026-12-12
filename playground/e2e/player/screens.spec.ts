@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 
+import { stripAnchors, stripPopovers } from '../stripped.ts';
 import { columnsViewport, openOverlay, phoneViewport, regions } from './surfaces.ts';
 import { expect, test } from './test.ts';
 
@@ -145,51 +146,96 @@ test("a screened strip's overlay row grows by its padding and edge, so its waves
 	}
 });
 
-test("a screened strip's cue label draws over the bar's controls, on the popover's colour", async ({
+test("the strip's readout hangs in its lane on the popover's colour, with the time alone in mono, plain or in a screen", async ({
 	harness,
 	page,
 }) => {
 	const { bar } = regions(page);
-	const label = bar.locator('.pzm-bar-grid .pzm-cue-label');
+	const strip = bar.locator('.pzm-bar-grid .pzm-progress-strip');
+	const readout = strip.locator('.pzm-wavestrip-readout');
 
 	await page.setViewportSize(columnsViewport);
-	await harness.open({ query: { stripScreen: 1 } });
-	await openPlaying(page);
-	await page.locator('pzm-root').evaluate((root) => {
-		if (!(root instanceof HTMLElement)) throw new TypeError('The page has no root');
+	for (const stripScreen of [undefined, 1]) {
+		await harness.open({ query: { cued: 1, ...(stripScreen ? { stripScreen } : {}) } });
+		await openPlaying(page);
+		await page.locator('pzm-root').evaluate((root) => {
+			if (!(root instanceof HTMLElement)) throw new TypeError('The page has no root');
 
-		root.style.setProperty('--pzm-popover', 'rgb(4 5 6)');
-		root.style.setProperty('--pzm-screen-glass', 'rgb(1 2 3)');
-	});
+			root.style.setProperty('--pzm-font-mono', 'Courier');
+			root.style.setProperty('--pzm-popover', 'rgb(4 5 6)');
+			root.style.setProperty('--pzm-screen-glass', 'rgb(1 2 3)');
+		});
 
-	const dial = await bar.locator('.pzm-bar-grid .pzm-volume .pzm-dial').boundingBox();
-	const strip = await bar.locator('.pzm-bar-grid .pzm-progress-strip').boundingBox();
-	if (!dial || !strip) throw new Error('The bar has no volume or no strip');
+		const box = await strip.boundingBox();
+		if (!box) throw new Error('The bar has no strip');
 
-	await page.mouse.move(dial.x + dial.width, strip.y + strip.height / 2);
-	await expect(label).toBeVisible();
+		await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
+		await expect(readout).toBeVisible();
+		await expect(readout).toHaveCSS('background-color', 'rgb(4, 5, 6)');
+		await expect(readout.locator('.pzm-cue-time')).toHaveCSS('font-family', 'Courier');
+		await expect(readout.locator('.pzm-cue-title')).not.toHaveCSS('font-family', 'Courier');
 
-	const shown = await label.evaluate((element, control) => {
-		if (!(element instanceof HTMLElement)) throw new TypeError('The label is not an element');
+		const shown = await readout.boundingBox();
+		const dot = await strip.locator('.pzm-wavestrip-marker').first().boundingBox();
+		if (!shown || !dot) throw new Error('The strip has no readout or no dot');
 
-		element.dataset.above = '';
-		element.style.pointerEvents = 'auto';
-		element.style.setProperty('--_pzm-cue-y', '0px');
+		expect(shown.y).toBeGreaterThan(dot.y + dot.height);
+		expect(shown.y - dot.y).toBeLessThan(shown.height);
+	}
+});
 
-		const { left, right, top } = element.getBoundingClientRect();
-		const x = (Math.max(left, control.x) + Math.min(right, control.x + control.width)) / 2;
-		const bottom = control.y + control.height;
+test("without the popover API a touch's readout draws over the bar's controls, plain or in a screen", async ({
+	browserName,
+	harness,
+	page,
+}) => {
+	test.skip(browserName !== 'chromium', 'One engine stands in for the older ones');
 
-		return {
-			colour: getComputedStyle(element).backgroundColor,
-			isOnTop: element.contains(document.elementFromPoint(x, (top + bottom) / 2)),
-			overlap: bottom - top,
-		};
-	}, dial);
+	const { bar } = regions(page);
+	const strip = bar.locator('.pzm-bar-grid .pzm-progress-strip');
+	const readout = strip.locator('.pzm-wavestrip-readout');
 
-	expect(shown.overlap).toBeGreaterThan(2);
-	expect(shown.isOnTop).toBe(true);
-	expect(shown.colour).toBe('rgb(4, 5, 6)');
+	await page.addInitScript(stripAnchors);
+	await page.addInitScript(stripPopovers);
+	await page.setViewportSize(columnsViewport);
+	for (const stripScreen of [undefined, 1]) {
+		await harness.open({ query: { cued: 1, ...(stripScreen ? { stripScreen } : {}) } });
+		await openPlaying(page);
+
+		const dial = await bar.locator('.pzm-bar-grid .pzm-volume .pzm-dial').boundingBox();
+		const box = await strip.boundingBox();
+		if (!dial || !box) throw new Error('The bar has no volume or no strip');
+
+		await strip.locator('canvas').dispatchEvent('pointerdown', {
+			bubbles: true,
+			buttons: 1,
+			clientX: dial.x + dial.width / 2,
+			clientY: box.y + box.height * 0.75,
+			isPrimary: true,
+			pointerId: 1,
+			pointerType: 'touch',
+		});
+		await expect(readout).toBeVisible();
+
+		const shown = await readout.evaluate((element, control) => {
+			if (!(element instanceof HTMLElement)) throw new TypeError('The readout is no element');
+
+			element.style.pointerEvents = 'auto';
+
+			const { bottom, top } = element.getBoundingClientRect();
+			const low = Math.min(bottom, control.y + control.height);
+			const high = Math.max(top, control.y);
+			const x = control.x + control.width / 2;
+
+			return {
+				isOnTop: element.contains(document.elementFromPoint(x, (low + high) / 2)),
+				overlap: low - high,
+			};
+		}, dial);
+
+		expect(shown.overlap).toBeGreaterThan(2);
+		expect(shown.isOnTop).toBe(true);
+	}
 });
 
 test('a screened overlay panel is flush: its waveform fills the glass inside the edge', async ({

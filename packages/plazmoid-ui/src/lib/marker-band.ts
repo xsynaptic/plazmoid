@@ -15,12 +15,12 @@ export interface Point {
 
 interface MarkerBand<Marker extends MarkerLook> {
 	inReach: (point: Point, widthPx: number) => Array<number>;
+	laneOf: (index: number) => number | undefined;
 	layout: (
 		markers: ReadonlyArray<Marker>,
 		proportions: ReadonlyArray<[number, number]>,
 		draw?: (marker: Marker, part: HTMLElement) => void,
 	) => LayoutPass;
-	part: (markers: ReadonlyArray<Marker>, index: number) => HTMLElement | undefined;
 }
 
 // Interpolated into a style, so anything else falls back to the default colour
@@ -120,6 +120,7 @@ export function createMarkerBand<Marker extends MarkerLook>(band: HTMLElement): 
 				size / 2 + snapMarginPx,
 			).flatMap((order) => placed[order]?.index ?? []);
 		},
+		laneOf: (index) => placed.find((point) => point.index === index)?.lane,
 		layout: (markers, proportions, draw) => {
 			let parts: Array<HTMLElement> = [];
 
@@ -139,7 +140,6 @@ export function createMarkerBand<Marker extends MarkerLook>(band: HTMLElement): 
 				},
 			};
 		},
-		part: (markers, index) => (built?.markers === markers ? built.parts[index] : undefined),
 	};
 }
 

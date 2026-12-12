@@ -119,7 +119,7 @@ describe('bindPreferences', () => {
 		const { save, store, view } = bound();
 
 		store.getState().setVolume(0.3);
-		view.getState().zoomPanel(1);
+		view.getState().setPanelZoom(105);
 		store.getState().toggleMuted();
 		vi.runAllTimers();
 

@@ -104,11 +104,9 @@ test('a paused panel asks again for a chunk that failed, and paints it with no i
 
 	await expect.poll(isPending).toBe(true);
 	expect(chunkRequests).toBe(1);
-	await expect(waveform).not.toHaveJSProperty('pending', []);
 
 	await expect.poll(isPending, { timeout: 10_000 }).toBe(false);
 	expect(chunkRequests).toBe(2);
-	await expect(waveform).toHaveJSProperty('pending', []);
 	expect(await harness.read()).toMatchObject({ isPaused: true });
 });
 
@@ -120,17 +118,17 @@ test('the zoom keys and the wheel set the panel scale', async ({ harness, isMobi
 
 	await control.focus();
 	await page.keyboard.press('+');
-	await expect.poll(() => readZoom(page)).toBe(89.88);
+	await expect.poll(() => readZoom(page)).toBe(105);
 
 	await page.keyboard.press('-');
 	await page.keyboard.press('-');
-	await expect.poll(() => readZoom(page)).toBe(54.52);
+	await expect.poll(() => readZoom(page)).toBe(45);
 
 	// Playwright has no wheel in mobile WebKit
 	if (!isMobile) {
 		await control.hover();
 		await page.mouse.wheel(0, -100);
-		await expect.poll(() => readZoom(page)).toBeGreaterThan(54.52);
+		await expect.poll(() => readZoom(page)).toBeGreaterThan(45);
 	}
 });
 
@@ -183,7 +181,7 @@ test('a live panel takes the palette of a waveform theme, and keeps the theme th
 	await harness.open({ query: { waveform: 1 } });
 	await openPausedPanel(page, isMobile);
 	await setWaveformTheme(page, 'ember');
-	await expect(page.locator('pzm-waveform:has(:visible)')).toHaveJSProperty('pending', []);
+	await expect(page.locator('pzm-waveform:has(:visible) [data-pzm-pending]')).toHaveCount(0);
 
 	const ember = await readSettledPanelColour(page);
 

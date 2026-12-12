@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-ui
 
+## 0.49.0
+
+### Minor Changes
+
+- The waveform draws from one `source`, which replaces `peaks`, `bands`, `pending` and `requestPeaks`, and steps its zoom by `zoom-steps`. The wavestrip's readout takes `renderReadout` and `readout-placement`; `markerPart` is removed.
+
 ## 0.48.0
 
 ### Minor Changes

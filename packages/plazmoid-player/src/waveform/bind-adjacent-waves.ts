@@ -1,7 +1,8 @@
 import type { PlayerStore, PlayerStoreApi, QueuedTrack } from '@xsynaptic/plazmoid-core';
-import type { AdjacentWave, PzmWaveform } from '@xsynaptic/plazmoid-ui';
+import type { AdjacentWave, PeaksSource, PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
 import { bind, nextTrack, previousTrack, toDurationSeconds } from '@xsynaptic/plazmoid-core';
+import { staticPeaks } from '@xsynaptic/plazmoid-ui';
 
 import type { PeaksReader } from '#waveform/waveform-peaks.ts';
 
@@ -23,14 +24,11 @@ export function bindAdjacentWaves(
 	store: PlayerStoreApi,
 	signal: AbortSignal,
 ): void {
-	let shownPrevious: AdjacentSource | undefined;
-
 	bind(
 		store,
 		(state) => adjacentSource(state, previousTrack(state)),
 		(source) => {
-			shownPrevious = source;
-			showPrevious(waveform, source, () => !signal.aborted && shownPrevious === source);
+			waveform.previousWave = previousWave(source);
 		},
 		signal,
 	);
@@ -46,7 +44,7 @@ export function bindAdjacentWaves(
 			return { ...adjacentSource(state, track), isPending };
 		},
 		(source) => {
-			waveform.nextWave = nextWave(waveform, source);
+			waveform.nextWave = nextWave(source);
 		},
 		signal,
 	);
@@ -56,45 +54,31 @@ function adjacentSource(state: PlayerStore, track: QueuedTrack | undefined): Adj
 	return { track, waveform: knownWaveform(track && state.details.get(track.trackId)) };
 }
 
-// Cache only; asking for peaks would fetch a track that already played
-function showPrevious(
-	waveform: PzmWaveform,
-	{ track, waveform: source }: AdjacentSource,
-	isShown: () => boolean,
-): void {
-	const reader = source?.url === undefined ? undefined : peekPeaks(source.url);
+// A track that already played is never fetched, so a gap in it may never fill and none is pending
+function cachedOnly(reader: PeaksReader): PeaksSource {
+	return {
+		bands: reader.bands,
+		peaks: reader.peaks,
+		pending: () => [],
+		request: (fromSeconds, toSeconds) =>
+			reader.pending(fromSeconds, toSeconds).length > 0 ? reader.nextChange() : undefined,
+	};
+}
 
-	if (reader) {
-		void followPrevious(waveform, reader, isShown);
-		return;
-	}
+function previousWave({ track, waveform: source }: AdjacentSource): AdjacentWave | undefined {
+	const reader = source?.url === undefined ? undefined : peekPeaks(source.url);
+	if (reader) return { durationSeconds: reader.durationSeconds, source: cachedOnly(reader) };
 
 	const durationSeconds = toDurationSeconds(track);
 
-	waveform.previousWave = durationSeconds === undefined ? undefined : { durationSeconds };
+	return durationSeconds === undefined ? undefined : { durationSeconds };
 }
 
-// A chunk asked for before the crossing lands in place, with no `requestPeaks` here to settle
-async function followPrevious(
-	waveform: PzmWaveform,
-	reader: PeaksReader,
-	isShown: () => boolean,
-): Promise<void> {
-	const { durationSeconds, nextChange, peaks, pending } = reader;
-
-	for (;;) {
-		waveform.previousWave = withBands({ durationSeconds, peaks }, reader);
-		if (pending(0, durationSeconds).length === 0) return;
-
-		await nextChange();
-		if (!isShown()) return;
-	}
+function openedReader(source: AdjacentSource['waveform']): PeaksReader | undefined {
+	return source?.url === undefined ? undefined : openPeaks(source.url, source);
 }
 
-function nextWave(
-	waveform: PzmWaveform,
-	{ isPending, track, waveform: source }: NextSource,
-): AdjacentWave | undefined {
+function nextWave({ isPending, track, waveform: source }: NextSource): AdjacentWave | undefined {
 	if (!track) return undefined;
 
 	const reader = openedReader(source);
@@ -103,31 +87,7 @@ function nextWave(
 
 	const shown: AdjacentWave = { durationSeconds, markers: [toTrackStartMarker(track)] };
 
-	if (isPending) return { ...shown, pending: [[0, durationSeconds]] };
+	if (isPending) return { ...shown, source: staticPeaks({ pending: [[0, durationSeconds]] }) };
 
-	return reader ? feedNext(waveform, shown, reader) : shown;
-}
-
-function openedReader(source: AdjacentSource['waveform']): PeaksReader | undefined {
-	return source?.url === undefined ? undefined : openPeaks(source.url, source);
-}
-
-function feedNext(waveform: PzmWaveform, shown: AdjacentWave, reader: PeaksReader): AdjacentWave {
-	const fed: AdjacentWave = {
-		...withBands(shown, reader),
-		peaks: reader.peaks,
-		requestPeaks: (fromSeconds, toSeconds) => {
-			const changed = reader.request(fromSeconds, toSeconds);
-
-			waveform.nextWave = { ...fed, pending: reader.pending(fromSeconds, toSeconds) };
-
-			return changed;
-		},
-	};
-
-	return fed;
-}
-
-function withBands(wave: AdjacentWave, { bands }: PeaksReader): AdjacentWave {
-	return bands ? { ...wave, bands } : wave;
+	return reader ? { ...shown, source: reader } : shown;
 }

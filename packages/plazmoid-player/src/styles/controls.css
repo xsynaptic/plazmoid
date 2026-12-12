@@ -135,6 +135,7 @@ pzm-queue-actions + .pzm-overlay-close {
 .pzm-progress-strip {
 	--pzm-buffered: var(--pzm-progress-buffered);
 	--pzm-focus-radius: var(--pzm-surface-radius);
+	--pzm-glass-font: initial;
 	--pzm-lit: var(--pzm-progress-played);
 	--pzm-marker: var(--pzm-cue-dot);
 	--pzm-reveal-delay: 150ms;
@@ -143,9 +144,14 @@ pzm-queue-actions + .pzm-overlay-close {
 	--pzm-wavestrip-length: 100%;
 	--pzm-wavestrip-marker-edge-width: 1px;
 	--pzm-wavestrip-marker-size: var(--pzm-cue-size);
+	--pzm-wavestrip-readout-max: var(--pzm-cue-label-max);
 
 	position: relative;
 	block-size: var(--pzm-progress-strip-height);
+}
+
+.pzm-progress-strip:has([data-pzm-open]) {
+	z-index: var(--pzm-z-raised);
 }
 
 .pzm-progress-strip > *,
@@ -153,14 +159,14 @@ pzm-queue-actions + .pzm-overlay-close {
 	--pzm-glass: var(--pzm-popover);
 }
 
+.pzm-progress-strip .pzm-wavestrip-entry {
+	font-family: var(--pzm-font-mono);
+}
+
 .pzm-progress-strip.pzm-screen {
 	block-size: calc(var(--pzm-progress-strip-height) + var(--_pzm-strip-room));
 	min-block-size: 0;
 	padding: var(--_pzm-strip-inset);
-}
-
-.pzm-progress-strip.pzm-screen[data-labelled] {
-	z-index: var(--pzm-z-raised);
 }
 
 .pzm-progress-strip > :not([disabled]) {

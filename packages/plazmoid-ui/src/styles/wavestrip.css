@@ -358,11 +358,31 @@
 	/* Bare `block-start` spans the viewport; `translate` belongs to the open transition */
 	.pzm-wavestrip-readout {
 		inset-inline: 0;
+		grid-template-columns: minmax(0, 1fr);
 		justify-self: start;
+		max-inline-size: min(var(--pzm-wavestrip-readout-max, 100cqi), 100cqi);
 		position-area: block-start center;
 		transform: translateX(
 			clamp(0px, var(--_pzm-wavestrip-readout-at, 0) * 100cqi - 50%, 100cqi - 100%)
 		);
+
+		/* With a flip, a strip docked at the foot of the page would send it above */
+		&[data-pzm-placement='lane'] {
+			align-self: start;
+			margin-block-start: calc(
+				(var(--_pzm-wavestrip-readout-lane, 0) + 1) * var(--_pzm-marker-step) + 0.25 *
+					var(--_pzm-readout-size)
+			);
+			position-area: center;
+			position-try-fallbacks: none;
+		}
+
+		> span {
+			max-inline-size: 100%;
+			padding-block: 0.25em;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
 	}
 
 	/* Opaque, since a system highlight carries alpha that would blend the bars into what is behind them */

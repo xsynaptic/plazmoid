@@ -1,9 +1,11 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 
 import {
 	bindZoom,
 	bindZoomKeys,
 	pinchFactor,
+	settleZoom,
+	steppedZoom,
 	wheelFactor,
 	zoomKeyFactor,
 } from '#lib/zoom-gesture.ts';
@@ -35,17 +37,72 @@ test('a span under 16px counts as 16px at either end of a pinch', () => {
 	expect(pinchFactor(64, -2)).toBe(0.25);
 });
 
+describe('a step of the zoom', () => {
+	const levels = [20, 45, 70, 105];
+	const bounds: [number, number] = [20, 105];
+
+	test.each([
+		[45, 1, 70],
+		[70, -1, 45],
+		[89.88, 1, 105],
+		[89.88, -1, 70],
+		[20, 2, 70],
+		[105, -2, 45],
+		[45, 9, 105],
+		[45, -9, 20],
+		[300, -1, 105],
+		[10, 1, 20],
+	])('%d by %d is %d, the next level past it or the last one there', (zoom, steps, expected) => {
+		expect(steppedZoom(zoom, steps, { bounds, levels })).toBe(expected);
+	});
+
+	test.each([
+		[105, 1],
+		[20, -1],
+		[300, 1],
+		[10, -1],
+		[60, 0],
+	])('%d by %d goes nowhere, rather than back the other way', (zoom, steps) => {
+		expect(steppedZoom(zoom, steps, { bounds, levels })).toBeUndefined();
+	});
+
+	test('leaves a level with more than two places, however the zoom there was written', () => {
+		const long = { bounds: [20, 66.666] as [number, number], levels: [20, 33.333, 66.666] };
+
+		for (const zoom of [33.33, 33.333]) {
+			expect(steppedZoom(zoom, 1, long)).toBe(66.67);
+			expect(steppedZoom(zoom, -1, long)).toBe(20);
+		}
+		expect(steppedZoom(66.666, 1, long)).toBeUndefined();
+	});
+
+	test('without levels is a wheel notch each, either way, and stops at the bounds', () => {
+		expect(steppedZoom(60, 1, { bounds })).toBe(77.04);
+		expect(steppedZoom(60, -2, { bounds })).toBe(36.39);
+		expect(steppedZoom(100, 1, { bounds })).toBe(105);
+		expect(steppedZoom(300, 1, { bounds })).toBeUndefined();
+	});
+});
+
+test('a zoom settles inside its bounds, to two places', () => {
+	expect(settleZoom(89.876, [20, 280])).toBe(89.88);
+	expect(settleZoom(12, [20, 280])).toBe(20);
+	expect(settleZoom(300, [20, 280])).toBe(280);
+});
+
 function mountZoom(isZoomable = true): {
 	claims: () => number;
 	control: HTMLElement;
 	controller: AbortController;
 	gesture: ReturnType<typeof bindZoom>;
 	state: { isDisabled: boolean; isWheelZoom: boolean; isZoomable: boolean };
+	steps: Array<number>;
 	zooms: Array<number>;
 } {
 	const control = document.createElement('div');
 	const controller = new AbortController();
 	const state = { isDisabled: false, isWheelZoom: false, isZoomable };
+	const steps: Array<number> = [];
 	const zooms: Array<number> = [];
 	let claims = 0;
 
@@ -58,6 +115,9 @@ function mountZoom(isZoomable = true): {
 		isDisabled: () => state.isDisabled,
 		isWheelZoom: () => state.isWheelZoom,
 		isZoomable: () => state.isZoomable,
+		stepZoom: (count: number) => {
+			steps.push(count);
+		},
 		zoom: () => zooms.at(-1) ?? 60,
 		zoomTo: (zoom: number) => {
 			zooms.push(zoom);
@@ -67,7 +127,7 @@ function mountZoom(isZoomable = true): {
 
 	bindZoomKeys(control, target, controller.signal);
 
-	return { claims: () => claims, control, controller, gesture, state, zooms };
+	return { claims: () => claims, control, controller, gesture, state, steps, zooms };
 }
 
 function gestureAt(control: HTMLElement, type: string, scale: number): Event {
@@ -152,8 +212,8 @@ test('a mouse moving over the control leaves a Safari gesture free to zoom', () 
 	expect(zooms).toEqual([90]);
 });
 
-test('+, - and = step by a wheel notch; a modifier, another target or zooming off leaves the key alone', () => {
-	const { control, state, zooms } = mountZoom();
+test('+, - and = step in and out; a modifier, another key or target, or zooming off leaves the key alone', () => {
+	const { control, state, steps } = mountZoom();
 	const child = document.createElement('input');
 
 	control.append(child);
@@ -161,11 +221,7 @@ test('+, - and = step by a wheel notch; a modifier, another target or zooming of
 	expect(pressKey(control, '+').defaultPrevented).toBe(true);
 	pressKey(control, '-');
 	pressKey(control, '=');
-	expect(zooms.map((zoom) => zoom / 60)).toEqual([
-		zoomKeyFactor,
-		expect.closeTo(1, 12),
-		expect.closeTo(zoomKeyFactor, 12),
-	]);
+	expect(steps).toEqual([1, -1, 1]);
 
 	for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
 		const event = new KeyboardEvent('keydown', {
@@ -179,10 +235,11 @@ test('+, - and = step by a wheel notch; a modifier, another target or zooming of
 		expect(event.defaultPrevented).toBe(false);
 	}
 	expect(pressKey(child, '+').defaultPrevented).toBe(false);
+	expect(pressKey(control, 'Tab').defaultPrevented).toBe(false);
 
 	state.isZoomable = false;
 	expect(pressKey(control, '+').defaultPrevented).toBe(false);
-	expect(zooms).toHaveLength(3);
+	expect(steps).toHaveLength(3);
 });
 
 test('a second finger claims the gesture once, and the pinch follows either finger from where they are', () => {

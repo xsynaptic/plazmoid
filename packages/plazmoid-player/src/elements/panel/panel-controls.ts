@@ -1,7 +1,8 @@
 import type { PzmButton } from '@xsynaptic/plazmoid-ui';
 
 import { bind } from '@xsynaptic/plazmoid-core';
-import { appendOnce, PzmBaseElement, template } from '@xsynaptic/plazmoid-ui/element';
+import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
+import { appendOnce, PzmBaseElement, requireChild, template } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerContext } from '#elements/player-context.ts';
 import type { PanelControlsParts, PlayerIcons } from '#types.ts';
@@ -11,7 +12,6 @@ import { playerContext } from '#elements/player-context.ts';
 import { bindRegion } from '#elements/region.ts';
 import { cloneIcon } from '#lib/icons.ts';
 import { renderPzmButton } from '#lib/pzm-button.ts';
-import { stepPanelZoom } from '#view/zoom-levels.ts';
 
 interface ZoomPair {
 	zoomIn: PzmButton;
@@ -34,7 +34,7 @@ export class PlayerPanelControls extends PzmBaseElement {
 			{
 				draw: ({ container, signal: drawnSignal }) => {
 					const parts: PanelControlsParts = {
-						...renderZoomPair(context, drawnSignal),
+						...renderZoomPair(context, panelWaveform(this), drawnSignal),
 						container,
 						signal: drawnSignal,
 						view,
@@ -52,6 +52,13 @@ export class PlayerPanelControls extends PzmBaseElement {
 	}
 }
 
+function panelWaveform(element: HTMLElement): PzmWaveform {
+	const panel = element.closest<HTMLElement>('.pzm-panel');
+	if (!panel) throw new Error('<pzm-panel-controls> belongs inside a panel');
+
+	return requireChild(panel, 'pzm-waveform', PzmWaveform);
+}
+
 function stockPanelControls({ view, waveformTheme, zoomIn, zoomOut }: PanelControlsParts) {
 	if (view.getState().waveformThemes.length === 0) return [zoomOut, zoomIn];
 
@@ -65,7 +72,11 @@ function renderZoomButton(icons: PlayerIcons, icon: 'zoomIn' | 'zoomOut') {
 	});
 }
 
-function renderZoomPair({ icons, labels, view }: PlayerContext, signal: AbortSignal): ZoomPair {
+function renderZoomPair(
+	{ icons, labels, view }: PlayerContext,
+	waveform: PzmWaveform,
+	signal: AbortSignal,
+): ZoomPair {
 	const zoomOut = renderZoomButton(icons, 'zoomOut');
 	const zoomIn = renderZoomButton(icons, 'zoomIn');
 	const steps = [
@@ -78,19 +89,20 @@ function renderZoomPair({ icons, labels, view }: PlayerContext, signal: AbortSig
 		button.addEventListener(
 			'click',
 			() => {
-				view.getState().zoomPanel(step);
+				waveform.stepZoom(step);
 			},
 			{ signal },
 		);
 	}
 
+	// `bindPlayback` subscribed first, so the waveform already has the new zoom when this asks it
 	bind(
 		view,
 		(state) => state.panelPxPerSecond,
-		(pxPerSecond) => {
+		() => {
 			for (const { button, step } of steps) {
 				// Soft rather than `disabled`, since the press that reaches the last level would drop focus to the page
-				button.softDisabled = stepPanelZoom(pxPerSecond, step) === pxPerSecond;
+				button.softDisabled = !waveform.canStepZoom(step);
 			}
 		},
 		signal,

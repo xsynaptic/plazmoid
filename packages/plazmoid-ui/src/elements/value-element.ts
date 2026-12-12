@@ -1,3 +1,4 @@
+import type { ReadoutOptions } from '#elements/readout.ts';
 import type { Reveal } from '#elements/reveal.ts';
 import type { DragGrab, DragTravel, Held, LineTravel } from '#elements/value-drag.ts';
 import type { ValueReason } from '#elements/value-event.ts';
@@ -39,7 +40,7 @@ export interface ReadoutShown {
 interface HoverBinding {
 	canShow?: () => boolean;
 	changed?: () => void;
-	place: () => void;
+	place?: () => void;
 	valueAt: (event: PointerEvent) => number | undefined;
 }
 
@@ -436,13 +437,14 @@ export abstract class PzmValueElement extends PzmFormElement {
 		const toggleState = (state: string, isOn: boolean): void => {
 			this.toggleState(state, isOn);
 			// A mouse press under a hover keeps the readout up even when no value moves
-			if (state === 'dragging') this.renderReadout();
+			if (state === 'dragging') this.drawReadout();
 		};
 		const change = (reason: ValueReason): void => {
 			this.dispatchEvent(new PzmValueEvent('change', reason));
 		};
 
-		if (bubble) this.#readout = { anchor: control, bubble: new Readout(bubble) };
+		if (bubble)
+			this.#readout = { anchor: control, bubble: new Readout(bubble, this.readoutOptions()) };
 
 		const reveal = createReveal(this, control, {
 			changed: () => {
@@ -543,8 +545,8 @@ export abstract class PzmValueElement extends PzmFormElement {
 				show: () => {
 					if (!this.readout) return;
 
-					this.renderReadout();
-					place();
+					this.drawReadout();
+					place?.();
 				},
 				valueAt,
 			},
@@ -566,6 +568,21 @@ export abstract class PzmValueElement extends PzmFormElement {
 	}
 
 	protected abstract draw(): void;
+
+	protected drawReadout(): void {
+		this.#announceReadout();
+
+		const readout = this.#readout;
+		if (!readout) return;
+
+		const { isOpen, value } = this.#shown();
+
+		readout.bubble.show({
+			anchor: readout.anchor,
+			isOpen: isOpen && (this.readout || this.#isEditing()),
+			text: value === undefined ? undefined : this.#textFor(value),
+		});
+	}
 
 	protected override focusTarget(): HTMLElement {
 		return this.control;
@@ -610,6 +627,10 @@ export abstract class PzmValueElement extends PzmFormElement {
 		// Runs when every proportion moves, never per input
 	}
 
+	protected readoutOptions(): ReadoutOptions {
+		return {};
+	}
+
 	protected readoutValue(): number {
 		return this.#shown().value ?? this.#model.value;
 	}
@@ -617,19 +638,6 @@ export abstract class PzmValueElement extends PzmFormElement {
 	protected render(): void {
 		if (this.isBound()) this.#renderControl();
 		this.#model.notify();
-	}
-
-	protected renderReadout(): void {
-		this.#announceReadout();
-
-		const readout = this.#readout;
-		if (!readout) return;
-
-		const { isOpen, value } = this.#shown();
-		const isDrawn = isOpen && (this.readout || this.#isEditing());
-		const text = value === undefined ? undefined : this.#textFor(value);
-
-		readout.bubble.show({ anchor: readout.anchor, isOpen: isDrawn && text !== '', text });
 	}
 
 	protected reset(): void {
@@ -752,7 +760,7 @@ export abstract class PzmValueElement extends PzmFormElement {
 		if (this.#isEditing()) {
 			for (const name of roleAttributes) control.removeAttribute(name);
 			this.forwardNaming(control, false);
-			this.renderReadout();
+			this.drawReadout();
 			return;
 		}
 
@@ -766,7 +774,7 @@ export abstract class PzmValueElement extends PzmFormElement {
 			tabStop: this.getAttribute('tabindex') === '-1' ? '-1' : '0',
 		});
 		this.forwardNaming(control, true);
-		this.renderReadout();
+		this.drawReadout();
 	}
 
 	#renderControl(): void {
@@ -783,7 +791,7 @@ export abstract class PzmValueElement extends PzmFormElement {
 	#renderHold(): void {
 		if (this.#scrubFrom() === undefined) this.#heldAt = undefined;
 		this.#hover?.restore();
-		this.renderReadout();
+		this.drawReadout();
 		this.scrubChanged();
 	}
 

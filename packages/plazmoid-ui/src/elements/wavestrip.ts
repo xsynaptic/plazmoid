@@ -1,3 +1,4 @@
+import type { ReadoutOptions } from '#elements/readout.ts';
 import type { DragTravel, LineTravel } from '#elements/value-drag.ts';
 import type { WaveKeyword, WaveMarker } from '#elements/wave-element.ts';
 import type { StripTint, WaveTint } from '#elements/wave-tint-slot.ts';
@@ -58,6 +59,13 @@ interface StripPress {
 }
 
 export type MarkerRender = (marker: WaveMarker, element: HTMLElement) => void;
+
+export interface StripReadout {
+	marker: undefined | WaveMarker;
+	seconds: Seconds;
+}
+
+export type ReadoutRender = (shown: StripReadout, element: HTMLElement) => void;
 
 const colours = {
 	buffered: '--_pzm-wavestrip-buffered',
@@ -125,6 +133,11 @@ const renderWavestrip = template(
 );
 
 export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 'tintPalette'> {
+	static override readonly observedAttributes = [
+		...PzmWaveElement.observedAttributes,
+		'readout-placement',
+	];
+
 	/** One row per slice of the whole track, in any number of slices, stretched to fit the bars as `peaks` is */
 	get bands(): BandLevels | undefined {
 		return this.#bands;
@@ -196,6 +209,14 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 		this.render();
 	}
 
+	get readoutPlacement(): 'above' | 'lane' {
+		return this.getAttribute('readout-placement') === 'lane' ? 'lane' : 'above';
+	}
+
+	set readoutPlacement(placement: 'above' | 'lane' | undefined) {
+		this.reflect('readout-placement', placement);
+	}
+
 	/** Runs once per point marker on each `markers` or `renderMarker` write; the element lasts until the next */
 	get renderMarker(): MarkerRender | undefined {
 		return this.#renderMarker;
@@ -209,6 +230,19 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 				render({ ...marker }, element);
 			});
 		if (this.isBound()) this.renderMarkers();
+	}
+
+	/** The element is kept between calls, so build its content once; without text in it no readout shows */
+	get renderReadout(): ReadoutRender | undefined {
+		return this.#renderReadout;
+	}
+
+	set renderReadout(render: ReadoutRender | undefined) {
+		if (render === this.#renderReadout) return;
+
+		this.#renderReadout = render;
+		requireChild(this.#bubble, 'span', HTMLElement).replaceChildren();
+		if (this.isBound()) this.drawReadout();
 	}
 
 	protected override readonly control = renderWavestrip();
@@ -239,6 +273,8 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 
 	#bandsWrite = {};
 
+	readonly #bubble = requireChild(this.control, '.pzm-wavestrip-readout', HTMLDivElement);
+
 	#buffered: Array<[number, number]> = [];
 
 	#drawMarker: MarkerRender | undefined;
@@ -265,6 +301,8 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 
 	#renderMarker: MarkerRender | undefined;
 
+	#renderReadout: ReadoutRender | undefined;
+
 	#shapes: StripShapes | undefined;
 
 	#tinter: ReturnType<WaveTint['wavestrip']> | undefined;
@@ -285,14 +323,11 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 			'peaks',
 			'peaksRange',
 			'preview',
+			'readoutPlacement',
 			'renderMarker',
+			'renderReadout',
 		);
 		super.connectedCallback();
-	}
-
-	/** The drawn part of the marker at this index of the list last written to `markers`; none outside `min` to `max` */
-	markerPart(index: number): HTMLElement | undefined {
-		return this.#markerBand.part(this.markerList(), this.markerListIndex(index));
 	}
 
 	valueFromPoint(clientX: number, _clientY: number): Seconds {
@@ -335,9 +370,6 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 			changed: () => {
 				if (this.#preview !== undefined) this.render();
 			},
-			place: () => {
-				this.#placeReadout();
-			},
 			valueAt: (event) =>
 				this.#markerStartAt(event, this.#travel()) ??
 				this.mapping().snap(this.valueFromPoint(event.clientX, event.clientY)),
@@ -348,7 +380,6 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 	protected draw(): void {
 		const surface = this.surface();
 
-		this.#placeReadout();
 		this.#regions?.follow();
 		this.showCurrentMarker(this.scrubState().played);
 		if (surface && this.#stripRegions(surface.size.width).key !== this.#paintedKey) {
@@ -399,10 +430,51 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 		this.surface()?.invalidate();
 	}
 
+	protected override readoutOptions(): ReadoutOptions {
+		return {
+			corner: () => {
+				const { startPx, topPx } = this.#travel();
+
+				return { x: startPx, y: topPx };
+			},
+			drawing: () => {
+				const render = this.#renderReadout;
+				if (!render) return;
+
+				const seconds = this.readoutValue();
+				const marker = this.markerList()[this.markerIndexAt(seconds)];
+
+				return {
+					of: [render, seconds, this.markerList()],
+					write: (element) => {
+						render({ marker: marker && { ...marker }, seconds }, element);
+					},
+				};
+			},
+			place: () => this.#placeReadout(),
+		};
+	}
+
 	protected override renderMarkers(): void {
-		queueLayout(this, () =>
-			this.#markerBand.layout(this.markerList(), this.markerProportions(), this.#drawMarker),
-		);
+		queueLayout(this, () => {
+			const pass = this.#markerBand.layout(
+				this.markerList(),
+				this.markerProportions(),
+				this.#drawMarker,
+			);
+
+			return {
+				...pass,
+				measure: () => {
+					const place = pass.measure();
+
+					return () => {
+						place();
+						if (this.readoutShown.isOpen) this.drawReadout();
+					};
+				},
+			};
+		});
 	}
 
 	protected override scrubsKeyRepeat(): boolean {
@@ -447,6 +519,12 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 			position: travel.position,
 			travelPx: travel.travelPx,
 		};
+	}
+
+	#isReadoutAbove(): boolean {
+		return (
+			this.readoutPlacement === 'above' || this.pointerType === 'touch' || this.hasState('editing')
+		);
 	}
 
 	#markerStartAt(
@@ -505,10 +583,22 @@ export class PzmWavestrip extends PzmWaveElement<Colour, Length, Numeric, Time, 
 		context.globalCompositeOperation = 'source-over';
 	}
 
-	#placeReadout(): void {
-		const at = this.mapping().proportionOf(this.readoutValue());
+	#placeReadout(): { isAbove: boolean } {
+		const seconds = this.readoutValue();
+		const isAbove = this.#isReadoutAbove();
 
-		this.control.style.setProperty('--_pzm-wavestrip-readout-at', String(at));
+		this.control.style.setProperty(
+			'--_pzm-wavestrip-readout-at',
+			String(this.mapping().proportionOf(seconds)),
+		);
+		this.#bubble.dataset.pzmPlacement = isAbove ? 'above' : 'lane';
+		if (!isAbove) {
+			const lane = this.#markerBand.laneOf(this.markerIndexAt(seconds)) ?? 0;
+
+			this.#bubble.style.setProperty('--_pzm-wavestrip-readout-lane', String(lane));
+		}
+
+		return { isAbove };
 	}
 
 	#pressAt(event: PointerEvent): StripPress {

@@ -222,7 +222,7 @@ test("the panel draws the next track's waveform after the current one before the
 		panel.evaluate((waveform: PzmWaveform) => ({
 			next: waveform.nextWave?.markers?.[0]?.label,
 			previous: Math.round(waveform.previousWave?.durationSeconds ?? 0),
-			previousHasPeaks: waveform.previousWave?.peaks !== undefined,
+			previousHasPeaks: waveform.previousWave?.source?.peaks !== undefined,
 		}));
 
 	await expect.poll(adjacent).toMatchObject({ next: 'Fixture Artist - Long fixture', previous: 0 });

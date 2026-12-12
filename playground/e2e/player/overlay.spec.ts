@@ -136,7 +136,7 @@ test.describe('the phone sheet', () => {
 		const overlay = page.getByRole('dialog', { name: defaultLabels.nowPlaying });
 		const slider = overlay.getByRole('slider', { name: defaultLabels.seek });
 		const readout = overlay.locator('.pzm-scrub-readout');
-		const bubble = overlay.locator('.pzm-cue-label');
+		const bubble = overlay.locator('.pzm-progress-strip .pzm-wavestrip-readout');
 
 		await harness.open({ query: { cued: 1 } });
 		await page.getByRole('button', { name: 'Play long' }).click();
@@ -165,7 +165,7 @@ test.describe('the phone sheet', () => {
 		const seconds = Number(await slider.getAttribute('aria-valuenow'));
 
 		await expect(readout).toHaveText(`Cue TitleCue Artist0:${String(seconds)}`);
-		await expect(bubble).toHaveAttribute('data-above');
+		expect(await bubble.evaluate((element) => element.matches(':popover-open'))).toBe(true);
 		await expect(bubble).toBeHidden();
 
 		await slider.dispatchEvent('pointermove', {
@@ -181,6 +181,80 @@ test.describe('the phone sheet', () => {
 		await slider.dispatchEvent('pointerup', { ...touch, buttons: 0 });
 		await expect(readout).toBeHidden();
 		await expect(overlay.getByText('Long fixture')).toBeVisible();
+	});
+
+	test('a touch that lifts while the track plays leaves the hidden readout hidden', async ({
+		harness,
+		page,
+	}) => {
+		const overlay = page.getByRole('dialog', { name: defaultLabels.nowPlaying });
+		const slider = overlay.getByRole('slider', { name: defaultLabels.seek });
+		const bubble = overlay.locator('.pzm-progress-strip .pzm-wavestrip-readout');
+
+		await harness.open({ query: { cued: 1 } });
+		await page.getByRole('button', { name: 'Play long' }).click();
+		await page.getByRole('button', { exact: true, name: defaultLabels.expand }).click();
+		await expect(slider).not.toHaveAttribute('aria-valuemax', '0');
+
+		const box = await slider.boundingBox();
+		if (!box) throw new Error('The waveform has no box to press');
+
+		const touch = {
+			bubbles: true,
+			buttons: 1,
+			clientX: box.x + box.width * 0.5,
+			clientY: box.y + box.height * 0.75,
+			isPrimary: true,
+			pointerId: 1,
+			pointerType: 'touch',
+		};
+
+		await slider.dispatchEvent('pointerdown', touch);
+		await expect(overlay.locator('.pzm-scrub-readout')).toBeVisible();
+
+		const seen = await bubble.evaluate(async (element) => {
+			const visible: Array<string> = [];
+			const strip = element.closest('pzm-wavestrip');
+			const note = (): void => {
+				visible.push(getComputedStyle(element).visibility);
+			};
+
+			strip?.querySelector('canvas')?.dispatchEvent(
+				new PointerEvent('pointerup', {
+					bubbles: true,
+					pointerId: 1,
+					pointerType: 'touch',
+				}),
+			);
+			note();
+			for (let frame = 0; frame < 30; frame += 1) {
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				note();
+			}
+
+			return [...new Set(visible)];
+		});
+
+		expect(seen).toEqual(['hidden']);
+	});
+
+	test('Enter on the strip opens a typed entry that shows and takes focus', async ({
+		harness,
+		page,
+	}) => {
+		const overlay = page.getByRole('dialog', { name: defaultLabels.nowPlaying });
+		const slider = overlay.getByRole('slider', { name: defaultLabels.seek });
+		const entry = overlay.locator('.pzm-progress-strip .pzm-wavestrip-entry');
+
+		await harness.open({ query: { cued: 1 } });
+		await page.getByRole('button', { name: 'Play long' }).click();
+		await page.getByRole('button', { exact: true, name: defaultLabels.expand }).click();
+		await expect(slider).not.toHaveAttribute('aria-valuemax', '0');
+
+		await slider.focus();
+		await page.keyboard.press('Enter');
+		await expect(entry).toBeVisible();
+		await expect(entry).toBeFocused();
 	});
 });
 

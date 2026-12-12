@@ -43,7 +43,12 @@ export function withTrackStart(cues: ReadonlyArray<WaveMarker>, track: Track): A
 }
 
 export function toStripMarkers(cuePoints: ReadonlyArray<CuePoint>): Array<WaveMarker> {
-	return cuePoints.map((cuePoint) => ({ label: cueLabel(cuePoint), start: cuePoint.startSeconds }));
+	return cuePoints.map((cuePoint) => ({
+		artist: cuePoint.artistLine,
+		label: cueLabel(cuePoint),
+		start: cuePoint.startSeconds,
+		title: cuePoint.title,
+	}));
 }
 
 export function toTrackStartMarker(track: Track): WaveMarker {

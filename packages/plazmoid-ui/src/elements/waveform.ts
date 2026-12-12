@@ -1,15 +1,12 @@
 import type { LineTravel } from '#elements/value-drag.ts';
 import type { WaveKeyword, WaveMarker } from '#elements/wave-element.ts';
 import type { WaveTint } from '#elements/wave-tint-slot.ts';
-import type { WaveformBands } from '#lib/band-levels.ts';
 import type { SurfaceComputed, SurfaceFrame } from '#lib/canvas-surface.ts';
 import type { Drawn } from '#lib/frame-timeline.ts';
 import type { Point } from '#lib/marker-band.ts';
 import type { RiderLabel } from '#lib/marker-rider.ts';
-import type { PeaksRequest } from '#lib/peaks-request.ts';
-import type { PendingList, TimeRegions } from '#lib/time-regions.ts';
+import type { PeaksSource } from '#lib/peaks-source.ts';
 import type { Milliseconds, PixelsPerSecond, Seconds } from '#lib/units.ts';
-import type { WaveformPeaks } from '#lib/waveform-buckets.ts';
 import type { EnvelopeCache } from '#lib/waveform-envelope.ts';
 import type { AdjacentDrawn } from '#lib/waveform-scene.ts';
 import type { WaveformTint, ZoomRange } from '#lib/waveform-tint.ts';
@@ -22,9 +19,9 @@ import { frameTimeline, overlap } from '#lib/frame-timeline.ts';
 import { queueLayout } from '#lib/layout-batch.ts';
 import { isKind, writeKind } from '#lib/marker-band.ts';
 import { createLabelRider } from '#lib/marker-rider.ts';
-import { clamp, roundTo } from '#lib/math.ts';
-import { createPeaksRequest } from '#lib/peaks-request.ts';
-import { createPendingList } from '#lib/time-regions.ts';
+import { clamp } from '#lib/math.ts';
+import { parseNumberList } from '#lib/number-list.ts';
+import { createPeaksFeed } from '#lib/peaks-feed.ts';
 import { createTrackingClock } from '#lib/tracking-clock.ts';
 import { createEnvelopeCache } from '#lib/waveform-envelope.ts';
 import {
@@ -35,9 +32,7 @@ import {
 	waveformNumbers,
 	waveformTimes,
 } from '#lib/waveform-scene.ts';
-import { bindZoom, bindZoomKeys } from '#lib/zoom-gesture.ts';
-
-export type { PeaksRequest } from '#lib/peaks-request.ts';
+import { bindZoom, bindZoomKeys, settleZoom, steppedZoom } from '#lib/zoom-gesture.ts';
 
 declare const __DEV__: boolean;
 
@@ -65,23 +60,19 @@ export type LabelRender = (marker: WaveMarker, element: HTMLElement) => void;
 
 /** Every time is the adjacent wave's own, from 0 */
 export interface AdjacentWave {
-	bands?: WaveformBands;
 	durationSeconds: Seconds;
 	markers?: ReadonlyArray<WaveMarker>;
-	peaks?: WaveformPeaks;
-	pending?: TimeRegions;
-	requestPeaks?: PeaksRequest;
+	source?: PeaksSource;
 }
 
 type Side = 'next' | 'previous';
 
-type PeaksAsker = ReturnType<typeof createPeaksRequest>;
+type PeaksFeed = ReturnType<typeof createPeaksFeed>;
 
 interface AdjacentSide {
-	asker: PeaksAsker;
 	envelopes: EnvelopeCache;
+	feed: PeaksFeed;
 	markers: Array<WaveMarker>;
-	pending: PendingList;
 	tinter: ReturnType<WaveTint['waveform']> | undefined;
 	wave: AdjacentWave | undefined;
 }
@@ -94,6 +85,8 @@ const defaultZoom = 70;
 const defaultZoomMin = 20;
 const defaultZoomMax = 280;
 const lineReachPx = 4;
+
+const repaintAttributes = new Set(['hide-pending', 'zoom-max', 'zoom-min', 'zoom-steps']);
 
 const colours = {
 	...waveformColours,
@@ -183,6 +176,7 @@ function placeLine(line: HTMLElement, at: number | undefined): void {
 export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, ColourList> {
 	static override readonly observedAttributes = [
 		...PzmWaveElement.observedAttributes,
+		'hide-pending',
 		'pending-delay',
 		'playing',
 		'playback-rate',
@@ -191,17 +185,16 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		'zoom',
 		'zoom-max',
 		'zoom-min',
+		'zoom-steps',
 		'zoomable',
 	];
 
-	get bands(): undefined | WaveformBands {
-		return this.#bands;
+	get hidePending(): boolean {
+		return this.hasAttribute('hide-pending');
 	}
 
-	set bands(bands: undefined | WaveformBands) {
-		this.#bands = bands;
-		this.#bandsWrite = {};
-		this.#peaksRequest.changed();
+	set hidePending(isHiding: boolean) {
+		this.reflect('hide-pending', isHiding);
 	}
 
 	get nextWave(): AdjacentWave | undefined {
@@ -212,26 +205,7 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		this.#setAdjacent('next', wave);
 	}
 
-	get peaks(): undefined | WaveformPeaks {
-		return this.#peaks;
-	}
-
-	set peaks(peaks: undefined | WaveformPeaks) {
-		this.#peaks = peaks;
-		this.renderEmpty();
-		this.#peaksRequest.changed();
-	}
-
-	/** Spans being fetched; drawn as placeholders until cleared */
-	get pending(): Array<[Seconds, Seconds]> {
-		return this.#pending.regions();
-	}
-
-	set pending(regions: TimeRegions | undefined) {
-		if (this.#pending.write(regions)) this.#peaksRequest.changed();
-	}
-
-	/** How long a span stays listed in `pending` before its placeholder draws */
+	/** How long a span stays pending before its placeholder draws */
 	get pendingDelay(): Milliseconds {
 		return Math.max(0, this.numberAttribute('pending-delay', 0));
 	}
@@ -293,13 +267,14 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		if (this.isBound()) this.renderMarkers();
 	}
 
-	get requestPeaks(): PeaksRequest | undefined {
-		return this.#requestPeaks;
+	get source(): PeaksSource | undefined {
+		return this.#source;
 	}
 
-	set requestPeaks(request: PeaksRequest | undefined) {
-		this.#requestPeaks = request;
-		this.#peaksRequest.reset();
+	set source(source: PeaksSource | undefined) {
+		this.#source = source;
+		this.#bandsWrite = {};
+		this.#feed.follow(source);
 	}
 
 	get wheelZoom(): boolean {
@@ -329,9 +304,10 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 	}
 
 	get zoomMax(): PixelsPerSecond {
-		const zoomMax = this.numberAttribute('zoom-max', defaultZoomMax);
+		const fallback = this.zoomSteps?.at(-1) ?? defaultZoomMax;
+		const zoomMax = this.numberAttribute('zoom-max', fallback);
 
-		return Math.max(this.zoomMin, zoomMax > 0 ? zoomMax : defaultZoomMax);
+		return Math.max(this.zoomMin, zoomMax > 0 ? zoomMax : fallback);
 	}
 
 	set zoomMax(value: PixelsPerSecond | undefined) {
@@ -339,13 +315,22 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 	}
 
 	get zoomMin(): PixelsPerSecond {
-		const zoomMin = this.numberAttribute('zoom-min', defaultZoomMin);
+		const fallback = this.zoomSteps?.[0] ?? defaultZoomMin;
+		const zoomMin = this.numberAttribute('zoom-min', fallback);
 
-		return zoomMin > 0 ? zoomMin : defaultZoomMin;
+		return zoomMin > 0 ? zoomMin : fallback;
 	}
 
 	set zoomMin(value: PixelsPerSecond | undefined) {
 		this.reflect('zoom-min', value);
+	}
+
+	get zoomSteps(): Array<PixelsPerSecond> | undefined {
+		return parseNumberList(this.getAttribute('zoom-steps'))?.filter((step) => step > 0);
+	}
+
+	set zoomSteps(steps: Array<PixelsPerSecond> | undefined) {
+		this.reflect('zoom-steps', steps?.join(' '));
 	}
 
 	protected override readonly control = renderWaveform();
@@ -373,8 +358,6 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		previous: this.#adjacentSide(),
 	};
 
-	#bands: undefined | WaveformBands;
-
 	#bandsWrite = {};
 
 	readonly #clock = createTrackingClock();
@@ -382,6 +365,10 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 	#drawn: (Drawn & { zoom: PixelsPerSecond }) | undefined;
 
 	readonly #envelopes = createEnvelopeCache();
+
+	readonly #feed = createPeaksFeed(() => {
+		this.#peaksLanded();
+	});
 
 	readonly #ghost = requireChild(this.control, '.pzm-waveform-ghost', HTMLDivElement);
 
@@ -391,26 +378,18 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 
 	#paintedKey = '';
 
-	#peaks: undefined | WaveformPeaks;
-
-	readonly #peaksRequest = createPeaksRequest(() => {
-		this.surface()?.invalidate();
-	});
-
-	readonly #pending = createPendingList();
-
 	readonly #playhead = requireChild(this.control, '.pzm-waveform-playhead', HTMLDivElement);
 
 	#readTime: (() => number | undefined) | undefined;
 
 	#renderLabel: LabelRender | undefined;
 
-	#requestPeaks: PeaksRequest | undefined;
-
 	readonly #rider = createLabelRider(this.control, {
 		className: 'pzm-waveform-label',
 		colourProperty: '--_pzm-waveform-marker',
 	});
+
+	#source: PeaksSource | undefined;
 
 	#tinter: ReturnType<WaveTint['waveform']> | undefined;
 
@@ -419,7 +398,11 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 	override attributeChangedCallback(name: string): void {
 		super.attributeChangedCallback(name);
 		if (name === 'zoomable') this.#zoomGesture?.sync();
-		else if (name === 'zoom-min' || name === 'zoom-max') this.surface()?.invalidate();
+		else if (repaintAttributes.has(name)) this.surface()?.invalidate();
+	}
+
+	canStepZoom(steps: number): boolean {
+		return this.#steppedZoom(steps) !== undefined;
 	}
 
 	/** Viewport x of a time as last drawn; not clamped to the window */
@@ -431,10 +414,8 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 
 	override connectedCallback(): void {
 		this.upgradeProperties(
-			'bands',
+			'hidePending',
 			'nextWave',
-			'peaks',
-			'pending',
 			'pendingDelay',
 			'playing',
 			'playbackRate',
@@ -442,14 +423,21 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 			'readTime',
 			'reducedMotion',
 			'renderLabel',
-			'requestPeaks',
+			'source',
 			'wheelZoom',
 			'zoom',
 			'zoomable',
 			'zoomMax',
 			'zoomMin',
+			'zoomSteps',
 		);
 		super.connectedCallback();
+	}
+
+	stepZoom(steps: number): void {
+		const next = this.#steppedZoom(steps);
+
+		if (next !== undefined) this.#zoomTo(next);
 	}
 
 	/** The time at a viewport x as last drawn */
@@ -470,6 +458,9 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 			isDisabled: () => this.isDisabled(),
 			isWheelZoom: () => this.wheelZoom,
 			isZoomable: () => this.zoomable,
+			stepZoom: (steps: number) => {
+				this.stepZoom(steps);
+			},
 			zoom: () => this.zoom,
 			zoomTo: (target: number) => {
 				this.#zoomTo(target);
@@ -500,7 +491,9 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 	}
 
 	protected isEmpty(): boolean {
-		return !this.#peaks || this.#peaks.samples.length === 0;
+		const samples = this.#source?.peaks?.samples;
+
+		return !samples || samples.length === 0;
 	}
 
 	// The canvas paints a region as its start line alone
@@ -527,7 +520,7 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 	): void {
 		const held = this.#held();
 		const isPaged = computed.isReducedMotion && this.reducedMotion === 'page';
-		const pending = this.#due(this.#pending);
+		const pending = this.#due(this.#feed);
 		const range = this.#range();
 		const adjacent = this.#placedAdjacent(range);
 		const timeline = frameTimeline({
@@ -591,12 +584,11 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 
 	#adjacentSide(): AdjacentSide {
 		return {
-			asker: createPeaksRequest(() => {
+			envelopes: createEnvelopeCache(),
+			feed: createPeaksFeed(() => {
 				this.surface()?.invalidate();
 			}),
-			envelopes: createEnvelopeCache(),
 			markers: [],
-			pending: createPendingList(),
 			tinter: undefined,
 			wave: undefined,
 		};
@@ -612,11 +604,11 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		side.tinter = side.tinter ?? installedWaveTint()?.waveform(this.localName);
 
 		return side.tinter?.({
-			bands: wave.bands,
+			bands: wave.source?.bands,
 			bandsWrite: wave,
 			computed,
 			palette: computed.colourLists.adjacentTintPalette,
-			peaks: wave.peaks,
+			peaks: wave.source?.peaks,
 			range: this.#zoomRange(),
 		});
 	}
@@ -625,11 +617,10 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		{ reach, wanted }: { reach: [number, number]; wanted?: [number, number] },
 		adjacent: ReadonlyArray<PlacedAdjacent>,
 	): void {
-		this.#peaksRequest.ask(this.#requestPeaks, wanted);
+		this.#feed.ask(wanted);
 		for (const placed of adjacent) askAdjacent(placed, reach);
 	}
 
-	// Before the first frame, the window a centered playhead would draw
 	#clearEnvelopes(): void {
 		this.#envelopes.clear();
 		this.#adjacent.previous.envelopes.clear();
@@ -648,16 +639,18 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		return (clamp(value, ...this.mapping().bounds) - startSeconds) * zoom;
 	}
 
-	#due(list: PendingList): Array<[number, number]> {
-		const due = list.due(this.pendingDelay);
+	#due(feed: PeaksFeed): Array<[number, number]> {
+		if (this.hidePending) return [];
 
-		if (due.length < list.size()) this.surface()?.requestFrame();
+		const { isWaiting, spans } = feed.due(this.pendingDelay);
 
-		return due;
+		if (isWaiting) this.surface()?.requestFrame();
+
+		return spans;
 	}
 
 	#dueAdjacentPending({ offset, side, span }: PlacedAdjacent): Array<[number, number]> {
-		return this.#due(side.pending).flatMap(([start, end]) => {
+		return this.#due(side.feed).flatMap(([start, end]) => {
 			const inSpan = overlap([start + offset, end + offset], span);
 
 			return inSpan ? [inSpan] : [];
@@ -743,12 +736,17 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 				envelopes: this.#envelopes,
 				kindColours: this.#kindColours,
 				markers: this.markerList(),
-				peaks: this.#peaks,
+				peaks: this.#source?.peaks,
 				range,
 				tint: this.#tint(computed),
 			},
 		);
 		this.#askPeaks(timeline, adjacent);
+	}
+
+	#peaksLanded(): void {
+		this.renderEmpty();
+		this.surface()?.invalidate();
 	}
 
 	#placedAdjacent([low, high]: [number, number]): Array<PlacedAdjacent> {
@@ -843,6 +841,13 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		return this.#readTime?.() ?? this.scrubState().played;
 	}
 
+	#steppedZoom(steps: number): PixelsPerSecond | undefined {
+		return steppedZoom(this.zoom, steps, {
+			bounds: [this.zoomMin, this.zoomMax],
+			levels: this.zoomSteps,
+		});
+	}
+
 	#tint(
 		computed: SurfaceComputed<Colour, Length, Numeric, Time, WaveKeyword, ColourList>,
 	): undefined | WaveformTint {
@@ -854,11 +859,11 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 		}
 
 		return this.#tinter({
-			bands: this.#bands,
+			bands: this.#source?.bands,
 			bandsWrite: this.#bandsWrite,
 			computed,
 			palette: computed.colourLists.tintPalette,
-			peaks: this.#peaks,
+			peaks: this.#source?.peaks,
 			range: this.#zoomRange(),
 		});
 	}
@@ -886,7 +891,7 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 	}
 
 	#zoomTo(target: number): void {
-		const next = roundTo(clamp(target, this.zoomMin, this.zoomMax), 2);
+		const next = settleZoom(target, [this.zoomMin, this.zoomMax]);
 		if (next === this.zoom) return;
 
 		this.zoom = next;
@@ -897,7 +902,7 @@ export class PzmWaveform extends PzmWaveElement<Colour, Length, Numeric, Time, C
 function askAdjacent({ offset, side, span }: PlacedAdjacent, reach: [number, number]): void {
 	const wanted = overlap(reach, span);
 
-	side.asker.ask(side.wave?.requestPeaks, wanted && [wanted[0] - offset, wanted[1] - offset]);
+	side.feed.ask(wanted && [wanted[0] - offset, wanted[1] - offset]);
 }
 
 // A previous wave's labels sit at min less its duration
@@ -916,22 +921,14 @@ function placedSide(side: AdjacentSide, wave: AdjacentWave, offset: Seconds): Pl
 		envelopes: side.envelopes,
 		markers: side.markers,
 		offset,
-		peaks: wave.peaks,
+		peaks: wave.source?.peaks,
 		side,
 		span: [offset, offset + wave.durationSeconds],
 	};
 }
 
-// Another `requestPeaks` is another wave, so its placeholders wait out the delay afresh
 function writeSide(side: AdjacentSide, wave: AdjacentWave | undefined): void {
-	const isSameWave = side.wave?.requestPeaks === wave?.requestPeaks;
-
 	side.wave = wave;
 	side.markers = wave ? markersWithin(wave) : [];
-	if (!isSameWave) {
-		side.pending = createPendingList();
-		side.asker.reset();
-	}
-	side.pending.write(wave?.pending);
-	if (isSameWave) side.asker.changed();
+	side.feed.follow(wave?.source);
 }

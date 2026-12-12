@@ -28,7 +28,6 @@ export function sortedRegions(regions: TimeRegions | undefined): Array<[number, 
 
 export interface PendingList {
 	due: (delayMs: number) => Array<[number, number]>;
-	regions: () => Array<[number, number]>;
 	size: () => number;
 	write: (regions: TimeRegions | undefined) => boolean;
 }
@@ -39,7 +38,6 @@ export function createPendingList(): PendingList {
 
 	return {
 		due: (delayMs) => dueRegions(listed, listedMs, [performance.now(), delayMs]),
-		regions: () => listed.map(([start, end]) => [start, end]),
 		size: () => listed.length,
 		write: (regions) => {
 			const next = regions ? readRegions(regions) : [];

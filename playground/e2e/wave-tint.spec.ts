@@ -41,11 +41,15 @@ test('a per-control import draws two-tone and warns once per tag, and the tint i
 			host.style.setProperty(`--pzm-${tag}-tint-palette`, palette);
 			host.style.setProperty(`--pzm-${tag}-tint-hue`, 'spectral');
 		}
-		form.peaks = {
-			pairsPerSecond: 10,
-			samples: Int8Array.from({ length: 6000 }, (_sample, index) => (index % 2 ? 127 : -128)),
+		form.source = {
+			bands: { ...bands, framesPerSecond: 10 },
+			peaks: {
+				pairsPerSecond: 10,
+				samples: Int8Array.from({ length: 6000 }, (_sample, index) => (index % 2 ? 127 : -128)),
+			},
+			pending: () => [],
+			request: () => [],
 		};
-		form.bands = { ...bands, framesPerSecond: 10 };
 		strip.peaks = Array.from({ length: 400 }, () => 1);
 		strip.bands = bands;
 	}, stop);

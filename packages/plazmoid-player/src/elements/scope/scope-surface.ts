@@ -21,6 +21,7 @@ export function connectScopeSurface(
 
 	const waveform = document.createElement('pzm-waveform');
 
+	waveform.hidePending = true;
 	waveform.inert = true;
 	waveform.reducedMotion = 'scroll';
 	box.replaceChildren(waveform);
@@ -32,7 +33,7 @@ export function connectScopeSurface(
 		},
 		signal,
 	);
-	bindLoadedWaveform(waveform, store, signal, { showsPending: false });
+	bindLoadedWaveform(waveform, store, signal);
 
 	return {
 		trace: (isTracing) => {

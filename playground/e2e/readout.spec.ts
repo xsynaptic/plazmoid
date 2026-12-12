@@ -1,8 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import { boxOf, centerOf, mouseOnly } from './pointer.ts';
+import { strippedProject, stripPopovers, test } from './stripped.ts';
 
 function isReadoutOpen(readout: Locator): Promise<boolean> {
 	return readout.evaluate((element) => element.matches(':popover-open'));
@@ -268,4 +269,203 @@ test.describe('over a held point', () => {
 		await expectAbove(readout, attack);
 		await expect(readout).toHaveText(/^\d+$/);
 	});
+});
+
+test.describe("a strip's readout", () => {
+	test.use({ reducedMotion: 'reduce' });
+	test.skip(({ isMobile }) => isMobile, mouseOnly);
+
+	interface Shown {
+		above: number;
+		below: number;
+		center: number;
+		left: number;
+		right: number;
+	}
+
+	async function openStrip(
+		page: Page,
+		placement?: 'lane',
+	): Promise<(seconds: number) => Promise<Shown>> {
+		await page.goto('/fixtures/');
+
+		const wavestrip = page.locator('#wavestrip');
+		const bubble = wavestrip.locator('.pzm-wavestrip-readout');
+
+		await wavestrip.evaluate((host: HTMLElementTagNameMap['pzm-wavestrip'], at) => {
+			host.readoutPlacement = at;
+			host.style.setProperty('--pzm-wavestrip-marker-size', '6px');
+			host.style.setProperty('--pzm-wavestrip-marker-edge-width', '1px');
+		}, placement);
+		await wavestrip.locator('canvas').scrollIntoViewIfNeeded();
+
+		return async (seconds) => {
+			const strip = await boxOf(wavestrip.locator('.pzm-wavestrip'));
+			const x = strip.x + (seconds / 300) * strip.width;
+
+			await page.mouse.move(x, strip.y + strip.height - 4);
+			await expect(bubble).toBeVisible();
+
+			const box = await boxOf(bubble);
+
+			return {
+				above: strip.y - (box.y + box.height),
+				below: box.y - strip.y,
+				center: box.x + box.width / 2 - x,
+				left: box.x - strip.x,
+				right: strip.x + strip.width - (box.x + box.width),
+			};
+		};
+	}
+
+	test(
+		'in its lane it hangs under the covering marker, and at the top lane over a region or before the first marker',
+		{ tag: '@stripped' },
+		async ({ page }) => {
+			const hover = await openStrip(page, 'lane');
+			const topLane = 7 + 6;
+
+			for (const [seconds, top] of [
+				[45, topLane],
+				[61, topLane],
+				[100, topLane + 7],
+				[160, topLane],
+				[250, topLane],
+			] as const) {
+				const { below, center } = await hover(seconds);
+
+				expect(Math.abs(below - top), `at ${String(seconds)}`).toBeLessThanOrEqual(1);
+				expect(Math.abs(center), `at ${String(seconds)}`).toBeLessThanOrEqual(1.5);
+			}
+		},
+	);
+
+	test(
+		'by default it sits over the strip, and a long one is cut to the strip or to a smaller cap',
+		{ tag: '@stripped' },
+		async ({ page }) => {
+			const wavestrip = page.locator('#wavestrip');
+			const bubble = wavestrip.locator('.pzm-wavestrip-readout');
+			const hover = await openStrip(page);
+			const plain = await hover(100);
+
+			expect(Math.abs(plain.above - 6)).toBeLessThanOrEqual(1);
+			expect(Math.abs(plain.center)).toBeLessThanOrEqual(1.5);
+
+			await wavestrip.evaluate((host: HTMLElementTagNameMap['pzm-wavestrip']) => {
+				host.formatValue = () => 'A title far longer than the strip it is read from, '.repeat(3);
+			});
+
+			const long = await hover(110);
+
+			expect([Math.round(long.left), Math.round(long.right)]).toEqual([0, 0]);
+			expect(
+				await bubble.locator('span').evaluate((text) => text.scrollWidth > text.clientWidth),
+			).toBe(true);
+
+			await wavestrip.evaluate((host) => {
+				host.style.setProperty('--pzm-wavestrip-readout-max', '120px');
+			});
+			await hover(150);
+			await expect(bubble).toHaveCSS('width', '120px');
+		},
+	);
+
+	test(
+		'docked at the foot of the page it stays in its lane',
+		{ tag: '@stripped' },
+		async ({ page }) => {
+			const hover = await openStrip(page, 'lane');
+
+			await page.locator('#wavestrip-box').evaluate((box) => {
+				box.style.cssText = 'position: fixed; inset: auto auto 0 2rem';
+			});
+
+			const { below } = await hover(45);
+
+			expect(below).toBeGreaterThan(0);
+		},
+	);
+
+	test('nothing moves it through its fade, whatever playback writes', async ({
+		browserName,
+		page,
+	}) => {
+		test.skip(browserName !== 'chromium', 'Firefox and WebKit hide a closed popover at once');
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+		const hover = await openStrip(page, 'lane');
+		const wavestrip = page.locator('#wavestrip');
+
+		await wavestrip.evaluate((host) => {
+			host.style.setProperty('--pzm-fade-duration', '5s');
+		});
+		await hover(100);
+
+		const read = () =>
+			wavestrip.locator('.pzm-wavestrip-readout').evaluate((bubble) => {
+				const { x, y } = bubble.getBoundingClientRect();
+
+				return { isOpen: bubble.matches(':popover-open'), x, y: Math.round(y / 8) };
+			});
+		const open = await read();
+
+		await page.mouse.move(0, 0);
+		await wavestrip.evaluate((host: HTMLElementTagNameMap['pzm-wavestrip']) => {
+			host.value = 280;
+		});
+
+		const fading = await read();
+
+		expect(open.isOpen).toBe(true);
+		expect(fading).toEqual({ ...open, isOpen: false });
+	});
+
+	test(
+		'without anchor positioning it opens all the same, with typed entry still shut',
+		{ tag: '@stripped' },
+		async ({ page }, testInfo) => {
+			test.skip(testInfo.project.name !== strippedProject, 'Only the stripped page lacks anchors');
+
+			const hover = await openStrip(page);
+
+			await hover(100);
+			await page.locator('#wavestrip canvas').focus();
+			await page.keyboard.press('Enter');
+			await expect(page.locator('#wavestrip input')).toBeHidden();
+
+			await page.locator('#level .pzm-dial').focus();
+			await page.keyboard.press('ArrowUp');
+			await expect(page.locator('#level [data-pzm-revealed]')).toBeVisible();
+			await expect(page.locator('#level .pzm-dial-readout')).toBeHidden();
+		},
+	);
+
+	test(
+		'without the popover API it is drawn inside the strip, at the same spots',
+		{ tag: '@stripped' },
+		async ({ page }, testInfo) => {
+			test.skip(testInfo.project.name !== strippedProject, 'Only the stripped page lacks popovers');
+
+			await page.addInitScript(stripPopovers);
+
+			const bubble = page.locator('#wavestrip .pzm-wavestrip-readout');
+			const hover = await openStrip(page, 'lane');
+
+			await expect(bubble).toBeHidden();
+
+			const lane = await hover(100);
+
+			expect(Math.abs(lane.below - 20)).toBeLessThanOrEqual(1);
+			expect(Math.abs(lane.center)).toBeLessThanOrEqual(1.5);
+			await expect(bubble).toHaveCSS('position', 'absolute');
+
+			await page.mouse.move(0, 0);
+			await expect(bubble).toBeHidden();
+
+			const above = await (await openStrip(page))(100);
+
+			expect(Math.abs(above.above - 6)).toBeLessThanOrEqual(1);
+		},
+	);
 });

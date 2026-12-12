@@ -14,6 +14,7 @@ interface Strip {
 	bands?: number;
 	dynamics?: 'energy';
 	hasGlass?: boolean;
+	hasLaneReadout?: boolean;
 	hasShapes?: boolean;
 	hue?: 'spectral';
 	id: string;
@@ -33,9 +34,11 @@ const amber = tintPalette('wavestrip', 'amber');
 const tracks: Array<Strip> = [
 	{ id: 'wavestrip-default', label: 'Track', seed: 1 },
 	{
+		hasLaneReadout: true,
 		id: 'wavestrip-stacked',
 		label: 'Mix',
-		markers: '30 32 34 36 60..95:intro 140 142 215 216 217 260~',
+		markers:
+			'0=Tidal_Engines 30=Nightwalk 32=Supernova 34=Prismatic 60=Lucid 140=Stellar_Drift 142=Cyclic_Rotation 215=Return_to_Source',
 		seed: 6,
 	},
 	{
@@ -149,12 +152,14 @@ const regionCells: Array<RegionCell> = [
 							data-bands={strip.bands}
 							data-buffered="0 150 190 230"
 							data-format="clock"
+							data-lane-readout={strip.hasLaneReadout}
 							data-marker-shapes={strip.hasShapes}
 							data-markers={strip.markers ?? markers}
 							data-peaks={strip.seed}
 							key-step="5"
 							max={strip.max ?? 300}
 							readout={true}
+							readout-placement={strip.hasLaneReadout ? 'lane' : undefined}
 							style={tintedStyle('wavestrip', strip)}
 							value="120"
 						></pzm-wavestrip>
@@ -202,6 +207,8 @@ const regionCells: Array<RegionCell> = [
 					readout={true}
 					step="0"
 					value="120"
+					zoom-steps="20 30 45 70 105 160 240"
+					zoomable={true}
 				></pzm-waveform>
 				<Cell id="region-window-zoom" label="Zoom">
 					<pzm-button aria-label="Zoom in" data-zoom="1">
