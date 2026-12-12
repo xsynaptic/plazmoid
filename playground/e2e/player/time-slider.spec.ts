@@ -2,8 +2,6 @@ import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
 
 import { expect, test } from './test.ts';
 
-test.skip(({ isMobile }) => isMobile, 'The mini layout has no waveform to drag');
-
 test('a mouse drag reads out the held time, and one let go past the cancel zone seeks nowhere', async ({
 	harness,
 	page,

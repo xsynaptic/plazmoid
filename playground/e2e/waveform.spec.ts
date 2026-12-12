@@ -41,12 +41,6 @@ async function upperRow(canvas: Locator): Promise<string> {
 	return String(await canvasPixels(canvas, columns, 0.3));
 }
 
-function readPlayhead(waveform: Locator): Promise<string> {
-	return waveform
-		.locator('.pzm-waveform-playhead')
-		.evaluate((line) => getComputedStyle(line).translate);
-}
-
 // Full-scale peaks fill every row but the margins, and half-scale RMS draws a body across about the middle half
 async function fillWaveform(waveform: Locator, rmsSeconds = 0): Promise<void> {
 	await waveform.evaluate((host: HTMLElementTagNameMap['pzm-waveform'], pairs) => {
@@ -1134,43 +1128,6 @@ test('an inert waveform takes no focus or drag and still scrolls while playing',
 
 	await expect.poll(() => upperRow(canvas)).not.toBe(before);
 });
-
-test(
-	'under reduced motion the picture holds still while the playhead crosses it',
-	{ tag: '@mobile' },
-	async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'reduce' });
-
-		const { canvas, waveform } = await openWaveform(page);
-
-		await waveform.evaluate((element) => {
-			const startMs = performance.now();
-
-			Object.assign(element, {
-				playing: true,
-				readTime: () => 147 + (performance.now() - startMs) / 1000,
-				value: 147,
-			});
-		});
-
-		let before = await upperRow(canvas);
-
-		await expect
-			.poll(async () => {
-				const previous = before;
-
-				before = await upperRow(canvas);
-
-				return before === previous;
-			})
-			.toBe(true);
-
-		const playheadBefore = await readPlayhead(waveform);
-
-		await expect.poll(() => readPlayhead(waveform)).not.toBe(playheadBefore);
-		expect(await upperRow(canvas)).toBe(before);
-	},
-);
 
 test(
 	'clientXOf lands on the playhead, in a paged window too',

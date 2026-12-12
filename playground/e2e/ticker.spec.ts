@@ -30,7 +30,7 @@ interface Tape {
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/fixtures/ticker/');
-	await expect(page.locator('#long .pzm-ticker')).toHaveAttribute('data-pzm-clipped', 'end');
+	await expect(page.locator('#long .pzm-ticker')).toHaveAttribute('data-pzm-overflowing');
 });
 
 function readTape(ticker: Locator): Promise<Tape> {
@@ -348,6 +348,8 @@ test('scrolled out of view the tape stops, and carries on from the same place wh
 }) => {
 	const ticker = page.locator('#long');
 
+	await startOverPaused(ticker);
+	await setPaused(ticker, false);
 	await expect(ticker.locator('.pzm-ticker')).toHaveAttribute('data-pzm-clipped', 'start end');
 	await page.evaluate(() => {
 		window.scrollTo(0, document.documentElement.scrollHeight);
@@ -382,6 +384,9 @@ test('a mouse drag moves the tape with it, clamps at each end, and let go the ta
 }) => {
 	const ticker = page.locator('#long');
 	const from = await centerOf(ticker.locator('.pzm-ticker'));
+
+	await startOverPaused(ticker);
+
 	const { distance } = await readTape(ticker);
 
 	await page.mouse.move(from.x, from.y);
@@ -404,6 +409,7 @@ test('a mouse drag moves the tape with it, clamps at each end, and let go the ta
 	expect(await readTape(ticker)).toMatchObject({ clipped: 'end', position: 0 });
 
 	await page.mouse.move(from.x - 40, from.y);
+	await setPaused(ticker, false);
 	await page.mouse.up();
 
 	const dropped = await readTape(ticker);

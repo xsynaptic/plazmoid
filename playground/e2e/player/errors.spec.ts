@@ -18,8 +18,6 @@ declare global {
 	}
 }
 
-const webkitProjects = new Set(['mobile-webkit', 'webkit']);
-
 async function holdStream(page: Page): Promise<void> {
 	await page.evaluate(() => {
 		const store = window.playerPage?.store;
@@ -146,13 +144,11 @@ test('garbage bytes end in error after one re-resolve', async ({ harness, page }
 });
 
 test('the lowercase probe spelling still plays the real file', async ({
+	browserName,
 	harness,
 	page,
-}, testInfo) => {
-	test.skip(
-		!webkitProjects.has(testInfo.project.name),
-		'Only WebKit declines the lowercase spelling',
-	);
+}) => {
+	test.skip(browserName !== 'webkit', 'Only WebKit declines the lowercase spelling');
 
 	await harness.open({ query: { type: 'lowercase' } });
 	await page.getByRole('button', { name: 'Play long' }).click();
@@ -162,13 +158,11 @@ test('the lowercase probe spelling still plays the real file', async ({
 });
 
 test('a declined type that fails to load is unplayable, with no retry', async ({
+	browserName,
 	harness,
 	page,
-}, testInfo) => {
-	test.skip(
-		!webkitProjects.has(testInfo.project.name),
-		'Only WebKit declines the lowercase spelling',
-	);
+}) => {
+	test.skip(browserName !== 'webkit', 'Only WebKit declines the lowercase spelling');
 
 	await harness.open({ query: { stream: 'garbage', type: 'lowercase' } });
 	await page.getByRole('button', { name: 'Play long' }).click();

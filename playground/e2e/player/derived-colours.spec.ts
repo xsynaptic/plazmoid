@@ -3,8 +3,6 @@ import type { Locator } from '@playwright/test';
 import { columnsViewport, openOverlay, openTray, regions } from './surfaces.ts';
 import { expect, test } from './test.ts';
 
-test.skip(({ isMobile }) => isMobile, 'The phone overlay holds the tray in its own sheet');
-
 function colours(list: Locator, surface: string): Promise<{ expected: string; hover: string }> {
 	return list.evaluate((element, mixed) => {
 		const read = (background: string): string => {

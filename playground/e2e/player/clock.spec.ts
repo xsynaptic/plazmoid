@@ -1,7 +1,5 @@
 import { expect, test } from './test.ts';
 
-test.skip(({ isMobile }) => isMobile, 'The mini layout keeps its clock off the artist row');
-
 test("a long title, artist and metadata cell stay in the bar's track box, with the clock last on its line", async ({
 	harness,
 	page,

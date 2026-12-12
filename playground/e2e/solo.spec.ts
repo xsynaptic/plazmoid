@@ -85,13 +85,8 @@ for (const [solo, { warns }] of Object.entries(solos)) {
 	if (warns !== undefined) continue;
 
 	test(`${solo} paints with its material sheets and its own sheet alone, and the material holds in any order`, async ({
-		browserName,
 		page,
 	}) => {
-		test.skip(
-			browserName === 'webkit',
-			'Each run compares an engine against itself, so a missing sheet shows alike in any engine that computes the property; two engines are enough',
-		);
 		const messages = collectConsole(page);
 
 		await page.goto(`/fixtures/solo/${solo}/`);

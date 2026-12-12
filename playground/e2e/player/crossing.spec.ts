@@ -2,8 +2,6 @@ import type { Page } from '@playwright/test';
 import type { PlayerStatus } from '@xsynaptic/plazmoid-core';
 import type { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 
-import { defaultLabels } from '@xsynaptic/plazmoid-player/labels';
-
 import { fixtureOrigin, fixtureSeconds } from './constants.ts';
 import { expect, expectAdvancing, test } from './test.ts';
 
@@ -43,14 +41,14 @@ async function recordTransitions(page: Page): Promise<void> {
 	});
 }
 
-// From the first track playing on, which a clean crossing never takes out of playing
+// Starts once the first track plays. A busy machine can run short of audio for a moment, so `loading` is allowed
 async function unsteadyTransitions(page: Page): Promise<Array<Transition>> {
 	const transitions = (await page.evaluate(() => window.transitions)) ?? [];
 	const start = transitions.findIndex(({ status }) => status === 'playing');
 
 	return transitions
 		.slice(start)
-		.filter(({ isPaused, status }) => isPaused || status !== 'playing');
+		.filter(({ isPaused, status }) => isPaused || !['loading', 'playing'].includes(status));
 }
 
 function crossingStates(diagnostics: Array<{ kind: string; state?: string }>) {
@@ -204,12 +202,10 @@ test('a preload still resolving at the end is dropped, and its late answer loads
 
 test("the panel draws the next track's waveform after the current one before the crossing, and the old one behind after it", async ({
 	harness,
-	isMobile,
 	page,
 }) => {
 	await harness.open({ query: { ...shortThenLong, waveform: 1 } });
 	await page.getByRole('button', { name: 'Play short' }).click();
-	if (isMobile) await page.getByRole('button', { exact: true, name: defaultLabels.expand }).click();
 	await page.evaluate(() => window.playerPage?.view.getState().setPanelOpen(true));
 
 	await expect

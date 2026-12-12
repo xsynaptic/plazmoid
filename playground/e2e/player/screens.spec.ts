@@ -6,8 +6,6 @@ import { stripAnchors, stripPopovers } from '../stripped.ts';
 import { columnsViewport, openOverlay, phoneViewport, regions } from './surfaces.ts';
 import { expect, test } from './test.ts';
 
-test.skip(({ isMobile }) => isMobile, 'The mini layout draws no track box');
-
 interface StripBox {
 	height: number;
 	isolation: string;
