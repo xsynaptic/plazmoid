@@ -76,7 +76,7 @@ pzm-root {
 	--pzm-gap-tight: 0.5rem;
 	--pzm-gap-small: 0.25rem;
 	--pzm-padding-inline: 1rem;
-	--pzm-padding-block: 0.625rem;
+	--pzm-padding-block: 0.25rem;
 	--pzm-artwork-size: 7.5rem;
 	--pzm-clock-width: 3.75rem;
 	--pzm-ticker-hold: 4s;
@@ -85,7 +85,6 @@ pzm-root {
 	--pzm-readout-size: 1.5rem;
 	--pzm-readout-radius-ratio: 0.25;
 	--pzm-progress-strip-height: 3rem;
-	--pzm-progress-strip-height-bar: 3.5rem;
 	--pzm-progress-height: 4px;
 	--pzm-progress-strip-aspect-ratio: 4.25;
 	--pzm-font-size: 0.875rem;
@@ -130,4 +129,10 @@ pzm-root {
 	--pzm-shadow-popover: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
 
 	color-scheme: dark;
+}
+
+@media (width < 26rem) {
+	pzm-root {
+		--pzm-padding-block: 0.625rem;
+	}
 }

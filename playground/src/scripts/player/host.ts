@@ -93,10 +93,12 @@ const settings = {
 	// Holds each dialog's exit until a spec finishes it, so a step lands mid-exit
 	isExitHeld: parameters.has('heldExits'),
 	isMenuEnabled: parameters.has('menu'),
+	isPanelScreen: parameters.has('panelScreen'),
 	// Off by default, so the stock page stays the proof that no setup is needed
 	isRegions: parameters.has('regions'),
 	// Holds stream answers until a spec releases them, so it can press buttons while a track is still loading
 	isResolveHeld: parameters.has('held'),
+	isStripScreen: parameters.has('stripScreen'),
 	rows: (parameters.get('rows') ?? 'long,short').split(',').filter((row) => isFixture(row)),
 	run: parameters.get('run') ?? 'manual',
 	stream: readChoice('stream', streamBehaviours),
@@ -382,7 +384,12 @@ startAstroPlayer('playground', () => ({
 			...(settings.isRegions ? regionHooks : {}),
 		};
 	},
-	player: { icons: defaultIcons, labels: defaultLabels },
+	player: {
+		icons: defaultIcons,
+		isOverlayPanelScreen: settings.isPanelScreen,
+		isProgressStripScreen: settings.isStripScreen,
+		labels: defaultLabels,
+	},
 	seekSeconds,
 	stylesheetUrl,
 	urls: () => urls,

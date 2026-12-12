@@ -2,7 +2,7 @@ import type { CuePoint } from '@xsynaptic/plazmoid-core';
 
 import { PzmWavestrip } from '@xsynaptic/plazmoid-ui';
 import { formatVersion } from '@xsynaptic/plazmoid-wavedata';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, assert, describe, expect, test, vi } from 'vitest';
 
 import { landDetail, mount, sampleTrack } from '#test/mount.ts';
 import { sampleWaveform } from '#test/wavedata.ts';
@@ -154,29 +154,45 @@ describe('<pzm-time-slider>', () => {
 		expect(readout(part)).toBeUndefined();
 	});
 
-	test('sets the readout on the row of the cue point covering the time, or the first before any', () => {
+	test('places the readout on the row of the cue point covering the time, or the first before any, from inside the edge of its frame', () => {
 		const { part, strip } = mountSlider({
 			cuePoints: [cue(30), cue(90)],
 			currentTimeSeconds: 0,
 			durationSeconds: 200,
 		});
-		const rowOf = (): string | undefined =>
-			part.querySelector<HTMLElement>('.pzm-cue-label')?.style.getPropertyValue('--_pzm-cue-y');
+		const frame = part.querySelector('.pzm-progress-strip');
 
+		assert(frame instanceof HTMLElement);
+
+		const placed = (): Array<string | undefined> =>
+			['x', 'y', 'room'].map((name) =>
+				part
+					.querySelector<HTMLElement>('.pzm-cue-label')
+					?.style.getPropertyValue(`--_pzm-cue-${name}`),
+			);
+
+		vi.spyOn(frame, 'getBoundingClientRect').mockReturnValue(
+			DOMRect.fromRect({ width: 300, x: 50, y: 100 }),
+		);
+		vi.spyOn(frame, 'clientLeft', 'get').mockReturnValue(1);
+		vi.spyOn(frame, 'clientTop', 'get').mockReturnValue(1);
+		vi.spyOn(frame, 'clientWidth', 'get').mockReturnValue(298);
+		vi.spyOn(strip, 'clientXOf').mockImplementation((seconds) => 55 + seconds);
 		vi.spyOn(strip, 'markerPart').mockImplementation((index) => {
 			const dot = document.createElement('div');
 
-			vi.spyOn(dot, 'offsetTop', 'get').mockReturnValue(20 * index);
-			vi.spyOn(dot, 'offsetHeight', 'get').mockReturnValue(6);
+			vi.spyOn(dot, 'getBoundingClientRect').mockReturnValue(
+				DOMRect.fromRect({ height: 6, y: 105 + 20 * index }),
+			);
 
 			return dot;
 		});
 
 		show(strip, 100);
-		expect(rowOf()).toBe('23px');
+		expect(placed()).toStrictEqual(['104px', '27px', '194px']);
 
 		show(strip, 12);
-		expect(rowOf()).toBe('3px');
+		expect(placed()).toStrictEqual(['16px', '7px', '282px']);
 	});
 
 	test('previews and reads out above a held finger, and lets go when the hold ends', () => {

@@ -3,14 +3,16 @@ import { PzmWaveform } from '@xsynaptic/plazmoid-ui';
 import { formatVersion } from '@xsynaptic/plazmoid-wavedata';
 import { afterEach, assert, describe, expect, test, vi } from 'vitest';
 
+import type { MountOptions } from '#test/mount.ts';
+
 import { panelSurfaceModule } from '#elements/panel/panel-module.ts';
 import { defaultLabels } from '#labels.ts';
 import { LazyModuleError } from '#lib/lazy-module.ts';
 import { landDetail, mount, sampleTrack } from '#test/mount.ts';
 import { chunkOf, offline, sampleWaveform, stubWavedataFetch } from '#test/wavedata.ts';
 
-function mountPanel() {
-	const mounted = mount('pzm-panel');
+function mountPanel(root: NonNullable<MountOptions['root']> = {}) {
+	const mounted = mount('pzm-panel', { root });
 
 	mounted.store
 		.getState()
@@ -48,6 +50,14 @@ afterEach(() => {
 });
 
 describe('<pzm-panel>', () => {
+	test("stays plain in the bar when the root sets the overlay's panel in a screen", async () => {
+		const mounted = mountPanel({ isOverlayPanelScreen: true });
+
+		await openPanel(mounted);
+
+		expect(mounted.part.querySelector('.pzm-panel')?.classList.contains('pzm-screen')).toBe(false);
+	});
+
 	test('holds nothing until it opens, and nothing again once closed', async () => {
 		const mounted = mountPanel();
 

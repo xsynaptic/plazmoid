@@ -145,6 +145,20 @@ describe('<pzm-root>', () => {
 		expect(grid()?.hasAttribute('data-scope')).toBe(false);
 	});
 
+	test("sets the bar's strip in a screen when switched after connect", () => {
+		const { part, root } = mount('pzm-bar');
+		const strip = (): Element | null =>
+			part.querySelector(':scope .pzm-bar-grid .pzm-progress-strip');
+
+		root.isProgressStripScreen = true;
+
+		expect(strip()?.classList.contains('pzm-screen')).toBe(true);
+
+		root.isProgressStripScreen = false;
+
+		expect(strip()?.classList.contains('pzm-screen')).toBe(false);
+	});
+
 	test('keeps its bar when a part is set to the value it holds', () => {
 		const { part, root } = mount('pzm-bar');
 		const bar = part.querySelector(':scope > .pzm-bar');

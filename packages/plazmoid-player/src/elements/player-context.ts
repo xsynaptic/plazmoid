@@ -18,7 +18,7 @@ import type { ViewStoreApi } from '#view/view-store.ts';
 import { trackMenuOpener } from '#elements/track-menu.ts';
 import { guardedRender } from '#lib/metadata-cell.ts';
 
-export interface PlayerContext extends EnabledParts {
+export interface PlayerContext extends ShapeOptions {
 	formatClock: (seconds: number) => string;
 	icons: PlayerIcons;
 	labels: PlayerLabels;
@@ -33,10 +33,12 @@ export interface PlayerContext extends EnabledParts {
 	view: ViewStoreApi;
 }
 
-interface EnabledParts {
+interface ShapeOptions {
 	isArtworkEnabled: boolean;
 	isOverlayEnabled: boolean;
+	isOverlayPanelScreen: boolean;
 	isPanelEnabled: boolean;
+	isProgressStripScreen: boolean;
 	isScopeEnabled: boolean;
 }
 
@@ -59,11 +61,13 @@ function guardedClock(
 	};
 }
 
-function enabledParts(root: PlayerRoot): EnabledParts {
+function shapeOptions(root: PlayerRoot): ShapeOptions {
 	return {
 		isArtworkEnabled: root.isArtworkEnabled ?? true,
 		isOverlayEnabled: root.isOverlayEnabled ?? true,
+		isOverlayPanelScreen: root.isOverlayPanelScreen ?? false,
 		isPanelEnabled: root.isPanelEnabled ?? true,
+		isProgressStripScreen: root.isProgressStripScreen ?? false,
 		isScopeEnabled: root.isScopeEnabled ?? false,
 	};
 }
@@ -89,7 +93,7 @@ export function playerContext(element: Element): PlayerContext {
 	return {
 		formatClock: guardedClock(root.formatClock),
 		icons: root.icons,
-		...enabledParts(root),
+		...shapeOptions(root),
 		labels: root.labels,
 		openTrackMenu: trackMenuOpener(root),
 		panelControls: root.panelControls,

@@ -6,12 +6,19 @@
 	grid-template-rows:
 		auto
 		minmax(
-			var(--pzm-progress-strip-height),
-			min(
-				var(--pzm-panel-height),
-				var(--_pzm-overlay-deck-size) / var(--pzm-progress-strip-aspect-ratio)
+			calc(var(--pzm-progress-strip-height) + var(--_pzm-strip-room)),
+			calc(
+				min(
+						var(--pzm-panel-height),
+						var(--_pzm-overlay-deck-size) / var(--pzm-progress-strip-aspect-ratio)
+					) +
+					var(--_pzm-strip-room)
 			)
 		);
+}
+
+.pzm-overlay-deck:has(.pzm-progress-strip.pzm-screen) {
+	--_pzm-strip-room: calc(2 * (var(--_pzm-strip-inset) + var(--_pzm-screen-edge)));
 }
 
 /* The well under the cover, which is square, so `100cqi` is its bottom edge */
@@ -27,7 +34,7 @@
 .pzm-overlay-scrub:has(.pzm-progress-strip) {
 	display: var(--_pzm-overlay-scrub-display, block);
 	grid-template-rows: minmax(0, 1fr);
-	contain-intrinsic-block-size: var(--pzm-progress-strip-height);
+	contain-intrinsic-block-size: calc(var(--pzm-progress-strip-height) + var(--_pzm-strip-room));
 	contain: var(--_pzm-overlay-scrub-contain, none);
 }
 
@@ -88,11 +95,12 @@
 	}
 
 	.pzm-panel {
+		--_pzm-panel-backdrop: var(--pzm-panel-well);
+
 		position: absolute;
 		inset-block-end: calc(100% + var(--pzm-gap));
 		inset-inline: 0;
 		grid-row: 1;
-		background-color: var(--pzm-panel-well);
 	}
 
 	/* Its glyph rather than its box meets the inset, as the Queue rows' buttons do */
@@ -176,10 +184,11 @@
 		}
 
 		.pzm-panel {
+			--_pzm-panel-backdrop: color-mix(in oklab, var(--pzm-panel-well) 85%, transparent);
+
 			inset-block-end: 0;
 			inset-inline: calc(-1 * var(--_pzm-overlay-cover-size)) 100%;
 			grid-row: auto;
-			background-color: color-mix(in oklab, var(--pzm-panel-well) 85%, transparent);
 		}
 	}
 }
@@ -224,8 +233,7 @@
 
 	.pzm-panel {
 		--_pzm-panel-roll: inset(0 0 100%);
-
-		background: none;
+		--_pzm-panel-wash: none;
 	}
 
 	.pzm-waveform-canvas,

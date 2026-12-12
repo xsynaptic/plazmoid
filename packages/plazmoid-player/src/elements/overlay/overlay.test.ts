@@ -63,6 +63,29 @@ async function openOverlay({ dialog, toggle }: ReturnType<typeof mountOverlay>) 
 	});
 }
 
+test("the overlay's strip and panel sit in screens when the root asks", async () => {
+	const mounted = mountOverlayWith({ isOverlayPanelScreen: true, isProgressStripScreen: true });
+
+	mounted.store.getState().playQueue([sampleTrack('a')], 'a');
+	await openOverlay(mounted);
+	mounted.view.getState().setPanelOpen(true);
+
+	expect(mounted.dialog.querySelector('.pzm-progress-strip.pzm-screen')).not.toBeNull();
+	expect(mounted.dialog.querySelector('.pzm-panel.pzm-screen')).not.toBeNull();
+});
+
+test("the overlay's strip and panel stay plain by default", async () => {
+	const mounted = mountOverlayWith({});
+
+	mounted.store.getState().playQueue([sampleTrack('a')], 'a');
+	await openOverlay(mounted);
+	mounted.view.getState().setPanelOpen(true);
+
+	expect(mounted.dialog.querySelector('.pzm-progress-strip')).not.toBeNull();
+	expect(mounted.dialog.querySelector('.pzm-panel')).not.toBeNull();
+	expect(mounted.dialog.querySelector('.pzm-screen')).toBeNull();
+});
+
 test("the overlay's metadata cell tells the hook it is drawn in the overlay", async () => {
 	const renderTrackMetadata = vi.fn(() => 'meta');
 	const mounted = mountOverlayWith({ renderTrackMetadata });

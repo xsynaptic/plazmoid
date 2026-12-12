@@ -100,10 +100,11 @@ export class PlayerTimeSlider extends PzmBaseElement {
 	readonly #frame = renderFrame();
 
 	protected connect(signal: AbortSignal): void {
-		const { formatClock, labels, store, view } = playerContext(this);
+		const { formatClock, isProgressStripScreen, labels, store, view } = playerContext(this);
 		let shown: StripView | undefined;
 		let geometry: StripGeometry | undefined;
 
+		this.#frame.classList.toggle('pzm-screen', isProgressStripScreen);
 		appendOnce(this, this.#frame);
 
 		const parts = readParts(this.#frame);
@@ -152,6 +153,8 @@ function bindReadout(
 		const view = readView();
 		const readout = view && readoutFor(parts.strip, view);
 
+		parts.frame.toggleAttribute('data-labelled', readout !== undefined);
+
 		if (!readout) {
 			parts.label.hidden = true;
 			return;
@@ -196,22 +199,24 @@ function readoutFor(strip: PzmWavestrip, view: StripView): Readout | undefined {
 
 function measureStrip({ frame, strip }: StripParts): StripGeometry {
 	const box = frame.getBoundingClientRect();
+	const left = box.left + frame.clientLeft;
+	const top = box.top + frame.clientTop;
 	const rows = new Map<number, number>();
 
 	return {
-		frameWidth: box.width,
+		frameWidth: frame.clientWidth,
 		markerRow: (index) => {
 			const known = rows.get(index);
 			if (known !== undefined) return known;
 
-			const dot = strip.markerPart(index);
-			const row = dot ? dot.offsetTop + dot.offsetHeight / 2 : 0;
+			const dot = strip.markerPart(index)?.getBoundingClientRect();
+			const row = dot ? dot.top + dot.height / 2 - top : 0;
 
 			rows.set(index, row);
 
 			return row;
 		},
-		stripStart: strip.clientXOf(strip.min) - box.left,
+		stripStart: strip.clientXOf(strip.min) - left,
 	};
 }
 

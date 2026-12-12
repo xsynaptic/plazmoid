@@ -18,7 +18,9 @@ export interface PlayerOptions {
 	icons: PlayerIcons;
 	isArtworkEnabled?: boolean;
 	isOverlayEnabled?: boolean;
+	isOverlayPanelScreen?: boolean;
 	isPanelEnabled?: boolean;
+	isProgressStripScreen?: boolean;
 	isScopeEnabled?: boolean;
 	isWaveformTransportEnabled?: boolean;
 	labels: PlayerLabels;

@@ -22,19 +22,33 @@
 		transparent calc(var(--pzm-line-height) + 2 * var(--pzm-waveform-label-inset-block))
 	);
 	--pzm-waveform-size: var(--pzm-panel-height);
-
-	position: relative;
-	height: var(--pzm-panel-height);
-	overflow: hidden;
-	user-select: none;
-	background-image: linear-gradient(
+	--_pzm-panel-backdrop: transparent;
+	--_pzm-panel-wash: linear-gradient(
 		to bottom,
 		transparent,
 		color-mix(in oklab, var(--pzm-panel-well) 70%, transparent) 50%,
 		transparent
 	);
-	background-repeat: no-repeat;
+
+	position: relative;
+	height: var(--pzm-panel-height);
+	overflow: hidden;
+	user-select: none;
 	animation: pzm-panel-in var(--_pzm-transition-slow);
+}
+
+.pzm-panel:where(:not(.pzm-screen)) {
+	background: var(--_pzm-panel-wash) no-repeat var(--_pzm-panel-backdrop);
+}
+
+.pzm-panel.pzm-screen {
+	--pzm-screen-inset-ratio: 0;
+	--pzm-waveform-scrim: linear-gradient(
+		to top,
+		var(--pzm-screen-glass),
+		transparent calc(var(--pzm-line-height) + 2 * var(--pzm-waveform-label-inset-block))
+	);
+	--pzm-waveform-size: calc(var(--pzm-panel-height) - 2 * var(--_pzm-screen-edge));
 }
 
 @keyframes pzm-panel-in {

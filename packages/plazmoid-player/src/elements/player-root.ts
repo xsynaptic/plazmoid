@@ -16,7 +16,7 @@ import {
 import { PzmBaseElement } from '@xsynaptic/plazmoid-ui/element';
 
 import type { PlayerOptions } from '#elements/create-player.ts';
-import type { PartOption } from '#elements/shape-parts.ts';
+import type { ShapeOption } from '#elements/shape-parts.ts';
 
 import { bindTrackMenus } from '#elements/track-menu.ts';
 
@@ -62,41 +62,59 @@ export class PlayerRoot extends PzmBaseElement {
 	declare view: PlayerOptions['view'] | undefined;
 
 	get isArtworkEnabled(): PlayerOptions['isArtworkEnabled'] {
-		return this.#parts.isArtworkEnabled;
+		return this.#shape.isArtworkEnabled;
 	}
 
 	set isArtworkEnabled(isEnabled: PlayerOptions['isArtworkEnabled']) {
-		this.#setPart('isArtworkEnabled', isEnabled);
+		this.#setShape('isArtworkEnabled', isEnabled);
 	}
 
 	get isOverlayEnabled(): PlayerOptions['isOverlayEnabled'] {
-		return this.#parts.isOverlayEnabled;
+		return this.#shape.isOverlayEnabled;
 	}
 
 	set isOverlayEnabled(isEnabled: PlayerOptions['isOverlayEnabled']) {
-		this.#setPart('isOverlayEnabled', isEnabled);
+		this.#setShape('isOverlayEnabled', isEnabled);
+	}
+
+	get isOverlayPanelScreen(): PlayerOptions['isOverlayPanelScreen'] {
+		return this.#shape.isOverlayPanelScreen;
+	}
+
+	set isOverlayPanelScreen(isScreen: PlayerOptions['isOverlayPanelScreen']) {
+		this.#setShape('isOverlayPanelScreen', isScreen);
 	}
 
 	get isPanelEnabled(): PlayerOptions['isPanelEnabled'] {
-		return this.#parts.isPanelEnabled;
+		return this.#shape.isPanelEnabled;
 	}
 
 	set isPanelEnabled(isEnabled: PlayerOptions['isPanelEnabled']) {
-		this.#setPart('isPanelEnabled', isEnabled);
+		this.#setShape('isPanelEnabled', isEnabled);
+	}
+
+	get isProgressStripScreen(): PlayerOptions['isProgressStripScreen'] {
+		return this.#shape.isProgressStripScreen;
+	}
+
+	set isProgressStripScreen(isScreen: PlayerOptions['isProgressStripScreen']) {
+		this.#setShape('isProgressStripScreen', isScreen);
 	}
 
 	get isScopeEnabled(): PlayerOptions['isScopeEnabled'] {
-		return this.#parts.isScopeEnabled;
+		return this.#shape.isScopeEnabled;
 	}
 
 	set isScopeEnabled(isEnabled: PlayerOptions['isScopeEnabled']) {
-		this.#setPart('isScopeEnabled', isEnabled);
+		this.#setShape('isScopeEnabled', isEnabled);
 	}
 
-	#parts: Record<PartOption, boolean | undefined> = {
+	#shape: Record<ShapeOption, boolean | undefined> = {
 		isArtworkEnabled: undefined,
 		isOverlayEnabled: undefined,
+		isOverlayPanelScreen: undefined,
 		isPanelEnabled: undefined,
+		isProgressStripScreen: undefined,
 		isScopeEnabled: undefined,
 	};
 
@@ -104,7 +122,9 @@ export class PlayerRoot extends PzmBaseElement {
 		this.upgradeProperties(
 			'isArtworkEnabled',
 			'isOverlayEnabled',
+			'isOverlayPanelScreen',
 			'isPanelEnabled',
+			'isProgressStripScreen',
 			'isScopeEnabled',
 		);
 		super.connectedCallback();
@@ -167,11 +187,11 @@ export class PlayerRoot extends PzmBaseElement {
 		);
 	}
 
-	#setPart(option: PartOption, isEnabled: boolean | undefined): void {
-		if (this.#parts[option] === isEnabled) return;
+	#setShape(option: ShapeOption, value: boolean | undefined): void {
+		if (this.#shape[option] === value) return;
 
-		this.#parts[option] = isEnabled;
-		if (option === 'isOverlayEnabled' && isEnabled === false) {
+		this.#shape[option] = value;
+		if (option === 'isOverlayEnabled' && value === false) {
 			this.view?.getState().setOverlayOpen(false);
 		}
 

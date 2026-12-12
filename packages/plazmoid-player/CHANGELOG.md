@@ -1,5 +1,11 @@
 # @xsynaptic/plazmoid-player
 
+## 0.26.0
+
+### Minor Changes
+
+- New `isProgressStripScreen` and `isOverlayPanelScreen` options set the strip and the overlay's panel in a screen. The bar's strip now fills its row; removed `--pzm-progress-strip-height-bar`.
+
 ## 0.25.0
 
 ### Minor Changes

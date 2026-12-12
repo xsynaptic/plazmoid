@@ -33,6 +33,7 @@ export class PlayerPanel extends PzmBaseElement {
 				const panel = renderPanel();
 
 				panel.classList.toggle('pzm-bar-panel', isInBar);
+				panel.classList.toggle('pzm-screen', !isInBar && context.isOverlayPanelScreen);
 				const panelSignal = opened.next();
 
 				this.append(panel);
